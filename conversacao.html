@@ -766,7 +766,7 @@
       var cards = function (l) { return l.map(function (it) { return cartao(it, sug[it.id]); }).join(''); };
       if (!g.opcionais || !g.opcionais.length) { h += '<div class="grade" data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + cards(g.itens) + '</div>'; return; }
       h += '<div data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + (g.itens.length ? '<div class="grade">' + cards(g.itens) + '</div>' : '') +
-        '<div class="prat-opc"><h3 class="sub">✨ Atividade opcional</h3><p class="prat-sub">Pode ser dada ou não: fica a critério do professor, depois da principal.</p><div class="grade">' + cards(g.opcionais) + '</div></div></div>';
+        '<div class="prat-opc"><h3 class="sub">✨ Atividade opcional</h3><p class="prat-sub">Pode ser dada ou não, e pode até ficar no lugar da principal: fica a critério do professor.</p><div class="grade">' + cards(g.opcionais) + '</div></div></div>';
     });
     $('corpo').innerHTML = h;
     $('bOff').onclick = guardarSemana;
