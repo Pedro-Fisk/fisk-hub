@@ -829,3 +829,5 @@ html.fk-novo .af-guardadas[hidden]{ display: none; }
 html.fk-novo .af-guardadas .ag-rot{ font-weight: 900; font-size: .82rem; color: #fff; }
 html.fk-novo .af-guardadas .ag-aula{ border: 0; background: #fff; color: #b3151c; border-radius: 999px; padding: .35rem .85rem; font: 900 .82rem var(--font-body); cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
 html:not(.fk-novo) .af-guardar, html:not(.fk-novo) .af-guardadas{ display: none !important; }
+/* sem a faixa de brilho no "Ir para Conversações" verde: parada no canto, ela parecia defeito (Pedro, 28/11/2026) */
+html.fk-novo .conv-card .cc-abre::after{ display: none; }
