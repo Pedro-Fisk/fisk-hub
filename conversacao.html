@@ -80,7 +80,7 @@
   /* a prateleira da atividade opcional, separada da principal por uma linha */
   .prat-opc{ margin-top: .6rem; padding-top: .4rem; border-top: 2px dashed #e2e8f0; }
   .prat-opc h3.sub{ margin-bottom: .15rem; }
-  .prat-sub{ margin: 0 0 .2rem; color: #64748b; font-weight: 700; font-size: .85rem; }
+  .prat-tit{ margin: .9rem 0 0; font-size: 1rem; }
   body.theme-dark .prat-opc{ border-top-color: #334155; }
   /* o cartão de uma atividade */
   .rec{ position: relative; background: #fff; border-radius: 20px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,.06); display: flex; flex-direction: column; }
@@ -765,8 +765,9 @@
     grupos.forEach(function (g) {
       var cards = function (l) { return l.map(function (it) { return cartao(it, sug[it.id]); }).join(''); };
       if (!g.opcionais || !g.opcionais.length) { h += '<div class="grade" data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + cards(g.itens) + '</div>'; return; }
-      h += '<div data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + (g.itens.length ? '<div class="grade">' + cards(g.itens) + '</div>' : '') +
-        '<div class="prat-opc"><h3 class="sub">✨ Atividade opcional</h3><p class="prat-sub">Pode ser dada ou não, e pode até ficar no lugar da principal: fica a critério do professor.</p><div class="grade">' + cards(g.opcionais) + '</div></div></div>';
+      /* as duas prateleiras com título, e nenhuma com subtítulo (Pedro, 28/11/2026) */
+      h += '<div data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + (g.itens.length ? '<h3 class="sub prat-tit">⭐ Atividade principal</h3><div class="grade">' + cards(g.itens) + '</div>' : '') +
+        '<div class="prat-opc"><h3 class="sub prat-tit">✨ Atividade opcional</h3><div class="grade">' + cards(g.opcionais) + '</div></div></div>';
     });
     $('corpo').innerHTML = h;
     $('bOff').onclick = guardarSemana;
