@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='21' font-weight='900' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/fisk-shared.css?v=f12a68d93f">
-<script src="assets/fisk-shared.js?v=1269b6ec82"></script>
+<script src="assets/fisk-shared.js?v=0e38ada570"></script>
 <style>
   /* A CONVERSAÇÃO DA SEMANA NA TV (Pedro, 27/11/2026; fase 1, protótipo aprovado em 26/11).
      Sem ?id: a lista das atividades da pasta da semana (backend ConversaSemana.js), por idioma.
@@ -32,18 +32,26 @@
   .jan{ background: #fff; border-radius: 26px; box-shadow: 0 18px 50px rgba(15,23,42,.14); overflow: hidden; }
   body.theme-dark .jan{ background: #182131; }
   .cab{ background: linear-gradient(120deg, #4f6df5, #7c3aed); color: #fff; padding: 1.15rem 1.4rem 1rem; }
-  .cab-top{ display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
-  .mes{ font: 800 1.2rem/1.15 var(--font-heading, inherit); display: flex; align-items: center; gap: .6rem; }
+  /* as setas e os meses no CENTRO do card, e os meses numa largura FIXA: "Outubro · Novembro" não empurra as setas
+     (Pedro, 28/11/2026). O "Hoje" à esquerda e o "Todas as semanas" à direita */
+  .cab-top{ display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .7rem; }
+  .cab-top .hoje-btn{ justify-self: start; }
+  .mes{ font: 800 1.2rem/1.15 var(--font-heading, inherit); display: flex; align-items: center; gap: .6rem; justify-self: center; }
+  #semMes{ width: 15.5em; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .seta{ width: 38px; height: 38px; flex: none; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.5); background: rgba(255,255,255,.14); color: #fff; font-size: 1.2rem; font-weight: 900; cursor: pointer; }
   .seta:hover{ background: rgba(255,255,255,.26); } .seta[disabled]{ opacity: .35; cursor: default; }
   .hoje-btn{ border: 0; background: #fde047; color: #3b0764; font: 900 .88rem var(--font-body, inherit); border-radius: 99px; padding: .45rem .85rem; cursor: pointer; }
-  .pill{ margin-left: auto; font: 800 .9rem var(--font-body, inherit); background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.45); color: #fff; border-radius: 99px; padding: .5rem .95rem; cursor: pointer; }
+  .pill{ justify-self: end; font: 800 .9rem var(--font-body, inherit); background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.45); color: #fff; border-radius: 99px; padding: .5rem .95rem; cursor: pointer; }
   .pill:hover{ background: rgba(255,255,255,.26); }
   /* contain: sem ele, a faixa larga demais alargava a página inteira no celular */
   .sems{ contain: inline-size; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * 12px) / 4); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; margin-top: 1rem; padding: 10px 2px 8px; scrollbar-width: none; }
   .sems::-webkit-scrollbar{ display: none; }
-  .sem{ scroll-snap-align: start; position: relative; text-align: left; background: rgba(255,255,255,.14); color: #fff; border: 1.5px solid rgba(255,255,255,.3); border-radius: 18px; padding: .75rem .9rem; cursor: pointer; font: inherit; min-width: 0; min-height: 86px; }
+  .sem{ position: relative; text-align: left; background: rgba(255,255,255,.14); color: #fff; border: 1.5px solid rgba(255,255,255,.3); border-radius: 18px; padding: .75rem .9rem; cursor: pointer; font: inherit; min-width: 0; min-height: 86px; }
   .sem:hover{ background: rgba(255,255,255,.24); }
+  /* ARRASTAR TAMBÉM VAI DE QUATRO EM QUATRO (Pedro, 28/11/2026): só a 1ª, a 5ª, a 9ª... semana são ponto de parada, e o
+     scroll-snap-stop impede pular mais de uma página num arrasto rápido. No celular (uma semana por vez) para em cada uma */
+  .sem:nth-child(4n+1){ scroll-snap-align: start; scroll-snap-stop: always; }
+  @media (max-width: 640px){ .sem{ scroll-snap-align: start; } }
   .sem b{ display: block; font: 900 1.02rem var(--font-heading, inherit); }
   .sem span{ display: block; font-weight: 800; font-size: .8rem; opacity: .92; margin-top: 2px; }
   .sem small{ display: block; font-weight: 800; font-size: .74rem; opacity: .85; margin-top: .45rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -69,6 +77,11 @@
   .tabs button.on{ background: #0f172a; color: #fff; border-color: #0f172a; }
   body.theme-dark .tabs button{ background: #1f2937; border-color: #334155; } body.theme-dark .tabs button.on{ background: #e2e8f0; color: #0f172a; }
   .grade{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(236px, 100%), 1fr)); gap: 30px 18px; padding: 14px 0 16px; }
+  /* a prateleira da atividade opcional, separada da principal por uma linha */
+  .prat-opc{ margin-top: .6rem; padding-top: .4rem; border-top: 2px dashed #e2e8f0; }
+  .prat-opc h3.sub{ margin-bottom: .15rem; }
+  .prat-tit{ margin: .9rem 0 0; font-size: 1rem; }
+  body.theme-dark .prat-opc{ border-top-color: #334155; }
   /* o cartão de uma atividade */
   .rec{ position: relative; background: #fff; border-radius: 20px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,.06); display: flex; flex-direction: column; }
   body.theme-dark .rec{ background: #1f2937; border-color: #334155; }
@@ -119,7 +132,7 @@
     main.conv{ margin-top: 20px; padding: 0 12px; }
     .cab{ padding: 1rem; } .corpo{ padding: 1rem; }
     .sems{ grid-auto-columns: 78%; }
-    .pill{ margin-left: 0; }
+    .cab-top{ grid-template-columns: 1fr 1fr; } .cab-top .mes{ grid-column: 1 / -1; grid-row: 1; } #semMes{ width: 11em; font-size: 1rem; white-space: normal; }
     .agora .ok{ margin-left: 0; }
     /* celular: cada atividade numa linha compacta, a miniatura pequena à esquerda (Pedro, 28/11/2026) */
     .grade{ grid-template-columns: 1fr; gap: 12px; }
@@ -426,8 +439,8 @@
     <div class="jan">
       <div class="cab">
         <div class="cab-top">
-          <div class="mes"><button type="button" class="seta" id="semAnt" aria-label="Semanas anteriores">‹</button><span id="semMes">💬 Semanas</span><button type="button" class="seta" id="semProx" aria-label="Próximas semanas">›</button></div>
           <button type="button" class="hoje-btn" id="semHoje" title="Voltar para a semana de hoje">● Hoje</button>
+          <div class="mes"><button type="button" class="seta" id="semAnt" aria-label="Semanas anteriores">‹</button><span id="semMes">💬 Semanas</span><button type="button" class="seta" id="semProx" aria-label="Próximas semanas">›</button></div>
           <button type="button" class="pill" id="bPastas">📁 Todas as semanas</button>
         </div>
         <div class="sems" id="sems"></div>
@@ -691,7 +704,7 @@
   function semVisivel(b) { var c = $('sems').getBoundingClientRect(), r = b.getBoundingClientRect(); return r.left >= c.left - 2 && r.right <= c.right + 2; }
   /* no computador, a semana com a anterior à esquerda; no celular, ela primeiro */
   function semMostra(b, jaPosiciona) {
-    if (!b) return; var box = $('sems'), alvo = (!semCel() && b.previousElementSibling) || b;
+    if (!b) return; var box = $('sems'), bs = [].slice.call(box.children), alvo = semCel() ? b : bs[Math.floor(bs.indexOf(b) / 4) * 4] || b;
     box.scrollLeft += alvo.getBoundingClientRect().left - box.getBoundingClientRect().left - 2;
   }
   function semIndicadores() {
@@ -749,7 +762,13 @@
     if (!aba || !grupos.some(function (g) { return g.k === aba; })) aba = grupos[0] ? grupos[0].k : '';
     h += '<h3 class="sub">📚 Desta semana</h3><div class="tabs">' + grupos.map(function (g) {
       return '<button type="button" data-aba="' + esc(g.k) + '"' + (g.k === aba ? ' class="on"' : '') + '>' + esc(g.rot) + ' · ' + g.itens.length + '</button>'; }).join('') + '</div>';
-    grupos.forEach(function (g) { h += '<div class="grade" data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + g.itens.map(function (it) { return cartao(it, sug[it.id]); }).join('') + '</div>'; });
+    grupos.forEach(function (g) {
+      var cards = function (l) { return l.map(function (it) { return cartao(it, sug[it.id]); }).join(''); };
+      if (!g.opcionais || !g.opcionais.length) { h += '<div class="grade" data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + cards(g.itens) + '</div>'; return; }
+      /* as duas prateleiras com título, e nenhuma com subtítulo (Pedro, 28/11/2026) */
+      h += '<div data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + (g.itens.length ? '<h3 class="sub prat-tit">⭐ Atividade principal</h3><div class="grade">' + cards(g.itens) + '</div>' : '') +
+        '<div class="prat-opc"><h3 class="sub prat-tit">✨ Atividade opcional</h3><div class="grade">' + cards(g.opcionais) + '</div></div></div>';
+    });
     $('corpo').innerHTML = h;
     $('bOff').onclick = guardarSemana;
     marcaOffline(); observaMiniaturas(); ajustaTitulos();
@@ -763,8 +782,12 @@
     var o = function (x) { return ORDEM_NIVEL[nivelDe(x)] == null ? 9 : ORDEM_NIVEL[nivelDe(x)]; }, p = function (x) { return perfilDe(x) === 'Jovens' ? 0 : perfilDe(x) === 'Adultos' ? 1 : 2; };
     return ((ehEspanhol(a) ? 1 : 0) - (ehEspanhol(b) ? 1 : 0)) || (o(a) - o(b)) || (p(a) - p(b)) || titulo(a).localeCompare(titulo(b));
   }
+  /* A ATIVIDADE OPCIONAL (Pedro, 28/11/2026: "toda semana tem a atividade principal e a outra, que pode ser dada ou não"):
+     a coordenação põe a opcional numa subpasta "Opcional" dentro de English ou Español da semana (o backend já entrega a
+     subpasta como grupo). Ela vai para a prateleira de baixo, nunca é a sugerida da turma e não vira aba. */
+  function ehOpcional(it) { return /opcion/i.test(csemTiraAcento(it.grupo || '')); }
   function gruposDe() {
-    var semana = [], out = [], extras = [];
+    var semana = [], out = [], extras = [], opcionais = [];
     Object.keys(dados.idiomas || {}).forEach(function (idioma) {
       (dados.idiomas[idioma] || []).forEach(function (it) { it._idioma = idioma; });
     });
@@ -773,11 +796,12 @@
       var itens = dados.idiomas[idioma] || [];
       if (daSemana(idioma)) {
         semana = semana.concat(itens.filter(function (it) { return !it.grupo; }));
-        var gs = {}; itens.filter(function (it) { return it.grupo; }).forEach(function (it) { (gs[it.grupo] = gs[it.grupo] || []).push(it); });
+        opcionais = opcionais.concat(itens.filter(function (it) { return ehOpcional(it); }));
+        var gs = {}; itens.filter(function (it) { return it.grupo && !ehOpcional(it); }).forEach(function (it) { (gs[it.grupo] = gs[it.grupo] || []).push(it); });
         Object.keys(gs).forEach(function (g) { extras.push({ k: idioma + '|' + g, rot: '📁 ' + g.replace(/^Extra\s*-\s*/i, 'Extra: '), itens: gs[g].sort(ordem) }); });
       }
     });
-    if (semana.length) out.push({ k: 'semana', rot: '📅 Da semana', itens: semana.sort(ordem) });
+    if (semana.length || opcionais.length) out.push({ k: 'semana', rot: '📅 Da semana', itens: semana.sort(ordem), opcionais: opcionais.sort(ordem) });
     out = out.concat(extras);
     [[MINHAS, '🧩 '], [ACERVO, '🗂️ '], [BUDDY, '🐻 '], [PAISES, '🌍 '], [VIDA, '🏡 '], [YT, '▶️ ']].forEach(function (x) {
       var itens = (dados.idiomas || {})[x[0]]; if (itens && itens.length) out.push({ k: x[0], rot: x[1] + x[0], itens: itens.slice().sort(ordem) });
@@ -788,7 +812,7 @@
      78% do normal) e usa esse em todos; o que ainda não couber termina em reticências. No celular são até duas linhas. */
   function ajustaTitulos() {
     if (semCel()) return;
-    [].forEach.call(document.querySelectorAll('.grade:not([hidden])'), function (g) {
+    [].forEach.call(document.querySelectorAll('[data-grade]:not([hidden])'), function (g) {   /* a aba inteira: a principal e a opcional com o MESMO tamanho */
       var hs = [].slice.call(g.querySelectorAll('.inf b')); if (!hs.length) return;
       hs.forEach(function (h) { h.style.fontSize = ''; });
       var f = parseFloat(getComputedStyle(hs[0]).fontSize), min = f * .78;
