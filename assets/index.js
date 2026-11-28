@@ -1087,7 +1087,7 @@
               msg.textContent = '';
               enter(prof);
               var av = document.createElement('div'); av.className = 'fk-offline-aviso';
-              av.textContent = '📴 Sem internet: você entrou com a senha guardada neste computador. As aulas que você guardou abrem na Minha aula; as marcas sobem quando a internet voltar.';
+              av.textContent = '📴 Sem internet: você entrou com a senha guardada neste computador. As aulas que você deixou offline abrem na Minha aula; os cliques sobem quando a internet voltar.';
               av.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#0f172a;color:#fff;font-weight:800;padding:.7rem 1.1rem;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.35)';
               document.body.appendChild(av); setTimeout(function(){ av.remove(); }, 9000);
             });

@@ -256,6 +256,7 @@ function marcarFalta(a) {
     else if (c.jaEstava) toast('📇 O card já tinha "' + c.jaEstava + '" na aula ' + rotDiaTH() + ' e não foi alterado.');
     else if (c.motivo) toast('📇 Card não alterado: ' + c.motivo + '.');
   }).catch(function (e) {
+    if (ehDeRede(e)) { filaAcao('falta|' + a.raf, { action: 'plannerFalta', raf: a.raf, book: a.book, desfazer: desfazer }); toast('📴 Sem internet: guardei a falta e envio quando a rede voltar.'); return; }
     if (antes === undefined) delete estado.faltas[a.raf]; else estado.faltas[a.raf] = antes;
     reordenaComAnimacao(a);
     toast('⚠️ Não salvou a falta (' + e.message + '). Tente de novo.');
@@ -352,7 +353,16 @@ function salvarRoteiro(bt) {
       if ((r.data || data) === hojeIsoTH()) estado.plano = { data: r.data || data, hoje: true, quem: r.quem || '', ordem: ordem.map(function (o) { return { nome: o.nome, nivel: o.nivel }; }) };
       setTimeout(function () { bt.disabled = false; bt.textContent = velho; if ((r.data || data) === hojeIsoTH()) { aplicarFila(); pintaFila(); desenharTurma(); } }, 2200);
       return r;
-    }).catch(function (e) { bt.disabled = false; bt.textContent = velho; toast('⚠️ Não salvou a ordem (' + e.message + ').'); });
+    }).catch(function (e) {
+      bt.disabled = false; bt.textContent = velho;
+      if (ehDeRede(e)) {
+        filaAcao('ordem|' + estado.escola + '|' + estado.prof + '|' + estado.turma + '|' + data, { action: 'planejamentoSalva', escola: estado.escola, prof: estado.prof, turma: estado.turma, data: data,
+          ordem: ordem.map(function (o) { return { nome: o.nome, nivel: o.nivel, atividade: '', nota: '' }; }) });
+        if (data === hojeIsoTH()) { estado.plano = { data: data, hoje: true, quem: (sessao() || {}).name || '', ordem: ordem.map(function (o) { return { nome: o.nome, nivel: o.nivel }; }) }; aplicarFila(); pintaFila(); desenharTurma(); }
+        toast('📴 Sem internet: guardei a ordem e envio quando a rede voltar.'); return;
+      }
+      toast('⚠️ Não salvou a ordem (' + e.message + ').');
+    });
 }
 function textoRoteiro() {
   var d = dataRoteiro().split('-').reverse().join('/');
@@ -892,7 +902,7 @@ function preMostraTurma(g, meu, escola) {
   });
 }
 /* ═══ A AULA GUARDADA NO COFRE (Pedro, 28/11/2026): sem internet, a Minha aula abre a aula que o professor guardou
-   ("📥 Guardar esta aula"), trancada com a senha dele (fiskCofre*, no kit). Na abertura a página destranca as aulas de quem
+   ("📥 Deixar esta aula offline"), trancada com a senha dele (fiskCofre*, no kit). Na abertura a página destranca as aulas de quem
    está logado; a turma pedida usa o pré-carregamento do dia (FiskPreAula) e, sem ele, a do cofre. Só a direção até janeiro. */
 var _thCofre = {}, _thCofreOk = false, _thCofreP = (typeof fiskCofreAulas === 'function' && novidades()) ? fiskCofreAulas().then(function (m) { _thCofre = m || {}; _thCofreOk = true; pintaGuardadas(); }) : null;
 if (!_thCofreP) _thCofreOk = true;
@@ -902,7 +912,7 @@ function pintaGuardadas() {
   var ks = Object.keys(_thCofre);
   if (!novidades() || !ks.length) { box.hidden = true; box.innerHTML = ''; return; }
   box.hidden = false;
-  box.innerHTML = '<span class="ag-rot">📥 Guardadas neste computador:</span>' + ks.map(function (k) {
+  box.innerHTML = '<span class="ag-rot">📴 Offline neste computador:</span>' + ks.map(function (k) {
     var a = _thCofre[k], d = new Date(a._ate || 0);
     return '<button type="button" class="ag-aula" data-guardada="' + esc(k) + '" title="Abre mesmo sem internet. Vale até ' + d.toLocaleDateString('pt-BR') + '">' + esc(String(a.rotulo || a.nomeTurma || k).split('\n')[0]) + '</button>';
   }).join('');
@@ -920,18 +930,18 @@ function pintaBotaoGuardar() {
 function guardarAula() {
   var b = $('bGuardarAula'), k = cofreChave(estado.escola, estado.prof, estado._linha);
   var g = window.FiskPreAula ? FiskPreAula.le(estado.escola, estado.prof, estado._linha) : null;
-  if (!g) { status('Espere a turma terminar de carregar para guardar.', true); return; }
+  if (!g) { status('Espere a turma terminar de carregar para deixá-la offline.', true); return; }
   var obj = Object.assign({}, g, { escola: estado.escola, prof: estado.prof, linha: estado._linha, rotulo: estado._titulo || estado.turma });
-  b.disabled = true; b.textContent = '⏳ Guardando…';
+  b.disabled = true; b.textContent = '⏳ Deixando offline…';
   fiskCofreGuardaAula(k, obj).then(function (ate) {
     obj._ate = ate; _thCofre[k] = obj; pintaGuardadas();
-    b.textContent = '✓ Guardada até ' + new Date(ate).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    b.textContent = '✓ Offline até ' + new Date(ate).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
     /* e os arquivos que a aula usa (a régua de cada livro, o kit) ficam guardados pelo service worker */
     if (typeof fiskOfflineLiga === 'function') fiskOfflineLiga(['index.html', 'conversacao.html']);
-    setTimeout(function () { b.disabled = false; b.textContent = '📥 Guardar esta aula'; }, 6000);
+    setTimeout(function () { b.disabled = false; b.textContent = '📥 Deixar esta aula offline'; }, 6000);
   }).catch(function () {
-    b.disabled = false; b.textContent = '📥 Guardar esta aula';
-    status('Para guardar aulas, saia do Hub e entre de novo uma vez (com internet): é a sua senha que tranca a aula neste computador.', true);
+    b.disabled = false; b.textContent = '📥 Deixar esta aula offline';
+    status('Para deixar aulas offline, saia do Hub e entre de novo uma vez (com internet): é a sua senha que tranca a aula neste computador.', true);
   });
 }
 function carregarTurma(escola, prof, linha, titulo) {
@@ -1834,7 +1844,14 @@ function caixaObs(a) {
     post({ action: 'plannerProf', raf: a.raf, book: a.book, patch: { obs: v } }).then(function (r) {
       if (r.planner) estado.dados[a.raf] = Object.assign(estado.dados[a.raf] || {}, { planner: r.planner });
       atual = v; st.textContent = v ? '✓ Salvo' : '✓ Apagado';
-    }).catch(function (e) { st.textContent = '⚠️ Não salvou: ' + e.message; });
+    }).catch(function (e) {
+      if (ehDeRede(e)) {
+        filaAcao('obs|' + a.raf, { action: 'plannerProf', raf: a.raf, book: a.book, patch: { obs: v } });
+        var dd = estado.dados[a.raf] = estado.dados[a.raf] || {}; dd.planner = dd.planner || {}; dd.planner.obs = v; atual = v;
+        st.textContent = '📴 Guardado sem internet: vai quando a rede voltar'; return;
+      }
+      st.textContent = '⚠️ Não salvou: ' + e.message;
+    });
   }
   ta.addEventListener('input', function () { st.textContent = ''; clearTimeout(obsTimer[a.raf]); obsTimer[a.raf] = setTimeout(salvar, 1200); });
   ta.addEventListener('blur', function () { clearTimeout(obsTimer[a.raf]); salvar(); });
@@ -1915,7 +1932,16 @@ function ehLento(e) { return typeof fiskEhTimeout === 'function' && fiskEhTimeou
      na quarta caía na aula de quarta; com ela, o servidor grava no planner e recusa o card fora do dia;
    · uma marca nova no mesmo item substitui a guardada (senão a antiga voltava depois de o professor desfazer);
    · só sai com a sessão de quem marcou, e erro de sessão não descarta: espera a pessoa entrar de novo. */
-function filaChave(it) { return it.raf + '|' + Object.keys((it.patch && it.patch.itens) || {}).join(','); }
+function filaChave(it) { if (it.acao) return 'a:' + it.chave; return it.raf + '|' + Object.keys((it.patch && it.patch.itens) || {}).join(','); }
+/* A FILA VALE PARA TODO CLIQUE DA AULA (Pedro, 28/11/2026: "o computador precisaria armazenar os cliques no planner, o
+   checking, para quando voltar a internet jogar para o servidor"): além das bolinhas, a falta, a presença, o checking, a
+   anotação, a nota no card e o "Salvar ordem" entram aqui quando a rede cai. `chave` diz o que uma ação nova substitui
+   (o último clique no mesmo aluno e no mesmo assunto vale); o pedido sai depois igualzinho, com a data do clique. */
+var FILA_COM_DATA = { plannerFalta: 1, plannerPresenca: 1, plannerProf: 1 };
+function filaAcao(chave, body) {
+  var b = {}; Object.keys(body).forEach(function (k) { if (k !== 'token') b[k] = body[k]; });
+  filaEnfileira({ acao: b, chave: chave, raf: b.raf || '', quando: Date.now() });
+}
 function filaTira(raf, id) {
   var f = filaLe(), g = f.filter(function (it) { return filaChave(it) !== raf + '|' + id; });
   if (g.length !== f.length) filaGrava(g);
@@ -1942,7 +1968,9 @@ function filaDrena(avisar) {
   filaEnviando = true;
   var item = f[0], chave = filaChave(item);
   function tira() { filaGrava(filaLe().filter(function (it) { return !(filaChave(it) === chave && it.quando === item.quando); })); }
-  post({ action: 'plannerProf', raf: item.raf, book: item.book, patch: item.patch, data: item.data || '' }).then(function (r) {
+  var pedido = item.acao ? Object.assign({}, item.acao, FILA_COM_DATA[item.acao.action] && !item.acao.data ? { data: item.data || '' } : {})
+    : { action: 'plannerProf', raf: item.raf, book: item.book, patch: item.patch, data: item.data || '' };
+  post(pedido).then(function (r) {
     tira();
     filaEnviando = false;
     if (r && r.card && r.card.ok === false && /aula de hoje/.test(r.card.motivo || '')) toast('📇 Uma marca guardada de outro dia foi para o planner, mas não para o card: lance a presença no card à mão.', 7000);
@@ -2167,6 +2195,7 @@ function salvaNota(a, t, crit, k, v) {
     if (pendNotas[a.raf] && pendNotas[a.raf][chave] === v) delete pendNotas[a.raf][chave];
     if (r.planner) { estado.dados[a.raf].planner = aplicaPendentes(a.raf, aplicaNotasPendentes(a.raf, r.planner)); }
   }).catch(function (e) {
+    if (ehDeRede(e)) { filaAcao('nota|' + a.raf + '|' + chave, { action: 'plannerProf', raf: a.raf, book: a.book, patch: patch }); toast('📴 Sem internet: guardei a nota e envio quando a rede voltar.'); return; }
     if (pendNotas[a.raf]) delete pendNotas[a.raf][chave];
     toast('⚠️ A nota não salvou (' + e.message + '). Digite de novo.');
     desenhaAguia();
@@ -2356,7 +2385,16 @@ function abrirChecking(card, a, plano, pos) {
            : (fd && fd.espelho ? '✓ Checking ' + checking.licao + ' registrado (aluno em piloto: sem F$)' : '✓ Checking ' + checking.licao + ' registrado')));
       estado.aberto = '';
       redesenhar(a);
-    }).catch(function (e) { f.salvar.disabled = false; f.aviso.textContent = '⚠️ ' + e.message; f.aviso.className = 'aviso err'; });
+    }).catch(function (e) {
+      if (ehDeRede(e)) {
+        /* sem internet: o Checking fica feito na tela e o pedido espera no computador (o F$ sai quando o servidor receber) */
+        filaAcao('ck|' + a.raf + '|' + checking.licao, { action: 'plannerProf', raf: a.raf, book: a.book, patch: { checking: checking } });
+        var dd = estado.dados[a.raf] = estado.dados[a.raf] || {}; dd.planner = dd.planner || {}; dd.planner.checking = dd.planner.checking || {}; dd.planner.checking[checking.licao] = checking;
+        toast('📴 Sem internet: guardei o Checking ' + checking.licao + ' e envio quando a rede voltar.');
+        estado.aberto = ''; redesenhar(a); return;
+      }
+      f.salvar.disabled = false; f.aviso.textContent = '⚠️ ' + e.message; f.aviso.className = 'aviso err';
+    });
   });
   carregaLicao();
   ck.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -2631,6 +2669,7 @@ function presencaKids(a, quieto, jaMarcado) {
     else if (c.motivo) toast('📇 Card não alterado: ' + c.motivo + '.');
   }).catch(function (e) {
     if (jaMarcado) throw e;   /* da leva pendente: continua Veio na tela e pendente, para tentar de novo */
+    if (ehDeRede(e)) { filaAcao('pres|' + a.raf, { action: 'plannerPresenca', raf: a.raf, book: a.book, lic: licaoDeHoje(a), desfazer: desfazer }); if (!quieto) toast('📴 Sem internet: guardei a presença e envio quando a rede voltar.'); return; }
     if (desfazer) estado.atendidos[a.raf] = Date.now(); else delete estado.atendidos[a.raf];
     guardaAtendidos(); desenharTurma();
     if (quieto) throw e;
@@ -2699,7 +2738,10 @@ function montaNotaKids(box, a) {
     post({ action: 'plannerNotaCard', raf: a.raf, book: a.book, nota: v, quem: (sessao() || {}).name || estado.prof || '' }).then(function (r) {
       var c = r.card || {};
       st.textContent = c.nota ? '📇 Anotação na célula da aula de hoje, no card (como nota da célula).' : '📇 Card não alterado: ' + (c.motivo || 'não achei a aula de hoje') + '.';
-    }).catch(function (e) { st.textContent = '⚠️ Não mandou: ' + e.message; }).then(function () { bt.disabled = false; });
+    }).catch(function (e) {
+      if (ehDeRede(e)) { filaAcao('notacard|' + a.raf, { action: 'plannerNotaCard', raf: a.raf, book: a.book, nota: v, quem: (sessao() || {}).name || estado.prof || '' }); st.textContent = '📴 Guardado sem internet: vai para o card quando a rede voltar'; return; }
+      st.textContent = '⚠️ Não mandou: ' + e.message;
+    }).then(function () { bt.disabled = false; });
   });
 }
 /* ══ O PLANO DA TURMA (kids e teens, 23/10/2026) ══════════════════════════════
