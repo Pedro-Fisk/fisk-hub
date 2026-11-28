@@ -886,14 +886,62 @@ function preMostraTurma(g, meu, escola) {
     _novDesde = g.t - 90000;
     aplicarFila(); $('legenda').hidden = false; pintaFila(); juntaVisitantes(); desenharTurma();
     planoTurmaMonta(escola, g.nomeTurma);
+    pintaBotaoGuardar();
     if (Date.now() - g.t > PRE_USAVEL) preTrava(true);
     status('🕒 Lido às ' + preHoraTH(g.t) + '. Atualizando por trás…');
   });
 }
+/* ═══ A AULA GUARDADA NO COFRE (Pedro, 28/11/2026): sem internet, a Minha aula abre a aula que o professor guardou
+   ("📥 Guardar esta aula"), trancada com a senha dele (fiskCofre*, no kit). Na abertura a página destranca as aulas de quem
+   está logado; a turma pedida usa o pré-carregamento do dia (FiskPreAula) e, sem ele, a do cofre. Só a direção até janeiro. */
+var _thCofre = {}, _thCofreOk = false, _thCofreP = (typeof fiskCofreAulas === 'function' && novidades()) ? fiskCofreAulas().then(function (m) { _thCofre = m || {}; _thCofreOk = true; pintaGuardadas(); }) : null;
+if (!_thCofreP) _thCofreOk = true;
+function cofreChave(escola, prof, linha) { return escola + '|' + prof + '|' + linha; }
+function pintaGuardadas() {
+  var box = $('aulasGuardadas'); if (!box) return;
+  var ks = Object.keys(_thCofre);
+  if (!novidades() || !ks.length) { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  box.innerHTML = '<span class="ag-rot">📥 Guardadas neste computador:</span>' + ks.map(function (k) {
+    var a = _thCofre[k], d = new Date(a._ate || 0);
+    return '<button type="button" class="ag-aula" data-guardada="' + esc(k) + '" title="Abre mesmo sem internet. Vale até ' + d.toLocaleDateString('pt-BR') + '">' + esc(String(a.rotulo || a.nomeTurma || k).split('\n')[0]) + '</button>';
+  }).join('');
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-guardada]'); if (!b) return;
+  var a = _thCofre[b.dataset.guardada]; if (!a) return;
+  carregarTurma(a.escola, a.prof, a.linha, a.rotulo || a.nomeTurma);
+});
+function pintaBotaoGuardar() {
+  var b = $('bGuardarAula'); if (!b) return;
+  var pode = novidades() && typeof fiskCofreGuardaAula === 'function' && !estado.plantao && !ptEstado && estado.escola && estado.alunos && estado.alunos.length;
+  b.hidden = !pode;
+}
+function guardarAula() {
+  var b = $('bGuardarAula'), k = cofreChave(estado.escola, estado.prof, estado._linha);
+  var g = window.FiskPreAula ? FiskPreAula.le(estado.escola, estado.prof, estado._linha) : null;
+  if (!g) { status('Espere a turma terminar de carregar para guardar.', true); return; }
+  var obj = Object.assign({}, g, { escola: estado.escola, prof: estado.prof, linha: estado._linha, rotulo: estado._titulo || estado.turma });
+  b.disabled = true; b.textContent = '⏳ Guardando…';
+  fiskCofreGuardaAula(k, obj).then(function (ate) {
+    obj._ate = ate; _thCofre[k] = obj; pintaGuardadas();
+    b.textContent = '✓ Guardada até ' + new Date(ate).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    /* e os arquivos que a aula usa (a régua de cada livro, o kit) ficam guardados pelo service worker */
+    if (typeof fiskOfflineLiga === 'function') fiskOfflineLiga(['index.html', 'conversacao.html']);
+    setTimeout(function () { b.disabled = false; b.textContent = '📥 Guardar esta aula'; }, 6000);
+  }).catch(function () {
+    b.disabled = false; b.textContent = '📥 Guardar esta aula';
+    status('Para guardar aulas, saia do Hub e entre de novo uma vez (com internet): é a sua senha que tranca a aula neste computador.', true);
+  });
+}
 function carregarTurma(escola, prof, linha, titulo) {
+  /* o cofre ainda destrancando (milissegundos): espera, para a turma do horário não abrir sem a aula guardada */
+  if (!_thCofreOk && _thCofreP) { _thCofreP.then(function () { carregarTurma(escola, prof, linha, titulo); }); return; }
   var meu = ++_turmaPedido;
   preTrava(false);
+  estado._linha = linha; estado._titulo = titulo;
   var guardado = window.FiskPreAula ? FiskPreAula.le(escola, prof, linha) : null;
+  if (!guardado && _thCofre[cofreChave(escola, prof, linha)]) guardado = Object.assign({}, _thCofre[cofreChave(escola, prof, linha)]);
   planoTurmaDesmonta();
   estado.escola = escola; estado.prof = prof; estado.turma = titulo; estado.plantao = false; estado.prioridade = false; estado.ontem = false; estado.dia = '';
   $('alunos').innerHTML = ''; $('resumo').hidden = true; $('legenda').hidden = true; if ($('conv-card')) $('conv-card').hidden = true;
@@ -966,6 +1014,7 @@ function carregarTurma(escola, prof, linha, titulo) {
         juntaVisitantes();
         desenharTurma();
         planoTurmaMonta(escola, nomeTurma);
+        pintaBotaoGuardar();
       });
   }).catch(function (e) {
     if (meu !== _turmaPedido) return;
@@ -2347,6 +2396,8 @@ window.addEventListener('message', function (ev) {
   if (!s || !s.token) { $('status').className = 'status err'; fiskExigirSessao($('status')); return; }   /* a mesma guarda das outras telas (B2) */
   if (!window.PlannerV2) { status('⚠️ Não consegui carregar a régua do Planner (portalfisk.com.br). Recarregue a página.', true); return; }
   initCascata();
+  var bGA = $('bGuardarAula'); if (bGA) bGA.addEventListener('click', guardarAula);
+  if (typeof fiskOfflineLiga === 'function') fiskOfflineLiga(['index.html', 'conversacao.html']);   /* a Minha aula sem internet (só a direção até janeiro) */
 })();
 
 /* A CHAMADA DAS TURMAS DO PLANO (Pedro, 23/10/2026): "Presenças dos alunos", uma linha por aluno com a cor do livro

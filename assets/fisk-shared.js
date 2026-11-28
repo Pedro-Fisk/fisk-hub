@@ -358,7 +358,7 @@ function fiskMarcasPendentes() {
 }
 function fiskLimparAoSair() {
   var pendentes = fiskMarcasPendentes();
-  ['fisk_prof', 'fisk_actas', 'fisk_minidash'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  ['fisk_prof', 'fisk_actas', 'fisk_minidash', 'fisk_cofre_k'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });   /* a chave ABERTA do cofre sai junto; o cofre trancado fica */
   [localStorage, sessionStorage].forEach(function (st) {
     var tirar = [];
     try {
@@ -462,6 +462,111 @@ function fiskNovidades() {
   try { var s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); return !!(s && (s.master || s.viewingAs)); } catch (e) { return false; }
 }
 try { if (fiskNovidades()) document.documentElement.classList.add('fk-novo'); } catch (e) {}
+
+/* ═══ O COFRE DO PROFESSOR: O HUB SEM INTERNET (Pedro, 28/11/2026) ═══
+   "Às vezes um professor deu aula com o login dele, o próximo vem dar a aula que já tinha guardado no usuário dele, e entre
+   as aulas fica sem internet: ele não consegue logar." A resposta, aprovada por ele: cada professor tem um COFRE neste
+   computador, trancado com a SENHA dele, e a aula guardada mora lá dentro.
+   · No login COM internet, o Hub cria (ou reabre) o cofre: uma chave aleatória K, trancada com uma chave tirada da senha
+     (PBKDF2, 200 mil voltas, sal próprio) e guardada embaralhada (AES-GCM) em `fkcofre:<nome>`, junto da sessão dele.
+     Enquanto a sessão está aberta, K fica em `fisk_cofre_k` (o Sair apaga).
+   · SEM internet, o login confere a senha destrancando o cofre: abriu, é ele (e a sessão volta); não abriu, senha errada.
+     Nada sai do computador e nada fica legível para quem não sabe a senha.
+   · As aulas guardadas ficam em `fkaula:<nome>:<escola|prof|linha>`, embaralhadas com K, por 7 dias. O Sair de OUTRO
+     professor não as apaga (fiskLimparAoSair só leva prefixos de dado aberto; `fk...` não está lá).
+   · Senha trocada: o cofre velho não abre com a nova; o login com internet cria outro e as aulas antigas somem.
+   · Até janeiro, só a direção tem cofre (fiskNovidades). */
+var FK_COFRE_DIAS = 7;
+function fkNP(v) { return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
+function fkB64(buf) { var u = new Uint8Array(buf), s = ''; for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
+function fkDeB64(t) { return Uint8Array.from(atob(t), function (c) { return c.charCodeAt(0); }); }
+function fkCofreDisponivel() { return !!(window.crypto && crypto.subtle && window.TextEncoder); }
+function fkChaveDaSenha(senha, sal) {
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(String(senha)), 'PBKDF2', false, ['deriveKey']).then(function (b) {
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: sal, iterations: 200000, hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  });
+}
+function fkTranca(chave, bytes) {
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, chave, bytes).then(function (c) { return { i: fkB64(iv), d: fkB64(c) }; });
+}
+function fkDestranca(chave, pac) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fkDeB64(pac.i) }, chave, fkDeB64(pac.d)); }
+function fkChaveK(raw) { return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']); }
+function fiskCofreTem(nome) { try { return !!localStorage.getItem('fkcofre:' + fkNP(nome)); } catch (e) { return false; } }
+function fiskCofreAlgum() { try { for (var i = 0; i < localStorage.length; i++) if (String(localStorage.key(i)).indexOf('fkcofre:') === 0) return true; } catch (e) {} return false; }
+/** login COM internet deu certo: cria o cofre (ou reabre o que já existe com esta senha) e guarda a sessão dentro */
+function fiskCofreCria(nome, senha, prof) {
+  if (!fkCofreDisponivel() || !nome || !senha || !prof) return Promise.resolve(false);
+  var chaveCofre = 'fkcofre:' + fkNP(nome), velho = null;
+  try { velho = JSON.parse(localStorage.getItem(chaveCofre) || 'null'); } catch (e) {}
+  var reabre = velho ? fkChaveDaSenha(senha, fkDeB64(velho.s)).then(function (kek) { return fkDestranca(kek, velho.w).then(function (raw) { return { kek: kek, raw: new Uint8Array(raw), sal: fkDeB64(velho.s) }; }); }).catch(function () { return null; }) : Promise.resolve(null);
+  return reabre.then(function (r) {
+    if (r) return r;
+    /* cofre novo (ou senha trocada): as aulas trancadas com a chave antiga não abrem mais, saem */
+    fiskCofreApagaAulas(nome);
+    var sal = crypto.getRandomValues(new Uint8Array(16)), raw = crypto.getRandomValues(new Uint8Array(32));
+    return fkChaveDaSenha(senha, sal).then(function (kek) { return { kek: kek, raw: raw, sal: sal, novo: true }; });
+  }).then(function (r) {
+    return Promise.all([r.novo || !velho ? fkTranca(r.kek, r.raw) : Promise.resolve(velho.w), fkChaveK(r.raw)]).then(function (x) {
+      return fkTranca(x[1], new TextEncoder().encode(JSON.stringify(prof))).then(function (pp) {
+        localStorage.setItem(chaveCofre, JSON.stringify({ s: fkB64(r.sal), w: x[0], p: pp, t: Date.now() }));
+        localStorage.setItem('fisk_cofre_k', fkB64(r.raw));
+        return true;
+      });
+    });
+  }).catch(function () { return false; });
+}
+/** login SEM internet: a senha destranca o cofre; devolve a sessão guardada (ou null, senha errada/sem cofre) */
+function fiskCofreEntra(nome, senha) {
+  var c = null; try { c = JSON.parse(localStorage.getItem('fkcofre:' + fkNP(nome)) || 'null'); } catch (e) {}
+  if (!c || !fkCofreDisponivel()) return Promise.resolve(null);
+  return fkChaveDaSenha(senha, fkDeB64(c.s)).then(function (kek) { return fkDestranca(kek, c.w); }).then(function (raw) {
+    return fkChaveK(raw).then(function (k) { return fkDestranca(k, c.p); }).then(function (pb) {
+      var prof = JSON.parse(new TextDecoder().decode(pb)); prof.offline = true;
+      localStorage.setItem('fisk_cofre_k', fkB64(raw));
+      return prof;
+    });
+  }).catch(function () { return null; });
+}
+function fkKSessao() { try { var t = localStorage.getItem('fisk_cofre_k'); return t ? fkChaveK(fkDeB64(t)) : null; } catch (e) { return null; } }
+function fkNomeSessao() { var s = fiskSessao(); if (!s) return ''; if (s.master) { try { var a = JSON.parse(localStorage.getItem('fisk_actas') || 'null'); if (a && a.name) return s.name + '>' + a.name; } catch (e) {} } return s.name || ''; }
+/** guarda uma aula no cofre de quem está logado (precisa da sessão aberta com o cofre); devolve a data de validade */
+function fiskCofreGuardaAula(chave, obj) {
+  var kp = fkKSessao(), nome = fkNomeSessao(); if (!kp || !nome) return Promise.reject(new Error('sem cofre'));
+  var ate = Date.now() + FK_COFRE_DIAS * 86400000;
+  return kp.then(function (k) { return fkTranca(k, new TextEncoder().encode(JSON.stringify(obj))); }).then(function (pac) {
+    pac.t = Date.now(); pac.ate = ate; pac.r = obj && obj.rotulo || '';
+    localStorage.setItem('fkaula:' + fkNP(nome) + ':' + chave, JSON.stringify(pac));
+    return ate;
+  });
+}
+/** as aulas guardadas de quem está logado: { chave: obj }; as vencidas saem */
+function fiskCofreAulas() {
+  var kp = fkKSessao(), nome = fkNomeSessao(), pre = 'fkaula:' + fkNP(nome) + ':', out = {}, ks = [];
+  if (!kp || !nome) return Promise.resolve(out);
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(pre) === 0) ks.push(k); } } catch (e) {}
+  return kp.then(function (key) {
+    return Promise.all(ks.map(function (k) {
+      var pac = null; try { pac = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+      if (!pac || (pac.ate && pac.ate < Date.now())) { try { localStorage.removeItem(k); } catch (e) {} return null; }
+      return fkDestranca(key, pac).then(function (b) { var o = JSON.parse(new TextDecoder().decode(b)); o._ate = pac.ate; out[k.slice(pre.length)] = o; }).catch(function () {});
+    }));
+  }).then(function () { return out; }).catch(function () { return out; });
+}
+function fiskCofreApagaAulas(nome) {
+  var pre = 'fkaula:' + fkNP(nome), tirar = [];
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(pre) === 0) tirar.push(k); } tirar.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+}
+/** o service worker do Hub (sw-hub.js): a home e a Minha aula abrem sem internet. Só para quem tem as novidades/cofre */
+function fiskOfflineLiga(paginas) {
+  if (!('serviceWorker' in navigator) || !(fiskNovidades() || fiskCofreAlgum())) return;
+  var raiz = (location.pathname.replace(/[^/]*$/, ''));
+  navigator.serviceWorker.register(raiz + 'sw-hub.js', { scope: raiz }).then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+    var urls = [location.href].concat((paginas || []).map(function (p) { return new URL(p, location.href).href; }));
+    try { performance.getEntriesByType('resource').forEach(function (e) { if (/^https?:/.test(e.name) && !/script\.google/.test(e.name)) urls.push(e.name); }); } catch (e) {}
+    if (reg.active) reg.active.postMessage({ tipo: 'guarda', urls: urls });
+  }).catch(function () {});
+}
 
 /** Sessão do professor gravada pelo login do Hub. */
 function fiskSessao() {

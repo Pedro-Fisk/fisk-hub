@@ -567,6 +567,8 @@
       }
 
       function registrarHome(){
+        /* o Hub sem internet: a home guarda a si e às páginas da aula (fiskOfflineLiga, no kit; só a direção até janeiro) */
+        if (typeof fiskOfflineLiga === 'function') fiskOfflineLiga(['turma-de-hoje.html', 'conversacao.html']);
         levaIdentidadeAoPortal();
         if (typeof fiskRegistrarUso === 'function') fiskRegistrarUso('Fisk Hub (início)', 'hub-inicio');
         avisoNovidade();
@@ -992,6 +994,16 @@
         sel.disabled = true; sel.classList.add('carregando'); $('pgCarrega').hidden = false;
         var pronto = function(){ sel.disabled = false; sel.classList.remove('carregando'); $('pgCarrega').hidden = true; };
         fiskFetch(EP + '?action=profList').then(function(res){
+          try { if (res && res.profs) localStorage.setItem('fisk_profs_nomes', JSON.stringify(res.profs.map(function(p){ return { name: p.name, escolas: p.escolas, cargo: p.cargo, registered: p.registered }; }))); } catch (e) {}
+          return res;
+        }).catch(function(e){
+          /* sem internet: a lista guardada, só com quem tem cofre neste computador (os outros não teriam como entrar) */
+          var g = null; try { g = JSON.parse(localStorage.getItem('fisk_profs_nomes') || 'null'); } catch (x) {}
+          var com = (g || []).filter(function(p){ return typeof fiskCofreTem === 'function' && fiskCofreTem(p.name); });
+          if (!com.length) throw e;
+          msg.textContent = '📴 Sem internet: aparecem só os professores que já entraram neste computador.';
+          return { profs: com };
+        }).then(function(res){
           pronto();
           var ps = ((res && res.profs) || []).filter(ehProfessor);
           ps.sort(function(a, b){ return String(a.name).localeCompare(String(b.name), 'pt-BR'); });
@@ -1059,10 +1071,29 @@
             /* token de sessão SSO: viaja junto do perfil para as ferramentas
                em outros domínios (ex.: Conversation Maker) via #proftok= */
             if (res.token && res.prof) res.prof.token = res.token;
+            /* o COFRE (fiskCofreCria, no kit): a senha tranca a sessão e as aulas guardadas, para entrar sem internet.
+               Até janeiro só a direção (o mesmo portão das novidades) */
+            if (typeof fiskCofreCria === 'function' && (FISK_NOVIDADES_TODOS || (res.prof && res.prof.master))) fiskCofreCria(name, pass, res.prof);
             enter(res.prof);
           }
           else { msg.textContent = (res && res.error) || tr('pg-err'); }
-        }).catch(function(){ sub.disabled = false; msg.textContent = tr('pg-err'); });
+        }).catch(function(){
+          /* SEM INTERNET: quem tem cofre neste computador entra com a senha de sempre, conferida no próprio cofre */
+          if (mode !== 'register' && typeof fiskCofreTem === 'function' && fiskCofreTem(name)) {
+            msg.textContent = 'Sem internet: conferindo a senha neste computador…';
+            return fiskCofreEntra(name, pass).then(function(prof){
+              sub.disabled = false;
+              if (!prof) { msg.textContent = 'Sem internet, e a senha não confere com a guardada neste computador.'; return; }
+              msg.textContent = '';
+              enter(prof);
+              var av = document.createElement('div'); av.className = 'fk-offline-aviso';
+              av.textContent = '📴 Sem internet: você entrou com a senha guardada neste computador. As aulas que você guardou abrem na Minha aula; as marcas sobem quando a internet voltar.';
+              av.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#0f172a;color:#fff;font-weight:800;padding:.7rem 1.1rem;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.35)';
+              document.body.appendChild(av); setTimeout(function(){ av.remove(); }, 9000);
+            });
+          }
+          sub.disabled = false; msg.textContent = tr('pg-err');
+        });
       }
 
       sub.addEventListener('click', submit);

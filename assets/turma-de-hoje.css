@@ -821,3 +821,11 @@ html.fk-novo .af-ico img{ width: 100%; height: 100%; object-fit: contain; filter
 @media (prefers-reduced-motion: reduce){ html.fk-novo .af-ico{ animation: none; } }
 /* O PROFESSOR VÊ O CARD DE SEMPRE até as novidades abrirem (fiskNovidades, no kit): os elementos novos somem */
 html:not(.fk-novo) .af-ico, html:not(.fk-novo) .af-rot, html:not(.fk-novo) #bIrTurma, html:not(.fk-novo) #bTrazer, html:not(.fk-novo) .af-lupa, html:not(.fk-novo) #conv-card{ display: none !important; }
+/* AS AULAS GUARDADAS NESTE COMPUTADOR e o "📥 Guardar esta aula" (o cofre, 28/11/2026), no desenho das pílulas de vidro */
+html.fk-novo .af-guardar{ border: 1.5px solid rgba(255,255,255,.6); background: rgba(255,255,255,.16); color: #fff; border-radius: 999px; padding: .45rem .9rem; font: 900 .85rem var(--font-body); cursor: pointer; white-space: nowrap; }
+html.fk-novo .af-guardar:disabled{ opacity: .85; cursor: default; }
+html.fk-novo .af-guardadas{ display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+html.fk-novo .af-guardadas[hidden]{ display: none; }
+html.fk-novo .af-guardadas .ag-rot{ font-weight: 900; font-size: .82rem; color: #fff; }
+html.fk-novo .af-guardadas .ag-aula{ border: 0; background: #fff; color: #b3151c; border-radius: 999px; padding: .35rem .85rem; font: 900 .82rem var(--font-body); cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+html:not(.fk-novo) .af-guardar, html:not(.fk-novo) .af-guardadas{ display: none !important; }

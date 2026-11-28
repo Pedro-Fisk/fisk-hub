@@ -32,7 +32,7 @@
      (a turma inteira numa leitura por aba) e `panoramaProf` (os alunos da
      turma com RAF, vindos do card).
      ═══════════════════════════════════════════════════════════════════════ -->
-<link rel="stylesheet" href="assets/turma-de-hoje.css?v=3495ea3b6a">
+<link rel="stylesheet" href="assets/turma-de-hoje.css?v=ed8c7df81e">
 </head>
 <body>
 <script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
@@ -59,6 +59,8 @@
           <button type="button" class="af-ir" id="bIrTurma" disabled title="Carregar a turma escolhida">Ir ▶</button></div>
       </div>
       <div class="status" id="status">Escolha a turma. Os alunos e a posição de cada um vêm do card.</div>
+      <!-- as aulas guardadas neste computador, trancadas com a senha de quem guardou (fiskCofre, no kit): abrem sem internet -->
+      <div class="af-guardadas" id="aulasGuardadas" hidden></div>
       <div class="af-linha">
         <!-- outro aluno (Pedro, 15/09/2026): turmas juntadas por falta; o aluno buscado entra embaixo, sem tirar os da turma -->
         <div class="busca-al">
@@ -75,6 +77,7 @@
           <span><i class="mk quad plat" style="width:18px;height:18px;border-width:2px;border-radius:5px"></i> o portal comprovou</span>
           <span><i class="mk tri" style="width:18px;height:16px"></i> tarefa: só o aluno marca</span></div></details>
           <button type="button" class="obs-toggle" id="obsToggle">🙈 Esconder as anotações (tela na TV)</button>
+          <button type="button" class="af-guardar" id="bGuardarAula" hidden title="Guarda esta aula neste computador, trancada com a sua senha, para abrir sem internet (vale 7 dias)">📥 Guardar esta aula</button>
         </div>
       </div>
     </div>
@@ -105,9 +108,9 @@
 <script src="https://portalfisk.com.br/assets/checking/guia-i2.js?v=56bd0516a9"></script>
 <script src="https://portalfisk.com.br/assets/checking/guia-i3.js?v=e326479afd"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-<script src="assets/fisk-shared.js?v=2ae5436961"></script>
+<script src="assets/fisk-shared.js?v=0e38ada570"></script>
 <script src="assets/fisk-pre-aula.js?v=43e6e651bf"></script>
-<script src="assets/turma-de-hoje.js?v=8088c335e2"></script>
+<script src="assets/turma-de-hoje.js?v=84aa892f2f"></script>
 <script src="assets/tema-slides.js?v=81aec39068" defer></script><!-- a miniatura da conversação da semana (card da Minha aula) -->
 </body>
 </html>
