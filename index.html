@@ -23,7 +23,7 @@
 <script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>/* porteira do professor: decide antes da 1ª pintura se mostra o login ou o hub (sem flash) */try{document.body.classList.add(localStorage.getItem("fisk_prof")?"prof-in":"prof-out");}catch(e){document.body.classList.add("prof-out");}</script>
 
-  <link rel="stylesheet" href="assets/index.css?v=2c7192624f">
+  <link rel="stylesheet" href="assets/index.css?v=954e4b72a2">
   <link rel="stylesheet" href="assets/perfis-login.css?v=619a050111">
 
   <div id="profGate">
@@ -202,7 +202,7 @@
         </svg>
       </div>
       <h2 data-i18n="card-conv-semana-h2">Conversação da semana</h2>
-      <p data-i18n="card-conv-semana-p">As atividades comunicativas desta semana, com os cliques do PowerPoint, direto na TV da sala</p>
+      <p data-i18n="card-conv-semana-p">As atividades comunicativas da semana, direto na TV</p>
     </a>
 
     <a class="card card-conversation" href="https://conversation-maker.vercel.app/">
@@ -637,6 +637,6 @@
   
   <script src="assets/fisk-shared.js?v=0e38ada570"></script>
   <script src="assets/fisk-pre-aula.js?v=43e6e651bf"></script>
-  <script src="assets/index.js?v=e849a272c1"></script>
+  <script src="assets/index.js?v=a56716d671"></script>
 </body>
 </html>
