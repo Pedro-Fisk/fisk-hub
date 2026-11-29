@@ -920,3 +920,27 @@ html.fk-novo main .fila-info.roteiro.c-novo .c-barra{ border-radius:0 0 18px 18p
 html.fk-novo main .fila-info.roteiro.c-novo .pl-mais{ position:relative; z-index:30; }
 html.fk-novo main .fila-info.roteiro.c-novo .pl-mais-menu{ z-index:31; }
 html.fk-novo main .fila-info.roteiro.c-novo .pl-mais-menu{ left:0; right:auto; }
+
+/* OS TRÊS BOTÕES NO LUGAR DE CADA UM (Pedro, 29/11/2026) */
+html.fk-novo .aula-filtro .legenda.fk-vazia{ display:none !important; }
+html.fk-novo .th-prat{ flex-wrap:wrap; }
+html.fk-novo .th-prat .af-guardar, html.fk-novo .th-prat .leg-det > summary, html.fk-novo .tn-pe .obs-toggle{ border:1.5px solid #c9d4e8; background:#fff; color:#1d3685; border-radius:999px;
+  padding:.4rem .9rem; font:900 .82rem var(--font-body); cursor:pointer; white-space:nowrap; list-style:none; box-shadow:0 2px 0 rgba(15,23,42,.08); min-height:0; }
+html.fk-novo .th-prat .leg-det > summary::-webkit-details-marker{ display:none; }
+html.fk-novo .th-prat .af-guardar{ margin-left:auto; }
+html.fk-novo .th-prat .af-guardar[hidden]{ display:none; }
+html.fk-novo .th-resumo{ order:2; }
+html.fk-novo .th-prat .leg-det{ order:3; position:relative; margin-left:.6rem; }
+html.fk-novo .th-prat .leg-det[open] .leg-itens{ position:absolute; right:0; top:calc(100% + .45rem); z-index:25; display:flex; flex-wrap:wrap; gap:.6rem 1rem; width:max-content; max-width:min(560px, 86vw);
+  background:#fff; color:#14161c; border-radius:14px; padding:.7rem .9rem; box-shadow:0 10px 26px rgba(15,23,42,.2); font:700 .85rem var(--font-body); }
+body.theme-dark .th-prat .af-guardar, body.theme-dark .th-prat .leg-det > summary{ background:#172232; color:#dbe6f3; border-color:#2e4560; }
+html.fk-novo .tn-pe{ display:flex; justify-content:flex-end; }
+html.fk-novo .tn-pe .obs-toggle{ margin-left:0; border-color:#f59e0b; color:#7c2d12; background:rgba(255,255,255,.92); }
+/* o "Esconder as anotações" esconde também as da turma e os recados (tela na TV) */
+html.fk-novo body.sem-obs .tn-box textarea, html.fk-novo body.sem-obs .tn-box .tn-rec, html.fk-novo body.sem-obs .tn-box .tn-st{ display:none !important; }
+html.fk-novo body.sem-obs .tn-box .tn-cab::after{ content:'escondidas enquanto a tela estiver na TV'; margin-left:auto; font-weight:800; font-size:.8rem; color:#92400e; }
+html.fk-novo body.sem-obs .tn-box{ flex:0 0 auto; }
+html.fk-novo .th-prat .leg-itens > span{ display:inline-flex; align-items:center; gap:.4rem; }
+html.fk-novo .th-prat .leg-itens .mk{ flex:none; display:inline-block; }
+html.fk-novo body.sem-obs .tn-box .tn-cab{ flex-wrap:wrap; }
+html.fk-novo body.sem-obs .tn-box .tn-cab::after{ flex-basis:100%; margin-left:0; }

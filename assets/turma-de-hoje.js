@@ -2479,6 +2479,16 @@ function abrirChecking(card, a, plano, pos) {
   try { if (localStorage.getItem('th:obs') === 'off') document.body.classList.add('sem-obs'); } catch (e) {}
   pinta();
   b.addEventListener('click', function () { document.body.classList.toggle('sem-obs'); try { localStorage.setItem('th:obs', document.body.classList.contains('sem-obs') ? 'off' : 'on'); } catch (e) {} pinta(); });
+  /* OS TRÊS BOTÕES NO LUGAR DE CADA UM (Pedro, 29/11/2026): o card da aula fica só com o filtro. O "Esconder as anotações"
+     vai para o pé das Anotações da turma (e passa a esconder também elas e os recados), o "Deixar esta aula offline" para a
+     cabeceira da Ordem de atendimento e a "Legenda das marcas" para a cabeceira dos Planners. Só a direção até janeiro. */
+  if (novidades()) {
+    var box = document.querySelector('#thNota .tn-box'), leg = document.querySelector('#legenda .leg-det'), gu = $('bGuardarAula');
+    if (box) { var pe = document.createElement('div'); pe.className = 'tn-pe'; pe.appendChild(b); box.appendChild(pe); }
+    if (gu && $('thpOrdem')) $('thpOrdem').appendChild(gu);
+    if (leg && $('thpPlanners')) $('thpPlanners').appendChild(leg);
+    if ($('legenda')) $('legenda').classList.add('fk-vazia');
+  }
 })();
 /* a tela grande salvou o feedback: atualiza o aluno aqui sem recarregar.
    ⚠️ O aviso chega pelo BroadcastChannel (09/10/2026): a tela grande é aberta com `rel="noopener"`, então ela não
