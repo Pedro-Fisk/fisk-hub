@@ -148,3 +148,63 @@ html.fk-novo .fk-filtro{
    Termo de Atraso, E-counseling) tinham o <main> de 760 a 980 px; agora o miolo tem 1100 px, alinhado ao card. O :has()
    prende a regra só nessas páginas; a gaveta e o embutido (body.embed, body.em-gaveta) ficam como estavam. ═══ */
 html.fk-novo body:not(.embed):not(.em-gaveta):not(.mini) main:has(.fk-filtro, .fk-filtro-faixa){ max-width: calc(1100px + 2.4rem); }
+
+
+/* ═══ A 2ª LEVA (Pedro, 29/11/2026: "faz todos exceto os da coordenação"): RAF temporário, Enviar evidências,
+   Frequência do Centro de Estudos e Aplicativos. As mesmas peças da 1ª leva, mais o que essas páginas pediram. ═══ */
+
+/* o que só existe no desenho novo (o título do card dos Aplicativos) */
+html:not(.fk-novo) .fk-so-novo{ display: none !important; }
+
+/* o texto de apoio, os campos sem type e os botões dessas páginas, dentro do card colorido */
+html.fk-novo .fk-filtro .aviso{ color: rgba(255,255,255,.95); text-shadow: 0 1px 3px rgba(0,0,0,.2); }
+html.fk-novo .fk-filtro .aviso b{ color: #fff; }
+html.fk-novo .fk-filtro input:not([type]), html.fk-novo .fk-filtro .linha input{
+  box-sizing: border-box; min-height: 46px; border: 0 !important; border-radius: 999px !important; padding: .55rem 1.1rem; background: #fff; color: #0f172a;
+  font: 900 .95rem var(--font-body, inherit); box-shadow: 0 4px 0 rgba(0,0,0,.15); outline: none; }
+html.fk-novo .fk-filtro input:not([type])::placeholder, html.fk-novo .fk-filtro .linha input::placeholder{ font-weight: 700; color: #64748b; }
+html.fk-novo .fk-filtro .bt{ border: 0; border-radius: 999px; background: #31a889; color: #fff; font-weight: 900; padding: .65rem 1.3rem; min-height: 46px; box-shadow: 0 4px 0 #1f7a63; }
+html.fk-novo .fk-filtro .bt:disabled{ background: #e2e8f0; color: #64748b; box-shadow: none; opacity: 1; }
+html.fk-novo .fk-filtro .btn-leve, html.fk-novo .fk-filtro-faixa .btn-rev{ background: rgba(255,255,255,.16) !important; color: #fff !important; border: 1.5px solid rgba(255,255,255,.55) !important; border-radius: 999px; font-weight: 900; }
+
+/* os botões de escolha (Meus/Todos, Enviar/Ver como a família, os filtros dos apps): vidro no card, o escolhido branco */
+html.fk-novo .fk-filtro .seg, html.fk-novo .fk-filtro-faixa .abas{ background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.55); border-radius: 999px; overflow: hidden; }
+html.fk-novo .fk-filtro .seg button, html.fk-novo .fk-filtro-faixa .abas button{ background: transparent; color: #fff; font-weight: 900; }
+html.fk-novo .fk-filtro .seg button[aria-pressed="true"], html.fk-novo .fk-filtro-faixa .abas button[aria-pressed="true"]{ background: #fff; color: #b3151c; }
+html.fk-novo .fk-filtro.fk-verde .seg button[aria-pressed="true"]{ color: #047857; }
+
+/* caixa branca dentro do card colorido (achados, resumo, pendências); some vazia */
+html.fk-novo .fk-filtro .fk-branco{ background: #fff; color: #14161c; border-radius: 14px; padding: .6rem .8rem; margin-top: .7rem; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+html.fk-novo .fk-filtro .fk-branco:empty{ display: none; }
+html.fk-novo .fk-filtro .fk-branco .aviso{ color: var(--gray, #475569); text-shadow: none; }
+html.fk-novo .fk-filtro #ficha .ficha{ color: #14161c; background: #fff; border: 0; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+html.fk-novo .fk-filtro #ficha .aviso{ color: var(--gray, #475569); text-shadow: none; }
+html.fk-novo body.theme-dark .fk-filtro .fk-branco, html.fk-novo body.theme-dark .fk-filtro #ficha .ficha{ background: #161b26; color: #e4e7ec; }
+
+/* o verde do Centro de Estudos (a Frequência é uma página dele): o mesmo degradê da faixa do Centro */
+html.fk-novo .fk-filtro.fk-verde{ background: linear-gradient(120deg, #047857, #10b981, #34d399); background-size: 300% 300%; box-shadow: 0 10px 26px rgba(4,120,87,.3); }
+
+/* o título de cada seção, igual ao das prateleiras da home */
+html.fk-novo .fk-secao h2, html.fk-novo .ap-sec-t{ font-family: var(--font-heading, inherit); font-weight: 800; font-size: 1.15rem; color: #223e5a;
+  padding-bottom: .4rem; border-bottom: 2px solid #a8bfd2; margin-bottom: .7rem; }
+html.fk-novo body.theme-dark .fk-secao h2, html.fk-novo body.theme-dark .ap-sec-t{ color: #e4e7ec; border-color: #344054; }
+
+/* Enviar evidências: a barra da turma vira a faixa vermelha */
+html.fk-novo .barra.fk-filtro-faixa{ margin: 0 0 1rem; }
+html.fk-novo .barra.fk-filtro-faixa select{ flex: 1 1 260px; }
+
+/* Aplicativos: os filtros no card vermelho; os cards continuam largos (cabem o nome e os dois botões de loja) */
+html.fk-novo .fk-apfiltro{ margin-bottom: 1.6rem; }
+html.fk-novo .fk-apfiltro .ap-filtros{ margin-bottom: .8rem; }
+html.fk-novo .fk-apfiltro .ap-chip{ background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.55); color: #fff; font-weight: 900; }
+html.fk-novo .fk-apfiltro .ap-chip.is-on{ background: #fff; border-color: #fff; color: #b3151c; }
+html.fk-novo .fk-apfiltro .ap-estagios{ margin: 0 0 .8rem; background: rgba(255,255,255,.14); border: 0; }
+html.fk-novo .fk-apfiltro .ap-est{ background: #fff; color: #0f172a; }
+html.fk-novo .fk-apfiltro .ap-est.is-on{ background: #7c2d12; color: #fde047; }
+html.fk-novo .fk-apfiltro .ap-busca{ margin: 0; max-width: 460px; border: 0; border-radius: 999px; min-height: 46px; padding: .55rem 1.1rem; font-weight: 900; box-shadow: 0 4px 0 rgba(0,0,0,.15); background: #fff; color: #0f172a; }
+html.fk-novo .ap-card{ border-radius: 18px; border-left-width: 6px; }
+html.fk-novo .ap-sec-t{ margin-top: 2.2rem; }
+/* o bloco da página ocupa a largura toda até o teto, e não só o tamanho do que tem dentro: em páginas cujo <body> centraliza
+   os filhos, a lista dos Aplicativos encolhia para 680 px quando o filtro mostrava poucos apps (29/11/2026) */
+html.fk-novo .ap-wrap{ width: 100%; max-width: calc(1100px + 3rem); box-sizing: border-box; }
+html.fk-novo body:not(.embed):not(.em-gaveta):not(.mini) main:has(.fk-filtro, .fk-filtro-faixa){ width: 100%; box-sizing: border-box; }
