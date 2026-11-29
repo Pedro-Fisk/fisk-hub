@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='21' font-weight='900' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/fisk-shared.css?v=f12a68d93f">
-<script src="assets/fisk-shared.js?v=0e38ada570"></script>
+<script src="assets/fisk-shared.js?v=eb6d7ecb8d"></script>
 <style>
   /* O INFORMATIVO DO MÊS NA TV (Pedro, 26/11/2026). O professor abre, arrasta a aba para a tela estendida da TV e
      clica em "Começar na tela cheia" (o navegador não deixa nenhum site abrir já em tela cheia: é uma trava de
@@ -71,6 +71,10 @@
   body.embed #barra button, body.embed #barra select{ padding: .3rem .55rem; }
   body.embed .cx img{ height: 30px; margin-bottom: .6rem; } body.embed .cx h1{ font-size: 1.25rem; }
   body.embed .cx p{ font-size: .9rem; }
+  /* A MINIATURA (?mini=1, Pedro, 29/11/2026): o bloco da home fechado mostra o informativo passando, pequeno, sem a barra
+     e sem a barrinha de progresso (só para ver; quem quer mexer abre o bloco) */
+  body.mini #barra, body.mini #prog, body.mini #bSair{ display: none !important; }
+  body.mini{ cursor: default; }
   /* a tela de espera NÃO é preta (Pedro, 27/11/2026, como no Canva): o primeiro slide aparece por trás, desbotado e
      desfocado, para dar uma prévia sem mostrar tudo */
   #capaFundo{ position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(16px) saturate(.55) brightness(.72); transform: scale(1.06); opacity: 0; transition: opacity .6s; z-index: -1; }
@@ -130,6 +134,7 @@
      sem pedir a tela acesa; o botão da barra vira "Abrir na TV" (esta página inteira numa aba nova). */
   var EMBED = /[?&]embed=1/.test(location.search);
   if (EMBED) document.body.classList.add('embed');
+  if (/[?&]mini=1/.test(location.search)) document.body.classList.add('mini');
   if (CALMO) document.body.classList.add('calmo');
   /* SEM INTERNET (27/11/2026): esta página e o leitor de PDF ficam guardados (fiskGuardarPaginaOffline, chamado pela home)
      e o sw-conversa.js os serve quando a rede cai; o PDF vem do último guardado da escola (fiskInfvObter) */
