@@ -1517,7 +1517,7 @@
     function anivDesta(){ return aniv.filter(function(a){ return !a.proxima; }); }
     function aniversarios(){
       if (!anCard) return;
-      $$('anTit').innerHTML = esc(tx('anTit')) + '<small>' + esc(tx('anSub')) + '</small>';
+      $$('anTit').innerHTML = esc(tx('anTit'));   /* sem o "de segunda a domingo" (Pedro, 29/11/2026) */
       var esta = anivDesta(), prox = aniv.filter(function(a){ return a.proxima; });
       var item = function(a){
         return '<div class="tt-it an-it' + (a.hoje ? ' hoje' : '') + (a.proxima ? ' prox' : '') + (anivPassou(a) ? ' passou' : '') + '"><i class="an-bolo" aria-hidden="true">🎂</i><span><b>' + esc(a.nome) +

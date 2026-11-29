@@ -301,3 +301,6 @@ html.fk-novo .card-noticias .icon{ background:#1d3685; color:#fff; }
 /* os quadros de quem veio ao Centro de Estudos e dos aniversariantes começam juntos numa linha própria, depois das ferramentas */
 html.fk-novo #prat-em-aula .prat-grid > .tt-card:not([hidden]){ grid-column:1 / span 2; }
 html.fk-novo #prat-em-aula .prat-grid > .tt-card:not([hidden]) ~ .tt-card{ grid-column:span 2; }
+
+/* sem itálico nos quadros de quem veio ao Centro de Estudos e dos aniversariantes (Pedro, 29/11/2026) */
+.tt-card .av-vazio{ font-style:normal; }
