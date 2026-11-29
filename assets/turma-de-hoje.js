@@ -1608,40 +1608,13 @@ function corDoEstagio(plano) {
 /* SEM ATENDIMENTO (Pedro, 15/09/2026): quantas aulas o aluno teve desde a última vez que UM PROFESSOR tocou no
    planner dele (marca, ou Checking registrado). O corte do lançamento não conta como atendimento. Conta pelas aulas
    dadas no card, não por dias: duas semanas de férias não viram abandono. */
-function semAtendimento(a) {
-  var d = estado.dados[a.raf] || {}, pl = d.planner || {}, ultimo = 0;
-  Object.keys(pl.itens || {}).forEach(function (id) {
-    var it = pl.itens[id] || {};
-    if (it.ant === 1) return;
-    [[it.pq, it.pt], [it.aq, it.at]].forEach(function (par) {
-      if (par[0] && String(par[0]).trim() && String(par[0]).trim().toUpperCase() !== 'ANTES DO PLANNER') ultimo = Math.max(ultimo, Number(par[1]) || 0);
-    });
-  });
-  Object.keys(pl.checking || {}).forEach(function (k) { ultimo = Math.max(ultimo, Number((pl.checking[k] || {}).quando) || 0); });
-  var cels = ((d.situacao || {}).cels || []).filter(function (c) { return c.s === 'dada' && c.d; });
-  if (!cels.length) return null;
-  /* sem NENHUM atendimento registrado o aviso não vale: no dia do lançamento ninguém tem marca, e a turma inteira
-     abriria com alerta vermelho (auditoria de 15/09/2026). A conta começa no primeiro atendimento. */
-  if (!ultimo) return null;
-  var iso = new Date(ultimo); iso = iso.getFullYear() + '-' + ('0' + (iso.getMonth() + 1)).slice(-2) + '-' + ('0' + iso.getDate()).slice(-2);
-  var depois = cels.filter(function (c) { return c.d > iso; }).length;
-  return depois ? { aulas: depois, desde: iso } : null;
-}
+/* a conta mora no kit desde 29/11/2026 (fiskSemAtendimento): a home usa a mesma para o "em atenção" da próxima aula */
+function semAtendimento(a) { return fiskSemAtendimento(estado.dados[a.raf] || {}); }
 /* O SELO DE ATENÇÃO (Pedro, 29/11/2026, mock-up A: "pílula vermelha"). Acende quando o aluno precisa de um olhar a
    mais hoje: 2 ou mais faltas SEGUIDAS nas últimas aulas, 4 ou mais aulas de atraso, ou 3 ou mais aulas sem
    atendimento. Tudo já vem com o card (as células da situação e o planner); nada novo no servidor. Só a direção até
    janeiro (novidades). */
-function riscoAluno(a) {
-  var d = estado.dados[a.raf] || {}, hoje = diaAlvoTH(), mot = [];
-  var cels = ((d.situacao || {}).cels || []).filter(function (c) { return c && c.d && c.d <= hoje && (c.s === 'dada' || c.s === 'falta'); })
-    .sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
-  var seg = 0; for (var i = cels.length - 1; i >= 0 && cels[i].s === 'falta'; i--) seg++;
-  if (seg >= 2) mot.push(seg + ' faltas seguidas');
-  var atras = typeof a.aulasAtraso === 'number' ? a.aulasAtraso : (typeof (d.situacao || {}).atraso === 'number' ? d.situacao.atraso : 0);
-  if (atras >= 4) mot.push(atras + ' aulas atrás');
-  var sa = semAtendimento(a); if (sa && sa.aulas >= 3) mot.push('sem atendimento há ' + sa.aulas + ' aulas');
-  return mot;
-}
+function riscoAluno(a) { return fiskRiscoAluno(a, estado.dados[a.raf] || {}, diaAlvoTH()); }   /* a regra mora no kit (a home usa a mesma) */
 function seloRisco(a) {
   if (!novidades()) return '';
   var mot = riscoAluno(a); if (!mot.length) return '';
