@@ -142,3 +142,9 @@ html.fk-novo .fk-filtro{
   width: var(--fk-w); max-width: none; box-sizing: border-box;
   margin-left: calc(50% - var(--fk-w) / 2); margin-right: calc(50% - var(--fk-w) / 2);
 }
+
+/* ═══ O CONTEÚDO NA MESMA LARGURA DO CARD (Pedro, 29/11/2026: "alargue o conteúdo dessas páginas para os mesmos 1.100").
+   As páginas com o card vermelho de escolha (Radar do Aluno, Radar da Turma, Corretor MET, Central de Pedidos, 2nd Chance,
+   Termo de Atraso, E-counseling) tinham o <main> de 760 a 980 px; agora o miolo tem 1100 px, alinhado ao card. O :has()
+   prende a regra só nessas páginas; a gaveta e o embutido (body.embed, body.em-gaveta) ficam como estavam. ═══ */
+html.fk-novo body:not(.embed):not(.em-gaveta):not(.mini) main:has(.fk-filtro, .fk-filtro-faixa){ max-width: calc(1100px + 2.4rem); }
