@@ -773,7 +773,16 @@ window.addEventListener('message', function (ev) {
   });
 })();
 /* a foto do aluno (a da matrícula, na pasta do Drive): chega pelo fichaFoto, logo abaixo */
-function fichaFoto(raf){ var f = $('alFoto'); if (f) { f.hidden = true; f.innerHTML = ''; } }
+function fichaFoto(raf){
+  var f = $('alFoto'); if (!f) return;
+  f.hidden = true; f.innerHTML = '';
+  /* alunoFoto (FotoAluno.js): a foto "Foto - <nome>" da pasta Documentos, como data URL; sem foto, fica a capa do livro */
+  post({ action: 'alunoFoto', token: token(), raf: raf }).then(function (r) {
+    if (atual !== raf || !r || !r.ok || !/^data:image\//.test(r.foto || '')) return;
+    var img = new Image(); img.alt = 'Foto do aluno'; img.src = r.foto;
+    f.innerHTML = ''; f.appendChild(img); f.hidden = false;
+  }).catch(function () {});
+}
 $('alCursos').addEventListener('click', function(ev){
   var b = ev.target.closest('.curso-b'); if (!b) return;
   abrir(atual, b.dataset.turma);
