@@ -834,3 +834,14 @@ html.fk-novo .conv-card .cc-abre::after{ display: none; }
 /* a TURMA com a maior parte da linha, para o nome inteiro caber ("BASIC (-18) - 3ª 8h30 às 11h - ..."); a escola é curta
    (Pedro, 28/11/2026) */
 @media (min-width: 900px){ html.fk-novo .aula-filtro .cascata{ grid-template-columns: minmax(150px, .55fr) minmax(190px, .85fr) minmax(320px, 2.1fr); } }
+
+/* AS CABECEIRAS DAS PARTES (Pedro, 29/11/2026): o mesmo título das prateleiras da home, em cima de cada parte da Minha
+   aula. Só a direção até janeiro; cada título some quando a parte dele não está na tela. */
+.th-prat{ display:none; }
+html.fk-novo .th-prat{ display:flex; align-items:center; gap:.5rem; max-width:1500px; margin:1.4rem auto .9rem; padding-bottom:.45rem;
+  border-bottom:2px solid var(--surface-border-color,#a8bfd2); font-family:var(--font-heading,inherit); font-size:1.15rem; font-weight:800;
+  color:var(--ui-dark,#223e5a); box-sizing:border-box; }
+html.fk-novo .th-prat:first-child{ margin-top:.4rem; }
+body.theme-dark .th-prat{ color:#e4e7ec; border-bottom-color:#344054; }
+html.fk-novo .th-prat:has(+ #conv-card[hidden]), html.fk-novo .th-prat:has(+ #fila[hidden]), html.fk-novo .th-prat:has(+ #alunos:empty){ display:none; }
+html.fk-novo body.pt-ativo .th-prat{ max-width:1180px; }
