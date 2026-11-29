@@ -1381,7 +1381,31 @@ function faixaPinta() {
   }
   var r = false; try { r = localStorage.getItem('th:recolhido') === '1'; } catch (e) {}
   aplica(r);
-  bt.addEventListener('click', function () { aplica(!document.body.classList.contains('th-recolhido')); });
+  /* O ABRIR E FECHAR SUAVE (Pedro, 29/11/2026): os blocos encolhem até sumir (altura, margens e transparência, 320 ms) e,
+     ao mostrar, crescem de volta. Quem pede menos movimento no sistema recebe a troca direta. */
+  function blocos() { return ['thpFiltro', null, 'thTopo'].map(function (id) { return id ? $(id) : document.querySelector('.painel.aula-filtro'); }).filter(Boolean); }
+  var anda = false;
+  function anima(el, abre) {
+    var st = getComputedStyle(el), h = el.offsetHeight + 'px';
+    var cheio = { height: h, marginTop: st.marginTop, marginBottom: st.marginBottom, paddingTop: st.paddingTop, paddingBottom: st.paddingBottom, opacity: 1 };
+    var zero = { height: '0px', marginTop: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 };
+    el.style.overflow = 'hidden';
+    var a = el.animate(abre ? [zero, cheio] : [cheio, zero], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    return a.finished.then(function () { el.style.overflow = ''; });
+  }
+  bt.addEventListener('click', function () {
+    if (anda) return;
+    var recolher = !document.body.classList.contains('th-recolhido');
+    var calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calmo || !Element.prototype.animate) { aplica(recolher); return; }
+    anda = true;
+    if (recolher) {
+      Promise.all(blocos().map(function (el) { return anima(el, false); })).then(function () { aplica(true); anda = false; });
+    } else {
+      aplica(false);
+      Promise.all(blocos().map(function (el) { return anima(el, true); })).then(function () { anda = false; });
+    }
+  });
 })();
 /* os recados da escola: um pedido por visita (5 min de validade), filtrados pela turma aberta */
 var _recPedido = null, _recEm = 0;
