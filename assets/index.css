@@ -210,3 +210,26 @@
 .infv-carrega{aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;color:#cfd8e6;font-size:1rem}
 .infv-giro{width:42px;height:42px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#3fbf6b;animation:hubGiro .9s linear infinite}
 @media (prefers-reduced-motion:reduce){.infv-giro{animation-duration:2.4s}}
+
+/* AS FERRAMENTAS SEM O SUBTEXTO (Pedro, 29/11/2026): só o ícone e o nome, e todos os cards da mesma altura. Até janeiro,
+   só a direção vê assim (fk-novo, fiskNovidades no kit) */
+html.fk-novo main.grid a.card > p{ display: none !important; }
+html.fk-novo main.grid a.card{ justify-content: flex-start; }
+
+/* O CARD DA MINHA AULA NA ARTE NOVA (Pedro, 29/11/2026: "a cor do B, 'Planners' no lugar de 'Sua aula', sem o quadro branco,
+   com a animação das partículas e o degradê do azul"): o azul-marinho em degradê, o confete se mexendo devagar, a pílula
+   amarela e o título grande; o brilho que pulsa (style.css) continua. Só a direção até janeiro (fk-novo) */
+.card-pilula{ display: none; }
+html.fk-novo main.grid a.card.card-turmahoje{ position: relative; overflow: hidden; background: linear-gradient(135deg, #1e2f86, #1d3685 50%, #2a4fbf); background-size: 200% 200%;
+  animation: hubThGlow 2.8s ease-in-out infinite, fkAzul 12s ease-in-out infinite; }
+html.fk-novo main.grid a.card.card-turmahoje::before{ content: ''; position: absolute; inset: -40px; pointer-events: none; opacity: .32;
+  background-image: radial-gradient(circle, #fff 2px, transparent 2.5px), radial-gradient(circle, #fde047 3px, transparent 3.5px), radial-gradient(circle, #fff 1.5px, transparent 2px);
+  background-size: 46px 46px, 70px 70px, 30px 30px; background-position: 0 0, 18px 26px, 8px 14px; animation: fkParticulas 14s linear infinite; }
+html.fk-novo main.grid a.card.card-turmahoje > *{ position: relative; }
+html.fk-novo main.grid a.card.card-turmahoje .icon{ display: none; }
+html.fk-novo main.grid a.card.card-turmahoje .card-pilula{ display: inline-block; align-self: flex-start; font: 900 .7rem var(--font-body, inherit); letter-spacing: .06em; text-transform: uppercase;
+  color: #7c2d12; background: #fde047; border-radius: 999px; padding: 3px 10px; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+html.fk-novo main.grid a.card.card-turmahoje h2{ font-size: 1.45rem !important; margin-top: .55rem; text-shadow: 0 2px 6px rgba(0,0,0,.25); }
+@keyframes fkAzul{ 0%, 100%{ background-position: 0% 50%; } 50%{ background-position: 100% 50%; } }
+@keyframes fkParticulas{ from{ transform: translate(0, 0); } to{ transform: translate(46px, -46px); } }
+@media (prefers-reduced-motion: reduce){ html.fk-novo main.grid a.card.card-turmahoje, html.fk-novo main.grid a.card.card-turmahoje::before{ animation: none; } }
