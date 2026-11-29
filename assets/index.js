@@ -43,13 +43,13 @@
         'prat-aula': 'Em aula', 'prat-docs': 'Documentos', 'prat-outras': 'Outras ferramentas',
         'card-planner-p':  'Crie o PPT / Planner do aluno com as datas corretas',
         'card-infv-h2': 'Informativo do mês na TV',
-        'card-conv-semana-h2': 'Conversação da semana',
+        'card-conv-semana-h2': 'Conversação da Semana (AC)',
         'card-conv-semana-p': 'As atividades comunicativas da semana, direto na TV',
         'card-apres-h2': 'O que passou na TV',
         'card-apres-p': 'Que conversação e que informativo cada professor abriu, em que turma e quanto tempo em tela cheia',
         'card-infv-p':  'O informativo da escola passando sozinho, slide por slide, para deixar na TV da sala',
         'card-conv-h2':    'Conversation Maker',
-        'card-conv-p':     'Crie conversações completas em powerpoint, prontas para usar',
+        'card-conv-p':     'Crie Atividades Comunicativas completas e personalizadas',
         'card-answerkeys-h2': 'Answer Keys',
         'card-answerkeys-p':  'Gabaritos das provas dos estágios, do Essentials ao In Focus e Espanhol',
         'card-turmahoje-h2': 'Minha aula',
@@ -136,13 +136,13 @@
         'prat-aula': 'In class', 'prat-docs': 'Documents', 'prat-outras': 'Other tools',
         'card-planner-p':  'Create student planners with the correct dates',
         'card-infv-h2': 'Monthly newsletter on the TV',
-        'card-conv-semana-h2': "This week's conversation",
+        'card-conv-semana-h2': 'Conversation of the Week (CA)',
         'card-conv-semana-p': "This week's communicative activities, on the TV",
         'card-apres-h2': 'What played on the TV',
         'card-apres-p': 'Which conversation and newsletter each teacher opened, in which class and how long in full screen',
         'card-infv-p':  'The school newsletter playing by itself, slide by slide, to leave on the classroom TV',
         'card-conv-h2':    'Conversation Maker',
-        'card-conv-p':     'Generate full conversation PowerPoints, ready to use',
+        'card-conv-p':     'Create complete, personalized Communicative Activities',
         'card-answerkeys-h2': 'Answer Keys',
         'card-answerkeys-p':  'Test answer keys for every stage, from Essentials to In Focus and Spanish',
         'card-turmahoje-h2': 'My Class',
@@ -229,13 +229,13 @@
         'prat-aula': 'En clase', 'prat-docs': 'Documentos', 'prat-outras': 'Otras herramientas',
         'card-planner-p':  'Crea planners del alumno con las fechas correctas',
         'card-infv-h2': 'Informativo del mes en la TV',
-        'card-conv-semana-h2': 'Conversación de la semana',
+        'card-conv-semana-h2': 'Conversación de la Semana (AC)',
         'card-conv-semana-p': 'Las actividades comunicativas de la semana, en la TV',
         'card-apres-h2': 'Lo que pasó en la TV',
         'card-apres-p': 'Qué conversación e informativo abrió cada profesor, en qué grupo y cuánto tiempo en pantalla completa',
         'card-infv-p':  'El informativo de la escuela pasando solo, diapositiva por diapositiva, para dejar en la TV del aula',
         'card-conv-h2':    'Conversation Maker',
-        'card-conv-p':     'Genera conversaciones completas en PowerPoint, listas para usar',
+        'card-conv-p':     'Crea Actividades Comunicativas completas y personalizadas',
         'card-answerkeys-h2': 'Answer Keys',
         'card-answerkeys-p':  'Claves de las pruebas de cada etapa, de Essentials a In Focus y Español',
         'card-turmahoje-h2': 'Mi clase',
@@ -2198,10 +2198,8 @@
   var npI = function (v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); };
   var liberado = INFV_LIBERADOS.some(function (n) { return npI(s.name) === npI(n); });
   if (INFV_SO_DIRECAO && !s.master && !s.viewingAs && !liberado) return;
-  var card = document.querySelector('a.card-infv'); if (card) card.style.display = '';
   /* a conversação da semana (27/11/2026): por enquanto o mesmo portão do informativo; o registro só para a direção */
   var cConv = document.querySelector('a.card-conv'); if (cConv) cConv.style.display = '';
-  var cApres = document.querySelector('a.card-apres'); if (cApres && s.master) cApres.style.display = '';
   /* e a semana de conversação desce sozinha, em segundo plano, 20 s depois de a home abrir (fiskConvBaixarSemana, no kit) */
   setTimeout(function () { if (typeof fiskConvBaixarSemana === 'function') fiskConvBaixarSemana(); }, 20000);
   /* e a TV do informativo abre sem internet: a página e o leitor ficam guardados (o PDF já desceu na tela de carregamento) */
@@ -2300,10 +2298,12 @@
      ferramentas embaixo). A faixa de teste com as outras três saiu. Os cards que mudam de prateleira na home nova:
      Enviar evidências vai para "Em aula" (é coisa da aula), e o RAF temporário para "Outras ferramentas". */
   b.classList.add('lay-b');
-  function poeNa(card, prat) {
-    var c = document.querySelector('a.' + card), g = document.querySelector('#' + prat + ' .prat-grid');
-    if (c && g) g.appendChild(c);
+  function poeNa(card, prat, depois) {
+    var c = document.querySelector('a.' + card), g = document.querySelector('#' + prat + ' .prat-grid'); if (!c || !g) return;
+    var ref = depois && g.querySelector('a.' + depois);
+    if (ref) g.insertBefore(c, ref.nextSibling); else g.appendChild(c);
   }
-  poeNa('card-noticias', 'prat-em-aula');
+  /* logo depois do Centro de Estudos: na linha das ferramentas, antes dos quadros de quem veio e dos aniversariantes */
+  poeNa('card-noticias', 'prat-em-aula', 'card-tutoria');
   poeNa('card-raftemp', 'prat-outras');
 })();
