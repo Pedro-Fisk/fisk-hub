@@ -23,7 +23,7 @@
 <script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>/* porteira do professor: decide antes da 1ª pintura se mostra o login ou o hub (sem flash) */try{document.body.classList.add(localStorage.getItem("fisk_prof")?"prof-in":"prof-out");}catch(e){document.body.classList.add("prof-out");}</script>
 
-  <link rel="stylesheet" href="assets/index.css?v=895d9d9b9e">
+  <link rel="stylesheet" href="assets/index.css?v=708b0b17e0">
   <link rel="stylesheet" href="assets/perfis-login.css?v=619a050111">
 
   <div id="profGate">
@@ -588,6 +588,9 @@
         <div class="bd-nome"><b id="bdNome">📣 Central de Informes</b></div>
         <span class="bd-n" id="bdN" hidden></span>
         <button type="button" class="bd-min" id="bdMin" aria-expanded="true" aria-label="Minimizar a Central de Informes" title="Minimizar">_</button>
+        <!-- O ✕ DO PAINEL (Pedro, 29/11/2026): no celular a Central cobre quase a tela, e clicar fora dela para fechar era
+             difícil. Só aparece quando a Central é painel (celular, ou o sino da home nova); na coluna do computador, não. -->
+        <button type="button" class="bd-fecha" id="bdFecha" aria-label="Fechar a Central de Informes" title="Fechar">✕ <span>Fechar</span></button>
         <!-- SEM — E SEM ✕ (Pedro, 16/11/2026): as secretárias reclamaram que os professores não viam os informes; o mural
              fica sempre na tela (no celular, a bolinha 📣 fica sempre no canto). -->
       </div>
@@ -646,6 +649,6 @@
   
   <script src="assets/fisk-shared.js?v=eb6d7ecb8d"></script>
   <script src="assets/fisk-pre-aula.js?v=43e6e651bf"></script>
-  <script src="assets/index.js?v=91a3939f14"></script>
+  <script src="assets/index.js?v=1114123920"></script>
 </body>
 </html>

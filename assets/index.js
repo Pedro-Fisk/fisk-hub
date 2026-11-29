@@ -1730,6 +1730,18 @@
       return true;
     }
     fundo.addEventListener('click', function(){ abre(false); });
+    /* o ✕ do cabeçalho e o arrastar para a direita fecham o painel (Pedro, 29/11/2026: no celular a Central cobre quase
+       a tela e era difícil acertar fora dela) */
+    (function(){
+      var x = document.getElementById('bdFecha'); if (x) x.addEventListener('click', function(){ abre(false); });
+      var av = document.getElementById('avisos'); if (!av) return;
+      var x0 = null, y0 = 0;
+      av.addEventListener('touchstart', function(e){ if (largoFixo() || e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      av.addEventListener('touchend', function(e){
+        if (x0 === null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0); x0 = null;
+        if (dx > 80 && dx > dy * 1.5) abre(false);
+      }, { passive: true });
+    })();
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !largoFixo()) abre(false); });
 
     /* O CAFEZINHO DA ENTRADA (Pedro, 04/11/2026): uma das quatro xícaras, sorteada a cada entrada e nunca a mesma da vez
