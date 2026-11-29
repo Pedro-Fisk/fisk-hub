@@ -2486,7 +2486,7 @@ function abrirChecking(card, a, plano, pos) {
     var box = document.querySelector('#thNota .tn-box'), leg = document.querySelector('#legenda .leg-det'), gu = $('bGuardarAula');
     if (box) { var pe = document.createElement('div'); pe.className = 'tn-pe'; pe.appendChild(b); box.appendChild(pe); }
     if (gu && $('thpOrdem')) $('thpOrdem').appendChild(gu);
-    if (leg && $('thpPlanners')) $('thpPlanners').appendChild(leg);
+    if (leg && $('thpPlanners')) { $('thpPlanners').appendChild(leg); var sm = leg.querySelector('summary'); if (sm) sm.textContent = '? Legenda'; }
     if ($('legenda')) $('legenda').classList.add('fk-vazia');
   }
 })();
