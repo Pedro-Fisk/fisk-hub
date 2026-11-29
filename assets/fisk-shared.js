@@ -2290,6 +2290,27 @@ function fiskPerfilDaTurma(t) {
            /* os dias da semana da turma (0 = domingo): a conversação fica aberta no celular até a PRÓXIMA aula */
            dias: t.h && t.h.dias ? t.h.dias.slice() : [] };
 }
+/* OS RECADOS DA ESCOLA (Pedro, 29/11/2026): a secretaria marca para que turmas vale o recado (kids, teens, jovens,
+   adultos, espanhol; nenhuma = todas). O servidor não sabe o nível de uma turma, então quem decide é a tela: a Minha aula
+   pela turma aberta, a Central de Informes pelas turmas do professor (a grade da Minha semana, cal:turmas:<nome>). Sem a
+   grade no aparelho, o recado aparece: na dúvida, sobra um lembrete, nunca falta. */
+function fiskRecadoTagsDaTurma(t) {
+  var p = fiskPerfilDaTurma(t || {}), tit = fiskInfvNP((t && (t.tituloInteiro || t.titulo)) || ''), L = fiskInfvNP(p.livro || '');
+  if (p.idioma === 'Español' || /ESPANHOL|ESPANOL|INMEDIATO/.test(tit)) return ['espanhol'];
+  if (/KIDS|MAGIC WAY|FUN AT|INFANTIL|TOTS|BABY/.test(tit + ' ' + L)) return ['kids'];
+  if (p.nivel === 'Teens' || /TEENS/.test(tit)) return ['teens'];
+  return [p.perfil === 'Adultos' ? 'adultos' : 'jovens'];
+}
+function fiskRecadoTagsDoProf(nome) {
+  var g = null; try { g = JSON.parse(localStorage.getItem('cal:turmas:' + fiskInfvNP(nome || '')) || 'null'); } catch (e) {}
+  var ts = (g && g.t) || []; if (!ts.length) return null;
+  var out = []; ts.forEach(function (t) { fiskRecadoTagsDaTurma(t).forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); }); });
+  return out;
+}
+function fiskRecadoServe(nivel, tags) {
+  if (!nivel || !tags) return true;
+  var ns = String(nivel).split('|'); return tags.some(function (x) { return ns.indexOf(x) > -1; });
+}
 /* a próxima turma de hoje (para quando não há aula agora) */
 function fiskTurmaProxima(s) {
   s = s || fiskSessao(); if (!s) return null;

@@ -1253,7 +1253,7 @@
             ola:'Oi, {n}.', novo1:'Tem 1 recado novo para você.', novoN:'Tem {q} recados novos para você.',
             nada:'Nenhuma novidade sem ler.',
             antigos:'Ver os {q} já lidos', antigo1:'Ver o recado já lido', esconder:'Esconder os já lidos',
-            ciente:'Li e estou ciente', urg:'Informe urgente', urgErro:'Não consegui registrar. Confira a internet e tente de novo.', tDir:'Direção', tSec:'Secretaria', tNov:'Novidade', nome:'Central de Informes', tAniv:'Aniversário', anTit:'🎂 Aniversariantes da semana', anSub:'de segunda a domingo', anVazio:'Nenhum aluno seu faz aniversário nesta semana.', anRec:'🎂 Aniversariantes desta semana', anHoje:'é hoje!', anProx:'Semana que vem', anProxVazio:'Ninguém na semana que vem.',
+            ciente:'Li e estou ciente', urg:'Informe urgente', urgErro:'Não consegui registrar. Confira a internet e tente de novo.', tDir:'Direção', tSec:'Secretaria', tNov:'Novidade', tEsc:'Da escola', nome:'Central de Informes', tAniv:'Aniversário', anTit:'🎂 Aniversariantes da semana', anSub:'de segunda a domingo', anVazio:'Nenhum aluno seu faz aniversário nesta semana.', anRec:'🎂 Aniversariantes desta semana', anHoje:'é hoje!', anProx:'Semana que vem', anProxVazio:'Ninguém na semana que vem.',
             ttTit:'🙋 Quem veio ao Centro de Estudos', ttSub:'nas últimas 2 semanas', ttVazio:'Nenhum aluno seu por enquanto.',
             ttLink:'Ver a frequência completa →', vi:'Vi', veio:' foi à tutoria',
             falar:'Ver a Central de Informes', saiu:'As novidades saíram da tela. Para ver de novo, clique no seu nome, lá em cima, e em "Ver as novidades".' },
@@ -1264,7 +1264,7 @@
             ola:'Hi, {n}.', novo1:'You have 1 new notice.', novoN:'You have {q} new notices.',
             nada:'Nothing new to read.',
             antigos:'See the {q} already read', antigo1:'See the notice already read', esconder:'Hide the ones already read',
-            ciente:'Read and acknowledged', urg:'Urgent notice', urgErro:'Could not save. Check the connection and try again.', tDir:'Direction', tSec:'Office', tNov:'What’s new', nome:'Notice Center', tAniv:'Birthday', anTit:'🎂 Birthdays this week', anSub:'Monday to Sunday', anVazio:'None of your students has a birthday this week.', anRec:'🎂 Birthdays this week', anHoje:'today!', anProx:'Next week', anProxVazio:'No one next week.',
+            ciente:'Read and acknowledged', urg:'Urgent notice', urgErro:'Could not save. Check the connection and try again.', tDir:'Direction', tSec:'Office', tNov:'What’s new', tEsc:'From the school', nome:'Notice Center', tAniv:'Birthday', anTit:'🎂 Birthdays this week', anSub:'Monday to Sunday', anVazio:'None of your students has a birthday this week.', anRec:'🎂 Birthdays this week', anHoje:'today!', anProx:'Next week', anProxVazio:'No one next week.',
             ttTit:'🙋 Who came to Learning Center', ttSub:'in the last 2 weeks', ttVazio:'None of your students so far.',
             ttLink:'See the full attendance →', vi:'Seen', veio:' foi à tutoria',
             falar:'Open the Notice Center', saiu:'The news panel left the screen. To see it again, click your name at the top and choose "See what’s new".' },
@@ -1275,7 +1275,7 @@
             ola:'Hola, {n}.', novo1:'Tienes 1 aviso nuevo.', novoN:'Tienes {q} avisos nuevos.',
             nada:'Ninguna novedad sin leer.',
             antigos:'Ver los {q} ya leídos', antigo1:'Ver el aviso ya leído', esconder:'Ocultar los ya leídos',
-            ciente:'Leído y enterado', urg:'Aviso urgente', urgErro:'No pude registrar. Revisa la conexión e inténtalo de nuevo.', tDir:'Dirección', tSec:'Secretaría', tNov:'Novedad', nome:'Central de Informes', tAniv:'Cumpleaños', anTit:'🎂 Cumpleaños de la semana', anSub:'de lunes a domingo', anVazio:'Ningún alumno tuyo cumple años esta semana.', anRec:'🎂 Cumpleaños de esta semana', anHoje:'¡es hoy!', anProx:'La próxima semana', anProxVazio:'Nadie la próxima semana.',
+            ciente:'Leído y enterado', urg:'Aviso urgente', urgErro:'No pude registrar. Revisa la conexión e inténtalo de nuevo.', tDir:'Dirección', tSec:'Secretaría', tNov:'Novedad', tEsc:'De la escuela', nome:'Central de Informes', tAniv:'Cumpleaños', anTit:'🎂 Cumpleaños de la semana', anSub:'de lunes a domingo', anVazio:'Ningún alumno tuyo cumple años esta semana.', anRec:'🎂 Cumpleaños de esta semana', anHoje:'¡es hoy!', anProx:'La próxima semana', anProxVazio:'Nadie la próxima semana.',
             ttTit:'🙋 Quién fue al Centro de Estudios', ttSub:'en las últimas 2 semanas', ttVazio:'Ningún alumno tuyo por ahora.',
             ttLink:'Ver la asistencia completa →', vi:'Visto', veio:' foi à tutoria',
             falar:'Ver la Central de Informes', saiu:'Las novedades salieron de la pantalla. Para verlas de nuevo, haz clic en tu nombre, arriba, y en "Ver las novedades".' }
@@ -1354,7 +1354,17 @@
       if (a.tipo === 'experimental' && (m = /^Em (\d{2}\/\d{2})(?:\/\d{4})?, às ([0-9h:]+)/.exec(x))) x = 'Em ' + m[1] + ', às ' + m[2] + '.';
       return { titulo: t, texto: x };
     }
+    /* O RECADO DA ESCOLA (Pedro, 29/11/2026): um tópico curto da secretaria ou da coordenação (evento, prazo). Fica entre
+       as novidades, sem "Li e estou ciente" e sem contar como não lido: é lembrete, não comunicado. Só para quem tem turma
+       do nível marcado (fiskRecadoServe). Até janeiro, só a direção vê (fiskNovidades), como as outras novidades. */
+    function recadoServe(i){
+      if (i.tipo !== 'recado') return true;
+      if (typeof fiskNovidades === 'function' && !fiskNovidades()) return false;
+      return typeof fiskRecadoServe !== 'function' || fiskRecadoServe(i.nivel, fiskRecadoTagsDoProf(eu()));
+    }
     function doInforme(i){
+      if (i.tipo === 'recado') return { id: i.id, quando: i.quando, tag: 'esc', ic: '📌', titulo: '', html: '<p>' + texto(i.texto) + '</p>',
+                                        anexos: [], link: null, ciente: true, recado: true, autor: i.autor };
       return { id: i.id, quando: i.quando, tag: i.origem === 'direcao' ? 'dir' : 'sec', titulo: esc(i.titulo), html: i.texto ? '<p>' + texto(i.texto) + '</p>' : '',
                anexos: i.anexos || [], link: null, ciente: !!i.ciente, autor: i.autor, urgente: !!i.urgente };
     }
@@ -1392,7 +1402,7 @@
     }
 
     /* ── a bolha de um recado ── */
-    var ROT = { dir: 'tDir', sec: 'tSec', nov: 'tNov', aniv: 'tAniv' };
+    var ROT = { dir: 'tDir', sec: 'tSec', nov: 'tNov', aniv: 'tAniv', esc: 'tEsc' };
     function bolha(m){
       var d = document.createElement('div');
       d.className = 'bd-msg bd-rec' + (m.ciente ? ' lido' : '');
@@ -1412,7 +1422,8 @@
         (m.titulo ? '<b class="bd-t">' + m.titulo + '</b>' : '') +
         '<div class="bd-tx">' + m.html + '</div>' + anexos +
         (m.link ? '<a class="bd-ir" href="' + esc(m.link.href) + '">' + m.link.rot + '</a>' : '') +
-        '<label class="bd-ck"><input type="checkbox"' + (m.ciente ? ' checked' : '') + (como() ? ' disabled' : '') + '> ' + esc(tx('ciente')) + '</label></div>';
+        (m.recado ? '' : '<label class="bd-ck"><input type="checkbox"' + (m.ciente ? ' checked' : '') + (como() ? ' disabled' : '') + '> ' + esc(tx('ciente')) + '</label>') + '</div>';
+      if (m.recado) { d.classList.remove('lido'); d.classList.add('bd-recado'); return d; }
       d.querySelector('input').addEventListener('change', function(ev){
         var marcou = ev.target.checked;
         m.ciente = marcou; d.classList.toggle('lido', marcou); conta();
@@ -1483,7 +1494,7 @@
        que já foi lido se recolhe embaixo. O urso ficou só para o auxiliar de IA (buddy.html). */
     function conversa(){
       ++vez; chat.innerHTML = '';
-      var lidos = msgs.filter(function(m){ return m.ciente; }).reverse(), novos = msgs.filter(function(m){ return !m.ciente; }).reverse();
+      var lidos = msgs.filter(function(m){ return m.ciente && !m.recado; }).reverse(), novos = msgs.filter(function(m){ return !m.ciente || m.recado; }).reverse();
       if (!novos.length) { var v = document.createElement('p'); v.className = 'av-vazio'; v.textContent = tx('nada'); chat.appendChild(v); }
       novos.forEach(function(m){ chat.appendChild(bolha(m)); });
       if (lidos.length) {
@@ -1689,7 +1700,7 @@
         if ((!ji || ji.ok !== true) && assinatura) { conta(); return; }
         noticias(cientes, function(fixas){
           if (pedido !== leitura) return;
-          var todas = fixas.concat(((ji && ji.informes) || []).map(doInforme), pedidos, recadoAniv());
+          var todas = fixas.concat(((ji && ji.informes) || []).filter(recadoServe).map(doInforme), pedidos, recadoAniv());
           todas.sort(function(a, b){ return a.quando - b.quando; });
           urgentes((ji && ji.informes) || []);
           /* só refaz a conversa quando chegou ou saiu recado: reler a cada 3 minutos não pode redigitar tudo */
