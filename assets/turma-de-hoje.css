@@ -841,7 +841,56 @@ html.fk-novo .conv-card .cc-abre::after{ display: none; }
 html.fk-novo .th-prat{ display:flex; align-items:center; gap:.5rem; max-width:1500px; margin:1.4rem auto .9rem; padding-bottom:.45rem;
   border-bottom:2px solid var(--surface-border-color,#a8bfd2); font-family:var(--font-heading,inherit); font-size:1.15rem; font-weight:800;
   color:var(--ui-dark,#223e5a); box-sizing:border-box; }
-html.fk-novo .th-prat:first-child{ margin-top:.4rem; }
+html.fk-novo #thpFiltro{ margin-top:.4rem; }
 body.theme-dark .th-prat{ color:#e4e7ec; border-bottom-color:#344054; }
 html.fk-novo .th-prat:has(+ #conv-card[hidden]), html.fk-novo .th-prat:has(+ #fila[hidden]), html.fk-novo .th-prat:has(+ #alunos:empty){ display:none; }
 html.fk-novo body.pt-ativo .th-prat{ max-width:1180px; }
+
+/* ═══ O BLOCO DO TOPO (Pedro, 29/11/2026): os dois cards no desenho C (o texto em cima, a faixa de botões no pé, o botão
+   principal no canto inferior DIREITO nos dois) e as anotações da turma à direita. Só a direção até janeiro. ═══ */
+.th-topo, .th-topo-esq{ display:contents; }
+.th-nota{ display:none; }
+html.fk-novo .th-topo{ display:grid; grid-template-columns:minmax(0, 1fr); column-gap:1.4rem; max-width:1500px; margin:0 auto; align-items:stretch; }
+html.fk-novo .th-topo:has(> .th-nota:not([hidden])){ grid-template-columns:minmax(0, 1fr) 380px; }
+html.fk-novo .th-topo-esq{ display:block; min-width:0; }
+html.fk-novo .th-nota:not([hidden]){ display:flex; flex-direction:column; min-width:0; }
+html.fk-novo body.pt-ativo .th-nota{ display:none; }
+html.fk-novo body.pt-ativo .th-topo{ grid-template-columns:minmax(0, 1fr); max-width:1180px; }
+@media (max-width: 1000px){ html.fk-novo .th-topo:has(> .th-nota:not([hidden])){ grid-template-columns:minmax(0, 1fr); } }
+/* os dois cards: corpo em cima, faixa no pé */
+html.fk-novo .conv-card, html.fk-novo main .fila-info.roteiro.c-novo{ display:flex; flex-direction:column; align-items:stretch; gap:0; padding:0; min-height:0; max-width:none; }
+html.fk-novo .conv-card .cc-corpo, html.fk-novo main .fila-info.roteiro.c-novo .pl-topo{ flex:1; display:flex; align-items:center; gap:1.1rem; padding:.95rem 1.15rem; min-height:132px; box-sizing:border-box; }
+html.fk-novo .conv-card .cc-corpo .cc-txt{ flex:1; min-width:0; }
+html.fk-novo .conv-card .cc-th{ width:200px; transform:rotate(2deg); }
+html.fk-novo .conv-card .cc-ths{ margin-left:auto; }
+html.fk-novo .c-barra{ display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; padding:.6rem 1.15rem; background:rgba(15,23,42,.22); }
+html.fk-novo .c-esq, html.fk-novo .c-dir{ display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
+html.fk-novo .c-dir{ margin-left:auto; }
+html.fk-novo main .fila-info.roteiro.c-novo .c-barra.pl-acoes{ justify-content:flex-start; }
+html.fk-novo main .fila-info.roteiro.c-novo .dica-tx{ margin:0 1.15rem .6rem; }
+html.fk-novo main .fila-info.roteiro.c-novo .pl-rec, html.fk-novo main .fila-info.roteiro.c-novo .dica{ width:34px; height:34px; padding:0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-weight:900; font-size:1rem; }
+/* o "Salvar ordem" com o texto branco (Pedro, 29/11/2026) */
+html.fk-novo main .fila-info.roteiro.c-novo .pl-salvar .rt-btn.forte{ color:#fff; }
+@media (max-width: 640px){
+  html.fk-novo .conv-card .cc-corpo{ flex-direction:column-reverse; align-items:stretch; }
+  html.fk-novo .conv-card .cc-ths{ margin-left:0; }
+  html.fk-novo .c-dir{ margin-left:0; width:100%; }
+  html.fk-novo .c-dir .cc-abre, html.fk-novo .c-dir .prio-grande{ flex:1; text-align:center; }
+}
+/* as anotações da turma: o amarelo vivo com partículas (mock-up 1) */
+html.fk-novo .tn-box{ position:relative; overflow:hidden; flex:1; display:flex; flex-direction:column; gap:.6rem; margin-bottom:.9rem; padding:.9rem 1rem 1rem; border-radius:18px;
+  background:linear-gradient(140deg, #fde68a, #fcd34d 60%, #fbbf24); border:2px solid #f59e0b; box-shadow:0 10px 26px rgba(217,119,6,.25); }
+html.fk-novo .tn-box::before{ content:''; position:absolute; inset:0; pointer-events:none; opacity:.55;
+  background-image:radial-gradient(circle, #fff 1.5px, transparent 2px), radial-gradient(circle, #f59e0b 2.2px, transparent 2.8px);
+  background-size:40px 40px, 64px 64px; background-position:0 0, 18px 24px; }
+html.fk-novo .tn-box > *{ position:relative; }
+html.fk-novo .tn-cab{ display:flex; align-items:center; gap:.5rem; }
+html.fk-novo .tn-cab label{ font-weight:900; font-size:1.05rem; color:#7c2d12; }
+html.fk-novo .tn-st{ margin-left:auto; font-size:.8rem; font-weight:900; color:#047857; }
+html.fk-novo .tn-box textarea{ flex:1; min-height:180px; width:100%; box-sizing:border-box; resize:vertical; border:1.5px solid #f59e0b; border-radius:14px; padding:.65rem .75rem;
+  background:#fff; color:#1f2937; font-family:var(--font-body); font-size:1rem; line-height:1.5; }
+html.fk-novo .tn-box textarea:disabled{ opacity:.7; }
+body.theme-dark .tn-box textarea{ background:#fffdf3; }
+/* o respiro maior antes dos Planners (Pedro, 29/11/2026): o topo é um cabeçalho só; os planners são o que importa */
+html.fk-novo #thpPlanners{ margin-top:3.4rem; }
+html.fk-novo .th-nota .th-prat{ align-self:stretch; margin-left:0; margin-right:0; }
