@@ -828,11 +828,14 @@ function initCascata() {
     var aqui = selEscola.value + '|' + selProf.value + '|' + selTurma.value, pronta = !!selTurma.value && !selTurma.disabled;
     bIr.disabled = !pronta || aqui === aberta;
     bIr.classList.toggle('pede', pronta && aqui !== aberta);
-    bIr.textContent = pronta && aqui === aberta ? '✓ Aberta' : 'Ir ▶';
+    /* "Carregar" no lugar de "Ir"; carregada, fica só o ✓ cinza (Pedro, 29/11/2026) */
+    var feita = pronta && aqui === aberta;
+    bIr.textContent = feita ? '✓' : 'Carregar ▶'; bIr.classList.toggle('feita', feita);
+    bIr.title = feita ? 'Esta turma já está carregada' : 'Carregar a turma escolhida';
   }
   selTurma.addEventListener('change', function (ev) {
     if (!selTurma.value) return;
-    if (ev.isTrusted && novidades()) { pintaIr(); if (!bIr.disabled) status('Turma escolhida: toque em "Ir" para carregar.'); return; }
+    if (ev.isTrusted && novidades()) { pintaIr(); if (!bIr.disabled) status('Turma escolhida: toque em "Carregar".'); return; }
     abreTurma();
   });
   bIr.addEventListener('click', abreTurma);
