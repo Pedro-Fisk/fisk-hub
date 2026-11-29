@@ -237,3 +237,66 @@ html.fk-novo main.grid a.card.card-turmahoje h2{ font-size: 1.45rem !important; 
 .infv-mini iframe{ position: absolute; left: 0; top: 0; width: 704px; height: 396px; border: 0; transform: scale(.25); transform-origin: 0 0; pointer-events: none; }
 @media (max-width: 560px){ .infv-mini{ width: 120px; height: 67.5px; } .infv-mini iframe{ transform: scale(.1705); } }
 .infv-mini:not([hidden]) + .chev{ margin-left: 0; }
+
+/* ═══ A HOME NOVA (Pedro, 29/11/2026), só a direção até janeiro (html.fk-novo) ═══
+   A Central de Informes é o sino flutuante em qualquer largura (o painel que o celular já usava), o Buddy é o card
+   "Buddy Helper", e as ferramentas ficam no centro, em quatro disposições de teste (body.lay-a … lay-d). */
+html:not(.fk-novo) .card-buddy-helper, html:not(.fk-novo) .lay-sel{ display:none !important; }
+.card-buddy-helper .icon{ background:#fff; overflow:hidden; box-shadow:0 0 0 2px #2563eb; }
+.card-buddy-helper .icon img{ width:100%; height:100%; object-fit:cover; transform:scale(1.35); transform-origin:50% 45%; }
+html.fk-novo .home-cols{ display:block; max-width:1240px; }
+html.fk-novo .av-sino:not([hidden]){ display:block; bottom:18px; right:18px; z-index:9989; }
+html.fk-novo .av-sino .ic{ font-size:1.55rem; }
+html.fk-novo .avisos{ position:fixed; z-index:9992; top:0; right:0; bottom:0; width:min(504px, 94vw); margin:0; max-height:none; padding:.6rem;
+  background:var(--ui-soft,#e9eff5); transform:translateX(105%); transition:transform .22s ease; box-shadow:-12px 0 40px rgba(15,23,42,.25); }
+html.fk-novo body.theme-dark .avisos{ background:#141c2b; }
+html.fk-novo body.av-aberto .avisos{ transform:none; }
+html.fk-novo .av-fundo:not([hidden]){ display:block; position:fixed; inset:0; z-index:9991; background:rgba(15,23,42,.3); }
+html.fk-novo .avisos.minimizada .bd-chat{ display:block; }
+
+/* o seletor de teste */
+.lay-sel{ display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .5rem; margin:0 0 1.3rem; padding:.55rem .7rem; border-radius:12px;
+  background:#fff7ed; border:1px dashed #fb923c; font:800 .82rem var(--font-body,'Nunito',sans-serif); color:#9a3412; }
+.lay-sel > span{ margin-right:.3rem; }
+.lay-sel button{ border:1px solid #fdba74; background:#fff; color:#7c2d12; border-radius:999px; padding:.3rem .75rem; font:700 .8rem var(--font-body,'Nunito',sans-serif); cursor:pointer; }
+.lay-sel button b{ font-weight:900; }
+.lay-sel button.on{ background:#d81f26; border-color:#d81f26; color:#fff; }
+body.theme-dark .lay-sel{ background:#2a1a10; color:#fdba74; }
+
+/* A · uma coluna central: mais cards por linha */
+html.fk-novo body.lay-a .prat-grid{ grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); }
+
+/* B · o "agora" em cima: a próxima aula e o informativo lado a lado, depois as ferramentas */
+@media (min-width: 900px){
+  html.fk-novo body.lay-b .home-esq{ display:grid; grid-template-columns:1fr 1fr; column-gap:1.25rem; align-items:start; }
+  html.fk-novo body.lay-b .home-esq > *{ grid-column:1 / -1; }
+  html.fk-novo body.lay-b .home-esq > #proxAula:not([hidden]){ grid-column:1; grid-row:3; margin-top:0; }
+  html.fk-novo body.lay-b .home-esq > #infvHome:not([hidden]){ grid-column:2; grid-row:3; margin-top:0; }
+  html.fk-novo body.lay-b .home-esq > #avInterna{ grid-row:2; }
+  html.fk-novo body.lay-b .home-esq:has(> #proxAula[hidden]) > #infvHome{ grid-column:1 / -1; }
+  html.fk-novo body.lay-b .home-esq:has(> #infvHome[hidden]) > #proxAula{ grid-column:1 / -1; }
+  html.fk-novo body.lay-b .home-esq > .lay-sel{ grid-row:1; }
+}
+
+/* C · as prateleiras em abas */
+.prat-abas{ display:flex; flex-wrap:wrap; gap:.5rem; margin:0 0 1.3rem; padding-bottom:.6rem; border-bottom:2px solid var(--surface-border-color,#a8bfd2); }
+.prat-abas button{ display:flex; align-items:center; gap:.45rem; border:0; background:#eef2f7; color:var(--ui-dark,#223e5a); border-radius:999px;
+  padding:.55rem 1.05rem; font:800 1rem var(--font-heading,'Nunito',sans-serif); cursor:pointer; }
+.prat-abas button.on{ background:#d81f26; color:#fff; box-shadow:0 6px 16px rgba(216,31,38,.3); }
+body.theme-dark .prat-abas button{ background:#1f2a3d; color:#e4e7ec; }
+body.theme-dark .prat-abas button.on{ background:#d81f26; color:#fff; }
+html.fk-novo body.lay-c main.grid.prats section.prat{ display:none; }
+html.fk-novo body.lay-c main.grid.prats section.prat.aba-on{ display:block; }
+html.fk-novo body.lay-c section.prat.aba-on > .prat-t{ display:none; }
+html.fk-novo body.lay-c .prat-grid{ grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); }
+
+/* D · ferramentas à esquerda, a coluna "📌 Hoje" à direita */
+.hoje-col{ display:flex; flex-direction:column; gap:1rem; }
+.hoje-col .tt-card, .hoje-col .sem-home{ margin:0; }
+@media (min-width: 1000px){
+  html.fk-novo body.lay-d .home-cols{ max-width:1400px; }
+  html.fk-novo body.lay-d .home-esq{ display:grid; grid-template-columns:minmax(0, 1fr) 360px; column-gap:1.6rem; align-items:start; }
+  html.fk-novo body.lay-d .home-esq > *{ grid-column:1; }
+  html.fk-novo body.lay-d .home-esq > .lay-sel{ grid-column:1 / -1; }
+  html.fk-novo body.lay-d .home-esq > .hoje-col{ grid-column:2; grid-row:2 / span 10; position:sticky; top:1rem; }
+}

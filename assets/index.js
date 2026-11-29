@@ -1475,7 +1475,7 @@
          e não viu que ele existia. Uma vez por carregamento; quem tirou o mural da tela (✕) continua sem ele, e
          quem não tem nada por ler fica como deixou. */
       /* no computador o mural já está sempre aberto; no celular ele abre sozinho uma vez por entrada se há o que ler */
-      if (n && !abriuSozinho && !LARGO.matches) { abriuSozinho = true; abre(true); }
+      if (n && !abriuSozinho && !largoFixo()) { abriuSozinho = true; abre(true); }
       ttN.hidden = !tut.length; ttN.textContent = String(tut.length);
     }
     /* O MURAL (Pedro, 06/10/2026). A coluna deixou de ser o Buddy: é o radar de novidades da escola, uma circular.
@@ -1705,10 +1705,12 @@
        é apagada. No computador a coluna fica sempre aberta, à direita. No celular a coluna continua sendo painel (não
        cabe ao lado), mas a bolinha 📣 fica sempre no canto e o painel abre sozinho na entrada quando há recado sem ler. */
     var LARGO = window.matchMedia ? window.matchMedia('(min-width: 1181px)') : { matches: true };
+    /* na home nova (html.fk-novo, só a direção até janeiro) a Central é o sino flutuante em qualquer largura */
+    function largoFixo(){ return LARGO.matches && !document.documentElement.classList.contains('fk-novo'); }
     try { localStorage.removeItem('fisk_buddy_recolhido'); localStorage.removeItem('fisk_buddy_fora'); } catch(e) {}
     document.body.classList.remove('bd-recolhido', 'bd-fora');
     function abre(sim){
-      if (LARGO.matches) return;
+      if (largoFixo()) return;
       document.body.classList.toggle('av-aberto', !!sim); fundo.hidden = !sim;
     }
     sino.addEventListener('click', function(){ abre(!document.body.classList.contains('av-aberto')); });
@@ -1728,7 +1730,7 @@
       return true;
     }
     fundo.addEventListener('click', function(){ abre(false); });
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !LARGO.matches) abre(false); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !largoFixo()) abre(false); });
 
     /* O CAFEZINHO DA ENTRADA (Pedro, 04/11/2026): uma das quatro xícaras, sorteada a cada entrada e nunca a mesma da vez
        anterior (hub_xicara no aparelho), e as frases no idioma do Hub, a primeira fixa e as outras em ordem sorteada.
@@ -2256,4 +2258,76 @@
   });
   var guardado = null; try { guardado = localStorage.getItem(CH); } catch (e) {}
   abre(guardado !== '0');
+})();
+
+
+/* ═══ A HOME NOVA (Pedro, 29/11/2026), só a direção até janeiro (html.fk-novo) ═══
+   · a Central de Informes sai da coluna da direita e vira o SINO 🔔 flutuante, no lugar da bolinha do Buddy, e abre
+     por cima da página (o mesmo painel que o celular já usava); o "_" do cabeçalho fecha o painel de volta no sino;
+   · o Buddy vira a ferramenta "Buddy Helper", na última prateleira, abrindo numa aba nova;
+   · sem a coluna, as ferramentas ficam no centro, e há QUATRO disposições para testar (os mock-ups A a D), trocadas
+     no seletor do topo ou por ?layout=a|b|c|d. A escolha fica neste computador (fisk_layout_teste). */
+(function () {
+  if (!document.documentElement.classList.contains('fk-novo')) return;
+  var b = document.body, esqEl = document.querySelector('.home-esq'), main = document.querySelector('main.grid.prats');
+  if (!esqEl || !main) return;
+  b.classList.add('hub-novo');
+  var sino = document.getElementById('avSino');
+  if (sino) { var ic = sino.querySelector('.ic'); if (ic) ic.textContent = '🔔'; sino.title = 'Central de Informes'; }
+  /* o "_" fecha o painel (volta para o sino), em vez de minimizar a coluna que não existe mais */
+  try { localStorage.removeItem('hub_central_min'); } catch (e) {}
+  var av = document.getElementById('avisos'); if (av) av.classList.remove('minimizada');
+  var cab = av && av.querySelector('.bd-cab');
+  if (cab) cab.addEventListener('click', function (e) {
+    if (!e.target.closest('#bdMin')) return;
+    e.stopPropagation(); e.preventDefault();
+    var f = document.getElementById('avFundo'); if (f) f.click();
+  }, true);
+  var bm = document.getElementById('bdMin'); if (bm) { bm.textContent = '_'; bm.title = 'Fechar (fica no sino)'; }
+
+  /* D: quem muda de coluna guarda o lugar de origem, para voltar ao trocar de disposição */
+  var MOVE = ['semHome', 'ttCard', 'anCard'].map(function (id) {
+    var e = document.getElementById(id); return e ? { e: e, pai: e.parentNode, prox: e.nextSibling } : null;
+  }).filter(Boolean);
+  var col = document.createElement('aside'); col.className = 'hoje-col';
+  col.innerHTML = '<h2 class="prat-t"><span aria-hidden="true">📌</span> Hoje</h2>';
+
+  /* C: as prateleiras viram abas */
+  var abas = document.createElement('div'); abas.className = 'prat-abas'; abas.setAttribute('role', 'tablist');
+  var prats = [].slice.call(main.querySelectorAll('section.prat'));
+  prats.forEach(function (sec) {
+    var t = sec.querySelector('.prat-t'), bt = document.createElement('button');
+    bt.type = 'button'; bt.dataset.aba = sec.id; bt.setAttribute('role', 'tab');
+    bt.innerHTML = t ? t.innerHTML : sec.id;
+    bt.onclick = function () { mostraAba(sec.id); }; abas.appendChild(bt);
+  });
+  function mostraAba(id) {
+    prats.forEach(function (s) { s.classList.toggle('aba-on', s.id === id); });
+    [].forEach.call(abas.children, function (x) { x.classList.toggle('on', x.dataset.aba === id); x.setAttribute('aria-selected', String(x.dataset.aba === id)); });
+  }
+
+  var NOMES = { a: 'Coluna central', b: 'Agora em cima', c: 'Prateleiras em abas', d: 'Ferramentas + Hoje' };
+  var sel = document.createElement('div'); sel.className = 'lay-sel';
+  sel.innerHTML = '<span>🧪 Disposição da home (teste da direção):</span>' + ['a', 'b', 'c', 'd'].map(function (l) {
+    return '<button type="button" data-lay="' + l + '" title="' + NOMES[l] + '"><b>' + l.toUpperCase() + '</b> ' + NOMES[l] + '</button>';
+  }).join('');
+  esqEl.insertBefore(sel, esqEl.firstChild);
+  sel.addEventListener('click', function (e) { var x = e.target.closest('[data-lay]'); if (x) aplica(x.dataset.lay); });
+
+  function aplica(l) {
+    ['a', 'b', 'c', 'd'].forEach(function (x) { b.classList.remove('lay-' + x); });
+    b.classList.add('lay-' + l);
+    try { localStorage.setItem('fisk_layout_teste', l); } catch (e) {}
+    [].forEach.call(sel.querySelectorAll('[data-lay]'), function (x) { x.classList.toggle('on', x.dataset.lay === l); });
+    if (l === 'c') { if (!abas.parentNode) main.insertBefore(abas, main.firstChild); mostraAba((prats[0] || {}).id); }
+    else { if (abas.parentNode) abas.parentNode.removeChild(abas); prats.forEach(function (s) { s.classList.remove('aba-on'); }); }
+    if (l === 'd') { if (!col.parentNode) esqEl.appendChild(col); MOVE.forEach(function (m) { col.appendChild(m.e); }); }
+    else if (col.parentNode) {
+      MOVE.slice().reverse().forEach(function (m) { m.pai.insertBefore(m.e, m.prox && m.prox.parentNode === m.pai ? m.prox : null); });
+      col.parentNode.removeChild(col);
+    }
+  }
+  var q = (location.search.match(/[?&]layout=([abcd])/i) || [])[1], g = null;
+  try { g = localStorage.getItem('fisk_layout_teste'); } catch (e) {}
+  aplica(String(q || g || 'a').toLowerCase());
 })();
