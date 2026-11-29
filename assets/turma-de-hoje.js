@@ -825,17 +825,21 @@ function initCascata() {
   /* O "IR" (Pedro, 28/11/2026: "às vezes eu clico na turma errada e não quero que já vá gastando tempo para carregar"):
      a turma que o PROFESSOR escolhe na lista só carrega no botão. A que a página escolhe sozinha (o horário de agora, o
      link do card, o Centro de Estudos) continua abrindo na hora: ali não há clique errado. */
-  var bIr = $('bIrTurma'), aberta = '';
+  /* O "CARREGAR" DIZ A VERDADE (revisão de 29/11/2026): a turma carregada é a que o carregarTurma está mostrando
+     (_thAberta), e não a última clicada. Ela acende quando a carga começa, por qualquer caminho (o botão, o horário, o
+     link do card, a aula guardada), e apaga se a carga falhar sem aula guardada para mostrar. */
+  var bIr = $('bIrTurma');
+  window._thPintaIr = function () { pintaIr(); };
   function abreTurma() {
     if (!selTurma.value) return;
     var titulo = selTurma.options[selTurma.selectedIndex].text;
-    aberta = selEscola.value + '|' + selProf.value + '|' + selTurma.value; pintaIr();
+    _thAberta = selEscola.value + '|' + selProf.value + '|' + selTurma.value; pintaIr();   /* o plantão não passa pelo carregarTurma */
     if (selTurma.value === PLANTAO) { carregarPlantao(selEscola.value, selProf.value); return; }
     fiskLembrarTurma(selEscola.value, selProf.value, selTurma.value, titulo);
     carregarTurma(selEscola.value, selProf.value, selTurma.value, titulo);
   }
   function pintaIr() {
-    var aqui = selEscola.value + '|' + selProf.value + '|' + selTurma.value, pronta = !!selTurma.value && !selTurma.disabled;
+    var aqui = selEscola.value + '|' + selProf.value + '|' + selTurma.value, pronta = !!selTurma.value && !selTurma.disabled, aberta = _thAberta;
     bIr.disabled = !pronta || aqui === aberta;
     bIr.classList.toggle('pede', pronta && aqui !== aberta);
     /* "Carregar" no lugar de "Ir"; carregada, fica só o ✓ cinza (Pedro, 29/11/2026) */
@@ -960,9 +964,12 @@ function guardarAula() {
     status('Para deixar aulas offline, saia do Hub e entre de novo uma vez (com internet): é a sua senha que tranca a aula neste computador.', true);
   });
 }
+var _thAberta = '';
+function thMarcaAberta(v) { _thAberta = v; try { if (window._thPintaIr) window._thPintaIr(); } catch (e) {} }
 function carregarTurma(escola, prof, linha, titulo) {
   /* o cofre ainda destrancando (milissegundos): espera, para a turma do horário não abrir sem a aula guardada */
   if (!_thCofreOk && _thCofreP) { _thCofreP.then(function () { carregarTurma(escola, prof, linha, titulo); }); return; }
+  thMarcaAberta(escola + '|' + prof + '|' + linha);
   var meu = ++_turmaPedido;
   preTrava(false);
   estado._linha = linha; estado._titulo = titulo;
@@ -1049,6 +1056,7 @@ function carregarTurma(escola, prof, linha, titulo) {
     /* sem conseguir atualizar, a turma guardada fica destravada para marcar (os cliques vão para a fila); antes ela ficava
        em "Atualizando a turma…" e nada podia ser marcado sem internet (revisão de 29/11/2026) */
     if (guardado && !/sess[ãa]o/i.test((e && e.message) || '')) { preTrava(false); status('⚠️ Não consegui atualizar. Isto é o que foi lido às ' + preHoraTH(guardado.t) + '.', true); return; }
+    if (_thAberta === escola + '|' + prof + '|' + linha) thMarcaAberta('');   /* não carregou: o botão volta a pedir "Carregar" */
     erro(e);
   });
 }
