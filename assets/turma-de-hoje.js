@@ -1356,11 +1356,34 @@ function notaTurmaSalva() {
     .then(function () { if (notaT.chave !== chave) return; notaT.salvo = v; st.textContent = '✓ Salvo'; })
     .catch(function (e) { if (notaT.chave === chave) st.textContent = '⚠️ Não salvou: ' + e.message; });
 }
+/* os recados da escola: um pedido por visita (5 min de validade), filtrados pela turma aberta */
+var _recPedido = null, _recEm = 0;
+function recadosLer() {
+  if (_recPedido && Date.now() - _recEm < 5 * 60000) return _recPedido;
+  _recEm = Date.now();
+  _recPedido = post({ action: 'informesLer' }).then(function (r) { return (r && r.ok && r.informes) || []; }).catch(function () { _recPedido = null; return []; });
+  return _recPedido;
+}
+function recadosPinta() {
+  var cx = $('tnRec'), ul = $('tnRecLista'); if (!cx || !ul) return;
+  var chave = notaT.chave, turma = { alunos: estado.alunos, titulo: estado.turma, tituloInteiro: estado.turma };
+  recadosLer().then(function (lista) {
+    if (notaT.chave !== chave) return;
+    var tags = typeof fiskRecadoTagsDaTurma === 'function' ? fiskRecadoTagsDaTurma(turma) : null;
+    var rs = lista.filter(function (i) { return i.tipo === 'recado' && (typeof fiskRecadoServe !== 'function' || fiskRecadoServe(i.nivel, tags)); })
+      .sort(function (a, b) { return b.quando - a.quando; });
+    ul.innerHTML = rs.map(function (i) {
+      return '<li><span>' + esc(i.texto) + '</span><small>' + esc(String(i.autor || '').replace(/\s*\((SEC|PROF)\)\s*$/i, '')) + (i.ate ? ' · até ' + esc(i.ate.split('-').reverse().slice(0, 2).join('/')) : '') + '</small></li>';
+    }).join('');
+    cx.hidden = !rs.length;
+  });
+}
 function notaTurmaMonta() {
   var box = $('thNota'), ta = $('tnTa'), st = $('tnSt'); if (!box || !ta) return;
   if (!novidades() || ptEstado || estado.plantao || !estado.turma || !estado.escola) { notaTurmaEsconde(); return; }
   var chave = estado.escola + '|' + estado.turma; box.hidden = false;
   if (notaT.chave === chave) return;
+  setTimeout(recadosPinta, 0);
   notaTurmaSalva();   /* o que estava sendo digitado na turma anterior */
   notaT = { chave: chave, escola: estado.escola, turma: estado.turma, salvo: '', timer: null };
   ta.value = ''; ta.disabled = true; st.textContent = 'Carregando…';
