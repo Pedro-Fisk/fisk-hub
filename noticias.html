@@ -7,6 +7,7 @@
 <title>Enviar evidências, FISK</title>
 <link rel="stylesheet" href="assets/fisk-shared.css?v=f12a68d93f">
 <link rel="stylesheet" href="assets/casa-tema.css?v=1e1bb28a31">
+<link rel="stylesheet" href="assets/fk-novo.css?v=9ccdb32c97">
 <meta name="theme-color" content="#161414">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='21' font-weight='900' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <script src="assets/fisk-shared.js?v=c13bdc5159"></script>
@@ -135,6 +136,7 @@
 </head>
 <body>
 <script>/* o tema salvo (fisk_theme, a mesma chave do Portal e da Secretaria) antes da 1ª pintura: sem piscar claro (auditoria de 30/10/2026, M11) */try{var _t=localStorage.getItem("fisk_theme");if(_t==="dark"||(!_t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.body.classList.add("theme-dark");}catch(e){}</script>
+<script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 
 <header class="hero">
   <a class="back-link" href="index.html" title="Voltar ao Fisk Hub">&larr; Hub</a>
@@ -157,7 +159,7 @@
   <div id="app" hidden>
     <div class="faixa-fechado" id="faixaFechado" hidden>🔒 <span><b>Só a direção vê esta ferramenta.</b> Nada daqui aparece para professores nem famílias até o lançamento ser autorizado.</span></div>
 
-    <div class="barra">
+    <div class="barra fk-filtro-faixa">
       <span class="abas" role="group" aria-label="Modo">
         <button type="button" id="abaPub" aria-pressed="true">Enviar</button>
         <button type="button" id="abaVer" aria-pressed="false">Ver como a família</button>
@@ -169,7 +171,7 @@
     <p class="st" id="stTurmas"></p>
 
     <div class="colunas" id="telaPub">
-      <section class="painel col-form">
+      <section class="painel col-form fk-secao">
         <h2 id="tituloForm">Nova evidência</h2>
         <div class="faixa-devolvida" id="faixaDevolvida" hidden></div>
 
@@ -229,11 +231,11 @@
       </section>
 
       <aside class="col-lado">
-        <section class="painel">
+        <section class="painel fk-secao">
           <h2>Como a família vai ver</h2>
           <div class="portal"><div id="previa"></div></div>
         </section>
-        <section class="painel">
+        <section class="painel fk-secao">
           <h2>Enviadas nesta turma</h2>
           <div class="lista-pub" id="listaPub"><p class="aviso">Escolha a turma.</p></div>
         </section>
