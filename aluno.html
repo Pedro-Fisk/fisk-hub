@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="assets/fisk-shared.css?v=a47b7e9611">
   <!-- a casa do professor veste a faixa do topo (campanha de 09/2026) -->
   <link rel="stylesheet" href="assets/casa-tema.css?v=1e1bb28a31">
-<link rel="stylesheet" href="assets/fk-novo.css?v=9ccdb32c97">
+<link rel="stylesheet" href="assets/fk-novo.css?v=5ea0e7f971">
 <meta name="theme-color" content="#161414">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='19' font-weight='800' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <script src="assets/fisk-shared.js?v=85d59c8eba"></script>
@@ -305,6 +305,7 @@
   <!-- 2 · acompanhamento -->
   <div class="painel" id="pnAluno" hidden>
     <div class="aluno-head">
+      <span class="al-foto fk-so-novo" id="alFoto" hidden></span>
       <span class="al-capa" id="alCapa" hidden></span>
       <div>
         <div class="nome" id="alNome">—</div>
@@ -325,6 +326,13 @@
     <div class="cursos" id="alCursos" hidden></div>
     <div class="agora" id="alAgora" hidden></div>
     <div class="resumo" id="alKpis"></div>
+    <!-- A FICHA DO ALUNO (Pedro, 29/11/2026, mock-up D): os quatro números grandes e as 3 aulas do planner, como na
+         Minha aula (a própria Minha aula embutida, em turma-de-hoje.html#ficha=<RAF>). Só a direção até janeiro. -->
+    <div class="fk-ficha-kpis fk-so-novo" id="alFichaKpis" hidden></div>
+    <div class="fk-ficha-pl fk-so-novo" id="alFichaPl" hidden>
+      <h3>🗂️ As 3 aulas do planner</h3>
+      <iframe id="alFichaIf" title="As 3 aulas do planner do aluno" loading="lazy"></iframe>
+    </div>
   </div>
 
   <!-- O RADAR (22/09/2026). Substitui o KPI de aproveitamento, o "Onde o aluno está", o "Onde a escuta
@@ -589,6 +597,8 @@ function abrir(raf, turma, nome){
   $('alCursos').hidden = true; $('alCursos').innerHTML = '';
   $('btnPasta').hidden = true; $('btnPasta').disabled = false; $('stPasta').textContent = '';
   $('pnAtiv').hidden = true;
+  if ($('alFichaKpis')) $('alFichaKpis').hidden = true;
+  if ($('alSelo')) $('alSelo').hidden = true;
   /* os painéis do aluno anterior saem antes de o novo chegar (auditoria de 26/10/2026: com a consulta falhando,
      o E-counseling e o relatório ficavam ligados ao aluno de antes) */
   ['pnSim', 'pnPassivo', 'pnFala', 'btnCounseling', 'btnRelFam'].forEach(function (id) { if ($(id)) $(id).hidden = true; });
@@ -701,7 +711,69 @@ function render(d){
   renderFala(d.fala);
   $('btnPasta').hidden = (d.escopo !== 'equipe');   // a pasta é do professor, não do aluno
   $('btnRelFam').hidden = (d.escopo !== 'equipe');
+  fichaPinta(d);
 }
+
+/* ═══ A FICHA DO ALUNO (Pedro, 29/11/2026, mock-up D) ═══
+   O Radar do Aluno vira o prontuário: o cartão do aluno com a foto (ou a capa do livro), quatro números grandes (atraso,
+   faltas, média e o portal nos últimos 30 dias), as 3 aulas do planner como na Minha aula, e os blocos de baixo
+   (simulados, o que fez, o que ouviu, como fala) fechados, abrindo com um clique. O Radar continua aberto: é o
+   "o que o aluno fez no portal" de relance. Só a direção até janeiro (fiskNovidades). */
+var _fichaRaf = '';
+function fichaNovo(){ return typeof fiskNovidades === 'function' && fiskNovidades(); }
+function fichaNum(v){ var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? null : n; }
+function fichaPinta(d){
+  if (!fichaNovo()) return;
+  var st = d.student || {}, sit = d.situacao || {}, raf = st.raf || atual;
+  $('alKpis').hidden = true;
+  var atr = (sit.atraso != null && !isNaN(sit.atraso)) ? Number(sit.atraso) : null;
+  var pf = (typeof sit.pctFaltas === 'number') ? sit.pctFaltas : null;
+  var trinta = Date.now() - 30 * 86400000;
+  var portal = (d.atividades || []).filter(function (a) { return a.vezes > 0 && a.ultima && a.ultima >= trinta; }).length;
+  function tile(rot, val, cls, id){ return '<div class="fk-kpi ' + (cls || '') + '"' + (id ? ' id="' + id + '"' : '') + '><small>' + esc(rot) + '</small><b>' + esc(val) + '</b></div>'; }
+  $('alFichaKpis').innerHTML =
+    tile('Atraso', atr == null ? '—' : atr === 0 ? 'Em dia' : atr + (atr === 1 ? ' aula' : ' aulas'), atr == null ? '' : atr >= 4 ? 'r' : atr >= 1 ? 'm' : 'g') +
+    tile('Faltas', pf == null ? (sit.faltas != null ? String(sit.faltas) : '—') : pf + '%', pf == null ? '' : pf >= 30 ? 'r' : pf >= 15 ? 'm' : 'g') +
+    tile('Média', '…', 'a', 'fkMedia') +
+    tile('Portal 30 dias', portal + (portal === 1 ? ' atividade' : ' atividades'), portal ? 'a' : 'r');
+  $('alFichaKpis').hidden = false;
+  /* a média: o boletim do estágio atual (as notas que já existem, av1, av2 e final) */
+  notasDo(raf).then(function (l) {
+    if (atual !== raf) return;
+    var b = l.filter(function (x) { return x.atual; })[0] || l[0], ns = b ? [b.final, b.av1, b.av2].map(fichaNum).filter(function (n) { return n != null; }) : [];
+    var m = b && fichaNum(b.final) != null ? fichaNum(b.final) : (ns.length ? ns.reduce(function (x, y) { return x + y; }, 0) / ns.length : null);
+    var el = $('fkMedia'); if (!el) return;
+    el.querySelector('b').textContent = m == null ? 'sem nota' : m.toFixed(1).replace('.', ',');
+    el.className = 'fk-kpi ' + (m == null ? '' : m < 6 ? 'r' : m < 7 ? 'm' : 'g');
+  }).catch(function () { var el = $('fkMedia'); if (el) el.querySelector('b').textContent = '—'; });
+  /* o selo de atenção no cartão: o atraso que já veio aqui; as faltas seguidas e o atendimento o card embutido mostra */
+  var selo = $('alSelo'); if (!selo) { selo = document.createElement('span'); selo.id = 'alSelo'; selo.className = 'fk-selo'; $('alMeta').parentNode.appendChild(selo); }
+  selo.hidden = !(atr != null && atr >= 4); selo.textContent = '🚨 Atenção · ' + atr + ' aulas atrás';
+  /* as 3 aulas: só para a equipe (o escopo da pasta) e uma vez por aluno */
+  var pl = $('alFichaPl');
+  if (d.escopo === 'equipe' && !EMBED) {
+    pl.hidden = false;
+    if (_fichaRaf !== raf) { _fichaRaf = raf; $('alFichaIf').style.height = '260px'; $('alFichaIf').src = 'turma-de-hoje.html#ficha=' + encodeURIComponent(raf); }
+  } else pl.hidden = true;
+  fichaFoto(raf);
+}
+window.addEventListener('message', function (ev) {
+  if (ev.origin !== location.origin || !ev.data || typeof ev.data.fkFichaAltura !== 'number') return;
+  var f = $('alFichaIf'); if (f && ev.source === f.contentWindow) f.style.height = Math.min(Math.max(ev.data.fkFichaAltura, 60), 2400) + 'px';
+});
+/* os blocos de baixo fecham e abrem pelo título (só no desenho novo) */
+(function () {
+  if (!fichaNovo()) return;
+  ['pnSim', 'pnAtiv', 'pnPassivo', 'pnFala'].forEach(function (id) {
+    var p = $(id); if (!p) return; var h = p.querySelector('h2'); if (!h) return;
+    p.classList.add('fk-dobra'); h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-expanded', 'false');
+    function vira(){ var ab = p.classList.toggle('aberto'); h.setAttribute('aria-expanded', String(ab)); }
+    h.addEventListener('click', vira);
+    h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vira(); } });
+  });
+})();
+/* a foto do aluno (a da matrícula, na pasta do Drive): chega pelo fichaFoto, logo abaixo */
+function fichaFoto(raf){ var f = $('alFoto'); if (f) { f.hidden = true; f.innerHTML = ''; } }
 $('alCursos').addEventListener('click', function(ev){
   var b = ev.target.closest('.curso-b'); if (!b) return;
   abrir(atual, b.dataset.turma);
