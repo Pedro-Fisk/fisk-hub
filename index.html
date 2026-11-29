@@ -23,7 +23,7 @@
 <script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>/* porteira do professor: decide antes da 1ª pintura se mostra o login ou o hub (sem flash) */try{document.body.classList.add(localStorage.getItem("fisk_prof")?"prof-in":"prof-out");}catch(e){document.body.classList.add("prof-out");}</script>
 
-  <link rel="stylesheet" href="assets/index.css?v=e153e66de3">
+  <link rel="stylesheet" href="assets/index.css?v=895d9d9b9e">
   <link rel="stylesheet" href="assets/perfis-login.css?v=619a050111">
 
   <div id="profGate">
@@ -552,6 +552,14 @@
       <p data-i18n="card-hw-p">Descubra a sua casa de Hogwarts, a mesma brincadeira que está na tela dos alunos</p>
     </a>
 
+    <!-- O BUDDY HELPER (Pedro, 29/11/2026): na home nova o Buddy saiu da bolinha do canto (que virou o sino da Central de
+         Informes) e mora aqui, abrindo a conversa numa aba nova. Só a direção vê, até janeiro (html.fk-novo). -->
+    <a class="card card-buddy-helper" href="buddy.html" target="_blank" rel="noopener">
+      <div class="icon"><img src="https://portalfisk.com.br/assets/icons/buddy.png" alt=""></div>
+      <h2>Buddy Helper</h2>
+      <p>Converse com o Buddy em outra aba</p>
+    </a>
+
       </div>
     </section>
   </main>
@@ -636,8 +644,8 @@
   <script src="https://portalfisk.com.br/assets/equipe-cortina.js?v=2026-10-24a"></script>
   <script src="https://portalfisk.com.br/assets/frases-equipe.js?v=2026-10-27a"></script>
   
-  <script src="assets/fisk-shared.js?v=0e38ada570"></script>
+  <script src="assets/fisk-shared.js?v=eb6d7ecb8d"></script>
   <script src="assets/fisk-pre-aula.js?v=43e6e651bf"></script>
-  <script src="assets/index.js?v=c64987e8b0"></script>
+  <script src="assets/index.js?v=91a3939f14"></script>
 </body>
 </html>
