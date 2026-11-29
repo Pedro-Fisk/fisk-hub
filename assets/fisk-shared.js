@@ -454,7 +454,7 @@ function fiskExigirSessao(el, msg) {
    A classe `fk-novo` no <html> liga o desenho e o comportamento novos (Minha aula, Radar da Turma, Radar do Aluno,
    Corretor MET, Impressões). Quem a põe é a linha de pré-pintura logo depois do <body> de cada uma dessas páginas
    (a direção: master ou "ver como"), para não piscar o desenho novo; o kit repete aqui para o caso de a linha faltar.
-   ⚠️ EM JANEIRO, para abrir a todos: FISK_NOVIDADES_TODOS = true aqui E, nas 15 páginas (veja o HANDOFF-novidades-hub-nov2026.md), a linha de pré-pintura
+   ⚠️ EM JANEIRO, para abrir a todos: FISK_NOVIDADES_TODOS = true aqui E, nas 19 páginas (as 15 do HANDOFF-novidades-hub-nov2026.md, mais raf-temporario, noticias, tutoria e apps, de 29/11), a linha de pré-pintura
    (procure por fk-novo) passa a pôr a classe sempre. */
 var FISK_NOVIDADES_TODOS = false;
 function fiskNovidades() {
