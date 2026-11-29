@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>E-counseling, FISK</title>
 <link rel="stylesheet" href="assets/fisk-shared.css?v=f12a68d93f">
+<link rel="stylesheet" href="assets/fk-novo.css?v=654bdbe625">
 <link rel="stylesheet" href="assets/casa-tema.css?v=1e1bb28a31">
 <meta name="theme-color" content="#161414">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='19' font-weight='800' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
@@ -90,6 +91,7 @@
 </style>
 </head>
 <body>
+<script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>/* o tema salvo (fisk_theme, a mesma chave do Portal e da Secretaria) antes da 1ª pintura: sem piscar claro (auditoria de 30/10/2026, M11) */try{var _t=localStorage.getItem("fisk_theme");if(_t==="dark"||(!_t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.body.classList.add("theme-dark");}catch(e){}</script>
 
 <header class="hero">
@@ -102,7 +104,7 @@
 
 <main>
 
-  <section class="painel" id="painelCard">
+  <section class="painel fk-filtro fk-balao fk-doc" id="painelCard">
     <h2>🔗 Conectar ao card</h2>
     <p class="aviso" id="statusCard">Escolha a escola, o professor e a turma, os alunos vêm ao vivo do card.</p>
     <div class="linha-campos" id="cascata" style="margin:.6rem 0">
@@ -116,7 +118,7 @@
         <select id="selTurma" disabled></select>
       </div>
     </div>
-    <div class="lista-alunos" id="listaAlunos"></div>
+    <div class="lista-alunos fk-largo" id="listaAlunos"></div>
   </section>
 
   <section class="painel" hidden id="painelDoc">

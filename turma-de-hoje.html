@@ -32,7 +32,7 @@
      (a turma inteira numa leitura por aba) e `panoramaProf` (os alunos da
      turma com RAF, vindos do card).
      ═══════════════════════════════════════════════════════════════════════ -->
-<link rel="stylesheet" href="assets/turma-de-hoje.css?v=ad2c38bec9">
+<link rel="stylesheet" href="assets/turma-de-hoje.css?v=fa3256b755">
 </head>
 <body>
 <script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
@@ -50,6 +50,10 @@
        carrega no "Ir" (escolher na lista não carrega: às vezes a turma clicada é a errada); a do horário abre sozinha. -->
   <!-- AS CABECEIRAS DAS PARTES (Pedro, 29/11/2026): um título em cima de cada parte, como as prateleiras da home. Só a
        direção vê até janeiro (html.fk-novo); cada uma some junto com a parte dela (turma-de-hoje.css). -->
+  <!-- A FAIXA DA AULA (Pedro, 29/11/2026, mock-up B): o nível, o dia e o horário da turma aberta, e um botão que recolhe o
+       filtro, a atividade, a ordem e as anotações, para ficar só com os planners. Só aparece com uma turma carregada. -->
+  <div class="th-faixa" id="thFaixa"><span class="thf-ic" aria-hidden="true">📒</span><b id="thfTit"></b>
+    <button type="button" class="thf-bt" id="thfBt" aria-expanded="true">▲ Recolher</button></div>
   <h2 class="th-prat" id="thpFiltro"><span aria-hidden="true">🔎</span> Filtro de turma</h2>
   <div class="painel aula-filtro">
     <span class="af-ico" aria-hidden="true"><img src="assets/fisk-logo-balao-360.png" alt=""></span>
@@ -59,7 +63,7 @@
         <div class="af-campo"><label for="selEscola">Escola</label><select id="selEscola" disabled><option value="" disabled selected>Carregando…</option></select></div>
         <div class="af-campo"><label for="selProf">Professor(a)</label><select id="selProf" disabled><option value="" disabled selected>Professor(a)…</option></select></div>
         <div class="af-campo af-turma"><label for="selTurma">Turma</label><select id="selTurma" disabled><option value="" disabled selected>Turma…</option></select>
-          <button type="button" class="af-ir" id="bIrTurma" disabled title="Carregar a turma escolhida">Ir ▶</button></div>
+          <button type="button" class="af-ir" id="bIrTurma" disabled title="Carregar a turma escolhida">Carregar ▶</button></div>
       </div>
       <div class="status" id="status">Escolha a turma. Os alunos e a posição de cada um vêm do card.</div>
       <!-- as aulas guardadas neste computador, trancadas com a senha de quem guardou (fiskCofre, no kit): abrem sem internet -->
@@ -131,7 +135,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="assets/fisk-shared.js?v=31da271a1b"></script>
 <script src="assets/fisk-pre-aula.js?v=7a59687eac"></script>
-<script src="assets/turma-de-hoje.js?v=7b91588e32"></script>
+<script src="assets/turma-de-hoje.js?v=e0b1801587"></script>
 <script src="assets/tema-slides.js?v=81aec39068" defer></script><!-- a miniatura da conversação da semana (card da Minha aula) -->
 </body>
 </html>

@@ -828,11 +828,14 @@ function initCascata() {
     var aqui = selEscola.value + '|' + selProf.value + '|' + selTurma.value, pronta = !!selTurma.value && !selTurma.disabled;
     bIr.disabled = !pronta || aqui === aberta;
     bIr.classList.toggle('pede', pronta && aqui !== aberta);
-    bIr.textContent = pronta && aqui === aberta ? '✓ Aberta' : 'Ir ▶';
+    /* "Carregar" no lugar de "Ir"; carregada, fica só o ✓ cinza (Pedro, 29/11/2026) */
+    var feita = pronta && aqui === aberta;
+    bIr.textContent = feita ? '✓' : 'Carregar ▶'; bIr.classList.toggle('feita', feita);
+    bIr.title = feita ? 'Esta turma já está carregada' : 'Carregar a turma escolhida';
   }
   selTurma.addEventListener('change', function (ev) {
     if (!selTurma.value) return;
-    if (ev.isTrusted && novidades()) { pintaIr(); if (!bIr.disabled) status('Turma escolhida: toque em "Ir" para carregar.'); return; }
+    if (ev.isTrusted && novidades()) { pintaIr(); if (!bIr.disabled) status('Turma escolhida: toque em "Carregar".'); return; }
     abreTurma();
   });
   bIr.addEventListener('click', abreTurma);
@@ -958,7 +961,7 @@ function carregarTurma(escola, prof, linha, titulo) {
   planoTurmaDesmonta();
   estado.escola = escola; estado.prof = prof; estado.turma = titulo; estado.plantao = false; estado.prioridade = false; estado.ontem = false; estado.dia = '';
   $('alunos').innerHTML = ''; $('resumo').hidden = true; $('legenda').hidden = true; if ($('conv-card')) $('conv-card').hidden = true;
-  notaTurmaSalva(); notaTurmaEsconde();
+  notaTurmaSalva(); notaTurmaEsconde(); document.body.classList.remove('th-com-turma');
   esperaFim();
   if (guardado) { guardado.vivo = true; preMostraTurma(guardado, meu, escola); }
   else espera(['Lendo a turma no card…', 'O card está demorando, mas vem…', 'Ainda lendo o card… em dias de card lento passa de 30 s']);
@@ -1356,6 +1359,54 @@ function notaTurmaSalva() {
     .then(function () { if (notaT.chave !== chave) return; notaT.salvo = v; st.textContent = '✓ Salvo'; })
     .catch(function (e) { if (notaT.chave === chave) st.textContent = '⚠️ Não salvou: ' + e.message; });
 }
+/* A FAIXA DA AULA (Pedro, 29/11/2026, mock-up B): o título é só o nível, o dia e o horário (sem o professor, que é quem
+   abriu, e sem a sala); o botão recolhe o topo inteiro e a escolha fica no aparelho (th:recolhido). Sem turma carregada a
+   faixa some e o topo volta: o filtro nunca fica escondido quando é ele que falta. */
+function faixaTitulo(t, prof) {
+  var pn = normNome(prof || '');
+  return String(t || '').split('\n')[0].split(/\s+-\s+/).map(function (x) { return x.trim(); })
+    .filter(function (x) { return x && normNome(x) !== pn && !/^sala\b/i.test(x); }).join(' · ');
+}
+function faixaPinta() {
+  if (!novidades() || !estado.turma) { document.body.classList.remove('th-com-turma'); return; }
+  $('thfTit').textContent = estado.plantao ? 'Centro de Estudos' : faixaTitulo(estado.turma, estado.prof);
+  document.body.classList.add('th-com-turma');
+}
+(function () {
+  var bt = $('thfBt'); if (!bt) return;
+  function aplica(rec) {
+    document.body.classList.toggle('th-recolhido', rec);
+    bt.textContent = rec ? '▼ Mostrar' : '▲ Recolher'; bt.setAttribute('aria-expanded', String(!rec));
+    try { localStorage.setItem('th:recolhido', rec ? '1' : '0'); } catch (e) {}
+  }
+  var r = false; try { r = localStorage.getItem('th:recolhido') === '1'; } catch (e) {}
+  aplica(r);
+  /* O ABRIR E FECHAR SUAVE (Pedro, 29/11/2026): os blocos encolhem até sumir (altura, margens e transparência, 320 ms) e,
+     ao mostrar, crescem de volta. Quem pede menos movimento no sistema recebe a troca direta. */
+  function blocos() { return ['thpFiltro', null, 'thTopo'].map(function (id) { return id ? $(id) : document.querySelector('.painel.aula-filtro'); }).filter(Boolean); }
+  var anda = false;
+  function anima(el, abre) {
+    var st = getComputedStyle(el), h = el.offsetHeight + 'px';
+    var cheio = { height: h, marginTop: st.marginTop, marginBottom: st.marginBottom, paddingTop: st.paddingTop, paddingBottom: st.paddingBottom, opacity: 1 };
+    var zero = { height: '0px', marginTop: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 };
+    el.style.overflow = 'hidden';
+    var a = el.animate(abre ? [zero, cheio] : [cheio, zero], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    return a.finished.then(function () { el.style.overflow = ''; });
+  }
+  bt.addEventListener('click', function () {
+    if (anda) return;
+    var recolher = !document.body.classList.contains('th-recolhido');
+    var calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calmo || !Element.prototype.animate) { aplica(recolher); return; }
+    anda = true;
+    if (recolher) {
+      Promise.all(blocos().map(function (el) { return anima(el, false); })).then(function () { aplica(true); anda = false; });
+    } else {
+      aplica(false);
+      Promise.all(blocos().map(function (el) { return anima(el, true); })).then(function () { anda = false; });
+    }
+  });
+})();
 /* os recados da escola: um pedido por visita (5 min de validade), filtrados pela turma aberta */
 var _recPedido = null, _recEm = 0;
 function recadosLer() {
@@ -1401,6 +1452,14 @@ function pintaResumo() {
   var nCk = estado.alunos.filter(function (a) { var ck = (estado.dados[a.raf] || {}).planner; return ck && ck.checking && Object.keys(ck.checking).some(function (k) { return ck.checking[k].feito; }); }).length;
   $('resumo').hidden = false;
   $('resumo').innerHTML = capasDoResumo() + '<b>' + estado.alunos.length + '</b> alunos · <b>' + nCk + '</b> com Checking';   /* a turma já está no menu de cima */
+  /* O RESUMO AO LADO DO TÍTULO "PLANNERS" (Pedro, 29/11/2026): o livro, os alunos e o Checking saem da linha solta
+     embaixo do card da aula e vão para a cabeceira dos planners. Só a direção até janeiro. */
+  faixaPinta();
+  var hp = $('thpPlanners');
+  if (hp && novidades()) {
+    var sp = hp.querySelector('.th-resumo'); if (!sp) { sp = document.createElement('span'); sp.className = 'th-resumo'; hp.appendChild(sp); }
+    sp.innerHTML = $('resumo').innerHTML;
+  }
   pintaConversa();
   notaTurmaMonta();
 }
@@ -2472,6 +2531,16 @@ function abrirChecking(card, a, plano, pos) {
   try { if (localStorage.getItem('th:obs') === 'off') document.body.classList.add('sem-obs'); } catch (e) {}
   pinta();
   b.addEventListener('click', function () { document.body.classList.toggle('sem-obs'); try { localStorage.setItem('th:obs', document.body.classList.contains('sem-obs') ? 'off' : 'on'); } catch (e) {} pinta(); });
+  /* OS TRÊS BOTÕES NO LUGAR DE CADA UM (Pedro, 29/11/2026): o card da aula fica só com o filtro. O "Esconder as anotações"
+     vai para o pé das Anotações da turma (e passa a esconder também elas e os recados), o "Deixar esta aula offline" para a
+     cabeceira da Ordem de atendimento e a "Legenda das marcas" para a cabeceira dos Planners. Só a direção até janeiro. */
+  if (novidades()) {
+    var box = document.querySelector('#thNota .tn-box'), leg = document.querySelector('#legenda .leg-det'), gu = $('bGuardarAula');
+    if (box) { var pe = document.createElement('div'); pe.className = 'tn-pe'; pe.appendChild(b); box.appendChild(pe); }
+    if (gu && $('thpOrdem')) $('thpOrdem').appendChild(gu);
+    if (leg && $('thpPlanners')) { $('thpPlanners').appendChild(leg); var sm = leg.querySelector('summary'); if (sm) sm.textContent = '? Legenda'; }
+    if ($('legenda')) $('legenda').classList.add('fk-vazia');
+  }
 })();
 /* a tela grande salvou o feedback: atualiza o aluno aqui sem recarregar.
    ⚠️ O aviso chega pelo BroadcastChannel (09/10/2026): a tela grande é aberta com `rel="noopener"`, então ela não
