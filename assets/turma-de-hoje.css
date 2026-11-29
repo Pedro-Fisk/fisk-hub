@@ -946,3 +946,5 @@ html.fk-novo body.sem-obs .tn-box .tn-cab{ flex-wrap:wrap; }
 html.fk-novo body.sem-obs .tn-box .tn-cab::after{ flex-basis:100%; margin-left:0; }
 /* o "Esconder as anotações" na largura dos cartões do bloco (Pedro, 29/11/2026) */
 html.fk-novo .tn-pe .obs-toggle{ width:100%; text-align:center; justify-content:center; }
+/* a turma carregada: só o ✓ cinza, redondo (Pedro, 29/11/2026) */
+html.fk-novo .af-ir.feita{ min-width:2.5rem; width:2.5rem; padding:0; border-radius:50%; font-size:1.1rem; background:#e2e8f0; color:#64748b; }
