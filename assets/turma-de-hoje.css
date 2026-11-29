@@ -987,3 +987,13 @@ html.fk-novo .th-faixa b{ text-shadow:0 1px 4px rgba(0,0,0,.25); }
    depois do nome. Quem decide é o riscoAluno (turma-de-hoje.js). */
 html.fk-novo .al-cab .pill.risco{ background:linear-gradient(120deg, #b3151c, #d81f26); color:#fff; font-weight:900; border:0; box-shadow:0 2px 0 rgba(0,0,0,.15); }
 html.fk-novo body.theme-dark .al-cab .pill.risco{ background:linear-gradient(120deg, #8f1016, #b3151c); }
+
+/* A MINHA AULA DENTRO DA FICHA DO ALUNO (29/11/2026): só o card do aluno, sem o topo, os filtros, a fila e os botões de
+   sala (atendido, faltou, tirar da tela, mover). O status fica, para dizer "lendo" e os erros. */
+body.th-ficha{ background: transparent !important; }
+body.th-ficha header.hero, body.th-ficha footer, body.th-ficha #fkBuddyFab, body.th-ficha #fkBusca{ display: none !important; }
+body.th-ficha main > *:not(#alunos){ display: none !important; }
+body.th-ficha main{ padding: 0 !important; margin: 0 !important; max-width: none !important; }
+body.th-ficha #alunos .al{ margin: 0 !important; max-width: none !important; }
+body.th-ficha .al-cab .mover, body.th-ficha .al-cab [data-tirar], body.th-ficha .al-cab .visita, body.th-ficha .al .atend{ display: none !important; }
+body.th-ficha .ficha-aviso{ margin: .4rem 0; padding: .8rem 1rem; border-radius: 12px; background: #f1f5f9; color: #334155; font-weight: 700; }

@@ -2615,10 +2615,40 @@ window.addEventListener('message', function (ev) {
   checkingDaTelaGrande(ev.data);
 });
 
+/* A MINHA AULA DENTRO DA FICHA DO ALUNO (Pedro, 29/11/2026: "o acesso ao planner, mas não ao planner inteiro, somente
+   aquela linha de 3 aulas, igual o professor vê"). O Radar do Aluno embute esta página com #ficha=<RAF>: ela não monta o
+   filtro de turmas nem abre a turma do horário; traz só aquele aluno (trazerAluno, a mesma busca do "Outro aluno") e
+   esconde o resto da tela (body.th-ficha). A altura vai para a página de fora (postMessage), para o quadro embutido não
+   ter rolagem própria. */
+/* liga a classe e manda a altura para a página de fora sempre que ela muda (uma vez só) */
+function fichaLiga() {
+  if (document.body.classList.contains('th-ficha')) return;
+  document.body.classList.add('th-ficha');
+  /* mede até o fim do conteúdo, e não o scrollHeight, que nunca fica menor que o próprio quadro (só cresceria) */
+  function altura() { try { var m = document.querySelector('main'); parent.postMessage({ fkFichaAltura: Math.ceil((m ? m.getBoundingClientRect().bottom : document.body.scrollHeight) + window.scrollY) + 6 }, location.origin); } catch (e) {} }
+  if (window.ResizeObserver) new ResizeObserver(altura).observe(document.body); else setInterval(altura, 1000);
+  setTimeout(altura, 50);
+}
+function fichaAviso(t) { var a = $('alunos'); if (a && !a.querySelector('.al')) a.innerHTML = '<p class="ficha-aviso">' + esc(t) + '</p>'; }
+function fichaModo() {
+  var m = String(location.hash || '').match(/[#&]ficha=([^&]+)/); if (!m) return false;
+  var raf = decodeURIComponent(m[1]); fichaLiga();
+  var rafN = function (v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+  fichaAviso('🔄 Lendo o planner…');
+  post({ action: 'alunoBusca', q: raf }).then(function (r) {
+    var al = (r.alunos || []).filter(function (a) { return rafN(a.raf) === rafN(raf); })[0];
+    if (!al) { fichaAviso('⚠️ Não achei este RAF na lista de matrículas.'); return; }
+    if (!al.book) { fichaAviso('Este aluno está sem livro na lista de matrículas: sem planner para mostrar.'); return; }
+    trazerAluno(al);
+  }).catch(function (e) { fichaAviso('⚠️ Não consegui ler o planner (' + e.message + ').'); });
+  return true;
+}
 (function () {
   var s = sessao();
-  if (!s || !s.token) { $('status').className = 'status err'; fiskExigirSessao($('status')); return; }   /* a mesma guarda das outras telas (B2) */
+  if (/[#&]ficha=/.test(location.hash)) fichaLiga();   /* antes de tudo: dentro da Ficha nunca aparece o topo */
+  if (!s || !s.token) { $('status').className = 'status err'; fiskExigirSessao($('status')); if (document.body.classList.contains('th-ficha')) fichaAviso('🔒 Entre no Fisk Hub para ver o planner.'); return; }   /* a mesma guarda das outras telas (B2) */
   if (!window.PlannerV2) { status('⚠️ Não consegui carregar a régua do Planner (portalfisk.com.br). Recarregue a página.', true); return; }
+  if (fichaModo()) return;   /* a Ficha do aluno: um aluno só, sem o filtro de turmas */
   initCascata();
   var bGA = $('bGuardarAula'); if (bGA) bGA.addEventListener('click', guardarAula);
   if (typeof fiskOfflineLiga === 'function') fiskOfflineLiga(['index.html', 'conversacao.html']);   /* a Minha aula sem internet (só a direção até janeiro) */
