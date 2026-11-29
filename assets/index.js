@@ -2277,8 +2277,7 @@
    · a Central de Informes sai da coluna da direita e vira o SINO 🔔 flutuante, no lugar da bolinha do Buddy, e abre
      por cima da página (o mesmo painel que o celular já usava); o "_" do cabeçalho fecha o painel de volta no sino;
    · o Buddy vira a ferramenta "Buddy Helper", na última prateleira, abrindo numa aba nova;
-   · sem a coluna, as ferramentas ficam no centro, e há QUATRO disposições para testar (os mock-ups A a D), trocadas
-     no seletor do topo ou por ?layout=a|b|c|d. A escolha fica neste computador (fisk_layout_teste). */
+   · sem a coluna, as ferramentas ficam no centro, na disposição B (escolhida pelo Pedro entre quatro, 29/11/2026). */
 (function () {
   if (!document.documentElement.classList.contains('fk-novo')) return;
   var b = document.body, esqEl = document.querySelector('.home-esq'), main = document.querySelector('main.grid.prats');
@@ -2297,49 +2296,14 @@
   }, true);
   var bm = document.getElementById('bdMin'); if (bm) { bm.textContent = '_'; bm.title = 'Fechar (fica no sino)'; }
 
-  /* D: quem muda de coluna guarda o lugar de origem, para voltar ao trocar de disposição */
-  var MOVE = ['semHome', 'ttCard', 'anCard'].map(function (id) {
-    var e = document.getElementById(id); return e ? { e: e, pai: e.parentNode, prox: e.nextSibling } : null;
-  }).filter(Boolean);
-  var col = document.createElement('aside'); col.className = 'hoje-col';
-  col.innerHTML = '<h2 class="prat-t"><span aria-hidden="true">📌</span> Hoje</h2>';
-
-  /* C: as prateleiras viram abas */
-  var abas = document.createElement('div'); abas.className = 'prat-abas'; abas.setAttribute('role', 'tablist');
-  var prats = [].slice.call(main.querySelectorAll('section.prat'));
-  prats.forEach(function (sec) {
-    var t = sec.querySelector('.prat-t'), bt = document.createElement('button');
-    bt.type = 'button'; bt.dataset.aba = sec.id; bt.setAttribute('role', 'tab');
-    bt.innerHTML = t ? t.innerHTML : sec.id;
-    bt.onclick = function () { mostraAba(sec.id); }; abas.appendChild(bt);
-  });
-  function mostraAba(id) {
-    prats.forEach(function (s) { s.classList.toggle('aba-on', s.id === id); });
-    [].forEach.call(abas.children, function (x) { x.classList.toggle('on', x.dataset.aba === id); x.setAttribute('aria-selected', String(x.dataset.aba === id)); });
+  /* A DISPOSIÇÃO ESCOLHIDA (Pedro, 29/11/2026): a B, "o agora em cima" (a próxima aula e o informativo no topo, as
+     ferramentas embaixo). A faixa de teste com as outras três saiu. Os cards que mudam de prateleira na home nova:
+     Enviar evidências vai para "Em aula" (é coisa da aula), e o RAF temporário para "Outras ferramentas". */
+  b.classList.add('lay-b');
+  function poeNa(card, prat) {
+    var c = document.querySelector('a.' + card), g = document.querySelector('#' + prat + ' .prat-grid');
+    if (c && g) g.appendChild(c);
   }
-
-  var NOMES = { a: 'Coluna central', b: 'Agora em cima', c: 'Prateleiras em abas', d: 'Ferramentas + Hoje' };
-  var sel = document.createElement('div'); sel.className = 'lay-sel';
-  sel.innerHTML = '<span>🧪 Disposição da home (teste da direção):</span>' + ['a', 'b', 'c', 'd'].map(function (l) {
-    return '<button type="button" data-lay="' + l + '" title="' + NOMES[l] + '"><b>' + l.toUpperCase() + '</b> ' + NOMES[l] + '</button>';
-  }).join('');
-  esqEl.insertBefore(sel, esqEl.firstChild);
-  sel.addEventListener('click', function (e) { var x = e.target.closest('[data-lay]'); if (x) aplica(x.dataset.lay); });
-
-  function aplica(l) {
-    ['a', 'b', 'c', 'd'].forEach(function (x) { b.classList.remove('lay-' + x); });
-    b.classList.add('lay-' + l);
-    try { localStorage.setItem('fisk_layout_teste', l); } catch (e) {}
-    [].forEach.call(sel.querySelectorAll('[data-lay]'), function (x) { x.classList.toggle('on', x.dataset.lay === l); });
-    if (l === 'c') { if (!abas.parentNode) main.insertBefore(abas, main.firstChild); mostraAba((prats[0] || {}).id); }
-    else { if (abas.parentNode) abas.parentNode.removeChild(abas); prats.forEach(function (s) { s.classList.remove('aba-on'); }); }
-    if (l === 'd') { if (!col.parentNode) esqEl.appendChild(col); MOVE.forEach(function (m) { col.appendChild(m.e); }); }
-    else if (col.parentNode) {
-      MOVE.slice().reverse().forEach(function (m) { m.pai.insertBefore(m.e, m.prox && m.prox.parentNode === m.pai ? m.prox : null); });
-      col.parentNode.removeChild(col);
-    }
-  }
-  var q = (location.search.match(/[?&]layout=([abcd])/i) || [])[1], g = null;
-  try { g = localStorage.getItem('fisk_layout_teste'); } catch (e) {}
-  aplica(String(q || g || 'a').toLowerCase());
+  poeNa('card-noticias', 'prat-em-aula');
+  poeNa('card-raftemp', 'prat-outras');
 })();
