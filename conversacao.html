@@ -489,7 +489,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
-<script src="assets/tema-slides.js?v=81aec39068"></script>
+<script src="assets/tema-slides.js?v=d875d9b370"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -849,7 +849,7 @@
       '<div class="th" data-th="' + esc(it.id) + '" title="' + esc(it.nome) + '">' + (it.pronto ? '<span class="carrega"><i></i> preparando a miniatura…</span>' : '<span class="carrega">em preparação</span>') +
       '<span class="l" title="Slide anterior">‹</span><span class="r" title="Próximo slide">›</span><span class="cnt" hidden></span></div>' +
       '<div class="inf"><b title="' + esc(titulo(it)) + '">' + esc(titulo(it)) + '</b>' +
-      (it.origem === 'acervo' ? '<span class="dica">por ' + esc(it.autor || '') + (it.notas ? ' · ★ ' + String(it.nota).replace('.', ',') + ' (' + it.notas + (it.notas === 1 ? ' nota' : ' notas') + ')' : ' · ainda sem nota') + '</span>' : '') +
+      (it.origem === 'acervo' ? '<span class="dica">por ' + esc(it.autor || '') + (+it.notas ? ' · ★ ' + String(+it.nota || 0).replace('.', ',') + ' (' + (+it.notas) + (+it.notas === 1 ? ' nota' : ' notas') + ')' : ' · ainda sem nota') + '</span>' : '') +
       '<div class="rod">' + (it.pronto ? '<button type="button" class="bt" data-abre="' + esc(it.id) + '">▶ Começar</button>' : '') +
       (it.pronto ? '<span class="off" data-off="' + esc(it.id) + '" hidden>✓ offline</span>' : '<span class="prep">em preparação</span>') + '</div></div></div>';
   }
@@ -1417,7 +1417,7 @@
     if (aula) { aulaTexto(); $('qrAula').hidden = false; return; }
     var turma = aulaTurma();
     $('qrAula').hidden = false; $('qrAulaImg').innerHTML = '<div class="espera" style="color:#475569"><i></i></div>'; $('qrAulaCod').textContent = ''; $('qrAulaTxt').textContent = 'Preparando…'; $('aulaFim').hidden = true;
-    aulaApi({ op: 'abrir', token: s.token, titulo: titulo(atual), ativ: atual.id + '_' + String(atual.quando || '').replace(/\W/g, ''), total: aulaTotal(), rafs: turma ? turma.rafs : [], fd: true, lingua: aulaLingua(), semente: atual.id, ate: aulaProxima(turma) }, 25000).then(function (r) {
+    aulaApi({ op: 'abrir', token: s.token, titulo: titulo(atual), ativ: atual.id + '_' + String(atual.quando || '').replace(/\W/g, '') + '_' + aulaVersao(), total: aulaTotal(), rafs: turma ? turma.rafs : [], fd: true, lingua: aulaLingua(), semente: atual.id, ate: aulaProxima(turma) }, 25000).then(function (r) {
       if (!r.ok) throw new Error(r.error || 'não deu');
       aula = { exp: r.exp, id: r.aula, chave: r.chave, ativId: atual.id, feitos: {}, alvo: 0, agora: 1, fim: false, alunos: r.alunos, turma: turma ? turma.turma : '', fd: r.fd !== false, fdPaga: !!r.fdPaga };
       aulaBotao(); aulaTexto(); aulaDesenhaQr();
@@ -1428,6 +1428,14 @@
   /* a imagem de um clique, menor que a da TV (1280 px, ~60 a 150 KB): é o que vai para o celular. Sai da imagem que a
      TV JÁ desenhou (desenha devolve o desenho em andamento); desenhar a página de novo no pdf.js, em outro tamanho e
      junto com a TV adiantando as próximas, travava para sempre (27/11/2026) */
+  /* A VERSÃO DO CONTEÚDO NO NOME DA AULA (revisão de 29/11/2026): as imagens e os sons do celular ficam guardados no
+     servidor pelo nome da atividade; as séries não têm data, e uma atividade corrigida seguia mostrando os slides velhos
+     no celular. Um resumo curto do conteúdo e do número de cliques entra no nome. */
+  function aulaVersao() {
+    var tx = ''; try { tx = JSON.stringify(deck || '') + '|' + aulaTotal(); } catch (e) { tx = String(aulaTotal()); }
+    var h = 5381; for (var k = 0; k < tx.length; k++) h = ((h << 5) + h + tx.charCodeAt(k)) | 0;
+    return (h >>> 0).toString(36);
+  }
   function aulaImagem(i) {
     if (deck) {
       var p = aulaPasso(i), df = deckFoto;
