@@ -2740,3 +2740,38 @@ var FISK_HERO_ICONES = {"turma-de-hoje.html":{"cor":"#d4e909","svg":"<svg viewBo
   }
   try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vai); else vai(); } catch (e) {}
 })();
+
+/* ═══ O ALUNO EM ATENÇÃO: A REGRA ÚNICA (Pedro, 29/11/2026) ═══
+   A Minha aula põe o selo vermelho no card (seloRisco) e a home conta quantos alunos da próxima aula estão assim; as duas
+   usam estas funções, para nunca discordarem. `d` é o que o plannerTurma devolve para o aluno ({ situacao, planner }).
+   · fiskSemAtendimento(d) → { aulas, desde } ou null: aulas dadas desde a última marca de professor ou Checking. Sem
+     nenhum atendimento registrado não conta (no dia do lançamento ninguém tinha marca; auditoria de 15/09/2026).
+   · fiskRiscoAluno(a, d, hojeIso) → os motivos: 2+ faltas SEGUIDAS até hoje, 4+ aulas de atraso, 3+ aulas sem
+     atendimento. Vazio = em dia. */
+function fiskSemAtendimento(d) {
+  d = d || {}; var pl = d.planner || {}, ultimo = 0;
+  Object.keys(pl.itens || {}).forEach(function (id) {
+    var it = pl.itens[id] || {};
+    if (it.ant === 1) return;
+    [[it.pq, it.pt], [it.aq, it.at]].forEach(function (par) {
+      if (par[0] && String(par[0]).trim() && String(par[0]).trim().toUpperCase() !== 'ANTES DO PLANNER') ultimo = Math.max(ultimo, Number(par[1]) || 0);
+    });
+  });
+  Object.keys(pl.checking || {}).forEach(function (k) { ultimo = Math.max(ultimo, Number((pl.checking[k] || {}).quando) || 0); });
+  var cels = ((d.situacao || {}).cels || []).filter(function (c) { return c.s === 'dada' && c.d; });
+  if (!cels.length || !ultimo) return null;
+  var iso = new Date(ultimo); iso = iso.getFullYear() + '-' + ('0' + (iso.getMonth() + 1)).slice(-2) + '-' + ('0' + iso.getDate()).slice(-2);
+  var depois = cels.filter(function (c) { return c.d > iso; }).length;
+  return depois ? { aulas: depois, desde: iso } : null;
+}
+function fiskRiscoAluno(a, d, hoje) {
+  d = d || {}; a = a || {}; var mot = [];
+  var cels = ((d.situacao || {}).cels || []).filter(function (c) { return c && c.d && c.d <= hoje && (c.s === 'dada' || c.s === 'falta'); })
+    .sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
+  var seg = 0; for (var i = cels.length - 1; i >= 0 && cels[i].s === 'falta'; i--) seg++;
+  if (seg >= 2) mot.push(seg + ' faltas seguidas');
+  var atras = typeof a.aulasAtraso === 'number' ? a.aulasAtraso : (typeof (d.situacao || {}).atraso === 'number' ? d.situacao.atraso : 0);
+  if (atras >= 4) mot.push(atras + ' aulas atrás');
+  var sa = fiskSemAtendimento(d); if (sa && sa.aulas >= 3) mot.push('sem atendimento há ' + sa.aulas + ' aulas');
+  return mot;
+}

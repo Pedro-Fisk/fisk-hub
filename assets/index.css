@@ -308,3 +308,6 @@ html.fk-novo #prat-em-aula .prat-grid > .tt-card:not([hidden]) ~ .tt-card{ grid-
 /* O RECADO DA ESCOLA na Central (Pedro, 29/11/2026): capa âmbar, sem "Li e estou ciente" */
 .bd-capa.c-esc{ background:linear-gradient(120deg, #fbbf24, #d97706); }
 .bd-recado .bd-capa{ min-height:64px; }
+
+/* o "em atenção" da próxima aula (29/11/2026): a pílula vermelha do selo da Minha aula, em miniatura */
+.prox-aula .pa-at{ font-style: normal; font-weight: 900; background: #d81f26; color: #fff; border-radius: 999px; padding: .05rem .5rem; white-space: nowrap; }
