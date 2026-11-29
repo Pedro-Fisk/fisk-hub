@@ -103,13 +103,13 @@ html.hub-natal .hero p{ color: #ffe28a; text-shadow: 0 1px 6px rgba(0,0,0,.45); 
 html.hub-natal .hero h1{ text-shadow: 0 2px 12px rgba(0,0,0,.4); }
 
 /* O HERO NOVO (Pedro, 29/11/2026, mock-up aprovado): o preto de sempre, encostado no topo, com os cantos de baixo
-   arredondados e a linha vermelha fina acompanhando a curva; partículas cinza bem fracas no fundo (imagens de fundo, e não
+   arredondados e a linha vermelha (6px) acompanhando a curva; partículas cinza bem fracas no fundo (imagens de fundo, e não
    ::before/::after, que são das cores da casa); o balão oficial da Fisk no lugar do logo, com mais preto acima e abaixo;
    nas ferramentas, o ícone quadrado na cor do card da home ao lado do título (o fisk-shared.js põe os dois). As cores da
    casa (casa-tema.css) e a foto do Natal trocam o fundo e vencem por especificidade. Só a direção até janeiro (fk-novo).
    Sem overflow:hidden: o menu do professor abre de dentro do topo. */
 html.fk-novo .hero{
-  border-bottom: 3px solid var(--red); border-radius: 0 0 28px 28px; padding: 1.2rem 1.5rem 3.4rem;
+  border-bottom: 6px solid var(--red); border-radius: 0 0 28px 28px; padding: 1.2rem 1.5rem 3.4rem;   /* 6px: a linha mais grossa, pedido do Pedro (29/11) */
   box-shadow: 0 10px 24px rgba(15,23,42,.18);
   background-color: #14161c;
   background-image: radial-gradient(circle, rgba(203,213,225,.14) 1.2px, transparent 1.7px), radial-gradient(circle, rgba(148,163,184,.14) 1.8px, transparent 2.3px),
