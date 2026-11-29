@@ -304,3 +304,7 @@ html.fk-novo #prat-em-aula .prat-grid > .tt-card:not([hidden]) ~ .tt-card{ grid-
 
 /* sem itálico nos quadros de quem veio ao Centro de Estudos e dos aniversariantes (Pedro, 29/11/2026) */
 .tt-card .av-vazio{ font-style:normal; }
+
+/* O RECADO DA ESCOLA na Central (Pedro, 29/11/2026): capa âmbar, sem "Li e estou ciente" */
+.bd-capa.c-esc{ background:linear-gradient(120deg, #fbbf24, #d97706); }
+.bd-recado .bd-capa{ min-height:64px; }
