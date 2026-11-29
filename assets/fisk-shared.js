@@ -454,7 +454,7 @@ function fiskExigirSessao(el, msg) {
    A classe `fk-novo` no <html> liga o desenho e o comportamento novos (Minha aula, Radar da Turma, Radar do Aluno,
    Corretor MET, Impressões). Quem a põe é a linha de pré-pintura logo depois do <body> de cada uma dessas páginas
    (a direção: master ou "ver como"), para não piscar o desenho novo; o kit repete aqui para o caso de a linha faltar.
-   ⚠️ EM JANEIRO, para abrir a todos: FISK_NOVIDADES_TODOS = true aqui E, nas cinco páginas, a linha de pré-pintura
+   ⚠️ EM JANEIRO, para abrir a todos: FISK_NOVIDADES_TODOS = true aqui E, nas 15 páginas (veja o HANDOFF-novidades-hub-nov2026.md), a linha de pré-pintura
    (procure por fk-novo) passa a pôr a classe sempre. */
 var FISK_NOVIDADES_TODOS = false;
 function fiskNovidades() {
@@ -2465,3 +2465,60 @@ function fiskGuardarPaginaOffline(pagina) {
       }).catch(function () {})]);
   }).catch(function () {});
 }
+
+
+/* ═══ CARREGAMENTO É ANIMAÇÃO (Pedro, 29/11/2026; regra das secretárias de 09/11: "bolinha girando, nunca texto parado") ═══
+   Dezessete páginas mostram "Carregando…" só em texto, num <p>, num <td>, num <span> ou na primeira <option> de um
+   <select>. Em vez de mexer em cada uma, o kit marca sozinho: todo elemento-folha cujo texto começa com "Carregando" ou
+   "Buscando" ganha `fk-carregando` (a bolinha girando antes do texto), e o <select> que está mostrando uma opção assim
+   ganha `fk-sel-carregando` (a bolinha no lugar da setinha). Quando o texto muda, a marca sai. Só a direção até janeiro
+   (fiskNovidades); quem pede menos movimento vê a bolinha parada. */
+(function () {
+  if (!fiskNovidades() || !window.MutationObserver) return;
+  var RE = /^\s*(Carregando|Buscando)\b/;
+  var css = '@keyframes fkGiro{to{transform:rotate(360deg)}}' +
+    '.fk-carregando::before{content:"";display:inline-block;vertical-align:-3px;width:16px;height:16px;margin-right:.5rem;border-radius:50%;' +
+      'border:2.5px solid rgba(100,116,139,.3);border-top-color:#d81f26;animation:fkGiro .8s linear infinite;box-sizing:border-box}' +
+    'body.theme-dark .fk-carregando::before{border-color:rgba(226,232,240,.25);border-top-color:#fde047}' +
+    'select.fk-sel-carregando{background-image:url("data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#cbd5e1" stroke-width="2.5"/>' +
+      '<path d="M9 2a7 7 0 0 1 7 7" fill="none" stroke="#d81f26" stroke-width="2.5" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 9 9" to="360 9 9" dur=".8s" repeatCount="indefinite"/></path></svg>') +
+      '")!important;background-repeat:no-repeat!important;background-position:right .8rem center!important;background-size:18px 18px!important}' +
+    '@media (prefers-reduced-motion:reduce){.fk-carregando::before{animation:none}}';
+  function folha(el) { return el.nodeType === 1 && !el.firstElementChild && !/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|TITLE)$/.test(el.tagName); }
+  function marca(el) {
+    if (!el || el.nodeType !== 1) return;
+    if (el.tagName === 'OPTION' || el.tagName === 'OPTGROUP') el = el.closest('select') || el;
+    if (el.tagName === 'SELECT') {
+      var o = el.options[el.selectedIndex] || el.options[0];
+      var sim = !!(o && RE.test(o.textContent || ''));
+      if (sim !== el.classList.contains('fk-sel-carregando')) el.classList.toggle('fk-sel-carregando', sim);
+      return;
+    }
+    if (!folha(el)) return;
+    var sim2 = RE.test(el.textContent || '') && (el.textContent || '').length < 90;
+    /* quem já tem o seu próprio desenho de espera (um ::before, como o .status.esperando da Minha aula) fica como está */
+    if (sim2 && !el.classList.contains('fk-carregando')) { var cb = getComputedStyle(el, '::before').content; if (cb && cb !== 'none' && cb !== 'normal') return; }
+    if (sim2 !== el.classList.contains('fk-carregando')) el.classList.toggle('fk-carregando', sim2);
+  }
+  function varre(raiz) {
+    if (!raiz || raiz.nodeType !== 1) return;
+    marca(raiz);
+    var l = raiz.querySelectorAll('select, p, div, span, td, li, small, b, em, strong, label');
+    for (var i = 0; i < l.length; i++) marca(l[i]);
+  }
+  function liga() {
+    var st = document.createElement('style'); st.id = 'fkCarregandoCss'; st.textContent = css; document.head.appendChild(st);
+    varre(document.body);
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i], alvo = m.type === 'characterData' ? m.target.parentElement : m.target;
+        marca(alvo);
+        if (alvo && alvo.parentElement && alvo.parentElement.tagName === 'SELECT') marca(alvo.parentElement);
+        for (var j = 0; j < m.addedNodes.length; j++) varre(m.addedNodes[j]);
+      }
+    }).observe(document.body, { childList: true, characterData: true, subtree: true });
+    document.addEventListener('change', function (e) { if (e.target && e.target.tagName === 'SELECT') marca(e.target); }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', liga); else liga();
+})();
