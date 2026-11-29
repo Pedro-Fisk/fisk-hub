@@ -962,3 +962,9 @@ html.fk-novo body.th-com-turma.th-recolhido #thpFiltro, html.fk-novo body.th-com
 html.fk-novo body.th-com-turma.th-recolhido #thTopo{ display:none !important; }
 html.fk-novo body.th-com-turma.th-recolhido #thpPlanners{ margin-top:1.4rem; }
 @media (max-width:640px){ html.fk-novo .th-faixa b{ white-space:normal; font-size:.98rem; } }
+
+/* o card da conversação some de verdade quando escondido (o display:flex vencia o hidden; revisão de 29/11/2026) */
+#conv-card[hidden]{ display:none !important; }
+html.fk-novo .th-prat .obs-toggle{ margin-left:.6rem; order:4; border:1.5px solid #c9d4e8; background:#fff; color:#1d3685; border-radius:999px; padding:.4rem .9rem; font:900 .82rem var(--font-body); cursor:pointer; white-space:nowrap; min-height:0; width:auto; }
+html.fk-novo body.th-com-turma .th-faixa{ cursor:pointer; user-select:none; transition:filter .15s ease; }
+html.fk-novo body.th-com-turma .th-faixa:hover{ filter:brightness(1.08); }
