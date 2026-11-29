@@ -20,9 +20,10 @@
 <body>
   <div id="hubEntrando" hidden><div class="hub-neve" id="hubNeve" aria-hidden="true"></div><div class="cx" role="status" aria-live="polite"><div id="hubXicara" aria-hidden="true"></div><p id="hubEnFrase">☕ Passando um cafezinho…</p></div></div>
 <script>/* aplica o tema salvo antes da primeira pintura, para o modo escuro persistir entre as páginas sem piscar */try{if(localStorage.getItem("fisk_theme")==="dark")document.body.classList.add("theme-dark");}catch(e){}</script>
+<script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>/* porteira do professor: decide antes da 1ª pintura se mostra o login ou o hub (sem flash) */try{document.body.classList.add(localStorage.getItem("fisk_prof")?"prof-in":"prof-out");}catch(e){document.body.classList.add("prof-out");}</script>
 
-  <link rel="stylesheet" href="assets/index.css?v=d543b6e95e">
+  <link rel="stylesheet" href="assets/index.css?v=2c7192624f">
   <link rel="stylesheet" href="assets/perfis-login.css?v=619a050111">
 
   <div id="profGate">
@@ -186,6 +187,7 @@
           <path d="M17 3.5l1 1 2-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
+      <span class="card-pilula">Planners</span>
       <h2 data-i18n="card-turmahoje-h2">Minha aula</h2>
       <p data-i18n="card-turmahoje-p">Visão geral de todos os planners da turma</p>
     </a>
