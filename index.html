@@ -23,7 +23,7 @@
 <script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>/* porteira do professor: decide antes da 1ª pintura se mostra o login ou o hub (sem flash) */try{document.body.classList.add(localStorage.getItem("fisk_prof")?"prof-in":"prof-out");}catch(e){document.body.classList.add("prof-out");}</script>
 
-  <link rel="stylesheet" href="assets/index.css?v=954e4b72a2">
+  <link rel="stylesheet" href="assets/index.css?v=e153e66de3">
   <link rel="stylesheet" href="assets/perfis-login.css?v=619a050111">
 
   <div id="profGate">
@@ -159,6 +159,7 @@
   <section class="sem-home infv-home" id="infvHome" hidden>
     <button type="button" class="sem-home-btn" id="infvBtn" aria-expanded="false" aria-controls="infvCorpo">
       <span class="infv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 20.5h8M12 17v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10.2 8.3v5.4l4.6-2.7-4.6-2.7z" fill="currentColor"/></svg></span><span><span data-i18n="infv-t">Informativo do mês</span><br><small data-i18n="infv-s">Passando sozinho. Para a TV da sala, use "Abrir na TV".</small></span>
+      <span class="infv-mini" id="infvMini" hidden aria-hidden="true"></span>
       <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <div class="sem-home-corpo infv-corpo" id="infvCorpo" hidden></div>
@@ -637,6 +638,6 @@
   
   <script src="assets/fisk-shared.js?v=0e38ada570"></script>
   <script src="assets/fisk-pre-aula.js?v=43e6e651bf"></script>
-  <script src="assets/index.js?v=a56716d671"></script>
+  <script src="assets/index.js?v=c64987e8b0"></script>
 </body>
 </html>
