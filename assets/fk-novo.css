@@ -130,3 +130,15 @@ html.fk-novo .ak-secao h2{ display: flex; align-items: center; gap: .5rem; margi
   font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: var(--ui-dark, #223e5a); }
 body.theme-dark .ak-secao h2{ color: #e4e7ec; border-bottom-color: #344054; }
 @media (max-width: 640px){ html.fk-novo main.boletins-grid:not(.ce-antigo){ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+
+/* ═══ A LARGURA PADRÃO DO CARD DE ESCOLHA (Pedro, 29/11/2026: "padronizar a largura, pelo menos desse filtro inicial, para
+   ter uma coesão estética"). As páginas antigas têm o <main> estreito (685 a 860 px) e o card ficava espremido; agora ele tem
+   a mesma largura em todas, 1100 px (a das páginas novas: Centro de Estudos, Answer Keys, Boletins), centrado na página
+   mesmo saindo do <main>, e nunca passa da tela (no celular fica com a largura do <main>). Sem transform, para não mudar a
+   camada das listas que abrem por cima. ═══ */
+html.fk-novo .fk-filtro{
+  --fk-w: min(1100px, calc(100vw - 2.4rem));
+  width: var(--fk-w); max-width: none; box-sizing: border-box;
+  margin-left: calc(50% - var(--fk-w) / 2); margin-right: calc(50% - var(--fk-w) / 2);
+}
