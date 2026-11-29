@@ -300,3 +300,19 @@ html.fk-novo body.lay-c .prat-grid{ grid-template-columns:repeat(auto-fill, minm
   html.fk-novo body.lay-d .home-esq > .lay-sel{ grid-column:1 / -1; }
   html.fk-novo body.lay-d .home-esq > .hoje-col{ grid-column:2; grid-row:2 / span 10; position:sticky; top:1rem; }
 }
+
+/* O ✕ DA CENTRAL (Pedro, 29/11/2026): quando a Central é painel (tela estreita, ou o sino da home nova), um botão claro
+   para fechar no cabeçalho, no lugar do "_", e uma faixa de toque maior fora dela. Arrastar para a direita também fecha. */
+.bd-fecha{ display:none; margin-left:auto; flex:none; align-items:center; gap:.35rem; height:38px; padding:0 .85rem; border-radius:999px;
+  border:0; background:#fff; color:var(--ui-dark,#223e5a); font:900 .9rem var(--font-body,'Nunito',sans-serif); cursor:pointer;
+  box-shadow:0 3px 10px rgba(0,0,0,.18); }
+.bd-fecha:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+.bd-n:not([hidden]) ~ .bd-fecha{ margin-left:.55rem; }
+@media (max-width: 1180px){
+  .bd-fecha{ display:inline-flex; }
+  .bd-min{ display:none; }
+  .avisos{ width:min(440px, 86vw); }
+}
+html.fk-novo .bd-fecha{ display:inline-flex; }
+html.fk-novo .bd-min{ display:none; }
+@media (max-width: 1180px){ html.fk-novo .avisos{ width:min(504px, 86vw); } }
