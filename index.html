@@ -23,7 +23,7 @@
 <script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>/* porteira do professor: decide antes da 1ª pintura se mostra o login ou o hub (sem flash) */try{document.body.classList.add(localStorage.getItem("fisk_prof")?"prof-in":"prof-out");}catch(e){document.body.classList.add("prof-out");}</script>
 
-  <link rel="stylesheet" href="assets/index.css?v=2c7192624f">
+  <link rel="stylesheet" href="assets/index.css?v=708b0b17e0">
   <link rel="stylesheet" href="assets/perfis-login.css?v=619a050111">
 
   <div id="profGate">
@@ -159,6 +159,7 @@
   <section class="sem-home infv-home" id="infvHome" hidden>
     <button type="button" class="sem-home-btn" id="infvBtn" aria-expanded="false" aria-controls="infvCorpo">
       <span class="infv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 20.5h8M12 17v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10.2 8.3v5.4l4.6-2.7-4.6-2.7z" fill="currentColor"/></svg></span><span><span data-i18n="infv-t">Informativo do mês</span><br><small data-i18n="infv-s">Passando sozinho. Para a TV da sala, use "Abrir na TV".</small></span>
+      <span class="infv-mini" id="infvMini" hidden aria-hidden="true"></span>
       <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <div class="sem-home-corpo infv-corpo" id="infvCorpo" hidden></div>
@@ -202,7 +203,7 @@
         </svg>
       </div>
       <h2 data-i18n="card-conv-semana-h2">Conversação da semana</h2>
-      <p data-i18n="card-conv-semana-p">As atividades comunicativas desta semana, com os cliques do PowerPoint, direto na TV da sala</p>
+      <p data-i18n="card-conv-semana-p">As atividades comunicativas da semana, direto na TV</p>
     </a>
 
     <a class="card card-conversation" href="https://conversation-maker.vercel.app/">
@@ -551,6 +552,14 @@
       <p data-i18n="card-hw-p">Descubra a sua casa de Hogwarts, a mesma brincadeira que está na tela dos alunos</p>
     </a>
 
+    <!-- O BUDDY HELPER (Pedro, 29/11/2026): na home nova o Buddy saiu da bolinha do canto (que virou o sino da Central de
+         Informes) e mora aqui, abrindo a conversa numa aba nova. Só a direção vê, até janeiro (html.fk-novo). -->
+    <a class="card card-buddy-helper" href="buddy.html" target="_blank" rel="noopener">
+      <div class="icon"><img src="https://portalfisk.com.br/assets/icons/buddy.png" alt=""></div>
+      <h2>Buddy Helper</h2>
+      <p>Converse com o Buddy em outra aba</p>
+    </a>
+
       </div>
     </section>
   </main>
@@ -579,6 +588,9 @@
         <div class="bd-nome"><b id="bdNome">📣 Central de Informes</b></div>
         <span class="bd-n" id="bdN" hidden></span>
         <button type="button" class="bd-min" id="bdMin" aria-expanded="true" aria-label="Minimizar a Central de Informes" title="Minimizar">_</button>
+        <!-- O ✕ DO PAINEL (Pedro, 29/11/2026): no celular a Central cobre quase a tela, e clicar fora dela para fechar era
+             difícil. Só aparece quando a Central é painel (celular, ou o sino da home nova); na coluna do computador, não. -->
+        <button type="button" class="bd-fecha" id="bdFecha" aria-label="Fechar a Central de Informes" title="Fechar">✕ <span>Fechar</span></button>
         <!-- SEM — E SEM ✕ (Pedro, 16/11/2026): as secretárias reclamaram que os professores não viam os informes; o mural
              fica sempre na tela (no celular, a bolinha 📣 fica sempre no canto). -->
       </div>
@@ -635,8 +647,8 @@
   <script src="https://portalfisk.com.br/assets/equipe-cortina.js?v=2026-10-24a"></script>
   <script src="https://portalfisk.com.br/assets/frases-equipe.js?v=2026-10-27a"></script>
   
-  <script src="assets/fisk-shared.js?v=0e38ada570"></script>
+  <script src="assets/fisk-shared.js?v=eb6d7ecb8d"></script>
   <script src="assets/fisk-pre-aula.js?v=43e6e651bf"></script>
-  <script src="assets/index.js?v=e849a272c1"></script>
+  <script src="assets/index.js?v=1114123920"></script>
 </body>
 </html>

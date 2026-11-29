@@ -2063,7 +2063,11 @@ function fiskBuddyInfoGuarda(j) {
       });
     });
   }
-  function vai() { pode().then(function (ok) { if (ok) monta(); }); }
+  function vai() {
+    /* na home nova (só a direção até janeiro) o canto é do sino da Central de Informes, e o Buddy é o card "Buddy Helper" */
+    if (document.getElementById('avisos') && document.documentElement.classList.contains('fk-novo')) return;
+    pode().then(function (ok) { if (ok) monta(); });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vai); else vai();
 })();
 
