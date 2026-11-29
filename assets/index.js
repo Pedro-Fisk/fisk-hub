@@ -2203,8 +2203,25 @@
   var pronto = (e0 && typeof fiskInfvObter === 'function') ? fiskInfvObter(e0.escola).then(function (j) { if (j && j.vazio) sec.hidden = true; return j; }, function () { return null; }) : Promise.resolve(null);
   /* abrir e fechar com movimento, como a Minha semana logo acima (Pedro, 27/11/2026: "um corte seco") */
   var _anima = null;
+  /* A MINIATURA COM O BLOCO FECHADO (Pedro, 29/11/2026: "mesmo minimizado, possamos ver uma thumbnail do informe, passando
+     os slides"): o mesmo carrossel, pequeno, no cabeçalho, sem barra (informativo-tv.html?mini=1). Só um carrossel por vez:
+     abrir o bloco tira a miniatura, fechar põe de volta */
+  var mini = document.getElementById('infvMini');
+  function poeMini(sim) {
+    if (!mini) return;
+    if (!sim) { mini.hidden = true; mini.innerHTML = ''; return; }
+    pronto.then(function (j) {
+      if (j && j.vazio) return;
+      if (!corpo.hidden && corpo.style.height !== '0px') return;   /* abriu enquanto esperava */
+      if (mini.querySelector('iframe')) { mini.hidden = false; return; }
+      var f = document.createElement('iframe');
+      f.src = 'informativo-tv.html?embed=1&mini=1'; f.title = 'Informativo do mês (miniatura)'; f.tabIndex = -1;
+      mini.appendChild(f); mini.hidden = false;
+    });
+  }
   function abre(sim, animar) {
     try { localStorage.setItem(CH, sim ? '1' : '0'); } catch (e) {}
+    poeMini(!sim);
     if (sim && !corpo.querySelector('iframe')) {
       /* O PDF tem uns 23 MB e leva de 15 s em diante na primeira vez: sem isto o bloco abria vazio, só o título, e
          parecia que não tinha nada (Pedro, 26/11/2026: "Não apareceu"). Agora gira no tamanho do carrossel. */

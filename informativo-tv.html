@@ -71,6 +71,10 @@
   body.embed #barra button, body.embed #barra select{ padding: .3rem .55rem; }
   body.embed .cx img{ height: 30px; margin-bottom: .6rem; } body.embed .cx h1{ font-size: 1.25rem; }
   body.embed .cx p{ font-size: .9rem; }
+  /* A MINIATURA (?mini=1, Pedro, 29/11/2026): o bloco da home fechado mostra o informativo passando, pequeno, sem a barra
+     e sem a barrinha de progresso (só para ver; quem quer mexer abre o bloco) */
+  body.mini #barra, body.mini #prog, body.mini #bSair{ display: none !important; }
+  body.mini{ cursor: default; }
   /* a tela de espera NÃO é preta (Pedro, 27/11/2026, como no Canva): o primeiro slide aparece por trás, desbotado e
      desfocado, para dar uma prévia sem mostrar tudo */
   #capaFundo{ position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(16px) saturate(.55) brightness(.72); transform: scale(1.06); opacity: 0; transition: opacity .6s; z-index: -1; }
@@ -130,6 +134,7 @@
      sem pedir a tela acesa; o botão da barra vira "Abrir na TV" (esta página inteira numa aba nova). */
   var EMBED = /[?&]embed=1/.test(location.search);
   if (EMBED) document.body.classList.add('embed');
+  if (/[?&]mini=1/.test(location.search)) document.body.classList.add('mini');
   if (CALMO) document.body.classList.add('calmo');
   /* SEM INTERNET (27/11/2026): esta página e o leitor de PDF ficam guardados (fiskGuardarPaginaOffline, chamado pela home)
      e o sw-conversa.js os serve quando a rede cai; o PDF vem do último guardado da escola (fiskInfvObter) */

@@ -229,3 +229,11 @@ html.fk-novo main.grid a.card.card-turmahoje h2{ font-size: 1.45rem !important; 
 @keyframes fkAzul{ 0%, 100%{ background-position: 0% 50%; } 50%{ background-position: 100% 50%; } }
 @keyframes fkParticulas{ from{ transform: translate(0, 0); } to{ transform: translate(46px, -46px); } }
 @media (prefers-reduced-motion: reduce){ html.fk-novo main.grid a.card.card-turmahoje, html.fk-novo main.grid a.card.card-turmahoje::before{ animation: none; } }
+
+/* a miniatura do informativo no cabeçalho do bloco fechado: o carrossel em 704×396, reduzido a um quarto, sem clique
+   (o clique é do cabeçalho, que abre o bloco) */
+.infv-mini{ position: relative; flex: none; width: 176px; height: 99px; margin-left: auto; margin-right: .6rem; border-radius: 10px; overflow: hidden; background: #0b0e14; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.infv-mini[hidden]{ display: none; }
+.infv-mini iframe{ position: absolute; left: 0; top: 0; width: 704px; height: 396px; border: 0; transform: scale(.25); transform-origin: 0 0; pointer-events: none; }
+@media (max-width: 560px){ .infv-mini{ width: 120px; height: 67.5px; } .infv-mini iframe{ transform: scale(.1705); } }
+.infv-mini:not([hidden]) + .chev{ margin-left: 0; }
