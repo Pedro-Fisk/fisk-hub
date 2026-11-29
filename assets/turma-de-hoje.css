@@ -894,3 +894,11 @@ body.theme-dark .tn-box textarea{ background:#fffdf3; }
 /* o respiro maior antes dos Planners (Pedro, 29/11/2026): o topo é um cabeçalho só; os planners são o que importa */
 html.fk-novo #thpPlanners{ margin-top:3.4rem; }
 html.fk-novo .th-nota .th-prat{ align-self:stretch; margin-left:0; margin-right:0; }
+
+/* OS RECADOS DA ESCOLA nas Anotações da turma (Pedro, 29/11/2026, mock-up 1): cartão branco com a borda vermelha */
+html.fk-novo .tn-rec{ background:#fff; border-left:5px solid #d81f26; border-radius:14px; padding:.6rem .75rem; box-shadow:0 4px 10px rgba(124,45,18,.1); }
+html.fk-novo .tn-rec-t{ font-weight:900; font-size:.8rem; letter-spacing:.04em; text-transform:uppercase; color:#b91c1c; margin-bottom:.35rem; }
+html.fk-novo .tn-rec ul{ margin:0; padding:0; list-style:none; display:grid; gap:.45rem; }
+html.fk-novo .tn-rec li{ font-size:.9rem; line-height:1.35; color:#1f2937; font-weight:700; }
+html.fk-novo .tn-rec li small{ display:block; font-weight:700; font-size:.74rem; color:#64748b; }
+html.fk-novo .tn-box textarea{ min-height:140px; }
