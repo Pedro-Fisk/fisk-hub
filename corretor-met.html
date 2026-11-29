@@ -194,6 +194,8 @@
   body.theme-dark .escolhido{ background: #172232; }
   body.theme-dark .recusa{ background: #2b1616; border-color: #7a2d2d; }
   body.theme-dark .gq.rev{ background: #3a2e12; }
+  /* menos movimento (29/11/2026): a bolinha de espera gira devagar, nunca para (parada parece tela travada); enfeite sai */
+  @media (prefers-reduced-motion: reduce){ .lendo::before{ animation-duration:2.4s; } }
 </style>
 </head>
 <body>
@@ -315,7 +317,7 @@
   </section>
 </main>
 
-<script src="assets/fisk-shared.js?v=8eeba583fa"></script>
+<script src="assets/fisk-shared.js?v=c13bdc5159"></script>
 <script src="assets/corretor-met/omr-met.js?v=f37ce0c71c"></script>
 <script>
 'use strict';

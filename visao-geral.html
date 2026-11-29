@@ -217,6 +217,8 @@
   .btn-buddy-radar{ display: inline-flex; align-items: center; gap: .35rem; padding: .5rem .9rem; border-radius: 10px; font-weight: 800; font-size: .9rem;
     text-decoration: none; background: var(--ui-soft, #e9eff5); color: var(--ui-dark, #223e5a); border: 1.5px solid var(--ui-bd, #9db6cb); }
   .btn-buddy-radar:hover{ border-color: var(--ui, #3c6e98); }
+  /* menos movimento (29/11/2026): a bolinha de espera gira devagar, nunca para (parada parece tela travada); enfeite sai */
+  @media (prefers-reduced-motion: reduce){ .ind.spin{ animation-duration:2.4s; } }
 </style>
 </head>
 <body>
@@ -287,7 +289,7 @@
   Ferramenta interna das escolas Fisk Taubaté · Caçapava.
 </footer>
 
-<script src="assets/fisk-shared.js?v=8eeba583fa"></script>
+<script src="assets/fisk-shared.js?v=c13bdc5159"></script>
 <script>
 /* ============================================================
    RADAR DA TURMA (22/09/2026). Substitui a Visão Geral das Turmas,
