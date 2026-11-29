@@ -833,7 +833,7 @@ html:not(.fk-novo) .af-guardar, html:not(.fk-novo) .af-guardadas{ display: none 
 html.fk-novo .conv-card .cc-abre::after{ display: none; }
 /* a TURMA com a maior parte da linha, para o nome inteiro caber ("BASIC (-18) - 3ª 8h30 às 11h - ..."); a escola é curta
    (Pedro, 28/11/2026) */
-@media (min-width: 900px){ html.fk-novo .aula-filtro .cascata{ grid-template-columns: minmax(150px, .55fr) minmax(190px, .85fr) minmax(320px, 2.1fr); } }
+@media (min-width: 900px){ html.fk-novo .aula-filtro .cascata{ grid-template-columns: minmax(170px, .7fr) minmax(170px, .7fr) minmax(320px, 2.1fr); } }
 
 /* AS CABECEIRAS DAS PARTES (Pedro, 29/11/2026): o mesmo título das prateleiras da home, em cima de cada parte da Minha
    aula. Só a direção até janeiro; cada título some quando a parte dele não está na tela. */
@@ -944,3 +944,5 @@ html.fk-novo .th-prat .leg-itens > span{ display:inline-flex; align-items:center
 html.fk-novo .th-prat .leg-itens .mk{ flex:none; display:inline-block; }
 html.fk-novo body.sem-obs .tn-box .tn-cab{ flex-wrap:wrap; }
 html.fk-novo body.sem-obs .tn-box .tn-cab::after{ flex-basis:100%; margin-left:0; }
+/* o "Esconder as anotações" na largura dos cartões do bloco (Pedro, 29/11/2026) */
+html.fk-novo .tn-pe .obs-toggle{ width:100%; text-align:center; justify-content:center; }
