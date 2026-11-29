@@ -52,18 +52,62 @@ window.FiskPreAula = (function () {
       pans[k].then(function (j) { if (!j || !j.ok) throw new Error('sem panorama'); return umaTurma(t, j, s.token); }).catch(function () {}).then(function () { setTimeout(function () { proximo(i + 1); }, 1500); });
     })(0);
   }
+  /* O MENU DA MINHA AULA PRÉ-CARREGADO (Pedro, 29/11/2026: "enquanto a página carrega […] já ir processando os dados
+     de dentro do Minha Turma, minimamente o menu de turmas"). A Minha aula monta escola → professor → turma com três
+     leituras do card (`card` fn=escolas/profs/turmas) e já pinta na hora o que estiver guardado em th:lista:*, mesmo
+     vencido. O que demora é quando NÃO há nada guardado: aparelho novo, ou depois do Sair, que apaga o th: (os
+     computadores da escola, onde o professor sai toda vez). Aqui a home faz essas três leituras logo que a sessão
+     existe, na mesma chave, no mesmo formato {t, v} e com a mesma escolha de escola e de professor da Minha aula
+     (initCascata, assets/turma-de-hoje.js). Lista guardada e fresca não é relida; uma passada por token. */
+  var LISTA = 'th:lista:', LISTA_VALE = { escolas: 6 * 3600000, profs: 6 * 3600000, turmas: 3600000 }, menuFeito = '';
+  function listaFresca(chave) {
+    try { var g = JSON.parse(localStorage.getItem(LISTA + chave) || 'null'); return g && Array.isArray(g.v) && g.v.length && Date.now() - (g.t || 0) < LISTA_VALE[chave.split(':')[0]] ? g.v : null; } catch (e) { return null; }
+  }
+  function lista(chave, params, campo, tok) {
+    var f = listaFresca(chave); if (f) return Promise.resolve(f);
+    params.action = 'card'; params.token = tok;
+    return fetch(url(params)).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || j.erro || j.error || !Array.isArray(j[campo])) throw new Error('card');
+      try { localStorage.setItem(LISTA + chave, JSON.stringify({ t: Date.now(), v: j[campo] })); } catch (e) {}
+      return j[campo];
+    });
+  }
+  function menu() {
+    var s = sess(); if (!s || !s.token || s.viewingAs || menuFeito === s.token) return;
+    var eu = s.name || '';
+    if (s.master) { try { eu = (JSON.parse(localStorage.getItem('fisk_actas') || 'null') || {}).name || ''; } catch (e) { eu = ''; } }
+    if (!eu) return;
+    menuFeito = s.token;
+    var tok = s.token, minhas = Array.isArray(s.escolas) ? s.escolas : String(s.escolas || '').split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var e = eu.toLowerCase();
+    lista('escolas', { fn: 'escolas' }, 'escolas', tok).then(function (escolas) {
+      var minha = escolas.filter(function (x) { return minhas.some(function (m) { return m && x.toLowerCase().indexOf(m.toLowerCase()) > -1; }); });
+      if (!minha.length && escolas.length === 1) minha = escolas;
+      /* uma escola por vez: o card é a leitura mais pesada do servidor, e a home também está pedindo as dela */
+      return minha.reduce(function (p, escola) {
+        return p.then(function () {
+          return lista('profs:' + escola, { fn: 'profs', escola: escola }, 'profs', tok).then(function (profs) {
+            var meu = profs.filter(function (p) { return p.toLowerCase() === e; })[0] || profs.filter(function (p) { return p.toLowerCase().indexOf(e.split(' ')[0]) === 0; })[0];
+            if (meu) return lista('turmas:' + escola + '|' + meu, { fn: 'turmas', escola: escola, prof: meu }, 'turmas', tok);
+          });
+        }).catch(function () {});
+      }, Promise.resolve());
+    }).catch(function () { menuFeito = ''; });   /* falhou: a próxima passada do tique tenta de novo */
+  }
   /* roda a cada minuto na home: a primeira passada acha o que falta; depois, só a aula que vem aí */
   function tique() {
     var s = sess(); if (!s || !s.token) { limpa(); return; }
+    menu();
     if (s.master || s.viewingAs) return;
     var dia = ':' + hoje() + ':'; limpaSe(function (k) { return k.indexOf(dia) < 0; });
     var l = deHoje(), d = new Date(), min = d.getHours() * 60 + d.getMinutes();
     roda(l.filter(function (t) { var i = idadeMin(t), falta = t.h.ini - min; return i === Infinity || (falta <= ANTES_MIN && i > RENOVA_MIN); }));
   }
   function comecar() {
+    menu();   /* o menu sai já, ainda com a tela de entrada: é leitura do card, não disputa com a pré-carga das aulas */
     setTimeout(tique, 3000);
     if (typeof fiskPollVisivel === 'function') fiskPollVisivel(tique, 60000); else setInterval(tique, 60000);   /* só na aba visível */
     window.addEventListener('storage', function (e) { if (e.key && e.key.indexOf('cal:turmas:') === 0) tique(); });   /* a Minha semana grava as turmas num iframe */
   }
-  return { le: le, guarda: guarda, limpa: limpa, comecar: comecar, tique: tique, deHoje: deHoje };
+  return { le: le, guarda: guarda, limpa: limpa, comecar: comecar, tique: tique, deHoje: deHoje, menu: menu };
 })();
