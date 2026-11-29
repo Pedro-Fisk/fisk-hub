@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Termo de Atraso, FISK</title>
 <link rel="stylesheet" href="assets/fisk-shared.css?v=f12a68d93f">
+<link rel="stylesheet" href="assets/fk-novo.css?v=654bdbe625">
   <!-- a casa do professor veste a faixa do topo (campanha de 09/2026) -->
   <link rel="stylesheet" href="assets/casa-tema.css?v=1e1bb28a31">
 <meta name="theme-color" content="#161414">
@@ -94,6 +95,7 @@
 </style>
 </head>
 <body>
+<script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>/* o tema salvo (fisk_theme, a mesma chave do Portal e da Secretaria) antes da 1ª pintura: sem piscar claro (auditoria de 30/10/2026, M11) */try{var _t=localStorage.getItem("fisk_theme");if(_t==="dark"||(!_t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.body.classList.add("theme-dark");}catch(e){}</script>
 
 <header class="hero">
@@ -106,7 +108,7 @@
 
 <main>
 
-  <section class="painel" id="painelTurma">
+  <section class="painel fk-filtro fk-balao fk-doc" id="painelTurma">
     <h2>🔗 Conectar ao card</h2>
     <p class="aviso" id="statusCard">⏳ Aguardando os dados da turma (abra pela sidebar do card)…</p>
     <div class="linha-campos" id="origemStandalone" hidden style="margin:.6rem 0">
@@ -132,7 +134,7 @@
       <button class="btn-sec" id="btnLivre" style="background:var(--blue)">✍️ Criar termo livre (sem turma)</button>
       <button class="btn-sec" id="btnLote" style="background:#27866e">📦 Criar em lote (vários alunos)</button>
     </div>
-    <div class="lista-alunos" id="listaAlunos"></div>
+    <div class="lista-alunos fk-largo" id="listaAlunos"></div>
   </section>
 
   <section class="painel" hidden id="painelSituacao">

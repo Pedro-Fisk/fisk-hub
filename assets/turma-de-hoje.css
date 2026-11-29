@@ -833,7 +833,7 @@ html:not(.fk-novo) .af-guardar, html:not(.fk-novo) .af-guardadas{ display: none 
 html.fk-novo .conv-card .cc-abre::after{ display: none; }
 /* a TURMA com a maior parte da linha, para o nome inteiro caber ("BASIC (-18) - 3ª 8h30 às 11h - ..."); a escola é curta
    (Pedro, 28/11/2026) */
-@media (min-width: 900px){ html.fk-novo .aula-filtro .cascata{ grid-template-columns: minmax(150px, .55fr) minmax(190px, .85fr) minmax(320px, 2.1fr); } }
+@media (min-width: 900px){ html.fk-novo .aula-filtro .cascata{ grid-template-columns: minmax(170px, .7fr) minmax(170px, .7fr) minmax(320px, 2.1fr); } }
 
 /* AS CABECEIRAS DAS PARTES (Pedro, 29/11/2026): o mesmo título das prateleiras da home, em cima de cada parte da Minha
    aula. Só a direção até janeiro; cada título some quando a parte dele não está na tela. */
@@ -841,7 +841,7 @@ html.fk-novo .conv-card .cc-abre::after{ display: none; }
 html.fk-novo .th-prat{ display:flex; align-items:center; gap:.5rem; max-width:1500px; margin:1.4rem auto .9rem; padding-bottom:.45rem;
   border-bottom:2px solid var(--surface-border-color,#a8bfd2); font-family:var(--font-heading,inherit); font-size:1.15rem; font-weight:800;
   color:var(--ui-dark,#223e5a); box-sizing:border-box; }
-html.fk-novo #thpFiltro{ margin-top:.4rem; }
+html.fk-novo #thpFiltro{ margin-top:2.2rem; }   /* longe do hero (Pedro, 29/11/2026) */
 body.theme-dark .th-prat{ color:#e4e7ec; border-bottom-color:#344054; }
 html.fk-novo .th-prat:has(+ #conv-card[hidden]), html.fk-novo .th-prat:has(+ #fila[hidden]), html.fk-novo .th-prat:has(+ #alunos:empty){ display:none; }
 html.fk-novo body.pt-ativo .th-prat{ max-width:1180px; }
@@ -902,3 +902,63 @@ html.fk-novo .tn-rec ul{ margin:0; padding:0; list-style:none; display:grid; gap
 html.fk-novo .tn-rec li{ font-size:.9rem; line-height:1.35; color:#1f2937; font-weight:700; }
 html.fk-novo .tn-rec li small{ display:block; font-weight:700; font-size:.74rem; color:#64748b; }
 html.fk-novo .tn-box textarea{ min-height:140px; }
+
+/* O RESUMO DA TURMA NA CABECEIRA DOS PLANNERS (Pedro, 29/11/2026): a linha solta embaixo do card da aula sai */
+html.fk-novo #resumo{ display:none !important; }
+html.fk-novo .th-resumo{ margin-left:auto; display:flex; align-items:center; gap:.35rem; flex-wrap:wrap; font-family:var(--font-body); font-size:.92rem; font-weight:600; color:#475569; }
+html.fk-novo .th-resumo b{ color:#0f172a; font-weight:900; }
+html.fk-novo .th-resumo img{ width:30px; height:30px; }
+body.theme-dark .th-resumo{ color:#94a3b8; } body.theme-dark .th-resumo b{ color:#e4e7ec; }
+/* o nome do aluno maior (Pedro, 29/11/2026) */
+html.fk-novo .al-cab .nome{ font-size:1.3rem; }
+html.fk-novo .al.aniv .al-cab .nome{ font-size:1.38rem; }
+/* o menu "⋯ Mais" do card da Ordem de atendimento aparecia cortado: o card escondia o que passava da borda (para os
+   pontinhos não vazarem do canto). Agora o card deixa passar, e os pontinhos e a faixa de botões seguem o canto. */
+html.fk-novo main .fila-info.roteiro.c-novo{ overflow:visible; }
+html.fk-novo main .fila-info.roteiro.c-novo::before{ border-radius:inherit; }
+html.fk-novo main .fila-info.roteiro.c-novo .c-barra{ border-radius:0 0 18px 18px; }
+html.fk-novo main .fila-info.roteiro.c-novo .pl-mais{ position:relative; z-index:30; }
+html.fk-novo main .fila-info.roteiro.c-novo .pl-mais-menu{ z-index:31; }
+html.fk-novo main .fila-info.roteiro.c-novo .pl-mais-menu{ left:0; right:auto; }
+
+/* OS TRÊS BOTÕES NO LUGAR DE CADA UM (Pedro, 29/11/2026) */
+html.fk-novo .aula-filtro .legenda.fk-vazia{ display:none !important; }
+html.fk-novo .th-prat{ flex-wrap:wrap; }
+html.fk-novo .th-prat .af-guardar, html.fk-novo .th-prat .leg-det > summary, html.fk-novo .tn-pe .obs-toggle{ border:1.5px solid #c9d4e8; background:#fff; color:#1d3685; border-radius:999px;
+  padding:.4rem .9rem; font:900 .82rem var(--font-body); cursor:pointer; white-space:nowrap; list-style:none; box-shadow:0 2px 0 rgba(15,23,42,.08); min-height:0; }
+html.fk-novo .th-prat .leg-det > summary::-webkit-details-marker{ display:none; }
+html.fk-novo .th-prat .af-guardar{ margin-left:auto; }
+html.fk-novo .th-prat .af-guardar[hidden]{ display:none; }
+html.fk-novo .th-resumo{ order:2; }
+html.fk-novo .th-prat .leg-det{ order:3; position:relative; margin-left:.6rem; }
+html.fk-novo .th-prat .leg-det[open] .leg-itens{ position:absolute; right:0; top:calc(100% + .45rem); z-index:25; display:flex; flex-wrap:wrap; gap:.6rem 1rem; width:max-content; max-width:min(560px, 86vw);
+  background:#fff; color:#14161c; border-radius:14px; padding:.7rem .9rem; box-shadow:0 10px 26px rgba(15,23,42,.2); font:700 .85rem var(--font-body); }
+body.theme-dark .th-prat .af-guardar, body.theme-dark .th-prat .leg-det > summary{ background:#172232; color:#dbe6f3; border-color:#2e4560; }
+html.fk-novo .tn-pe{ display:flex; justify-content:flex-end; }
+html.fk-novo .tn-pe .obs-toggle{ margin-left:0; border-color:#f59e0b; color:#7c2d12; background:rgba(255,255,255,.92); }
+/* o "Esconder as anotações" esconde também as da turma e os recados (tela na TV) */
+html.fk-novo body.sem-obs .tn-box textarea, html.fk-novo body.sem-obs .tn-box .tn-rec, html.fk-novo body.sem-obs .tn-box .tn-st{ display:none !important; }
+html.fk-novo body.sem-obs .tn-box .tn-cab::after{ content:'escondidas enquanto a tela estiver na TV'; margin-left:auto; font-weight:800; font-size:.8rem; color:#92400e; }
+html.fk-novo body.sem-obs .tn-box{ flex:0 0 auto; }
+html.fk-novo .th-prat .leg-itens > span{ display:inline-flex; align-items:center; gap:.4rem; }
+html.fk-novo .th-prat .leg-itens .mk{ flex:none; display:inline-block; }
+html.fk-novo body.sem-obs .tn-box .tn-cab{ flex-wrap:wrap; }
+html.fk-novo body.sem-obs .tn-box .tn-cab::after{ flex-basis:100%; margin-left:0; }
+/* o "Esconder as anotações" na largura dos cartões do bloco (Pedro, 29/11/2026) */
+html.fk-novo .tn-pe .obs-toggle{ width:100%; text-align:center; justify-content:center; }
+/* a turma carregada: só o ✓ cinza, redondo (Pedro, 29/11/2026) */
+html.fk-novo .af-ir.feita{ min-width:2.5rem; width:2.5rem; padding:0; border-radius:50%; font-size:1.1rem; background:#e2e8f0; color:#64748b; }
+
+/* A FAIXA DA AULA (Pedro, 29/11/2026, mock-up B) */
+.th-faixa{ display:none; }
+html.fk-novo body.th-com-turma .th-faixa{ display:flex; align-items:center; gap:.8rem; max-width:1500px; margin:2.2rem auto 0; padding:.75rem 1rem .75rem 1.15rem; border-radius:16px; color:#fff;
+  background:linear-gradient(110deg, #1e2f86, #1d3685 50%, #2a4fbf); box-shadow:0 8px 20px rgba(29,54,133,.28); box-sizing:border-box; }
+html.fk-novo .th-faixa .thf-ic{ font-size:1.5rem; }
+html.fk-novo .th-faixa b{ font-weight:900; font-size:1.08rem; letter-spacing:.01em; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html.fk-novo .th-faixa .thf-bt{ margin-left:auto; flex:none; border:0; background:#fff; color:#1d3685; font:900 .88rem var(--font-body); border-radius:999px; padding:.5rem 1.05rem; cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,.15); }
+html.fk-novo body.th-com-turma #thpFiltro{ margin-top:1.4rem; }
+/* recolhido: só a faixa e os planners */
+html.fk-novo body.th-com-turma.th-recolhido #thpFiltro, html.fk-novo body.th-com-turma.th-recolhido .painel.aula-filtro,
+html.fk-novo body.th-com-turma.th-recolhido #thTopo{ display:none !important; }
+html.fk-novo body.th-com-turma.th-recolhido #thpPlanners{ margin-top:1.4rem; }
+@media (max-width:640px){ html.fk-novo .th-faixa b{ white-space:normal; font-size:.98rem; } }

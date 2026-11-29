@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Centro de Estudos, FISK</title>
 <link rel="stylesheet" href="assets/fisk-shared.css?v=f12a68d93f">
+<link rel="stylesheet" href="assets/fk-novo.css?v=654bdbe625">
   <!-- a casa do professor veste a faixa do topo (campanha de 09/2026) -->
   <link rel="stylesheet" href="assets/casa-tema.css?v=1e1bb28a31">
 <link rel="stylesheet" href="style.css?v=ae2bc01e77">
@@ -14,6 +15,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='19' font-weight='800' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 </head>
 <body>
+<script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>/* aplica o tema salvo antes da primeira pintura, para o modo escuro persistir entre as páginas sem piscar */try{if(localStorage.getItem("fisk_theme")==="dark")document.body.classList.add("theme-dark");}catch(e){}</script>
 
   <!-- O CENTRO DE ESTUDOS (Pedro, 27/10/2026): um card só na home para tudo o que é do plantão de dúvidas, e aqui
@@ -26,7 +28,27 @@
     <p>Tudo do Centro de Estudos (o Learning Center, o plantão de dúvidas) num lugar só</p>
   </header>
 
-  <main class="grid boletins-grid">
+  <!-- O CENTRO DE ESTUDOS NOVO (Pedro, 29/11/2026): uma faixa verde que explica o que é e mostra quem está de plantão
+       agora (plantaoList, o mesmo quadro dos Horários), e as três ferramentas em cards grandes e coloridos. Só a direção
+       até janeiro (html.fk-novo); o professor continua com a grade de sempre, logo abaixo. -->
+  <section class="ce-novo" aria-label="Centro de Estudos">
+    <div class="ce-faixa">
+      <div class="ce-tx"><span class="ce-pill">Learning Center · plantão de dúvidas</span>
+        <h2>O lugar do aluno fora da aula</h2>
+        <p>É o horário em que o aluno vem tirar dúvidas com um monitor. Aqui você atende quem chegou, vê quem dos seus alunos já veio e confere o quadro de horários que o aluno vê no Portal.</p></div>
+      <a class="ce-agora" id="ceAgora" href="tutoria.html#horarios" hidden></a>
+    </div>
+    <div class="ce-tres">
+      <a class="ce-big ce-b1" href="turma-de-hoje.html?tutoria=1"><span class="ce-em" aria-hidden="true">🙋</span><h3>Atender no Centro de Estudos</h3>
+        <p>Receba quem chegou e veja o que cada aluno kids e teens deixou em aberto nas faltas.</p><span class="ce-ir">Atender agora ▶</span></a>
+      <a class="ce-big ce-b2" href="tutoria.html"><span class="ce-em" aria-hidden="true">📊</span><h3>Frequência</h3>
+        <p>Quais dos seus alunos vieram ao Centro de Estudos nos últimos 14 dias, e o que fizeram.</p><span class="ce-ir">Ver a frequência ▶</span></a>
+      <a class="ce-big ce-b3" href="tutoria.html#horarios"><span class="ce-em" aria-hidden="true">🗓️</span><h3>Horários</h3>
+        <p>O quadro de monitores da semana, o mesmo que o aluno vê no Portal.</p><span class="ce-ir">Ver os horários ▶</span></a>
+    </div>
+  </section>
+
+  <main class="grid boletins-grid ce-antigo">
 
     <!-- Minha Tutoria: a Minha Aula aberta direto no plantão; o aluno kids/teens de turma do plano mostra o que ficou
          em aberto pelas faltas (TutoriaPlano.js). PILOTO até quinta, 29/10/2026, 13h: as turmas do plano kids/teens
@@ -75,7 +97,38 @@
   <script>fiskInitThemeToggle('themeToggle');
 fiskInitUserMenu();
 fiskRegistrarUso("Centro de Estudos", "centro-estudos");
-try { fiskGlossarioCentro(document.querySelector('main')); } catch (e) {}   /* as três linhas, uma vez (auditoria de 30/10/2026, M8) */
+if (!document.documentElement.classList.contains('fk-novo')) { try { fiskGlossarioCentro(document.querySelector('main')); } catch (e) {} }   /* na página nova o glossário é o texto da faixa */
+/* AGORA NO PLANTÃO (Pedro, 29/11/2026): quem está de monitor neste horário, na escola do professor, lido do mesmo quadro
+   dos Horários (plantaoList, guardado em tut:grade:<escola>). Fora do horário, o próximo de hoje; sem nenhum, o card some. */
+(function () {
+  var cx = document.getElementById('ceAgora'); if (!cx || !document.documentElement.classList.contains('fk-novo')) return;
+  var s = fiskSessao() || {}, e = s.escolas, escolas = (Array.isArray(e) ? e : String(e || '').split(/[,;]/)).map(function (x) { return String(x).trim(); }).filter(Boolean);
+  var escola = escolas[0] || 'Taubaté', DIAS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
+  var PUB = { criancas: 'Crianças', espanhol: 'Inglês e Espanhol', so_espanhol: 'Espanhol', 'so-es': 'Espanhol' };
+  function min(t) { var m = String(t || '').match(/(\d{1,2})\s*(?:[h:]\s*(\d{2}))?/); return m ? (+m[1]) * 60 + (+(m[2] || 0)) : null; }
+  function txt(t) { var m = min(t); return m == null ? '' : Math.floor(m / 60) + 'h' + (m % 60 ? ('0' + m % 60).slice(-2) : ''); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function desenha(j) {
+    var d = new Date(), hoje = DIAS[d.getDay()], agora = d.getHours() * 60 + d.getMinutes();
+    var doDia = ((j && j.itens) || []).filter(function (i) { return i.dia === hoje && min(i.inicio) != null; });
+    var ja = doDia.filter(function (i) { var a = min(i.inicio), b = min(i.fim); return a <= agora && (b == null ? agora < a + 120 : agora < b); });
+    var prox = doDia.filter(function (i) { return min(i.inicio) > agora; }).sort(function (a, b) { return min(a.inicio) - min(b.inicio); });
+    var lista = ja.length ? ja : prox.length ? prox.filter(function (i) { return min(i.inicio) === min(prox[0].inicio); }) : [];
+    if (!lista.length) { cx.hidden = true; return; }
+    var i0 = lista[0];
+    cx.innerHTML = '<small>' + (ja.length ? '🟢 Agora no plantão' : '⏰ Próximo plantão hoje') + '</small>' +
+      '<b>' + esc(lista.map(function (i) { return i.professor || 'Monitor'; }).join(' e ')) + '</b>' +
+      '<small>' + esc((ja.length ? 'até ' + txt(i0.fim) : 'às ' + txt(i0.inicio)) + ' · ' + (PUB[i0.publico] || 'Inglês') + (i0.modalidade === 'online' ? ' · online' : '') + ' · ' + escola) + '</small>';
+    cx.hidden = false;
+  }
+  try { var c = JSON.parse(localStorage.getItem('tut:grade:' + escola) || 'null'); if (c) desenha(c); } catch (e2) {}
+  if (typeof FISK_HUB_EP === 'undefined' || typeof fiskFetch !== 'function') return;
+  fiskFetch(FISK_HUB_EP, { action: 'plantaoList', unidade: escola }).then(function (j) {
+    if (!j || !j.ok) return;
+    try { localStorage.setItem('tut:grade:' + escola, JSON.stringify(j)); } catch (e3) {}
+    desenha(j);
+  }).catch(function () {});
+})();   /* as três linhas, uma vez (auditoria de 30/10/2026, M8) */
 (function () {
   var ABRE = Date.parse('2026-10-29T13:00:00-03:00'), PILOTO = ['MARIA FERNANDA', 'LEONARDO'];
   var n = function (v) { return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); };
