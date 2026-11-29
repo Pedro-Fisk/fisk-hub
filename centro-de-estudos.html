@@ -93,7 +93,7 @@
     <p>Ferramenta desenvolvida exclusivamente para uso interno das escolas Fisk. A utilização deste sistema e de seu conteúdo por pessoas ou instituições não autorizadas, incluindo professores particulares, é proibida. Desenvolvido por @fiskcacapava e @taubatefisk</p>
   </footer>
 
-  <script src="assets/fisk-shared.js?v=31da271a1b"></script>
+  <script src="assets/fisk-shared.js?v=96657ca4fe"></script>
   <script>fiskInitThemeToggle('themeToggle');
 fiskInitUserMenu();
 fiskRegistrarUso("Centro de Estudos", "centro-estudos");
@@ -104,7 +104,7 @@ if (!document.documentElement.classList.contains('fk-novo')) { try { fiskGlossar
   var cx = document.getElementById('ceAgora'); if (!cx || !document.documentElement.classList.contains('fk-novo')) return;
   var s = fiskSessao() || {}, e = s.escolas, escolas = (Array.isArray(e) ? e : String(e || '').split(/[,;]/)).map(function (x) { return String(x).trim(); }).filter(Boolean);
   var escola = escolas[0] || 'Taubaté', DIAS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
-  var PUB = { criancas: 'Crianças', espanhol: 'Inglês e Espanhol', so_espanhol: 'Espanhol', 'so-es': 'Espanhol' };
+  var PUB = { criancas: 'Crianças', espanhol: 'Espanhol', todos: 'Todas as idades' };   /* o quadro usa 'espanhol' também para a célula de inglês e espanhol */
   function min(t) { var m = String(t || '').match(/(\d{1,2})\s*(?:[h:]\s*(\d{2}))?/); return m ? (+m[1]) * 60 + (+(m[2] || 0)) : null; }
   function txt(t) { var m = min(t); return m == null ? '' : Math.floor(m / 60) + 'h' + (m % 60 ? ('0' + m % 60).slice(-2) : ''); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -118,7 +118,7 @@ if (!document.documentElement.classList.contains('fk-novo')) { try { fiskGlossar
     var i0 = lista[0];
     cx.innerHTML = '<small>' + (ja.length ? '🟢 Agora no plantão' : '⏰ Próximo plantão hoje') + '</small>' +
       '<b>' + esc(lista.map(function (i) { return i.professor || 'Monitor'; }).join(' e ')) + '</b>' +
-      '<small>' + esc((ja.length ? 'até ' + txt(i0.fim) : 'às ' + txt(i0.inicio)) + ' · ' + (PUB[i0.publico] || 'Inglês') + (i0.modalidade === 'online' ? ' · online' : '') + ' · ' + escola) + '</small>';
+      '<small>' + esc((ja.length ? (txt(i0.fim) ? 'até ' + txt(i0.fim) : 'agora') : 'às ' + txt(i0.inicio)) + ' · ' + (PUB[i0.publico] || 'Inglês') + (i0.modalidade === 'online' ? ' · online' : '') + ' · ' + escola) + '</small>';
     cx.hidden = false;
   }
   try { var c = JSON.parse(localStorage.getItem('tut:grade:' + escola) || 'null'); if (c) desenha(c); } catch (e2) {}
