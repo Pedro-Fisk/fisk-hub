@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>O que passou na TV, FISK</title>
 <link rel="stylesheet" href="assets/fisk-shared.css?v=f12a68d93f">
-<script src="assets/fisk-shared.js?v=8eeba583fa"></script>
+<script src="assets/fisk-shared.js?v=c13bdc5159"></script>
 <style>
   /* O QUE PASSOU NA TV (Pedro, 27/11/2026: "maior controle sobre se os professores estão utilizando as atividades
      comunicativas corretamente"). Só a direção. Lê o registro dirApresentacoes (backend Apresentacoes.js): cada vez
@@ -43,6 +43,8 @@
   .espera{ display: inline-flex; align-items: center; gap: .6rem; font-weight: 700; }
   .espera i{ width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgba(100,116,139,.3); border-top-color: #16a34a; animation: gira .8s linear infinite; }
   @keyframes gira{ to{ transform: rotate(360deg); } }
+  /* menos movimento (29/11/2026): a bolinha de espera gira devagar, nunca para (parada parece tela travada); enfeite sai */
+  @media (prefers-reduced-motion: reduce){ .espera i{ animation-duration:2.4s; } }
 </style>
 </head>
 <body>

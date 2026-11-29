@@ -2472,7 +2472,7 @@ function fiskGuardarPaginaOffline(pagina) {
    <select>. Em vez de mexer em cada uma, o kit marca sozinho: todo elemento-folha cujo texto começa com "Carregando" ou
    "Buscando" ganha `fk-carregando` (a bolinha girando antes do texto), e o <select> que está mostrando uma opção assim
    ganha `fk-sel-carregando` (a bolinha no lugar da setinha). Quando o texto muda, a marca sai. Só a direção até janeiro
-   (fiskNovidades); quem pede menos movimento vê a bolinha parada. */
+   (fiskNovidades); quem pede menos movimento vê a bolinha girando devagar (parada pareceria tela travada). */
 (function () {
   if (!fiskNovidades() || !window.MutationObserver) return;
   var RE = /^\s*(Carregando|Buscando)\b/;
@@ -2484,7 +2484,7 @@ function fiskGuardarPaginaOffline(pagina) {
       '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#cbd5e1" stroke-width="2.5"/>' +
       '<path d="M9 2a7 7 0 0 1 7 7" fill="none" stroke="#d81f26" stroke-width="2.5" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 9 9" to="360 9 9" dur=".8s" repeatCount="indefinite"/></path></svg>') +
       '")!important;background-repeat:no-repeat!important;background-position:right .8rem center!important;background-size:18px 18px!important}' +
-    '@media (prefers-reduced-motion:reduce){.fk-carregando::before{animation:none}}';
+    '@media (prefers-reduced-motion:reduce){.fk-carregando::before{animation-duration:2.4s}}';
   function folha(el) { return el.nodeType === 1 && !el.firstElementChild && !/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|TITLE)$/.test(el.tagName); }
   function marca(el) {
     if (!el || el.nodeType !== 1) return;
@@ -2530,7 +2530,7 @@ function fiskGuardarPaginaOffline(pagina) {
    · TURMAS: a grade da Minha semana guardada no aparelho (cal:turmas:<nome>). Enter abre a Minha aula já com a turma
      (#t=escola|prof|linha, o mesmo link da célula do card).
    · FERRAMENTAS: as páginas do Hub, pelo nome e por apelidos.
-   Setas escolhem, Enter abre, Esc fecha. Só nas páginas do próprio Hub (o kit também é lido por outros repositórios),
+   Setas escolhem, Enter abre (numa aba nova), Esc fecha. Só nas páginas do próprio Hub (o kit também é lido por outros repositórios),
    fora de iframe, com sessão, e só a direção até janeiro (fiskNovidades). */
 var FISK_BUSCA_FERR = [
   ['🏠', 'Fisk Hub (início)', 'index.html', 'home inicio'], ['📒', 'Minha aula', 'turma-de-hoje.html', 'turma de hoje planner aula'],
@@ -2633,14 +2633,20 @@ var FISK_BUSCA_FERR = [
         .catch(function () { fim = 1; passo(alunos.length ? '' : 'Sem conexão para buscar alunos da escola.'); });
     }, 220);
   }
-  function abreItem(it) { if (!it) return; fecha(); location.href = it.url; }
+  /* o resultado abre em OUTRA aba (Pedro, 29/11/2026: "claro que abriria numa outra aba"): o professor não perde a tela em
+     que estava. Se o navegador barrar a aba nova, abre aqui mesmo. */
+  function abreItem(it) {
+    if (!it) return; fecha();
+    var w = null; try { w = window.open(it.url, '_blank'); if (w) w.opener = null; } catch (e) {}
+    if (!w) location.href = it.url;
+  }
   function fecha() { if (!aberto) return; aberto.remove(); aberto = null; document.documentElement.style.overflow = ''; }
   function abre() {
     if (aberto || !pode()) return;
     css(); sel = 0;
     aberto = document.createElement('div'); aberto.id = 'fkBusca'; aberto.setAttribute('role', 'dialog'); aberto.setAttribute('aria-modal', 'true'); aberto.setAttribute('aria-label', 'Buscar no Hub');
     aberto.innerHTML = '<div class="fb-cx"><div class="fb-in"><span aria-hidden="true">🔎</span><input type="search" autocomplete="off" spellcheck="false" placeholder="Aluno, RAF, turma ou ferramenta" aria-label="Buscar no Hub"><button type="button" class="fb-k" data-x>Esc</button></div>' +
-      '<div class="fb-l" role="listbox"></div><div class="fb-pe"><span>↑ ↓ escolhe</span><span>Enter abre</span><span>Esc fecha</span></div></div>';
+      '<div class="fb-l" role="listbox"></div><div class="fb-pe"><span>↑ ↓ escolhe</span><span>Enter abre em outra aba</span><span>Esc fecha</span></div></div>';
     document.body.appendChild(aberto); document.documentElement.style.overflow = 'hidden';
     var inp = aberto.querySelector('input');
     inp.addEventListener('input', function () { sel = 0; busca(); });
@@ -2662,3 +2668,46 @@ var FISK_BUSCA_FERR = [
     else if (e.key === 'Escape' && aberto) { e.preventDefault(); fecha(); }
   }, true);
 })();
+
+/* ═══ OS AVISOS NO DESENHO DA CASA (Pedro, 29/11/2026: "nada de alert/confirm") ═══
+   fiskAviso(texto) e fiskConfirma(texto, { sim, nao }) trocam o alert e o confirm do navegador por um cartão branco no meio
+   da tela, com o botão verde da ação. Os dois devolvem Promise (o fiskConfirma resolve true ou false), então quem
+   pergunta faz `if (!(await fiskConfirma('…'))) return;`. Enter confirma, Esc cancela. Para quem não é da direção,
+   até janeiro, continuam o alert e o confirm de sempre (fiskNovidades). */
+function fiskAviso(texto, opts) { return fiskCaixa_(texto, Object.assign({ so: true }, opts || {})).then(function () {}); }
+function fiskConfirma(texto, opts) { return fiskCaixa_(texto, opts || {}); }
+function fiskCaixa_(texto, o) {
+  if (!fiskNovidades() || !document.body) return Promise.resolve(o.so ? (window.alert(texto), true) : window.confirm(texto));
+  return new Promise(function (res) {
+    if (!document.getElementById('fkCaixaCss')) {
+      var st = document.createElement('style'); st.id = 'fkCaixaCss';
+      st.textContent = '#fkCaixa{position:fixed;inset:0;z-index:2147483100;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:1rem;font-family:var(--font-body,system-ui,sans-serif)}' +
+        '#fkCaixa .fc-cx{width:min(440px,100%);background:#fff;color:#14161c;border-radius:18px;padding:1.3rem 1.3rem 1.1rem;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fcEntra .16s ease-out}' +
+        '@keyframes fcEntra{from{transform:scale(.96);opacity:0}}' +
+        '#fkCaixa p{margin:0 0 1.1rem;font-weight:700;line-height:1.5;white-space:pre-line}' +
+        '#fkCaixa .fc-bt{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}' +
+        '#fkCaixa button{border:0;border-radius:999px;font:900 .92rem var(--font-body,inherit);padding:.65rem 1.2rem;min-height:44px;cursor:pointer}' +
+        '#fkCaixa .fc-sim{background:#31a889;color:#fff;box-shadow:0 4px 0 #1f7a63}' +
+        '#fkCaixa .fc-nao{background:#fff;color:#334155;border:1.5px solid #cbd5e1}' +
+        'body.theme-dark #fkCaixa .fc-cx{background:#161b26;color:#e4e7ec}body.theme-dark #fkCaixa .fc-nao{background:#161b26;color:#cbd5e1;border-color:#344054}' +
+        '@media (prefers-reduced-motion:reduce){#fkCaixa .fc-cx{animation:none}}';
+      document.head.appendChild(st);
+    }
+    var antes = document.activeElement, cx = document.createElement('div');
+    cx.id = 'fkCaixa'; cx.setAttribute('role', o.so ? 'alertdialog' : 'dialog'); cx.setAttribute('aria-modal', 'true');
+    var p = document.createElement('p'); p.textContent = String(texto == null ? '' : texto);
+    var cc = document.createElement('div'); cc.className = 'fc-cx'; cc.appendChild(p);
+    var bt = document.createElement('div'); bt.className = 'fc-bt';
+    var nao = null;
+    if (!o.so) { nao = document.createElement('button'); nao.type = 'button'; nao.className = 'fc-nao'; nao.textContent = o.nao || 'Cancelar'; bt.appendChild(nao); }
+    var sim = document.createElement('button'); sim.type = 'button'; sim.className = 'fc-sim'; sim.textContent = o.sim || (o.so ? 'Entendi' : 'Sim, continuar'); bt.appendChild(sim);
+    cc.appendChild(bt); cx.appendChild(cc); document.body.appendChild(cx);
+    function fim(v) { document.removeEventListener('keydown', tecla, true); cx.remove(); try { if (antes && antes.focus) antes.focus(); } catch (e) {} res(v); }
+    function tecla(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fim(!!o.so); } else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); fim(true); } }
+    sim.addEventListener('click', function () { fim(true); });
+    if (nao) nao.addEventListener('click', function () { fim(false); });
+    cx.addEventListener('click', function (e) { if (e.target === cx) fim(!!o.so); });
+    document.addEventListener('keydown', tecla, true);
+    sim.focus();
+  });
+}
