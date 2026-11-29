@@ -1619,6 +1619,26 @@ function semAtendimento(a) {
   var depois = cels.filter(function (c) { return c.d > iso; }).length;
   return depois ? { aulas: depois, desde: iso } : null;
 }
+/* O SELO DE ATENÇÃO (Pedro, 29/11/2026, mock-up A: "pílula vermelha"). Acende quando o aluno precisa de um olhar a
+   mais hoje: 2 ou mais faltas SEGUIDAS nas últimas aulas, 4 ou mais aulas de atraso, ou 3 ou mais aulas sem
+   atendimento. Tudo já vem com o card (as células da situação e o planner); nada novo no servidor. Só a direção até
+   janeiro (novidades). */
+function riscoAluno(a) {
+  var d = estado.dados[a.raf] || {}, hoje = diaAlvoTH(), mot = [];
+  var cels = ((d.situacao || {}).cels || []).filter(function (c) { return c && c.d && c.d <= hoje && (c.s === 'dada' || c.s === 'falta'); })
+    .sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
+  var seg = 0; for (var i = cels.length - 1; i >= 0 && cels[i].s === 'falta'; i--) seg++;
+  if (seg >= 2) mot.push(seg + ' faltas seguidas');
+  var atras = typeof a.aulasAtraso === 'number' ? a.aulasAtraso : (typeof (d.situacao || {}).atraso === 'number' ? d.situacao.atraso : 0);
+  if (atras >= 4) mot.push(atras + ' aulas atrás');
+  var sa = semAtendimento(a); if (sa && sa.aulas >= 3) mot.push('sem atendimento há ' + sa.aulas + ' aulas');
+  return mot;
+}
+function seloRisco(a) {
+  if (!novidades()) return '';
+  var mot = riscoAluno(a); if (!mot.length) return '';
+  return '<span class="pill risco" title="Precisa de um olhar a mais hoje: ' + esc(mot.join(', ')) + '">🚨 Atenção · ' + esc(mot.join(' · ')) + '</span>';
+}
 function avisoAtendimento(a) {
   var s = semAtendimento(a); if (!s || s.aulas < 2) return '';
   var pri = String(a.nome || '').trim().split(/\s+/)[0];
@@ -1842,6 +1862,7 @@ function cartaoAluno(a) {
     (aniv ? '<span class="ak-aniv' + (anivHoje ? ' hoje' : '') + '">🎉 ' + (anivHoje ? 'Aniversário HOJE!' : 'Aniversário ' + esc(aniv)) + '</span>' : '') + (a.visitante ? '<span class="visita" title="Aluno trazido pela busca">' + (estado.plantao ? 'plantão' : 'de outra turma') + (a.turma ? ' · ' + esc(String(a.turma).split('\n')[0]) : '') + '</span><button type="button" class="tirar" data-tirar="' + esc(a.raf) + '">Tirar da tela</button>' : '') + capaNaLinha(a) + '<span class="livro' + (plano ? ' cor' : '') + '">' + esc(a.book || '') + '</span>' +
     (estado.prioridade ? '' : plan ? '<span class="pill nv-' + esc(plan.nivel || 'emdia') + '">' + esc(nivelRot[plan.nivel] || plan.nivel || '') + '</span>' : (estado.plano ? '<span class="pill fora">fora do roteiro</span>' : '')) +
     (estado.prioridade && a._rank ? '<span class="pill prio nv-' + esc(a._prio.nivel) + '" title="' + esc(prioMotivo(a._prio)) + '">⚡ ' + a._rank + 'º · ' + esc(prioMotivo(a._prio)) + '</span>' : '') +
+    seloRisco(a) +
     avisoAtendimento(a) +
     outrosProfs(a) +
     (plano ? '' : '<span class="pill pos">📍 ' + esc(posReal.rot) + '</span>') +   /* com planner, a linha das setas já diz a lição */

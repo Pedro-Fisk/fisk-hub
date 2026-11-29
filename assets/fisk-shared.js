@@ -1085,7 +1085,7 @@ function fiskInfvObter(escola) {
 }
 
 var FISK_FERRAMENTAS = {
-  'hub-inicio': 'Fisk Hub (início)', 'minha-aula': 'Minha aula', 'radar-turma': 'Radar da Turma', 'radar-aluno': 'Radar do Aluno',
+  'hub-inicio': 'Fisk Hub (início)', 'busca-hub': 'Busca do Hub', 'minha-aula': 'Minha aula', 'radar-turma': 'Radar da Turma', 'radar-aluno': 'Radar do Aluno',
   'centro-estudos': 'Centro de Estudos', 'centro-estudos-frequencia': 'Centro de Estudos: frequência', 'centro-estudos-horarios': 'Centro de Estudos: horários',
   'answer-keys': 'Answer Keys', '2nd-chance': '2nd Chance', 'termo-atraso': 'Termo de Atraso', 'buddy': 'Buddy auxiliar', 'buddy-ajustes': 'Ajustes do Buddy',
   'calendario': 'Minha semana', 'counseling': 'E-counseling', 'treinamentos': 'Treinamentos', 'apps': 'Apps', 'avatar': 'My Avatar',
@@ -2521,4 +2521,144 @@ function fiskGuardarPaginaOffline(pagina) {
     document.addEventListener('change', function (e) { if (e.target && e.target.tagName === 'SELECT') marca(e.target); }, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', liga); else liga();
+})();
+
+/* ═══ A BUSCA ÚNICA DO HUB: Ctrl+K (Pedro, 29/11/2026, mock-up A: "janela no meio") ═══
+   De qualquer página, Ctrl+K (⌘K no Mac) abre uma janela por cima com três grupos:
+   · ALUNOS: primeiro os do professor, na hora (fiskBuscaMeusAlunos, sem rede), depois o resto da escola pela mesma
+     leitura do Radar do Aluno (alunoBusca). Enter abre o Radar do Aluno daquele RAF.
+   · TURMAS: a grade da Minha semana guardada no aparelho (cal:turmas:<nome>). Enter abre a Minha aula já com a turma
+     (#t=escola|prof|linha, o mesmo link da célula do card).
+   · FERRAMENTAS: as páginas do Hub, pelo nome e por apelidos.
+   Setas escolhem, Enter abre, Esc fecha. Só nas páginas do próprio Hub (o kit também é lido por outros repositórios),
+   fora de iframe, com sessão, e só a direção até janeiro (fiskNovidades). */
+var FISK_BUSCA_FERR = [
+  ['🏠', 'Fisk Hub (início)', 'index.html', 'home inicio'], ['📒', 'Minha aula', 'turma-de-hoje.html', 'turma de hoje planner aula'],
+  ['🎯', 'Radar da Turma', 'visao-geral.html', 'visao geral turma'], ['👤', 'Radar do Aluno', 'aluno.html', 'dossie aluno'],
+  ['📚', 'Centro de Estudos', 'centro-de-estudos.html', 'learning center plantao tutoria'], ['🗓️', 'Centro de Estudos: frequência', 'tutoria.html', 'frequencia plantao learning center'],
+  ['🗓️', 'Minha semana', 'calendario.html', 'calendario agenda grade'], ['💬', 'Conversações', 'conversacao.html', 'atividade comunicativa ac conversa'],
+  ['🔑', 'Answer Keys', 'answer-keys.html', 'gabarito respostas'], ['📄', '2nd Chance', '2nd-chance.html', 'segunda chance prova'],
+  ['⏰', 'Termo de Atraso', 'termo-atraso.html', 'atraso termo'], ['🧭', 'E-counseling', 'counseling.html', 'counseling aconselhamento'],
+  ['🖨️', 'Central de Pedidos', 'imprimir.html', 'impressao imprimir pedidos'], ['🧪', 'Corretor do MET', 'corretor-met.html', 'met simulado corrigir'],
+  ['🎫', 'RAF temporário', 'raf-temporario.html', 'raf provisorio'], ['📸', 'Revisão das evidências', 'revisao-evidencias.html', 'evidencias fotos'],
+  ['🤖', 'Buddy Helper', 'buddy.html', 'buddy ia assistente'], ['🎓', 'Treinamentos', 'treinamentos.html', 'videos reuniao'],
+  ['📊', 'Boletins', 'boletins.html', 'boletim notas'], ['📱', 'Apps', 'apps.html', 'aplicativos'], ['📺', 'Informativo na TV', 'informativo-tv.html', 'informativo tv'],
+  ['📰', 'Notícias da turma', 'noticias.html', 'noticias familia'], ['🗺️', 'Plano de curso', 'plano-curso.html', 'plano curso'],
+  ['✅', 'Guia do Checking', 'checking-guia.html', 'checking guia'], ['🧙', 'My Avatar', 'avatar.html', 'avatar personagem']
+];
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var meu = document.querySelector('script[src*="fisk-shared.js"]');
+    if (!meu || /^https?:/i.test(meu.getAttribute('src') || '')) return;   /* outro repositório lendo o kit */
+  } catch (e) { return; }
+  var aberto = null, itens = [], sel = 0, seq = 0, timer = null;
+  function sem(v) { return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pode() { var s = fiskSessao(); return !!(s && s.token && fiskNovidades()); }
+  function css() {
+    if (document.getElementById('fkBuscaCss')) return;
+    var st = document.createElement('style'); st.id = 'fkBuscaCss';
+    st.textContent =
+      '#fkBusca{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.48);display:flex;justify-content:center;align-items:flex-start;padding:12vh 1rem 1rem;font-family:var(--font-body,system-ui,sans-serif)}' +
+      '#fkBusca .fb-cx{width:min(640px,100%);background:#fff;color:#14161c;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden;animation:fbEntra .16s ease-out}' +
+      '@keyframes fbEntra{from{transform:translateY(-8px) scale(.98);opacity:0}}' +
+      '#fkBusca .fb-in{display:flex;align-items:center;gap:.6rem;padding:.85rem 1rem;border-bottom:1px solid #e2e8f0}' +
+      '#fkBusca input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:800 1.08rem var(--font-body,inherit);color:inherit}' +
+      '#fkBusca .fb-k{font:800 .7rem var(--font-body,inherit);background:#eef2f8;color:#475569;border-radius:6px;padding:.2rem .45rem;border:0;cursor:pointer}' +
+      '#fkBusca .fb-l{max-height:min(60vh,460px);overflow:auto;padding:.2rem 0 .5rem}' +
+      '#fkBusca .fb-g{padding:.55rem 1rem .2rem;font:900 .66rem var(--font-body,inherit);letter-spacing:.06em;text-transform:uppercase;color:#d81f26}' +
+      '#fkBusca .fb-i{display:flex;align-items:center;gap:.6rem;width:100%;border:0;background:none;text-align:left;padding:.5rem 1rem;font:700 .92rem var(--font-body,inherit);color:inherit;cursor:pointer}' +
+      '#fkBusca .fb-i .fb-ic{width:28px;height:28px;flex:none;border-radius:8px;display:inline-grid;place-items:center;background:#eef2f8;font-size:.9rem}' +
+      '#fkBusca .fb-i .fb-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '#fkBusca .fb-i small{margin-left:auto;flex:none;color:#64748b;font-weight:700;font-size:.76rem;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '#fkBusca .fb-i.on{background:#eef3ff;box-shadow:inset 3px 0 #1d3685}' +
+      '#fkBusca .fb-v{padding:1rem;color:#64748b;font-weight:700;font-size:.9rem}' +
+      '#fkBusca .fb-pe{display:flex;gap:1rem;padding:.5rem 1rem;border-top:1px solid #e2e8f0;color:#64748b;font:700 .74rem var(--font-body,inherit)}' +
+      'body.theme-dark #fkBusca .fb-cx{background:#161b26;color:#e4e7ec}body.theme-dark #fkBusca .fb-in,body.theme-dark #fkBusca .fb-pe{border-color:#2a3242}' +
+      'body.theme-dark #fkBusca .fb-k,body.theme-dark #fkBusca .fb-i .fb-ic{background:#232b3b;color:#cbd5e1}body.theme-dark #fkBusca .fb-i.on{background:#1e2a44;box-shadow:inset 3px 0 #7cb3ff}' +
+      'body.theme-dark #fkBusca .fb-g{color:#f87171}' +
+      '@media (prefers-reduced-motion:reduce){#fkBusca .fb-cx{animation:none}}';
+    document.head.appendChild(st);
+  }
+  function turmas() {
+    var s = fiskSessao() || {}, nomes = [s.name], out = [];
+    try { var va = JSON.parse(localStorage.getItem('fisk_actas') || 'null'); if (va && va.name) nomes.unshift(va.name); } catch (e) {}
+    nomes.forEach(function (n) {
+      if (!n || out.length) return;
+      try { var g = JSON.parse(localStorage.getItem('cal:turmas:' + fiskInfvNP(n)) || 'null'); (g && g.t || []).forEach(function (t) { if (t && t.linha) out.push(t); }); } catch (e) {}
+    });
+    return out;
+  }
+  function ferramentas(q) {
+    return FISK_BUSCA_FERR.filter(function (f) { return !q || sem(f[1] + ' ' + f[3]).indexOf(q) > -1; })
+      .map(function (f) { return { g: 'Ferramentas', ic: f[0], n: f[1], d: '', url: f[2] }; });
+  }
+  function daTurma(t) {
+    return { g: 'Turmas', ic: '📒', n: t.titulo || ('Turma ' + t.linha), d: [t.escola, t.prof].filter(Boolean).join(' · ') + ' · Minha aula',
+      url: 'turma-de-hoje.html#t=' + encodeURIComponent([t.escola, t.prof, t.linha].join('|')) };
+  }
+  function doAluno(a, meu) {
+    return { g: 'Alunos', ic: '👤', n: a.name || a.nome || a.raf, d: [a.turma, meu ? 'sua turma' : (a.escola || ''), 'Radar'].filter(Boolean).join(' · '),
+      url: 'aluno.html#raf=' + encodeURIComponent(a.raf), raf: a.raf };
+  }
+  function pinta(lista, aviso) {
+    if (!aberto) return;
+    itens = lista; if (sel >= itens.length) sel = Math.max(0, itens.length - 1);
+    var html = '', g = '';
+    itens.forEach(function (it, i) {
+      if (it.g !== g) { g = it.g; html += '<div class="fb-g">' + esc(g) + '</div>'; }
+      html += '<button type="button" class="fb-i' + (i === sel ? ' on' : '') + '" data-i="' + i + '"><span class="fb-ic" aria-hidden="true">' + it.ic + '</span><span class="fb-n">' + esc(it.n) + '</span>' + (it.d ? '<small>' + esc(it.d) + '</small>' : '') + '</button>';
+    });
+    if (aviso) html += '<div class="fb-v">' + esc(aviso) + '</div>';
+    aberto.querySelector('.fb-l').innerHTML = html || '<div class="fb-v">Nada com esse nome.</div>';
+    var on = aberto.querySelector('.fb-i.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
+  }
+  function busca() {
+    var bruto = aberto.querySelector('input').value.trim(), q = sem(bruto), minha = ++seq;
+    var tl = turmas().filter(function (t) { return !q || sem([t.titulo, t.escola, t.prof].join(' ')).indexOf(q) > -1; }).slice(0, q ? 6 : 8).map(daTurma);
+    var fl = ferramentas(q).slice(0, q ? 8 : 6);
+    if (q.length < 2) { pinta(tl.concat(fl), tl.length ? '' : ''); return; }
+    var alunos = [], vistos = {};
+    function junta(l, meu) { (l || []).forEach(function (a) { if (a && a.raf && !vistos[a.raf] && alunos.length < 8) { vistos[a.raf] = 1; alunos.push(doAluno(a, meu)); } }); }
+    pinta(tl.concat(fl), 'Procurando alunos…');
+    var fim = 0;
+    function passo(aviso) { if (minha !== seq || !aberto) return; pinta(alunos.concat(tl, fl), aviso); }
+    (typeof fiskBuscaMeusAlunos === 'function' ? fiskBuscaMeusAlunos(bruto) : Promise.resolve([])).then(function (l) { junta(l, true); if (!fim) passo('Procurando na escola…'); });
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      var s = fiskSessao() || {};
+      fiskFetch(FISK_HUB_EP, { action: 'alunoBusca', token: s.token, q: bruto }).then(function (r) { return r.json ? r.json() : r; })
+        .then(function (r) { fim = 1; junta(r && r.alunos, false); passo(''); })
+        .catch(function () { fim = 1; passo(alunos.length ? '' : 'Sem conexão para buscar alunos da escola.'); });
+    }, 220);
+  }
+  function abreItem(it) { if (!it) return; fecha(); location.href = it.url; }
+  function fecha() { if (!aberto) return; aberto.remove(); aberto = null; document.documentElement.style.overflow = ''; }
+  function abre() {
+    if (aberto || !pode()) return;
+    css(); sel = 0;
+    aberto = document.createElement('div'); aberto.id = 'fkBusca'; aberto.setAttribute('role', 'dialog'); aberto.setAttribute('aria-modal', 'true'); aberto.setAttribute('aria-label', 'Buscar no Hub');
+    aberto.innerHTML = '<div class="fb-cx"><div class="fb-in"><span aria-hidden="true">🔎</span><input type="search" autocomplete="off" spellcheck="false" placeholder="Aluno, RAF, turma ou ferramenta" aria-label="Buscar no Hub"><button type="button" class="fb-k" data-x>Esc</button></div>' +
+      '<div class="fb-l" role="listbox"></div><div class="fb-pe"><span>↑ ↓ escolhe</span><span>Enter abre</span><span>Esc fecha</span></div></div>';
+    document.body.appendChild(aberto); document.documentElement.style.overflow = 'hidden';
+    var inp = aberto.querySelector('input');
+    inp.addEventListener('input', function () { sel = 0; busca(); });
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!itens.length) return; sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + itens.length) % itens.length; pinta(itens, ''); }
+      else if (e.key === 'Enter') { e.preventDefault(); abreItem(itens[sel]); }
+    });
+    aberto.addEventListener('click', function (e) {
+      if (e.target === aberto || e.target.closest('[data-x]')) return fecha();
+      var b = e.target.closest('.fb-i'); if (b) abreItem(itens[+b.dataset.i]);
+    });
+    aberto.addEventListener('mousemove', function (e) { var b = e.target.closest('.fb-i'); if (b && +b.dataset.i !== sel) { sel = +b.dataset.i; aberto.querySelectorAll('.fb-i').forEach(function (x, i) { x.classList.toggle('on', i === sel); }); } });
+    busca(); inp.focus();
+    try { fiskRegistrarUso('Busca do Hub', 'busca-hub'); } catch (e) {}
+  }
+  window.fiskBuscaAbre = abre;
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K')) { if (!pode()) return; e.preventDefault(); aberto ? fecha() : abre(); }
+    else if (e.key === 'Escape' && aberto) { e.preventDefault(); fecha(); }
+  }, true);
 })();
