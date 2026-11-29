@@ -111,7 +111,7 @@
   #hubEntrando.natal .cx{position:relative;z-index:1}
   #hubEntrando.natal .vapor path{stroke:rgba(255,255,255,.55)}
   @media (prefers-reduced-motion:reduce){#hubEntrando .hub-neve i{animation-duration:9s}}
-  .an-prox{ margin:.7rem 0 .25rem; font-size:.78rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em; opacity:.6; }
+  .an-prox{ margin:.7rem 0 .25rem; padding:0 .85rem;   /* o mesmo recuo do resto do quadro (estava colado na borda, Pedro 29/11/2026) */ font-size:.78rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em; opacity:.6; }
   .an-it.prox{ opacity:.8; }
   /* o aniversário desta semana que já passou fica em cinza (Pedro, 27/10/2026) */
   .an-it.passou b, .an-it.passou small{ color:var(--gray,#8a8f98); }
@@ -218,8 +218,8 @@
 .card-pilula{ display: none; }
 html.fk-novo main.grid a.card.card-turmahoje{ position: relative; overflow: hidden; background: linear-gradient(135deg, #1e2f86, #1d3685 50%, #2a4fbf); background-size: 200% 200%;
   animation: hubThGlow 2.8s ease-in-out infinite, fkAzul 12s ease-in-out infinite; }
-html.fk-novo main.grid a.card.card-turmahoje::before{ content: ''; position: absolute; inset: -40px; pointer-events: none; opacity: .32;
-  background-image: radial-gradient(circle, #fff 2px, transparent 2.5px), radial-gradient(circle, #fde047 3px, transparent 3.5px), radial-gradient(circle, #fff 1.5px, transparent 2px);
+html.fk-novo main.grid a.card.card-turmahoje::before{ content: ''; position: absolute; inset: -40px; pointer-events: none; opacity: .2;   /* bolinhas menores e mais transparentes (Pedro, 29/11/2026) */
+  background-image: radial-gradient(circle, #fff 1.3px, transparent 1.8px), radial-gradient(circle, #fde047 2px, transparent 2.5px), radial-gradient(circle, #fff 1px, transparent 1.4px);
   background-size: 46px 46px, 70px 70px, 30px 30px; background-position: 0 0, 18px 26px, 8px 14px; animation: fkParticulas 14s linear infinite; }
 html.fk-novo main.grid a.card.card-turmahoje > *{ position: relative; }
 html.fk-novo main.grid a.card.card-turmahoje .icon{ display: none; }
@@ -294,3 +294,13 @@ html.fk-novo .links-section{ max-width:1240px; }
 html.fk-novo .bd-fecha{ display:inline-flex; }
 html.fk-novo .bd-min{ display:none; }
 @media (max-width: 1180px){ html.fk-novo .avisos{ width:min(504px, 86vw); } }
+
+/* Enviar evidências com o ícone azul-escuro (Pedro, 29/11/2026) */
+html.fk-novo .card-noticias{ --accent:#1d3685; }
+html.fk-novo .card-noticias .icon{ background:#1d3685; color:#fff; }
+/* os quadros de quem veio ao Centro de Estudos e dos aniversariantes começam juntos numa linha própria, depois das ferramentas */
+html.fk-novo #prat-em-aula .prat-grid > .tt-card:not([hidden]){ grid-column:1 / span 2; }
+html.fk-novo #prat-em-aula .prat-grid > .tt-card:not([hidden]) ~ .tt-card{ grid-column:span 2; }
+
+/* sem itálico nos quadros de quem veio ao Centro de Estudos e dos aniversariantes (Pedro, 29/11/2026) */
+.tt-card .av-vazio{ font-style:normal; }
