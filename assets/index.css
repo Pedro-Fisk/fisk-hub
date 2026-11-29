@@ -211,10 +211,6 @@
 .infv-giro{width:42px;height:42px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#3fbf6b;animation:hubGiro .9s linear infinite}
 @media (prefers-reduced-motion:reduce){.infv-giro{animation-duration:2.4s}}
 
-/* AS FERRAMENTAS SEM O SUBTEXTO (Pedro, 29/11/2026): só o ícone e o nome, e todos os cards da mesma altura. Até janeiro,
-   só a direção vê assim (fk-novo, fiskNovidades no kit) */
-html.fk-novo main.grid a.card > p{ display: none !important; }
-html.fk-novo main.grid a.card{ justify-content: flex-start; }
 
 /* O CARD DA MINHA AULA NA ARTE NOVA (Pedro, 29/11/2026: "a cor do B, 'Planners' no lugar de 'Sua aula', sem o quadro branco,
    com a animação das partículas e o degradê do azul"): o azul-marinho em degradê, o confete se mexendo devagar, a pílula
