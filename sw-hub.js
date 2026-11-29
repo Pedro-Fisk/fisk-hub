@@ -6,8 +6,8 @@
  * arquivos que já carregou e as páginas irmãs (a home guarda a Minha aula e as Conversações, com os arquivos delas).
  * As páginas sob ./conversacao continuam com o sw-conversa.js (escopo mais específico ganha).
  * Fora: a API (script.google.com), áudio e vídeo (pesados; e o Range quebraria o player), e pedidos que não são GET.
- * Só registram este worker quem tem as novidades ou um cofre (fiskOfflineLiga, no kit): até janeiro, a direção. */
-var CACHE = 'fisk-hub-v1';
+ * Só registra este worker quem tem as novidades (fiskOfflineLiga, no kit): até janeiro, a direção. Para os outros ele sai. */
+var CACHE = 'fisk-hub-v1';   /* o nome do cache não muda: o conteúdo é o mesmo, mudou só a regra de uso */
 var FORA = /script\.google|googleusercontent|\.(mp3|mp4|m4a|wav|webm)(\?|$)/i;
 var PODE = /^(https:\/\/(cdn\.jsdelivr\.net|portalfisk\.com\.br|fonts\.googleapis\.com|fonts\.gstatic\.com)\/)/;
 self.addEventListener('install', function () { self.skipWaiting(); });
@@ -19,8 +19,8 @@ function guardaResp(req, r) {
   var c = r.clone();
   caches.open(CACHE).then(function (ca) { ca.put(req, c); }).catch(function () {});
 }
-function doCache(req) {
-  return caches.open(CACHE).then(function (c) { return c.match(req).then(function (r) { return r || c.match(req, { ignoreSearch: true }); }); });
+function doCache(req, parecido) {
+  return caches.open(CACHE).then(function (c) { return c.match(req).then(function (r) { return r || (parecido ? c.match(req, { ignoreSearch: true }) : null); }); });
 }
 function comPrazo(p, ms) {
   return new Promise(function (ok, erro) { var t = setTimeout(function () { erro(new Error('lento')); }, ms); p.then(function (r) { clearTimeout(t); ok(r); }, function (e) { clearTimeout(t); erro(e); }); });
@@ -28,8 +28,17 @@ function comPrazo(p, ms) {
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || req.headers.has('range') || !deve(req.url)) return;
-  e.respondWith(comPrazo(fetch(req), 4000).then(function (r) { guardaResp(req, r); return r; }).catch(function () {
-    return doCache(req).then(function (r) { return r || Response.error(); });
+  /* CONEXÃO LENTA NÃO É FALTA DE REDE (revisão de 29/11/2026): passados 4 s, só a cópia EXATA do cache serve; sem ela,
+     espera a rede de verdade. A cópia "parecida" (outro ?v=) só quando a rede falhou mesmo: um JS velho com a página
+     nova quebrava a tela. */
+  var rede = fetch(req);
+  e.respondWith(comPrazo(rede, 4000).then(function (r) { guardaResp(req, r); return r; }).catch(function () {
+    return doCache(req, false).then(function (r) {
+      if (r) return r;
+      return rede.then(function (r2) { guardaResp(req, r2); return r2; }).catch(function () {
+        return doCache(req, true).then(function (r3) { return r3 || Response.error(); });
+      });
+    });
   }));
 });
 

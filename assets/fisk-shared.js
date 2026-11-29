@@ -445,7 +445,7 @@ function fiskExigirSessao(el, msg) {
       : '🔒 Entre no Fisk Hub para abrir esta ferramenta. <a href="' + base + 'index.html" style="font-weight:800">Entrar →</a>';
     el.hidden = false;
   }
-  if (msg) { try { localStorage.removeItem('fisk_prof'); sessionStorage.setItem('fisk_sessao_caiu', '1'); } catch (e) {} }
+  if (msg) fiskSessaoCai();   /* a sessão e a chave aberta do cofre, juntas */
   return null;
 }
 
@@ -508,7 +508,10 @@ function fiskCofreCria(nome, senha, prof) {
     return fkChaveDaSenha(senha, sal).then(function (kek) { return { kek: kek, raw: raw, sal: sal, novo: true }; });
   }).then(function (r) {
     return Promise.all([r.novo || !velho ? fkTranca(r.kek, r.raw) : Promise.resolve(velho.w), fkChaveK(r.raw)]).then(function (x) {
-      return fkTranca(x[1], new TextEncoder().encode(JSON.stringify(prof))).then(function (pp) {
+      /* SEM O TOKEN (revisão de 29/11/2026): o token da sessão vale dias no servidor e o Sair não o revoga; guardado no
+         cofre, ele sobrava no computador, protegido só pela senha. Sem internet não há servidor para usar o token mesmo. */
+      var guarda = {}; Object.keys(prof).forEach(function (k) { if (k !== 'token') guarda[k] = prof[k]; });
+      return fkTranca(x[1], new TextEncoder().encode(JSON.stringify(guarda))).then(function (pp) {
         localStorage.setItem(chaveCofre, JSON.stringify({ s: fkB64(r.sal), w: x[0], p: pp, t: Date.now() }));
         localStorage.setItem('fisk_cofre_k', fkB64(r.raw));
         return true;
@@ -522,7 +525,9 @@ function fiskCofreEntra(nome, senha) {
   if (!c || !fkCofreDisponivel()) return Promise.resolve(null);
   return fkChaveDaSenha(senha, fkDeB64(c.s)).then(function (kek) { return fkDestranca(kek, c.w); }).then(function (raw) {
     return fkChaveK(raw).then(function (k) { return fkDestranca(k, c.p); }).then(function (pb) {
-      var prof = JSON.parse(new TextDecoder().decode(pb)); prof.offline = true;
+      /* a sessão offline leva um token de mentira: quando a internet volta, a primeira conferência no servidor (profCheck) o
+         recusa e pede o login de verdade; a fila de cliques guardados fica e sobe depois do login */
+      var prof = JSON.parse(new TextDecoder().decode(pb)); delete prof.token; prof.offline = true; prof.token = 'offline';
       localStorage.setItem('fisk_cofre_k', fkB64(raw));
       return prof;
     });
@@ -554,12 +559,26 @@ function fiskCofreAulas() {
   }).then(function () { return out; }).catch(function () { return out; });
 }
 function fiskCofreApagaAulas(nome) {
+  /* só as desta pessoa: "PEDRO" não apaga as de "PEDRO HENRIQUE" (revisão de 29/11/2026). As chaves são
+     fkaula:<NOME>:<turma> e, na direção vendo como alguém, fkaula:<NOME>><OUTRO>:<turma> */
   var pre = 'fkaula:' + fkNP(nome), tirar = [];
-  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(pre) === 0) tirar.push(k); } tirar.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && (k.indexOf(pre + ':') === 0 || k.indexOf(pre + '>') === 0)) tirar.push(k); } tirar.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+}
+/** A SESSÃO CAIU (revisão de 29/11/2026): sai a sessão E a chave aberta do cofre, juntas, em todo caminho que derruba a
+    sessão. Antes só o Sair tirava a chave, e ela sobrava em texto ao lado das aulas trancadas. */
+function fiskSessaoCai() {
+  ['fisk_prof', 'fisk_actas', 'fisk_cofre_k'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  try { sessionStorage.setItem('fisk_sessao_caiu', '1'); } catch (e) {}
 }
 /** o service worker do Hub (sw-hub.js): a home e a Minha aula abrem sem internet. Só para quem tem as novidades/cofre */
 function fiskOfflineLiga(paginas) {
-  if (!('serviceWorker' in navigator) || !(fiskNovidades() || fiskCofreAlgum())) return;
+  if (!('serviceWorker' in navigator)) return;
+  /* só para quem tem as novidades (revisão de 29/11/2026): antes bastava haver um cofre no computador, e o worker passava a
+     servir as páginas a todo professor que usasse aquela máquina. Para os outros, um worker que tenha ficado sai. */
+  if (!fiskNovidades()) {
+    try { navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { var w = r.active || r.waiting || r.installing; if (w && /\/sw-hub\.js/.test(w.scriptURL)) r.unregister(); }); }).catch(function () {}); } catch (e) {}
+    return;
+  }
   var raiz = (location.pathname.replace(/[^/]*$/, ''));
   navigator.serviceWorker.register(raiz + 'sw-hub.js', { scope: raiz }).then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
     var urls = [location.href].concat((paginas || []).map(function (p) { return new URL(p, location.href).href; }));

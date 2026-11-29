@@ -1066,6 +1066,7 @@
           p = post({ action:'profLogin', name:name, password:pass });
         }
         sub.disabled = true; msg.textContent = tr('pg-wait');
+        try { localStorage.removeItem('fisk_cofre_k'); } catch (e) {}   /* a chave aberta de quem estava antes nunca fica para o próximo */
         p.then(function(res){
           sub.disabled = false;
           if (res && res.ok){
@@ -1107,7 +1108,7 @@
         var era = saved();
         /* sessão E o que o Hub guardou sobre os alunos neste aparelho (M12); a fila de marcas pendentes fica */
         if (typeof fiskLimparAoSair === 'function') fiskLimparAoSair();
-        else { try{ localStorage.removeItem('fisk_prof'); localStorage.removeItem('fisk_actas'); localStorage.removeItem('fisk_minidash'); }catch(e){} }
+        else { try{ localStorage.removeItem('fisk_prof'); localStorage.removeItem('fisk_actas'); localStorage.removeItem('fisk_minidash'); localStorage.removeItem('fisk_cofre_k'); }catch(e){} }
         try{ if (window.fiskLigaLogo) window.fiskLigaLogo(); }catch(e){}
         // saindo de uma visita da direção: volta para o Painel da Direção
         if (era && era.viewingAs){ location.href = 'https://portalfisk.com.br/diretor.html'; return; }
@@ -1200,7 +1201,8 @@
             return (r && r.perfil) ? r.perfil : post({ action:'profCheck', token: s.token });
           }).then(function(res){
             if (res && res.ok === false && /sess[ãa]o/i.test(String(res.error || ''))) {
-              try { localStorage.removeItem('fisk_prof'); localStorage.removeItem('fisk_actas'); sessionStorage.setItem('fisk_sessao_caiu', '1'); } catch (e) {}
+              if (typeof fiskSessaoCai === 'function') fiskSessaoCai();
+              else { try { localStorage.removeItem('fisk_prof'); localStorage.removeItem('fisk_actas'); localStorage.removeItem('fisk_cofre_k'); sessionStorage.setItem('fisk_sessao_caiu', '1'); } catch (e) {} }
               location.reload();
             }
           }).catch(function(){});
@@ -1704,7 +1706,7 @@
           if (pedido !== leitura) return;
           var todas = fixas.concat(((ji && ji.informes) || []).filter(recadoServe).map(doInforme), pedidos, recadoAniv());
           todas.sort(function(a, b){ return a.quando - b.quando; });
-          urgentes((ji && ji.informes) || []);
+          urgentes(((ji && ji.informes) || []).filter(recadoServe));
           /* só refaz a conversa quando chegou ou saiu recado: reler a cada 3 minutos não pode redigitar tudo */
           var ass = lang() + '|' + eu() + '|' + todas.map(function(m){ return m.id + (m.ciente ? '+' : ''); }).join(',');
           if (ass === assinatura) { conta(); return; }
