@@ -841,7 +841,7 @@ html.fk-novo .conv-card .cc-abre::after{ display: none; }
 html.fk-novo .th-prat{ display:flex; align-items:center; gap:.5rem; max-width:1500px; margin:1.4rem auto .9rem; padding-bottom:.45rem;
   border-bottom:2px solid var(--surface-border-color,#a8bfd2); font-family:var(--font-heading,inherit); font-size:1.15rem; font-weight:800;
   color:var(--ui-dark,#223e5a); box-sizing:border-box; }
-html.fk-novo #thpFiltro{ margin-top:.4rem; }
+html.fk-novo #thpFiltro{ margin-top:2.2rem; }   /* longe do hero (Pedro, 29/11/2026) */
 body.theme-dark .th-prat{ color:#e4e7ec; border-bottom-color:#344054; }
 html.fk-novo .th-prat:has(+ #conv-card[hidden]), html.fk-novo .th-prat:has(+ #fila[hidden]), html.fk-novo .th-prat:has(+ #alunos:empty){ display:none; }
 html.fk-novo body.pt-ativo .th-prat{ max-width:1180px; }
@@ -902,3 +902,21 @@ html.fk-novo .tn-rec ul{ margin:0; padding:0; list-style:none; display:grid; gap
 html.fk-novo .tn-rec li{ font-size:.9rem; line-height:1.35; color:#1f2937; font-weight:700; }
 html.fk-novo .tn-rec li small{ display:block; font-weight:700; font-size:.74rem; color:#64748b; }
 html.fk-novo .tn-box textarea{ min-height:140px; }
+
+/* O RESUMO DA TURMA NA CABECEIRA DOS PLANNERS (Pedro, 29/11/2026): a linha solta embaixo do card da aula sai */
+html.fk-novo #resumo{ display:none !important; }
+html.fk-novo .th-resumo{ margin-left:auto; display:flex; align-items:center; gap:.35rem; flex-wrap:wrap; font-family:var(--font-body); font-size:.92rem; font-weight:600; color:#475569; }
+html.fk-novo .th-resumo b{ color:#0f172a; font-weight:900; }
+html.fk-novo .th-resumo img{ width:30px; height:30px; }
+body.theme-dark .th-resumo{ color:#94a3b8; } body.theme-dark .th-resumo b{ color:#e4e7ec; }
+/* o nome do aluno maior (Pedro, 29/11/2026) */
+html.fk-novo .al-cab .nome{ font-size:1.3rem; }
+html.fk-novo .al.aniv .al-cab .nome{ font-size:1.38rem; }
+/* o menu "⋯ Mais" do card da Ordem de atendimento aparecia cortado: o card escondia o que passava da borda (para os
+   pontinhos não vazarem do canto). Agora o card deixa passar, e os pontinhos e a faixa de botões seguem o canto. */
+html.fk-novo main .fila-info.roteiro.c-novo{ overflow:visible; }
+html.fk-novo main .fila-info.roteiro.c-novo::before{ border-radius:inherit; }
+html.fk-novo main .fila-info.roteiro.c-novo .c-barra{ border-radius:0 0 18px 18px; }
+html.fk-novo main .fila-info.roteiro.c-novo .pl-mais{ position:relative; z-index:30; }
+html.fk-novo main .fila-info.roteiro.c-novo .pl-mais-menu{ z-index:31; }
+html.fk-novo main .fila-info.roteiro.c-novo .pl-mais-menu{ left:0; right:auto; }

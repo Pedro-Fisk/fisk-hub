@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Notificação 2nd Chance, FISK</title>
 <link rel="stylesheet" href="assets/fisk-shared.css?v=f12a68d93f">
+<link rel="stylesheet" href="assets/fk-novo.css?v=654bdbe625">
   <!-- a casa do professor veste a faixa do topo (campanha de 09/2026) -->
   <link rel="stylesheet" href="assets/casa-tema.css?v=1e1bb28a31">
 <meta name="theme-color" content="#161414">
@@ -107,6 +108,7 @@
 </style>
 </head>
 <body>
+<script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>try{if(localStorage.getItem("fisk_theme")==="dark")document.body.classList.add("theme-dark");}catch(e){}</script>
 
 <header class="hero">
@@ -119,7 +121,7 @@
 
 <main>
   <!-- 1 · conexão com o card -->
-  <div class="painel">
+  <div class="painel fk-filtro fk-balao fk-doc">
     <h2>🔗 Conectar ao card</h2>
     <p class="sub">Escolha a turma: a ferramenta lê as notas ao vivo e mostra quem tirou menos de 6,0 em alguma prova (Escrita ou Auditiva). Quem precisa de 2nd chance.</p>
     <div id="origem" hidden>

@@ -1401,6 +1401,13 @@ function pintaResumo() {
   var nCk = estado.alunos.filter(function (a) { var ck = (estado.dados[a.raf] || {}).planner; return ck && ck.checking && Object.keys(ck.checking).some(function (k) { return ck.checking[k].feito; }); }).length;
   $('resumo').hidden = false;
   $('resumo').innerHTML = capasDoResumo() + '<b>' + estado.alunos.length + '</b> alunos · <b>' + nCk + '</b> com Checking';   /* a turma já está no menu de cima */
+  /* O RESUMO AO LADO DO TÍTULO "PLANNERS" (Pedro, 29/11/2026): o livro, os alunos e o Checking saem da linha solta
+     embaixo do card da aula e vão para a cabeceira dos planners. Só a direção até janeiro. */
+  var hp = $('thpPlanners');
+  if (hp && novidades()) {
+    var sp = hp.querySelector('.th-resumo'); if (!sp) { sp = document.createElement('span'); sp.className = 'th-resumo'; hp.appendChild(sp); }
+    sp.innerHTML = $('resumo').innerHTML;
+  }
   pintaConversa();
   notaTurmaMonta();
 }
