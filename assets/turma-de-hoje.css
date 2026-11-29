@@ -948,3 +948,17 @@ html.fk-novo body.sem-obs .tn-box .tn-cab::after{ flex-basis:100%; margin-left:0
 html.fk-novo .tn-pe .obs-toggle{ width:100%; text-align:center; justify-content:center; }
 /* a turma carregada: só o ✓ cinza, redondo (Pedro, 29/11/2026) */
 html.fk-novo .af-ir.feita{ min-width:2.5rem; width:2.5rem; padding:0; border-radius:50%; font-size:1.1rem; background:#e2e8f0; color:#64748b; }
+
+/* A FAIXA DA AULA (Pedro, 29/11/2026, mock-up B) */
+.th-faixa{ display:none; }
+html.fk-novo body.th-com-turma .th-faixa{ display:flex; align-items:center; gap:.8rem; max-width:1500px; margin:2.2rem auto 0; padding:.75rem 1rem .75rem 1.15rem; border-radius:16px; color:#fff;
+  background:linear-gradient(110deg, #1e2f86, #1d3685 50%, #2a4fbf); box-shadow:0 8px 20px rgba(29,54,133,.28); box-sizing:border-box; }
+html.fk-novo .th-faixa .thf-ic{ font-size:1.5rem; }
+html.fk-novo .th-faixa b{ font-weight:900; font-size:1.08rem; letter-spacing:.01em; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html.fk-novo .th-faixa .thf-bt{ margin-left:auto; flex:none; border:0; background:#fff; color:#1d3685; font:900 .88rem var(--font-body); border-radius:999px; padding:.5rem 1.05rem; cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,.15); }
+html.fk-novo body.th-com-turma #thpFiltro{ margin-top:1.4rem; }
+/* recolhido: só a faixa e os planners */
+html.fk-novo body.th-com-turma.th-recolhido #thpFiltro, html.fk-novo body.th-com-turma.th-recolhido .painel.aula-filtro,
+html.fk-novo body.th-com-turma.th-recolhido #thTopo{ display:none !important; }
+html.fk-novo body.th-com-turma.th-recolhido #thpPlanners{ margin-top:1.4rem; }
+@media (max-width:640px){ html.fk-novo .th-faixa b{ white-space:normal; font-size:.98rem; } }
