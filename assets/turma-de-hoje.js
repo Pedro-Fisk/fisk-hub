@@ -314,18 +314,21 @@ function pintaFila() {
   } else
   /* A MESMA CARA DO CARD DA CONVERSAÇÃO (Pedro, 28/11/2026: "padronizar o tamanho e a estética"): faixa colorida, o
      rótulo em pílula, o título grande, e os botões verdes à direita */
+  /* A FAIXA DE BOTÕES NO PÉ (Pedro, 29/11/2026, mock-up C): o texto em cima, na mesma altura do card da conversação; embaixo,
+     a data, o Salvar ordem e o Mais à esquerda, e à direita o Recarregar e o ? em bolinhas e o "Ordenar por prioridade" no
+     canto inferior DIREITO, o mesmo lugar do "Ir para Conversações" */
+  f.className += ' c-novo';
   f.innerHTML = '<div class="pl-topo"><span class="pl-ico">📋</span><div class="pl-txt"><span class="pl-tit">Planejador · ordem dos alunos</span>' +
-    '<div class="pl-nome">' + esc(plTit) + '</div><span class="rt-info">' + info + '</span></div>' +
-    '<button type="button" class="btn-recarrega pl-rec" data-recarrega title="Lê de novo o roteiro, as anotações e as marcas dos alunos">↻ Recarregar</button></div>' +
-    /* o "Ordenar por prioridade" no FIM, à direita, no mesmo lugar do "Ir para Conversações" do card de cima (28/11/2026) */
-    '<div class="pl-acoes">' +
+    '<div class="pl-nome">' + esc(plTit) + '</div><span class="rt-info">' + info + '</span></div></div>' +
+    '<div class="c-barra pl-acoes"><span class="c-esq">' +
     (estado.plantao ? '' : '<div class="pl-salvar"><label class="rt-data">Aula de <input type="date" data-rtdata value="' + dataRoteiroPadrao() + '"></label>' +
       '<button type="button" class="rt-btn forte" data-rtsalva title="Guarda esta ordem para a aula da data escolhida">Salvar ordem</button></div>' +
       '<details class="pl-saidas pl-mais"><summary class="rt-btn">⋯ Mais</summary><div class="pl-mais-menu"><button type="button" class="rt-btn" data-rtcopia>📋 Copiar ordem</button>' +
       '<button type="button" class="rt-btn" data-rtpdf title="Grava o PDF da ordem na pasta da turma">💾 Salvar PDF na pasta da turma</button></div></details>') +
-    prio.replace('class="prio-grande"', 'class="prio-grande' + (estado.prioridade ? ' on' : '') + '"') + '</div>';
-  var topo = f.querySelector('.pl-topo');
-  if (topo) topo.insertAdjacentElement('afterend', poeDica(topo, 'O Planejador decide a ORDEM dos alunos nesta tela: por prioridade, ou a que você arrastar. "Salvar ordem" guarda essa fila para a aula do dia.'));
+    '</span><span class="c-dir"><button type="button" class="btn-recarrega pl-rec" data-recarrega title="Recarregar: lê de novo o roteiro, as anotações e as marcas dos alunos" aria-label="Recarregar">↻</button>' +
+    prio.replace('class="prio-grande"', 'class="prio-grande' + (estado.prioridade ? ' on' : '') + '"') + '</span></div>';
+  var topo = f.querySelector('.pl-topo'), cDir = f.querySelector('.c-dir'), bPrio = cDir && cDir.querySelector('.prio-grande');
+  if (topo && cDir) { topo.insertAdjacentElement('afterend', poeDica(cDir, 'O Planejador decide a ORDEM dos alunos nesta tela: por prioridade, ou a que você arrastar. "Salvar ordem" guarda essa fila para a aula do dia.')); if (bPrio) cDir.appendChild(bPrio); }
   var bp = f.querySelector('[data-prio]');
   if (bp) { bp.title = 'Atraso de conteúdo primeiro (4+ aulas = alta, 1 a 3 = média); dentro da faixa, quem espera a Exploration ou o Checking; faltas desempatam; mesma lição fica junta; atendidos e faltas no fim'; bp.addEventListener('click', function () { alternaPrioridade(); }); }
   f.querySelector('[data-recarrega]').addEventListener('click', function () { recarregarFila(this); });
@@ -955,6 +958,7 @@ function carregarTurma(escola, prof, linha, titulo) {
   planoTurmaDesmonta();
   estado.escola = escola; estado.prof = prof; estado.turma = titulo; estado.plantao = false; estado.prioridade = false; estado.ontem = false; estado.dia = '';
   $('alunos').innerHTML = ''; $('resumo').hidden = true; $('legenda').hidden = true; if ($('conv-card')) $('conv-card').hidden = true;
+  notaTurmaSalva(); notaTurmaEsconde();
   esperaFim();
   if (guardado) { guardado.vivo = true; preMostraTurma(guardado, meu, escola); }
   else espera(['Lendo a turma no card…', 'O card está demorando, mas vem…', 'Ainda lendo o card… em dias de card lento passa de 30 s']);
@@ -1321,11 +1325,15 @@ function pintaConversa() {
     }).join('') + '</div>' : '<span class="cc-ico">💬</span>';
     var nome = !sug.length ? (d ? 'Sem atividade prevista para esta turma nesta semana' : 'Buscando a atividade da semana…')
       : sug.map(function (x) { return convTitulo(x.it.nome); }).join(' · ');
-    cx.innerHTML = ths + '<div class="cc-txt"><div class="cc-rot">Conversação da semana' + (sem && sem.nome ? ' · ' + esc(String(sem.nome).replace(/\s*-\s*.*$/, '')) : '') + '</div>' +
+    cx.innerHTML = '<div class="cc-corpo">' + '<div class="cc-txt"><div class="cc-rot">Conversação da semana' + (sem && sem.nome ? ' · ' + esc(String(sem.nome).replace(/\s*-\s*.*$/, '')) : '') + '</div>' +
       '<div class="cc-nome" title="' + esc(nome) + '">' + esc(nome) + '</div>' +
       '<div class="cc-sub">' + esc(nivelTxt || 'nível da turma não identificado') + (sug.length ? (mista ? ' · uma sugestão por nível: toque na prévia para abrir' : ' · sugerida para esta turma: toque na prévia para abrir') : ' · veja todas na ferramenta') + '</div></div>' +
       /* Pedro, 28/11/2026: "deveria se chamar Ir para Conversações, e ser verde como todos os botões da página" */
-      '<a class="cc-abre" href="' + urlDe(sug.length === 1 ? sug[0].it : null) + '" target="_blank" rel="noopener">Ir para Conversações ↗</a>';
+      ths + '</div>' +
+      /* A FAIXA DE BOTÕES NO PÉ (Pedro, 29/11/2026, mock-up C): o botão principal no canto inferior DIREITO, no mesmo lugar
+         do "Ordenar por prioridade" do card de baixo */
+      '<div class="c-barra"><span class="c-esq"></span><span class="c-dir">' +
+      '<a class="cc-abre" href="' + urlDe(sug.length === 1 ? sug[0].it : null) + '" target="_blank" rel="noopener">Ir para Conversações ↗</a></span></div>';
     cx.hidden = false;
     [].forEach.call(cx.querySelectorAll('.cc-th'), function (th, k) { if (sug[k] && sug[k].it.pronto) convMini(th, sug[k].it); });
   };
@@ -1333,11 +1341,45 @@ function pintaConversa() {
   desenha(convSemana);
   pedido.then(desenha);
 }
+/* AS ANOTAÇÕES DA TURMA AO LADO DOS CARDS (Pedro, 29/11/2026): o mesmo campo da turma de Kids (planoTurmaLe e
+   planoTurmaMarca com `nota`, por escola e turma, vale a última), agora para toda turma, à direita da Atividade Comunicativa
+   e da Ordem de atendimento. Salva sozinho. Só a direção até janeiro; fora do Centro de Estudos e fora das turmas do plano
+   semanal, que já têm o campo dentro do plano. Se a leitura falhar, o campo fica travado: escrever por cima sem ter lido
+   apagaria a anotação que já existe. */
+var notaT = { chave: '', escola: '', turma: '', salvo: '', timer: null };
+function notaTurmaEsconde() { var b = $('thNota'); if (b) b.hidden = true; notaT.chave = ''; clearTimeout(notaT.timer); }
+function notaTurmaSalva() {
+  var ta = $('tnTa'), st = $('tnSt'); if (!ta || ta.disabled || !notaT.chave) return;
+  var v = ta.value.trim(); if (v === notaT.salvo.trim()) return;
+  var chave = notaT.chave; st.textContent = 'Salvando…';
+  post({ action: 'planoTurmaMarca', escola: notaT.escola, turma: notaT.turma, nota: v })
+    .then(function () { if (notaT.chave !== chave) return; notaT.salvo = v; st.textContent = '✓ Salvo'; })
+    .catch(function (e) { if (notaT.chave === chave) st.textContent = '⚠️ Não salvou: ' + e.message; });
+}
+function notaTurmaMonta() {
+  var box = $('thNota'), ta = $('tnTa'), st = $('tnSt'); if (!box || !ta) return;
+  if (!novidades() || ptEstado || estado.plantao || !estado.turma || !estado.escola) { notaTurmaEsconde(); return; }
+  var chave = estado.escola + '|' + estado.turma; box.hidden = false;
+  if (notaT.chave === chave) return;
+  notaTurmaSalva();   /* o que estava sendo digitado na turma anterior */
+  notaT = { chave: chave, escola: estado.escola, turma: estado.turma, salvo: '', timer: null };
+  ta.value = ''; ta.disabled = true; st.textContent = 'Carregando…';
+  post({ action: 'planoTurmaLe', escola: notaT.escola, turma: notaT.turma }).then(function (r) {
+    if (notaT.chave !== chave) return;
+    notaT.salvo = (r && r.nota && r.nota.texto) || ''; ta.value = notaT.salvo; ta.disabled = false; st.textContent = '';
+  }).catch(function (e) { if (notaT.chave === chave) st.textContent = '⚠️ Não consegui abrir: ' + e.message; });
+}
+(function () {
+  var ta = $('tnTa'); if (!ta) return;
+  ta.addEventListener('input', function () { $('tnSt').textContent = ''; clearTimeout(notaT.timer); notaT.timer = setTimeout(notaTurmaSalva, 1200); });
+  ta.addEventListener('blur', function () { clearTimeout(notaT.timer); notaTurmaSalva(); });
+})();
 function pintaResumo() {
   var nCk = estado.alunos.filter(function (a) { var ck = (estado.dados[a.raf] || {}).planner; return ck && ck.checking && Object.keys(ck.checking).some(function (k) { return ck.checking[k].feito; }); }).length;
   $('resumo').hidden = false;
   $('resumo').innerHTML = capasDoResumo() + '<b>' + estado.alunos.length + '</b> alunos · <b>' + nCk + '</b> com Checking';   /* a turma já está no menu de cima */
   pintaConversa();
+  notaTurmaMonta();
 }
 /* REORDENAR SEM RECONSTRUIR (27/10/2026, "Minha aula mais leve"): atender, ↑ ↓ e arrastar refaziam a turma inteira.
    Agora refaz só o cartão tocado e os que trocaram de número na prioridade, e MOVE os outros para o lugar novo.

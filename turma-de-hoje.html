@@ -32,7 +32,7 @@
      (a turma inteira numa leitura por aba) e `panoramaProf` (os alunos da
      turma com RAF, vindos do card).
      ═══════════════════════════════════════════════════════════════════════ -->
-<link rel="stylesheet" href="assets/turma-de-hoje.css?v=f84ec88262">
+<link rel="stylesheet" href="assets/turma-de-hoje.css?v=ce738bea36">
 </head>
 <body>
 <script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
@@ -87,10 +87,22 @@
   </div>
   <div id="fila-off" class="fila-off" hidden></div>
   <div id="resumo" class="resumo" style="max-width:1500px;margin:0 auto .6rem" hidden></div>
+  <!-- O BLOCO DO TOPO (Pedro, 29/11/2026): os dois cards à esquerda e, à direita, as ANOTAÇÕES DA TURMA (o mesmo campo da
+       turma de Kids: planoTurmaLe/planoTurmaMarca com `nota`, por escola e turma). Só a direção até janeiro: para o professor
+       os dois invólucros são display:contents e a tela fica a de sempre. -->
+  <div class="th-topo" id="thTopo"><div class="th-topo-esq">
   <h2 class="th-prat" id="thpAC"><span aria-hidden="true">💬</span> Atividade Comunicativa</h2>
   <div id="conv-card" class="conv-card" hidden></div>
   <h2 class="th-prat" id="thpOrdem"><span aria-hidden="true">📋</span> Ordem de atendimento</h2>
   <div id="fila" class="fila-info" hidden></div>
+  </div>
+  <aside class="th-nota" id="thNota" hidden>
+    <h2 class="th-prat"><span aria-hidden="true">📝</span> Anotações da turma</h2>
+    <div class="tn-box">
+      <div class="tn-cab"><label for="tnTa">Desta turma</label><span class="tn-st" id="tnSt" aria-live="polite"></span></div>
+      <textarea id="tnTa" maxlength="4000" placeholder="Ex.: combinados da turma, quem senta com quem, o que ficou para a próxima aula…"></textarea>
+    </div>
+  </aside></div>
   <div id="plano-turma" class="pt" hidden></div>
   <h2 class="th-prat" id="thpPlanners"><span aria-hidden="true">🗂️</span> Planners</h2>
   <div id="alunos"></div>
@@ -116,7 +128,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="assets/fisk-shared.js?v=eb6d7ecb8d"></script>
 <script src="assets/fisk-pre-aula.js?v=43e6e651bf"></script>
-<script src="assets/turma-de-hoje.js?v=21fcb825b5"></script>
+<script src="assets/turma-de-hoje.js?v=7fa9641f07"></script>
 <script src="assets/tema-slides.js?v=81aec39068" defer></script><!-- a miniatura da conversação da semana (card da Minha aula) -->
 </body>
 </html>
