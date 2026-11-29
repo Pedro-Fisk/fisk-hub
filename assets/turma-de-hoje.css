@@ -982,3 +982,8 @@ html.fk-novo .th-faixa b{ text-shadow:0 1px 4px rgba(0,0,0,.25); }
 @keyframes thfDegrade{ 0%, 100%{ background-position:0% 50%; } 50%{ background-position:100% 50%; } }
 @keyframes thfParticulas{ from{ transform:translate(0, 0); } to{ transform:translate(46px, -46px); } }
 @media (prefers-reduced-motion: reduce){ html.fk-novo body.th-com-turma .th-faixa, html.fk-novo body.th-com-turma .th-faixa::before{ animation:none; } }
+
+/* O SELO DE ATENÇÃO NO CARD DO ALUNO (Pedro, 29/11/2026, mock-up A): a pílula vermelha da Fisk, a primeira do cabeçalho
+   depois do nome. Quem decide é o riscoAluno (turma-de-hoje.js). */
+html.fk-novo .al-cab .pill.risco{ background:linear-gradient(120deg, #b3151c, #d81f26); color:#fff; font-weight:900; border:0; box-shadow:0 2px 0 rgba(0,0,0,.15); }
+html.fk-novo body.theme-dark .al-cab .pill.risco{ background:linear-gradient(120deg, #8f1016, #b3151c); }

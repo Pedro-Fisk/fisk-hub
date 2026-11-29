@@ -196,6 +196,7 @@ Estudos** (= Learning Center = plantão; o glossário de três linhas é o
 | id | nome |
 |---|---|
 | `hub-inicio` | Fisk Hub (início) |
+| `busca-hub` | Busca do Hub (a janela do Ctrl+K, no `fisk-shared.js`; só a direção até janeiro) |
 | `minha-aula` | Minha aula (`turma-de-hoje.html`) |
 | `radar-turma` | Radar da Turma (`visao-geral.html`) |
 | `radar-aluno` | Radar do Aluno (`aluno.html`, também a gaveta) |
