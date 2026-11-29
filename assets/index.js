@@ -496,6 +496,8 @@
 
       function enter(prof){
         try{ localStorage.setItem('fisk_prof', JSON.stringify(prof)); }catch(e){}
+        /* o menu da Minha aula começa a vir já no login, por trás (assets/fisk-pre-aula.js, 29/11/2026) */
+        try{ if (window.FiskPreAula && FiskPreAula.menu) setTimeout(FiskPreAula.menu, 0); }catch(e){}
         /* o logo do topo segue quem entrou: a direção (master) volta ao Painel da Direção (fisk-shared.js) */
         try{ if (window.fiskLigaLogo) window.fiskLigaLogo(); }catch(e){}
         document.body.classList.remove('prof-out');
