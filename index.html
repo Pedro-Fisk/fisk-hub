@@ -23,7 +23,7 @@
 <script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>/* porteira do professor: decide antes da 1ª pintura se mostra o login ou o hub (sem flash) */try{document.body.classList.add(localStorage.getItem("fisk_prof")?"prof-in":"prof-out");}catch(e){document.body.classList.add("prof-out");}</script>
 
-  <link rel="stylesheet" href="assets/index.css?v=c99679a329">
+  <link rel="stylesheet" href="assets/index.css?v=732ba5cfc0">
   <link rel="stylesheet" href="assets/perfis-login.css?v=619a050111">
 
   <div id="profGate">
@@ -47,6 +47,12 @@
       <div id="pgFullWrap" hidden>
         <label class="pg-label" data-i18n="pg-fullname">Nome completo (opcional)</label>
         <input id="pgFull" class="pg-input" type="text">
+      </div>
+      <!-- ENTRAR COM FACE ID / DIGITAL (Pedro, 29/11/2026, mock-up D): aparece quando ESTE aparelho já tem a chave da
+           pessoa escolhida no menu; o nome é o do aparelho (Face ID no iPhone, a digital no Android). A senha fica de reserva. -->
+      <div id="pgPkWrap" hidden>
+        <button type="button" id="pgPk" class="pg-pk"><span aria-hidden="true">🙂</span> <span id="pgPkTxt"></span></button>
+        <div class="pg-ou" id="pgPkOu">ou</div>
       </div>
       <label class="pg-label" data-i18n="pg-pass">Senha</label>
       <input id="pgPass" class="pg-input" type="password" autocomplete="current-password">
@@ -628,6 +634,8 @@
   
   <script src="assets/fisk-shared.js?v=85d59c8eba"></script>
   <script src="assets/fisk-pre-aula.js?v=7a59687eac"></script>
-  <script src="assets/index.js?v=918c620695"></script>
+  <!-- o Face ID / a digital (29/11/2026): o MESMO arquivo do portal; ?v= = md5 do assets/passkey-cliente.js de lá (troque junto) -->
+  <script src="https://portalfisk.com.br/assets/passkey-cliente.js?v=71dc853919"></script>
+  <script src="assets/index.js?v=bc152ded06"></script>
 </body>
 </html>
