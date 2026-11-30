@@ -1011,3 +1011,17 @@ body.th-ficha .ficha-aviso{ margin: .4rem 0; padding: .8rem 1rem; border-radius:
    azul ficam, porque foram pedido do Pedro (29/11). */
 .conv-card .cc-ico, html.fk-novo .pl-ico, html.fk-novo .af-ico, .conv-card .cc-abre::after{ animation-iteration-count: 2; }
 html.fk-novo .af-ir.pede{ animation-iteration-count: 3; }
+
+/* ══ A MINIATURA DA ATIVIDADE COMUNICATIVA CONVIDA AO CLIQUE (Pedro, 30/11/2026: "uma leve aumentadinha, ou talvez
+   ficasse flutuando suavemente enquanto o mouse está em cima") ═══════════════════════════════════════════════════════
+   Ao passar o mouse, ela endireita, sobe 4 px e cresce 4% (250 ms, ease-out forte), ganha uma sombra mais funda e,
+   enquanto o mouse fica, flutua devagar (sobe e desce 4 px a cada 2,4 s). Só com mouse: no toque não há hover. Quem
+   pediu menos movimento fica só com o crescer, sem a flutuação. */
+@media (hover: hover) and (pointer: fine){
+  .conv-card .cc-th, html.fk-novo .conv-card.cc-duas .cc-th{ transition: transform 250ms cubic-bezier(.23,1,.32,1), box-shadow 250ms ease; cursor: pointer; }
+  .conv-card .cc-th:hover, html.fk-novo .conv-card .cc-th:hover, html.fk-novo .conv-card.cc-duas .cc-th:hover{
+    z-index: 3; transform: rotate(0deg) translateY(-4px) scale(1.04); box-shadow: 0 16px 30px rgba(0,0,0,.3);
+    animation: ccThFlutua 2.4s ease-in-out 250ms infinite; }
+}
+@keyframes ccThFlutua{ 0%, 100%{ transform: rotate(0deg) translateY(-4px) scale(1.04); } 50%{ transform: rotate(0deg) translateY(-8px) scale(1.04); } }
+@media (prefers-reduced-motion: reduce){ .conv-card .cc-th:hover, html.fk-novo .conv-card .cc-th:hover, html.fk-novo .conv-card.cc-duas .cc-th:hover{ animation: none; } }

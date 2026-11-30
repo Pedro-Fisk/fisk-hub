@@ -121,7 +121,7 @@ html.fk-novo .hero{
 html.fk-novo body[data-casa]:not(.hw-sem-casa) .hero{ --fk-hero-linha: var(--casa-luz, var(--red)); border-bottom: 0; }   /* a linha na cor da casa, como antes */
 html.fk-novo.hub-natal .hero{ box-shadow: 0 14px 26px rgba(15,23,42,.2); }   /* no Natal a foto já traz a bengala doce no pé: sem linha */
 html.fk-novo .hero-logo:not(.fk-bal){ visibility: hidden; }   /* o logo antigo não pisca antes do balão */
-html.fk-novo .hero .hero-logo.fk-bal{ visibility: visible; height: auto; width: 108px; margin: 1.7rem 0 1.6rem; transform: rotate(-6deg); filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+html.fk-novo .hero .hero-logo.fk-bal{ visibility: visible; height: auto; width: 108px; margin: 1.7rem 0 1.6rem; transform: rotate(-4deg);   /* a mesma inclinação do balão no card do filtro (Pedro, 30/11/2026) */ filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
 html.fk-novo .hero .fk-hero-tit{ display: flex; align-items: center; justify-content: center; gap: .9rem; }
 html.fk-novo .hero .fk-hero-ic{ width: 60px; height: 60px; flex: none; border-radius: 17px; display: grid; place-items: center; color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
 html.fk-novo .hero .fk-hero-ic svg{ width: 34px; height: 34px; }
