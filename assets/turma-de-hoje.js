@@ -979,6 +979,7 @@ function carregarTurma(escola, prof, linha, titulo) {
   estado.escola = escola; estado.prof = prof; estado.turma = titulo; estado.plantao = false; estado.prioridade = false; estado.ontem = false; estado.dia = '';
   $('alunos').innerHTML = ''; $('resumo').hidden = true; $('legenda').hidden = true; if ($('conv-card')) $('conv-card').hidden = true;
   notaTurmaSalva(); notaTurmaEsconde(); document.body.classList.remove('th-com-turma');
+  thEntradaAbre();
   esperaFim();
   if (guardado) { guardado.vivo = true; preMostraTurma(guardado, meu, escola); }
   else espera(['Lendo a turma no card…', 'O card está demorando, mas vem…', 'Ainda lendo o card… em dias de card lento passa de 30 s']);
@@ -3462,3 +3463,37 @@ function ptAlterna(livro, k, semana) {
       ptDesenha(); toast('⚠️ Não salvou (' + e.message + '). Tente de novo.');
     });
 }
+
+
+/* ═══ A ENTRADA SUAVE DOS CARDS (Pedro, 30/11/2026: "tudo simplesmente aparece na tela") ════════════════════════════
+   Quando a turma carrega, a atividade comunicativa, o roteiro, o plano da turma e os cartões dos alunos entram subindo
+   10 px e aparecendo (320 ms, ease-out forte), um depois do outro (40 ms, até 360 ms). Só na CHEGADA da turma: a janela
+   fica aberta 2,5 s depois do primeiro card aparecer, e cada card (pelo RAF ou pelo id) entra uma vez só. Os redesenhos
+   depois disso (aluno atendido, Carregar, aniversário) não animam: acontecem dezenas de vezes por aula. Quem pediu menos
+   movimento no sistema vê os cards aparecerem direto. */
+var _thEntra = { aberta: false, de: 0, vistos: {} };
+function thEntradaAbre() { _thEntra = { aberta: true, de: 0, vistos: {} }; }
+(function () {
+  var raiz = document.querySelector('main'); if (!raiz || !window.MutationObserver) return;
+  var calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ALVOS = [['#conv-card', 'conv'], ['#fila', 'fila'], ['#plano-turma', 'plano']];
+  var pendente = false;
+  function varre() {
+    pendente = false;
+    if (!_thEntra.aberta || calmo) return;
+    var agora = Date.now(), novos = [];
+    ALVOS.forEach(function (x) { var el = document.querySelector(x[0]); if (el && !el.hidden && el.offsetHeight && !_thEntra.vistos[x[1]]) novos.push([el, x[1]]); });
+    [].forEach.call(document.querySelectorAll('#alunos > .al'), function (el) { var k = 'al:' + (el.dataset.raf || ''); if (!_thEntra.vistos[k]) novos.push([el, k]); });
+    if (!novos.length) return;
+    if (!_thEntra.de) _thEntra.de = agora;
+    if (agora - _thEntra.de > 2500) { _thEntra.aberta = false; return; }
+    novos.forEach(function (n, i) {
+      _thEntra.vistos[n[1]] = true;
+      if (!n[0].animate) return;
+      n[0].animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 320, delay: Math.min(i * 40, 360), easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' });
+    });
+  }
+  new MutationObserver(function () { if (!pendente) { pendente = true; requestAnimationFrame(varre); } })
+    .observe(raiz, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+})();

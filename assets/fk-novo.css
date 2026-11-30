@@ -61,7 +61,7 @@ html.fk-novo .fk-filtro.fk-balao > *{ grid-column: 2; min-width: 0; }
 html.fk-novo .fk-filtro.fk-balao > h2{ justify-self: start; }
 html.fk-novo .fk-filtro.fk-balao > .fk-largo{ grid-column: 1 / -1; }
 html.fk-novo .fk-filtro.fk-balao::after{ content: ''; grid-column: 1; grid-row: 1 / span 4; align-self: center; width: 108px; aspect-ratio: 1.45;
-  background: url('fisk-logo-balao-360.png') center / contain no-repeat; transform: rotate(-7deg); filter: drop-shadow(0 8px 12px rgba(0,0,0,.3)); }
+  background: url('fisk-logo-balao-360.png') center / contain no-repeat; transform: rotate(-4deg); filter: drop-shadow(0 8px 12px rgba(0,0,0,.3)); }
 @media (max-width: 640px){
   html.fk-novo .fk-filtro.fk-balao{ grid-template-columns: minmax(0, 1fr); }
   html.fk-novo .fk-filtro.fk-balao > *{ grid-column: 1; }
