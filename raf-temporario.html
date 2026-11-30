@@ -5,11 +5,12 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RAF temporário, FISK</title>
-<link rel="stylesheet" href="assets/fisk-shared.css?v=f12a68d93f">
+<link rel="stylesheet" href="assets/fisk-shared.css?v=a47b7e9611">
 <link rel="stylesheet" href="assets/casa-tema.css?v=1e1bb28a31">
+<link rel="stylesheet" href="assets/fk-novo.css?v=5ea0e7f971">
 <meta name="theme-color" content="#161414">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='19' font-weight='800' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
-<script src="assets/fisk-shared.js?v=31da271a1b"></script>
+<script src="assets/fisk-shared.js?v=85d59c8eba"></script>
 <style>
   /* RAF temporário do PROFESSOR (21/10/2026). A ferramenta saiu do Hub em 13/10 (só a secretaria gerava) e voltou
      com as regras da secretaria: o aluno está no card com a célula do RAF em branco, o código vale de 1 a 4 meses
@@ -53,6 +54,7 @@
 </head>
 <body>
 <script>/* aplica o tema salvo antes da primeira pintura */try{if(localStorage.getItem("fisk_theme")==="dark")document.body.classList.add("theme-dark");}catch(e){}</script>
+<script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 
 <header class="hero">
   <a class="back-link" href="index.html" title="Voltar ao Fisk Hub">&larr; Hub</a>
@@ -68,7 +70,7 @@
     <p class="aviso">Volte à página inicial do Hub, entre com seu usuário e abra esta ferramenta de novo.</p>
   </section>
 
-  <section class="painel" id="painelGerar">
+  <section class="painel fk-filtro fk-balao" id="painelGerar">
     <h2>🔑 Gerar um código</h2>
     <p class="aviso">Para os <b>seus alunos</b> que já estão no card e ainda não têm o RAF oficial. Você escolhe por quanto tempo vale (até 4 meses).
       O código é escrito na célula do RAF, no card, com uma anotação dizendo que é temporário. Com ele o aluno usa o portal, mas
@@ -78,11 +80,11 @@
       <button type="button" class="bt" id="buscar">Buscar</button>
     </div>
     <p class="status" id="avisoBusca" role="status"></p>
-    <div id="achados"></div>
-    <div id="ficha"></div>
+    <div id="achados" class="fk-largo fk-branco"></div>
+    <div id="ficha" class="fk-largo"></div>
   </section>
 
-  <section class="painel" id="painelLista">
+  <section class="painel fk-secao" id="painelLista">
     <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
       <h2 style="margin:0">📋 Códigos dos seus alunos</h2>
       <button type="button" class="bt-leve" id="atualizar" style="margin-left:auto">Atualizar</button>

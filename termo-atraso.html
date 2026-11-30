@@ -5,15 +5,15 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Termo de Atraso, FISK</title>
-<link rel="stylesheet" href="assets/fisk-shared.css?v=f12a68d93f">
-<link rel="stylesheet" href="assets/fk-novo.css?v=654bdbe625">
+<link rel="stylesheet" href="assets/fisk-shared.css?v=a47b7e9611">
+<link rel="stylesheet" href="assets/fk-novo.css?v=5ea0e7f971">
   <!-- a casa do professor veste a faixa do topo (campanha de 09/2026) -->
   <link rel="stylesheet" href="assets/casa-tema.css?v=1e1bb28a31">
 <meta name="theme-color" content="#161414">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='19' font-weight='800' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="assets/termo-pdf.js?v=6342664fbd"></script>
-<script src="assets/fisk-shared.js?v=31da271a1b"></script>
+<script src="assets/fisk-shared.js?v=85d59c8eba"></script>
 <!-- aviso de aluno fora do card -->
 <script src="fisk-fora-do-card.js"></script>
 <style>
@@ -92,6 +92,8 @@
             animation:gira .7s linear infinite}
   .ind.ok::after{content:'✓';color:var(--green);font-weight:800;font-size:.9rem}
   @keyframes gira{to{transform:rotate(360deg)}}
+  /* menos movimento (29/11/2026): a bolinha de espera gira devagar, nunca para (parada parece tela travada); enfeite sai */
+  @media (prefers-reduced-motion: reduce){ .ind.spin{ animation-duration:2.4s; } }
 </style>
 </head>
 <body>
@@ -765,8 +767,8 @@ function lancarNoCard() {
     .catch(function (e) { statusDoc('⚠️ ' + e.message, '#c0392b'); lancadoNoCard(0); });   /* falhou: o botão volta para refazer */
 }
 pares('btnDrive').forEach(function (btn) { btn.addEventListener('click', function () {
-  if (!ultimoPDF) { alert('Gere o PDF primeiro.'); return; }
-  if (typeof fiskEnviarParaPasta !== 'function') { alert('Helper de Drive não carregou (fisk-shared.js).'); return; }
+  if (!ultimoPDF) { fiskAviso('Gere o PDF primeiro.'); return; }
+  if (typeof fiskEnviarParaPasta !== 'function') { (window.fiskAviso || window.alert)('Helper de Drive não carregou (fisk-shared.js).'); return; }
   var fProf = document.getElementById('fProf');
   // o helper dá o feedback NO botão clicado, então passa-se ele, e não um id fixo
   fiskEnviarParaPasta(btn, {
@@ -785,7 +787,7 @@ async function gerarPDF() {
     alunoSel.book = valorDe('fBook').trim();
     alunoSel.ultimaLicao = valorDe('fUltima').trim() || null;
     alunoSel.licaoPrevista = valorDe('fPrevistaLivre').trim() || null;
-    if (!alunoSel.nome) { alert('Preencha o nome do aluno.'); return; }
+    if (!alunoSel.nome) { fiskAviso('Preencha o nome do aluno.'); return; }
   }
   /* o desenho mora em assets/termo-pdf.js, o mesmo motor que o Buddy usa */
   var feito = await fiskTermoPDF({
@@ -841,7 +843,7 @@ function valorDe(id) { return document.getElementById(id).value; }
 
 /* ── O LOTE (27/10/2026): ver o comentário do #painelLote ── */
 document.getElementById('btnLote').addEventListener('click', function () {
-  if (!payload || !payload.alunos || !payload.alunos.length) { alert('Abra uma turma primeiro: o lote usa os alunos dela.'); return; }
+  if (!payload || !payload.alunos || !payload.alunos.length) { fiskAviso('Abra uma turma primeiro: o lote usa os alunos dela.'); return; }
   limparEscolhasDoAlunoAnterior();
   alunoSel = null; modoLivre = false; modoLote = true;
   document.querySelectorAll('.aluno-item').forEach(function (el) { el.classList.remove('sel'); });
@@ -907,7 +909,7 @@ if (POLISH_URL) {
         if (j.textoLapidado) document.getElementById('fSugestoes').value = j.textoLapidado;
         else throw new Error(j.erro || 'resposta inesperada');
       })
-      .catch(function (e) { alert('Não consegui lapidar o texto: ' + e.message); })
+      .catch(function (e) { fiskAviso('Não consegui lapidar o texto: ' + e.message); })
       .finally(function () {
         btnPolish.disabled = false;
         btnPolish.textContent = '✨ Lapidar texto com IA';

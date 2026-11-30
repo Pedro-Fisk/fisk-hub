@@ -445,7 +445,7 @@ function fiskExigirSessao(el, msg) {
       : '🔒 Entre no Fisk Hub para abrir esta ferramenta. <a href="' + base + 'index.html" style="font-weight:800">Entrar →</a>';
     el.hidden = false;
   }
-  if (msg) { try { localStorage.removeItem('fisk_prof'); sessionStorage.setItem('fisk_sessao_caiu', '1'); } catch (e) {} }
+  if (msg) fiskSessaoCai();   /* a sessão e a chave aberta do cofre, juntas */
   return null;
 }
 
@@ -454,7 +454,7 @@ function fiskExigirSessao(el, msg) {
    A classe `fk-novo` no <html> liga o desenho e o comportamento novos (Minha aula, Radar da Turma, Radar do Aluno,
    Corretor MET, Impressões). Quem a põe é a linha de pré-pintura logo depois do <body> de cada uma dessas páginas
    (a direção: master ou "ver como"), para não piscar o desenho novo; o kit repete aqui para o caso de a linha faltar.
-   ⚠️ EM JANEIRO, para abrir a todos: FISK_NOVIDADES_TODOS = true aqui E, nas cinco páginas, a linha de pré-pintura
+   ⚠️ EM JANEIRO, para abrir a todos: FISK_NOVIDADES_TODOS = true aqui E, nas 19 páginas (as 15 do HANDOFF-novidades-hub-nov2026.md, mais raf-temporario, noticias, tutoria e apps, de 29/11), a linha de pré-pintura
    (procure por fk-novo) passa a pôr a classe sempre. */
 var FISK_NOVIDADES_TODOS = false;
 function fiskNovidades() {
@@ -508,7 +508,10 @@ function fiskCofreCria(nome, senha, prof) {
     return fkChaveDaSenha(senha, sal).then(function (kek) { return { kek: kek, raw: raw, sal: sal, novo: true }; });
   }).then(function (r) {
     return Promise.all([r.novo || !velho ? fkTranca(r.kek, r.raw) : Promise.resolve(velho.w), fkChaveK(r.raw)]).then(function (x) {
-      return fkTranca(x[1], new TextEncoder().encode(JSON.stringify(prof))).then(function (pp) {
+      /* SEM O TOKEN (revisão de 29/11/2026): o token da sessão vale dias no servidor e o Sair não o revoga; guardado no
+         cofre, ele sobrava no computador, protegido só pela senha. Sem internet não há servidor para usar o token mesmo. */
+      var guarda = {}; Object.keys(prof).forEach(function (k) { if (k !== 'token') guarda[k] = prof[k]; });
+      return fkTranca(x[1], new TextEncoder().encode(JSON.stringify(guarda))).then(function (pp) {
         localStorage.setItem(chaveCofre, JSON.stringify({ s: fkB64(r.sal), w: x[0], p: pp, t: Date.now() }));
         localStorage.setItem('fisk_cofre_k', fkB64(r.raw));
         return true;
@@ -522,7 +525,9 @@ function fiskCofreEntra(nome, senha) {
   if (!c || !fkCofreDisponivel()) return Promise.resolve(null);
   return fkChaveDaSenha(senha, fkDeB64(c.s)).then(function (kek) { return fkDestranca(kek, c.w); }).then(function (raw) {
     return fkChaveK(raw).then(function (k) { return fkDestranca(k, c.p); }).then(function (pb) {
-      var prof = JSON.parse(new TextDecoder().decode(pb)); prof.offline = true;
+      /* a sessão offline leva um token de mentira: quando a internet volta, a primeira conferência no servidor (profCheck) o
+         recusa e pede o login de verdade; a fila de cliques guardados fica e sobe depois do login */
+      var prof = JSON.parse(new TextDecoder().decode(pb)); delete prof.token; prof.offline = true; prof.token = 'offline';
       localStorage.setItem('fisk_cofre_k', fkB64(raw));
       return prof;
     });
@@ -554,12 +559,26 @@ function fiskCofreAulas() {
   }).then(function () { return out; }).catch(function () { return out; });
 }
 function fiskCofreApagaAulas(nome) {
+  /* só as desta pessoa: "PEDRO" não apaga as de "PEDRO HENRIQUE" (revisão de 29/11/2026). As chaves são
+     fkaula:<NOME>:<turma> e, na direção vendo como alguém, fkaula:<NOME>><OUTRO>:<turma> */
   var pre = 'fkaula:' + fkNP(nome), tirar = [];
-  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(pre) === 0) tirar.push(k); } tirar.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && (k.indexOf(pre + ':') === 0 || k.indexOf(pre + '>') === 0)) tirar.push(k); } tirar.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+}
+/** A SESSÃO CAIU (revisão de 29/11/2026): sai a sessão E a chave aberta do cofre, juntas, em todo caminho que derruba a
+    sessão. Antes só o Sair tirava a chave, e ela sobrava em texto ao lado das aulas trancadas. */
+function fiskSessaoCai() {
+  ['fisk_prof', 'fisk_actas', 'fisk_cofre_k'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  try { sessionStorage.setItem('fisk_sessao_caiu', '1'); } catch (e) {}
 }
 /** o service worker do Hub (sw-hub.js): a home e a Minha aula abrem sem internet. Só para quem tem as novidades/cofre */
 function fiskOfflineLiga(paginas) {
-  if (!('serviceWorker' in navigator) || !(fiskNovidades() || fiskCofreAlgum())) return;
+  if (!('serviceWorker' in navigator)) return;
+  /* só para quem tem as novidades (revisão de 29/11/2026): antes bastava haver um cofre no computador, e o worker passava a
+     servir as páginas a todo professor que usasse aquela máquina. Para os outros, um worker que tenha ficado sai. */
+  if (!fiskNovidades()) {
+    try { navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { var w = r.active || r.waiting || r.installing; if (w && /\/sw-hub\.js/.test(w.scriptURL)) r.unregister(); }); }).catch(function () {}); } catch (e) {}
+    return;
+  }
   var raiz = (location.pathname.replace(/[^/]*$/, ''));
   navigator.serviceWorker.register(raiz + 'sw-hub.js', { scope: raiz }).then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
     var urls = [location.href].concat((paginas || []).map(function (p) { return new URL(p, location.href).href; }));
@@ -1066,7 +1085,7 @@ function fiskInfvObter(escola) {
 }
 
 var FISK_FERRAMENTAS = {
-  'hub-inicio': 'Fisk Hub (início)', 'minha-aula': 'Minha aula', 'radar-turma': 'Radar da Turma', 'radar-aluno': 'Radar do Aluno',
+  'hub-inicio': 'Fisk Hub (início)', 'busca-hub': 'Busca do Hub', 'minha-aula': 'Minha aula', 'radar-turma': 'Radar da Turma', 'radar-aluno': 'Radar do Aluno',
   'centro-estudos': 'Centro de Estudos', 'centro-estudos-frequencia': 'Centro de Estudos: frequência', 'centro-estudos-horarios': 'Centro de Estudos: horários',
   'answer-keys': 'Answer Keys', '2nd-chance': '2nd Chance', 'termo-atraso': 'Termo de Atraso', 'buddy': 'Buddy auxiliar', 'buddy-ajustes': 'Ajustes do Buddy',
   'calendario': 'Minha semana', 'counseling': 'E-counseling', 'treinamentos': 'Treinamentos', 'apps': 'Apps', 'avatar': 'My Avatar',
@@ -2445,4 +2464,314 @@ function fiskGuardarPaginaOffline(pagina) {
         });
       }).catch(function () {})]);
   }).catch(function () {});
+}
+
+
+/* ═══ CARREGAMENTO É ANIMAÇÃO (Pedro, 29/11/2026; regra das secretárias de 09/11: "bolinha girando, nunca texto parado") ═══
+   Dezessete páginas mostram "Carregando…" só em texto, num <p>, num <td>, num <span> ou na primeira <option> de um
+   <select>. Em vez de mexer em cada uma, o kit marca sozinho: todo elemento-folha cujo texto começa com "Carregando" ou
+   "Buscando" ganha `fk-carregando` (a bolinha girando antes do texto), e o <select> que está mostrando uma opção assim
+   ganha `fk-sel-carregando` (a bolinha no lugar da setinha). Quando o texto muda, a marca sai. Só a direção até janeiro
+   (fiskNovidades); quem pede menos movimento vê a bolinha girando devagar (parada pareceria tela travada). */
+(function () {
+  if (!fiskNovidades() || !window.MutationObserver) return;
+  var RE = /^\s*(Carregando|Buscando)\b/;
+  var css = '@keyframes fkGiro{to{transform:rotate(360deg)}}' +
+    '.fk-carregando::before{content:"";display:inline-block;vertical-align:-3px;width:16px;height:16px;margin-right:.5rem;border-radius:50%;' +
+      'border:2.5px solid rgba(100,116,139,.3);border-top-color:#d81f26;animation:fkGiro .8s linear infinite;box-sizing:border-box}' +
+    'body.theme-dark .fk-carregando::before{border-color:rgba(226,232,240,.25);border-top-color:#fde047}' +
+    'select.fk-sel-carregando{background-image:url("data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#cbd5e1" stroke-width="2.5"/>' +
+      '<path d="M9 2a7 7 0 0 1 7 7" fill="none" stroke="#d81f26" stroke-width="2.5" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 9 9" to="360 9 9" dur=".8s" repeatCount="indefinite"/></path></svg>') +
+      '")!important;background-repeat:no-repeat!important;background-position:right .8rem center!important;background-size:18px 18px!important}' +
+    '@media (prefers-reduced-motion:reduce){.fk-carregando::before{animation-duration:2.4s}}';
+  function folha(el) { return el.nodeType === 1 && !el.firstElementChild && !/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|TITLE)$/.test(el.tagName); }
+  function marca(el) {
+    if (!el || el.nodeType !== 1) return;
+    if (el.tagName === 'OPTION' || el.tagName === 'OPTGROUP') el = el.closest('select') || el;
+    if (el.tagName === 'SELECT') {
+      var o = el.options[el.selectedIndex] || el.options[0];
+      var sim = !!(o && RE.test(o.textContent || ''));
+      if (sim !== el.classList.contains('fk-sel-carregando')) el.classList.toggle('fk-sel-carregando', sim);
+      return;
+    }
+    if (!folha(el)) return;
+    var sim2 = RE.test(el.textContent || '') && (el.textContent || '').length < 90;
+    /* quem já tem o seu próprio desenho de espera (um ::before, como o .status.esperando da Minha aula) fica como está */
+    if (sim2 && !el.classList.contains('fk-carregando')) { var cb = getComputedStyle(el, '::before').content; if (cb && cb !== 'none' && cb !== 'normal') return; }
+    if (sim2 !== el.classList.contains('fk-carregando')) el.classList.toggle('fk-carregando', sim2);
+  }
+  function varre(raiz) {
+    if (!raiz || raiz.nodeType !== 1) return;
+    marca(raiz);
+    var l = raiz.querySelectorAll('select, p, div, span, td, li, small, b, em, strong, label');
+    for (var i = 0; i < l.length; i++) marca(l[i]);
+  }
+  function liga() {
+    var st = document.createElement('style'); st.id = 'fkCarregandoCss'; st.textContent = css; document.head.appendChild(st);
+    varre(document.body);
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i], alvo = m.type === 'characterData' ? m.target.parentElement : m.target;
+        marca(alvo);
+        if (alvo && alvo.parentElement && alvo.parentElement.tagName === 'SELECT') marca(alvo.parentElement);
+        for (var j = 0; j < m.addedNodes.length; j++) varre(m.addedNodes[j]);
+      }
+    }).observe(document.body, { childList: true, characterData: true, subtree: true });
+    document.addEventListener('change', function (e) { if (e.target && e.target.tagName === 'SELECT') marca(e.target); }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', liga); else liga();
+})();
+
+/* ═══ A BUSCA ÚNICA DO HUB: Ctrl+K (Pedro, 29/11/2026, mock-up A: "janela no meio") ═══
+   De qualquer página, Ctrl+K (⌘K no Mac) abre uma janela por cima com três grupos:
+   · ALUNOS: primeiro os do professor, na hora (fiskBuscaMeusAlunos, sem rede), depois o resto da escola pela mesma
+     leitura do Radar do Aluno (alunoBusca). Enter abre o Radar do Aluno daquele RAF.
+   · TURMAS: a grade da Minha semana guardada no aparelho (cal:turmas:<nome>). Enter abre a Minha aula já com a turma
+     (#t=escola|prof|linha, o mesmo link da célula do card).
+   · FERRAMENTAS: as páginas do Hub, pelo nome e por apelidos.
+   Setas escolhem, Enter abre (numa aba nova), Esc fecha. Só nas páginas do próprio Hub (o kit também é lido por outros repositórios),
+   fora de iframe, com sessão, e só a direção até janeiro (fiskNovidades). */
+var FISK_BUSCA_FERR = [
+  ['🏠', 'Fisk Hub (início)', 'index.html', 'home inicio'], ['📒', 'Minha aula', 'turma-de-hoje.html', 'turma de hoje planner aula'],
+  ['🎯', 'Radar da Turma', 'visao-geral.html', 'visao geral turma'], ['👤', 'Radar do Aluno', 'aluno.html', 'dossie aluno'],
+  ['📚', 'Centro de Estudos', 'centro-de-estudos.html', 'learning center plantao tutoria'], ['🗓️', 'Centro de Estudos: frequência', 'tutoria.html', 'frequencia plantao learning center'],
+  ['🗓️', 'Minha semana', 'calendario.html', 'calendario agenda grade'], ['💬', 'Conversações', 'conversacao.html', 'atividade comunicativa ac conversa'],
+  ['🔑', 'Answer Keys', 'answer-keys.html', 'gabarito respostas'], ['📄', '2nd Chance', '2nd-chance.html', 'segunda chance prova'],
+  ['⏰', 'Termo de Atraso', 'termo-atraso.html', 'atraso termo'], ['🧭', 'E-counseling', 'counseling.html', 'counseling aconselhamento'],
+  ['🖨️', 'Central de Pedidos', 'imprimir.html', 'impressao imprimir pedidos'], ['🧪', 'Corretor do MET', 'corretor-met.html', 'met simulado corrigir'],
+  ['🎫', 'RAF temporário', 'raf-temporario.html', 'raf provisorio'], ['📸', 'Revisão das evidências', 'revisao-evidencias.html', 'evidencias fotos'],
+  ['🤖', 'Buddy Helper', 'buddy.html', 'buddy ia assistente'], ['🎓', 'Treinamentos', 'treinamentos.html', 'videos reuniao'],
+  ['📊', 'Boletins', 'boletins.html', 'boletim notas'], ['📱', 'Apps', 'apps.html', 'aplicativos'], ['📺', 'Informativo na TV', 'informativo-tv.html', 'informativo tv'],
+  ['📰', 'Notícias da turma', 'noticias.html', 'noticias familia'], ['🗺️', 'Plano de curso', 'plano-curso.html', 'plano curso'],
+  ['✅', 'Guia do Checking', 'checking-guia.html', 'checking guia'], ['🧙', 'My Avatar', 'avatar.html', 'avatar personagem']
+];
+(function () {
+  try {
+    if (window.top !== window.self) return;
+    var meu = document.querySelector('script[src*="fisk-shared.js"]');
+    if (!meu || /^https?:/i.test(meu.getAttribute('src') || '')) return;   /* outro repositório lendo o kit */
+  } catch (e) { return; }
+  var aberto = null, itens = [], sel = 0, seq = 0, timer = null;
+  function sem(v) { return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pode() { var s = fiskSessao(); return !!(s && s.token && fiskNovidades()); }
+  function css() {
+    if (document.getElementById('fkBuscaCss')) return;
+    var st = document.createElement('style'); st.id = 'fkBuscaCss';
+    st.textContent =
+      '#fkBusca{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.48);display:flex;justify-content:center;align-items:flex-start;padding:12vh 1rem 1rem;font-family:var(--font-body,system-ui,sans-serif)}' +
+      '#fkBusca .fb-cx{width:min(640px,100%);background:#fff;color:#14161c;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden;animation:fbEntra .16s ease-out}' +
+      '@keyframes fbEntra{from{transform:translateY(-8px) scale(.98);opacity:0}}' +
+      '#fkBusca .fb-in{display:flex;align-items:center;gap:.6rem;padding:.85rem 1rem;border-bottom:1px solid #e2e8f0}' +
+      '#fkBusca input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:800 1.08rem var(--font-body,inherit);color:inherit}' +
+      '#fkBusca .fb-k{font:800 .7rem var(--font-body,inherit);background:#eef2f8;color:#475569;border-radius:6px;padding:.2rem .45rem;border:0;cursor:pointer}' +
+      '#fkBusca .fb-l{max-height:min(60vh,460px);overflow:auto;padding:.2rem 0 .5rem}' +
+      '#fkBusca .fb-g{padding:.55rem 1rem .2rem;font:900 .66rem var(--font-body,inherit);letter-spacing:.06em;text-transform:uppercase;color:#d81f26}' +
+      '#fkBusca .fb-i{display:flex;align-items:center;gap:.6rem;width:100%;border:0;background:none;text-align:left;padding:.5rem 1rem;font:700 .92rem var(--font-body,inherit);color:inherit;cursor:pointer}' +
+      '#fkBusca .fb-i .fb-ic{width:28px;height:28px;flex:none;border-radius:8px;display:inline-grid;place-items:center;background:#eef2f8;font-size:.9rem}' +
+      '#fkBusca .fb-i .fb-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '#fkBusca .fb-i small{margin-left:auto;flex:none;color:#64748b;font-weight:700;font-size:.76rem;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '#fkBusca .fb-i.on{background:#eef3ff;box-shadow:inset 3px 0 #1d3685}' +
+      '#fkBusca .fb-v{padding:1rem;color:#64748b;font-weight:700;font-size:.9rem}' +
+      '#fkBusca .fb-pe{display:flex;gap:1rem;padding:.5rem 1rem;border-top:1px solid #e2e8f0;color:#64748b;font:700 .74rem var(--font-body,inherit)}' +
+      'body.theme-dark #fkBusca .fb-cx{background:#161b26;color:#e4e7ec}body.theme-dark #fkBusca .fb-in,body.theme-dark #fkBusca .fb-pe{border-color:#2a3242}' +
+      'body.theme-dark #fkBusca .fb-k,body.theme-dark #fkBusca .fb-i .fb-ic{background:#232b3b;color:#cbd5e1}body.theme-dark #fkBusca .fb-i.on{background:#1e2a44;box-shadow:inset 3px 0 #7cb3ff}' +
+      'body.theme-dark #fkBusca .fb-g{color:#f87171}' +
+      '@media (prefers-reduced-motion:reduce){#fkBusca .fb-cx{animation:none}}';
+    document.head.appendChild(st);
+  }
+  function turmas() {
+    var s = fiskSessao() || {}, nomes = [s.name], out = [];
+    try { var va = JSON.parse(localStorage.getItem('fisk_actas') || 'null'); if (va && va.name) nomes.unshift(va.name); } catch (e) {}
+    nomes.forEach(function (n) {
+      if (!n || out.length) return;
+      try { var g = JSON.parse(localStorage.getItem('cal:turmas:' + fiskInfvNP(n)) || 'null'); (g && g.t || []).forEach(function (t) { if (t && t.linha) out.push(t); }); } catch (e) {}
+    });
+    return out;
+  }
+  function ferramentas(q) {
+    return FISK_BUSCA_FERR.filter(function (f) { return !q || sem(f[1] + ' ' + f[3]).indexOf(q) > -1; })
+      .map(function (f) { return { g: 'Ferramentas', ic: f[0], n: f[1], d: '', url: f[2] }; });
+  }
+  function daTurma(t) {
+    return { g: 'Turmas', ic: '📒', n: t.titulo || ('Turma ' + t.linha), d: [t.escola, t.prof].filter(Boolean).join(' · ') + ' · Minha aula',
+      url: 'turma-de-hoje.html#t=' + encodeURIComponent([t.escola, t.prof, t.linha].join('|')) };
+  }
+  function doAluno(a, meu) {
+    return { g: 'Alunos', ic: '👤', n: a.name || a.nome || a.raf, d: [a.turma, meu ? 'sua turma' : (a.escola || ''), 'Radar'].filter(Boolean).join(' · '),
+      url: 'aluno.html#raf=' + encodeURIComponent(a.raf), raf: a.raf };
+  }
+  function pinta(lista, aviso) {
+    if (!aberto) return;
+    itens = lista; if (sel >= itens.length) sel = Math.max(0, itens.length - 1);
+    var html = '', g = '';
+    itens.forEach(function (it, i) {
+      if (it.g !== g) { g = it.g; html += '<div class="fb-g">' + esc(g) + '</div>'; }
+      html += '<button type="button" class="fb-i' + (i === sel ? ' on' : '') + '" data-i="' + i + '"><span class="fb-ic" aria-hidden="true">' + it.ic + '</span><span class="fb-n">' + esc(it.n) + '</span>' + (it.d ? '<small>' + esc(it.d) + '</small>' : '') + '</button>';
+    });
+    if (aviso) html += '<div class="fb-v">' + esc(aviso) + '</div>';
+    aberto.querySelector('.fb-l').innerHTML = html || '<div class="fb-v">Nada com esse nome.</div>';
+    var on = aberto.querySelector('.fb-i.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
+  }
+  function busca() {
+    var bruto = aberto.querySelector('input').value.trim(), q = sem(bruto), minha = ++seq;
+    var tl = turmas().filter(function (t) { return !q || sem([t.titulo, t.escola, t.prof].join(' ')).indexOf(q) > -1; }).slice(0, q ? 6 : 8).map(daTurma);
+    var fl = ferramentas(q).slice(0, q ? 8 : 6);
+    if (q.length < 2) { pinta(tl.concat(fl), tl.length ? '' : ''); return; }
+    var alunos = [], vistos = {};
+    function junta(l, meu) { (l || []).forEach(function (a) { if (a && a.raf && !vistos[a.raf] && alunos.length < 8) { vistos[a.raf] = 1; alunos.push(doAluno(a, meu)); } }); }
+    pinta(tl.concat(fl), 'Procurando alunos…');
+    var fim = 0;
+    function passo(aviso) { if (minha !== seq || !aberto) return; pinta(alunos.concat(tl, fl), aviso); }
+    (typeof fiskBuscaMeusAlunos === 'function' ? fiskBuscaMeusAlunos(bruto) : Promise.resolve([])).then(function (l) { junta(l, true); if (!fim) passo('Procurando na escola…'); });
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      var s = fiskSessao() || {};
+      fiskFetch(FISK_HUB_EP, { action: 'alunoBusca', token: s.token, q: bruto }).then(function (r) { return r.json ? r.json() : r; })
+        .then(function (r) { fim = 1; junta(r && r.alunos, false); passo(''); })
+        .catch(function () { fim = 1; passo(alunos.length ? '' : 'Sem conexão para buscar alunos da escola.'); });
+    }, 220);
+  }
+  /* o resultado abre em OUTRA aba (Pedro, 29/11/2026: "claro que abriria numa outra aba"): o professor não perde a tela em
+     que estava. Se o navegador barrar a aba nova, abre aqui mesmo. */
+  function abreItem(it) {
+    if (!it) return; fecha();
+    var w = null; try { w = window.open(it.url, '_blank'); if (w) w.opener = null; } catch (e) {}
+    if (!w) location.href = it.url;
+  }
+  function fecha() { if (!aberto) return; aberto.remove(); aberto = null; document.documentElement.style.overflow = ''; }
+  function abre() {
+    if (aberto || !pode()) return;
+    css(); sel = 0;
+    aberto = document.createElement('div'); aberto.id = 'fkBusca'; aberto.setAttribute('role', 'dialog'); aberto.setAttribute('aria-modal', 'true'); aberto.setAttribute('aria-label', 'Buscar no Hub');
+    aberto.innerHTML = '<div class="fb-cx"><div class="fb-in"><span aria-hidden="true">🔎</span><input type="search" autocomplete="off" spellcheck="false" placeholder="Aluno, RAF, turma ou ferramenta" aria-label="Buscar no Hub"><button type="button" class="fb-k" data-x>Esc</button></div>' +
+      '<div class="fb-l" role="listbox"></div><div class="fb-pe"><span>↑ ↓ escolhe</span><span>Enter abre em outra aba</span><span>Esc fecha</span></div></div>';
+    document.body.appendChild(aberto); document.documentElement.style.overflow = 'hidden';
+    var inp = aberto.querySelector('input');
+    inp.addEventListener('input', function () { sel = 0; busca(); });
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!itens.length) return; sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + itens.length) % itens.length; pinta(itens, ''); }
+      else if (e.key === 'Enter') { e.preventDefault(); abreItem(itens[sel]); }
+    });
+    aberto.addEventListener('click', function (e) {
+      if (e.target === aberto || e.target.closest('[data-x]')) return fecha();
+      var b = e.target.closest('.fb-i'); if (b) abreItem(itens[+b.dataset.i]);
+    });
+    aberto.addEventListener('mousemove', function (e) { var b = e.target.closest('.fb-i'); if (b && +b.dataset.i !== sel) { sel = +b.dataset.i; aberto.querySelectorAll('.fb-i').forEach(function (x, i) { x.classList.toggle('on', i === sel); }); } });
+    busca(); inp.focus();
+    try { fiskRegistrarUso('Busca do Hub', 'busca-hub'); } catch (e) {}
+  }
+  window.fiskBuscaAbre = abre;
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K')) { if (!pode()) return; e.preventDefault(); aberto ? fecha() : abre(); }
+    else if (e.key === 'Escape' && aberto) { e.preventDefault(); fecha(); }
+  }, true);
+})();
+
+/* ═══ OS AVISOS NO DESENHO DA CASA (Pedro, 29/11/2026: "nada de alert/confirm") ═══
+   fiskAviso(texto) e fiskConfirma(texto, { sim, nao }) trocam o alert e o confirm do navegador por um cartão branco no meio
+   da tela, com o botão verde da ação. Os dois devolvem Promise (o fiskConfirma resolve true ou false), então quem
+   pergunta faz `if (!(await fiskConfirma('…'))) return;`. Enter confirma, Esc cancela. Para quem não é da direção,
+   até janeiro, continuam o alert e o confirm de sempre (fiskNovidades). */
+function fiskAviso(texto, opts) { return fiskCaixa_(texto, Object.assign({ so: true }, opts || {})).then(function () {}); }
+function fiskConfirma(texto, opts) { return fiskCaixa_(texto, opts || {}); }
+function fiskCaixa_(texto, o) {
+  if (!fiskNovidades() || !document.body) return Promise.resolve(o.so ? (window.alert(texto), true) : window.confirm(texto));
+  return new Promise(function (res) {
+    if (!document.getElementById('fkCaixaCss')) {
+      var st = document.createElement('style'); st.id = 'fkCaixaCss';
+      st.textContent = '#fkCaixa{position:fixed;inset:0;z-index:2147483100;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:1rem;font-family:var(--font-body,system-ui,sans-serif)}' +
+        '#fkCaixa .fc-cx{width:min(440px,100%);background:#fff;color:#14161c;border-radius:18px;padding:1.3rem 1.3rem 1.1rem;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:fcEntra .16s ease-out}' +
+        '@keyframes fcEntra{from{transform:scale(.96);opacity:0}}' +
+        '#fkCaixa p{margin:0 0 1.1rem;font-weight:700;line-height:1.5;white-space:pre-line}' +
+        '#fkCaixa .fc-bt{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}' +
+        '#fkCaixa button{border:0;border-radius:999px;font:900 .92rem var(--font-body,inherit);padding:.65rem 1.2rem;min-height:44px;cursor:pointer}' +
+        '#fkCaixa .fc-sim{background:#31a889;color:#fff;box-shadow:0 4px 0 #1f7a63}' +
+        '#fkCaixa .fc-nao{background:#fff;color:#334155;border:1.5px solid #cbd5e1}' +
+        'body.theme-dark #fkCaixa .fc-cx{background:#161b26;color:#e4e7ec}body.theme-dark #fkCaixa .fc-nao{background:#161b26;color:#cbd5e1;border-color:#344054}' +
+        '@media (prefers-reduced-motion:reduce){#fkCaixa .fc-cx{animation:none}}';
+      document.head.appendChild(st);
+    }
+    var antes = document.activeElement, cx = document.createElement('div');
+    cx.id = 'fkCaixa'; cx.setAttribute('role', o.so ? 'alertdialog' : 'dialog'); cx.setAttribute('aria-modal', 'true');
+    var p = document.createElement('p'); p.textContent = String(texto == null ? '' : texto);
+    var cc = document.createElement('div'); cc.className = 'fc-cx'; cc.appendChild(p);
+    var bt = document.createElement('div'); bt.className = 'fc-bt';
+    var nao = null;
+    if (!o.so) { nao = document.createElement('button'); nao.type = 'button'; nao.className = 'fc-nao'; nao.textContent = o.nao || 'Cancelar'; bt.appendChild(nao); }
+    var sim = document.createElement('button'); sim.type = 'button'; sim.className = 'fc-sim'; sim.textContent = o.sim || (o.so ? 'Entendi' : 'Sim, continuar'); bt.appendChild(sim);
+    cc.appendChild(bt); cx.appendChild(cc); document.body.appendChild(cx);
+    function fim(v) { document.removeEventListener('keydown', tecla, true); cx.remove(); try { if (antes && antes.focus) antes.focus(); } catch (e) {} res(v); }
+    function tecla(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fim(!!o.so); } else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); fim(true); } }
+    sim.addEventListener('click', function () { fim(true); });
+    if (nao) nao.addEventListener('click', function () { fim(false); });
+    cx.addEventListener('click', function (e) { if (e.target === cx) fim(!!o.so); });
+    document.addEventListener('keydown', tecla, true);
+    sim.focus();
+  });
+}
+
+/* ═══ O HERO NOVO: O BALÃO E O ÍCONE DA FERRAMENTA (Pedro, 29/11/2026, mock-up aprovado) ═══
+   O desenho mora no fisk-shared.css (html.fk-novo .hero). Aqui: o logo do topo vira o balão oficial da Fisk, e nas
+   páginas que têm card na home o título ganha, ao lado, o ícone quadrado na cor daquele card (FISK_HERO_ICONES, gerado
+   por scripts/hero-icones.js). Só a direção até janeiro (fiskNovidades). */
+/* HERO-ICONES:INICIO */
+/* gerado por scripts/hero-icones.js a partir dos cards da home; não edite à mão */
+var FISK_HERO_ICONES = {"turma-de-hoje.html":{"cor":"#d4e909","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"8\" cy=\"8\" r=\"3\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"16.5\" cy=\"9.5\" r=\"2.5\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M2.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M14.5 18.5c.3-2.4 2-4 4.5-4 1.2 0 2.2.4 3 1\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M17 3.5l1 1 2-2\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"},"conversacao.html":{"cor":"#16a34a","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M4 5.5h12a2 2 0 0 1 2 2V13a2 2 0 0 1-2 2H9l-4 3.5V15H4a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M20 9h.5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H20v2.5L17 17h-4\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M7 9.5h6M7 12h4\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>"},"centro-de-estudos.html":{"cor":"#15803D","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M3 9.5L12 5l9 4.5-9 4.5-9-4.5z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M7 11.6v4.2c1.4 1.3 3 1.9 5 1.9s3.6-.6 5-1.9v-4.2\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M21 9.5v5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>"},"termo-atraso.html":{"cor":"#0B5394","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 2.5h9l4 4v14.5a1 1 0 01-1 1H6a1 1 0 01-1-1v-17.5a1 1 0 011-1z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M15 2.5v4h4\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"14\" r=\"3\" stroke=\"currentColor\" stroke-width=\"1.4\"/><path d=\"M12 12.5v1.5l1 1\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"},"counseling.html":{"cor":"#9D174D","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M4 5.5a1.5 1.5 0 011.5-1.5h13A1.5 1.5 0 0120 5.5v9a1.5 1.5 0 01-1.5 1.5H9l-5 4v-14.5z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M12 12.6c-1.6-1.2-3-2.1-3-3.4a1.6 1.6 0 013-.8 1.6 1.6 0 013 .8c0 1.3-1.4 2.2-3 3.4z\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/></svg>"},"2nd-chance.html":{"cor":"#d81f26","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6 2.5h9l4 4v14.5a1 1 0 01-1 1H6a1 1 0 01-1-1v-17.5a1 1 0 011-1z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M15 2.5v4h4\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M9 15a3 3 0 104.24-2.74\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><polyline points=\"11.5,10.5 9.5,12.5 11.5,12.5\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"},"boletins.html":{"cor":"#B45309","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"8\" r=\"6.25\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M12 3.5l1.2 2.6 2.8.35-2 2 .5 2.85L12 9.9l-2.5 1.4.5-2.85-2-2 2.8-.35L12 3.5z\" fill=\"currentColor\"/><path d=\"M8.5 13.5L7 21l5-2 5 2-1.5-7.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/></svg>"},"imprimir.html":{"cor":"#334155","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M7 8V3.5h10V8\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><rect x=\"3.5\" y=\"8\" width=\"17\" height=\"8.5\" rx=\"2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M7 14h10v6.5H7z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M9.5 17h5\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"17\" cy=\"11\" r=\".9\" fill=\"currentColor\"/></svg>"},"raf-temporario.html":{"cor":"#0F766E","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M3 7.5A1.5 1.5 0 014.5 6h15A1.5 1.5 0 0121 7.5V10a2 2 0 000 4v2.5a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 16.5V14a2 2 0 000-4V7.5z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M15 6.5v11\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-dasharray=\"1.6 1.6\"/><circle cx=\"9\" cy=\"12\" r=\"2.2\" stroke=\"currentColor\" stroke-width=\"1.4\"/><path d=\"M9 10.9v1.1l.8.6\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"},"avatar.html":{"cor":"#d81f26","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 2.5l8 4.4v9.2l-8 4.4-8-4.4V6.9z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M4 6.9l8 4.4 8-4.4M12 11.3v9.2\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/></svg>"},"noticias.html":{"cor":"#1d3685","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"8.5\" cy=\"10\" r=\"1.6\" stroke=\"currentColor\" stroke-width=\"1.4\"/><path d=\"M3.5 17l5-4.5 3.5 3 3-2.5 5.5 4.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/></svg>"},"corretor-met.html":{"cor":"#0EA5A0","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"4\" y=\"2.5\" width=\"16\" height=\"19\" rx=\"1.5\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"8.5\" cy=\"7.5\" r=\"1.4\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"7.5\" r=\"1.4\" stroke=\"currentColor\" stroke-width=\"1.2\"/><circle cx=\"15.5\" cy=\"7.5\" r=\"1.4\" stroke=\"currentColor\" stroke-width=\"1.2\"/><circle cx=\"8.5\" cy=\"12\" r=\"1.4\" stroke=\"currentColor\" stroke-width=\"1.2\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\" stroke=\"currentColor\" stroke-width=\"1.2\"/><circle cx=\"15.5\" cy=\"12\" r=\"1.4\" fill=\"currentColor\"/><path d=\"M8 17.5l2 2 4-4\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"},"answer-keys.html":{"cor":"#0F766E","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"8\" cy=\"16\" r=\"4.2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M10.9 13L20.5 3.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M15.6 8.3l2.2 2.2\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M18.1 5.8l2.2 2.2\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>"},"hogwarts.html":{"cor":"#d4af37","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M4 19.5c2.2-1.1 4.4-1.6 8-1.6s5.8.5 8 1.6\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M12 18V8.4\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M12 8.4C10.4 6.6 8.7 5.6 6.6 5.2c-.5-.1-.9.3-.8.8.4 2 1.3 3.7 3 5.2\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 8.4c1.6-1.8 3.3-2.8 5.4-3.2.5-.1.9.3.8.8-.4 2-1.3 3.7-3 5.2\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M16.8 3.2l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5.5-1.2z\" fill=\"currentColor\"/></svg>"},"tutoria.html":{"cor":"#15803D","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M3 9.5L12 5l9 4.5-9 4.5-9-4.5z\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M7 11.6v4.2c1.4 1.3 3 1.9 5 1.9s3.6-.6 5-1.9v-4.2\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M21 9.5v5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>"},"answer-keys-livro.html":{"cor":"#0F766E","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"8\" cy=\"16\" r=\"4.2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M10.9 13L20.5 3.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M15.6 8.3l2.2 2.2\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M18.1 5.8l2.2 2.2\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>"},"answer-keys-provas.html":{"cor":"#0F766E","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"8\" cy=\"16\" r=\"4.2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M10.9 13L20.5 3.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M15.6 8.3l2.2 2.2\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M18.1 5.8l2.2 2.2\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>"},"answer-keys-review.html":{"cor":"#0F766E","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"8\" cy=\"16\" r=\"4.2\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M10.9 13L20.5 3.5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M15.6 8.3l2.2 2.2\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M18.1 5.8l2.2 2.2\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>"}};
+/* HERO-ICONES:FIM */
+(function () {
+  function vai() {
+    if (!fiskNovidades()) return;
+    var hero = document.querySelector('header.hero, .hero'); if (!hero) return;
+    var logo = hero.querySelector('.hero-logo');
+    if (logo && !logo.classList.contains('fk-bal')) {
+      var src = logo.getAttribute('src') || '';
+      logo.setAttribute('src', src.replace(/fisk-logo[^\/]*\.png(\?.*)?$/, 'fisk-logo-balao-360.png'));
+      logo.classList.add('fk-bal');
+    }
+    var pag = (location.pathname.split('/').pop() || 'index.html'), ic = (typeof FISK_HERO_ICONES === 'object' && FISK_HERO_ICONES[pag]) || null;
+    var h1 = hero.querySelector('h1');
+    if (ic && h1 && !hero.querySelector('.fk-hero-tit')) {
+      var w = document.createElement('div'); w.className = 'fk-hero-tit';
+      var q = document.createElement('span'); q.className = 'fk-hero-ic'; q.setAttribute('aria-hidden', 'true'); q.style.background = ic.cor; q.innerHTML = ic.svg;
+      h1.parentNode.insertBefore(w, h1); w.appendChild(q); w.appendChild(h1);
+    }
+  }
+  try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vai); else vai(); } catch (e) {}
+})();
+
+/* ═══ O ALUNO EM ATENÇÃO: A REGRA ÚNICA (Pedro, 29/11/2026) ═══
+   A Minha aula põe o selo vermelho no card (seloRisco) e a home conta quantos alunos da próxima aula estão assim; as duas
+   usam estas funções, para nunca discordarem. `d` é o que o plannerTurma devolve para o aluno ({ situacao, planner }).
+   · fiskSemAtendimento(d) → { aulas, desde } ou null: aulas dadas desde a última marca de professor ou Checking. Sem
+     nenhum atendimento registrado não conta (no dia do lançamento ninguém tinha marca; auditoria de 15/09/2026).
+   · fiskRiscoAluno(a, d, hojeIso) → os motivos: 2+ faltas SEGUIDAS até hoje, 4+ aulas de atraso, 3+ aulas sem
+     atendimento. Vazio = em dia. */
+function fiskSemAtendimento(d) {
+  d = d || {}; var pl = d.planner || {}, ultimo = 0;
+  Object.keys(pl.itens || {}).forEach(function (id) {
+    var it = pl.itens[id] || {};
+    if (it.ant === 1) return;
+    [[it.pq, it.pt], [it.aq, it.at]].forEach(function (par) {
+      if (par[0] && String(par[0]).trim() && String(par[0]).trim().toUpperCase() !== 'ANTES DO PLANNER') ultimo = Math.max(ultimo, Number(par[1]) || 0);
+    });
+  });
+  Object.keys(pl.checking || {}).forEach(function (k) { ultimo = Math.max(ultimo, Number((pl.checking[k] || {}).quando) || 0); });
+  var cels = ((d.situacao || {}).cels || []).filter(function (c) { return c.s === 'dada' && c.d; });
+  if (!cels.length || !ultimo) return null;
+  var iso = new Date(ultimo); iso = iso.getFullYear() + '-' + ('0' + (iso.getMonth() + 1)).slice(-2) + '-' + ('0' + iso.getDate()).slice(-2);
+  var depois = cels.filter(function (c) { return c.d > iso; }).length;
+  return depois ? { aulas: depois, desde: iso } : null;
+}
+function fiskRiscoAluno(a, d, hoje) {
+  d = d || {}; a = a || {}; var mot = [];
+  var cels = ((d.situacao || {}).cels || []).filter(function (c) { return c && c.d && c.d <= hoje && (c.s === 'dada' || c.s === 'falta'); })
+    .sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
+  var seg = 0; for (var i = cels.length - 1; i >= 0 && cels[i].s === 'falta'; i--) seg++;
+  if (seg >= 2) mot.push(seg + ' faltas seguidas');
+  var atras = typeof a.aulasAtraso === 'number' ? a.aulasAtraso : (typeof (d.situacao || {}).atraso === 'number' ? d.situacao.atraso : 0);
+  if (atras >= 4) mot.push(atras + ' aulas atrás');
+  var sa = fiskSemAtendimento(d); if (sa && sa.aulas >= 3) mot.push('sem atendimento há ' + sa.aulas + ' aulas');
+  return mot;
 }

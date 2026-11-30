@@ -5,11 +5,11 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Revisão das evidências, FISK</title>
-<link rel="stylesheet" href="assets/fisk-shared.css?v=f12a68d93f">
+<link rel="stylesheet" href="assets/fisk-shared.css?v=a47b7e9611">
 <link rel="stylesheet" href="assets/casa-tema.css?v=1e1bb28a31">
 <meta name="theme-color" content="#161414">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='21' font-weight='900' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
-<script src="assets/fisk-shared.js?v=31da271a1b"></script>
+<script src="assets/fisk-shared.js?v=85d59c8eba"></script>
 <style>
   [hidden]{ display: none !important; }
   main{ max-width: 1180px; margin: 0 auto; padding: 1.4rem 1rem 3rem; width: 100%; box-sizing: border-box; }
@@ -69,7 +69,7 @@
 
   .mods{ display: flex; flex-direction: column; gap: .8rem; }
   .mod{ border: 1.5px solid var(--surface-border-color, #e1e8ef); border-radius: 14px; padding: .9rem; display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: .6rem; }
-  .mod textarea{ grid-column: 1 / -1; }
+  .mod textarea, .mod .m-faixa{ grid-column: 1 / -1; }
   .mod .linha{ grid-column: 1 / -1; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
   @media (max-width: 640px){ .mod{ grid-template-columns: minmax(0, 1fr); } }
 
@@ -235,10 +235,26 @@ function pintaDet() {
       '<textarea id="dMot" rows="2" maxlength="300" placeholder="Ex.: Tire a foto 3, o aluno sem autorização aparece no fundo."></textarea>' +
       '<div class="acoes" style="border:0;padding:0"><button type="button" class="bt dev" id="btDevConf">Devolver ao professor</button><button type="button" class="bt sec" id="btDevCanc">Cancelar</button></div></div>' +
       '<p class="st" id="stDet"></p>'
-    : '<p class="aviso">Publicada' + (n.data ? ' (enviada em ' + esc(dataCurta(n.data)) + ')' : '') + '. Para tirar do ar, o professor exclui pelo Enviar evidências.</p>');
+    : '<p class="aviso">Publicada' + (n.data ? ' (enviada em ' + esc(dataCurta(n.data)) + ')' : '') + '.</p>' +
+      /* TIRAR DO AR (29/11/2026): sem revisão antes, a coordenação acompanha as publicadas e retira com motivo; a
+         evidência volta ao professor como "Voltou para ajuste", com o motivo, e as fotos ficam guardadas */
+      '<div class="acoes"><button type="button" class="bt dev" id="btTira">Tirar do ar</button></div>' +
+      '<div class="devolve" id="caixaTira" hidden><label class="rot" for="dMotT">Motivo (o professor lê no celular)</label>' +
+      '<textarea id="dMotT" rows="2" maxlength="300" placeholder="Ex.: A foto 2 mostra um aluno sem autorização de imagem."></textarea>' +
+      '<div class="acoes" style="border:0;padding:0"><button type="button" class="bt dev" id="btTiraConf">Tirar do ar agora</button><button type="button" class="bt sec" id="btTiraCanc">Cancelar</button></div></div>' +
+      '<p class="st" id="stDet"></p>');
   $('dTit').value = n.titulo; $('dTxt').value = n.texto;
   pintaFotosDet();
-  if (!revisa) return;
+  if (!revisa) {
+    $('btTira').onclick = function () { $('caixaTira').hidden = false; $('dMotT').focus(); };
+    $('btTiraCanc').onclick = function () { $('caixaTira').hidden = true; };
+    $('btTiraConf').onclick = function () {
+      var m = $('dMotT').value.trim();
+      if (m.length < 5) { st('stDet', 'Escreva o motivo para o professor.', true); $('dMotT').focus(); return; }
+      decide('retirar', m);
+    };
+    return;
+  }
   $('btPublica').onclick = publica;
   $('btDevolve').onclick = function () { $('caixaDev').hidden = false; $('dMot').focus(); };
   $('btDevCanc').onclick = function () { $('caixaDev').hidden = true; };
@@ -292,12 +308,12 @@ function decide(decisao, motivo) {
   var n = est.sel, e = est.edit;
   var body = { action: 'evidRevisar', id: n.id, decisao: decisao, motivo: motivo || '', titulo: $('dTit').value.trim(), texto: $('dTxt').value.trim(), fotos: e.fotos, capa: e.capa };
   Array.prototype.forEach.call(document.querySelectorAll('#det .bt'), function (b) { b.disabled = true; });
-  st('stDet', decisao === 'publicar' ? 'Publicando…' : 'Devolvendo…');
+  st('stDet', decisao === 'publicar' ? 'Publicando…' : decisao === 'retirar' ? 'Tirando do ar…' : 'Devolvendo…');
   return post(body).then(function () {
     est.itens = est.itens.filter(function (x) { return x.id !== n.id; });
-    $('abaFila').textContent = 'Para revisar · ' + est.itens.length;
+    if (est.aba === 'revisao') $('abaFila').textContent = 'Para revisar · ' + est.itens.length;
     est.sel = null; pintaFila();
-    $('det').innerHTML = '<p class="aviso">' + (decisao === 'publicar' ? '✓ Publicada. As famílias da turma já veem no Portal da Família.' : '✓ Devolvida. O professor vê o motivo no celular.') + '</p>';
+    $('det').innerHTML = '<p class="aviso">' + (decisao === 'publicar' ? '✓ Publicada. As famílias da turma já veem no Portal da Família.' : decisao === 'retirar' ? '✓ Tirada do ar. As famílias não veem mais; o professor vê o motivo e pode corrigir.' : '✓ Devolvida. O professor vê o motivo no celular.') + '</p>';
     if (est.itens.length && window.matchMedia('(min-width: 821px)').matches) setTimeout(function () { if (!est.sel) escolhe(est.itens[0]); }, 1200);
   }).catch(function (err) {
     st('stDet', err.message, true);
@@ -331,14 +347,15 @@ function formModelo(m) {
   var id = m ? m.id : 'novo', d = document.createElement('div'); d.className = 'mod';
   d.innerHTML = '<input type="text" maxlength="60" aria-label="Nome do modelo" placeholder="Nome do modelo (ex.: Música em sala)">' +
     '<select aria-label="Grupo">' + est.grupos.map(function (g) { return '<option>' + esc(g) + '</option>'; }).join('') + '</select>' +
+    '<input type="text" class="m-faixa" maxlength="48" aria-label="Frase da faixa nas fotos" placeholder="Frase da faixa nas fotos (ex.: Festa de Halloween!)">' +
     '<textarea rows="3" maxlength="1200" aria-label="Texto do modelo" placeholder="Hoje a turma [o que fizeram]... Use [colchetes] no que o professor deve completar."></textarea>' +
     '<div class="linha"><button type="button" class="bt sec" data-salva>' + (m ? 'Salvar' : 'Criar o modelo') + '</button>' +
     (m ? '<button type="button" class="bt dev" data-tira>Tirar da lista</button>' : '') + '<p class="st"></p></div>';
-  var tit = d.querySelector('input'), gr = d.querySelector('select'), tx = d.querySelector('textarea'), s = d.querySelector('.st');
-  tit.value = m ? m.titulo : ''; gr.value = m ? m.grupo : (est.grupos[0] || 'Geral'); tx.value = m ? m.texto : '';
+  var tit = d.querySelector('input'), fx = d.querySelector('.m-faixa'), gr = d.querySelector('select'), tx = d.querySelector('textarea'), s = d.querySelector('.st');
+  tit.value = m ? m.titulo : ''; gr.value = m ? m.grupo : (est.grupos[0] || 'Geral'); tx.value = m ? m.texto : ''; fx.value = m ? (m.faixa || '') : '';
   d.querySelector('[data-salva]').onclick = function () {
     s.className = 'st'; s.textContent = 'Salvando…';
-    post({ action: 'evidModeloSalvar', id: m ? m.id : '', titulo: tit.value.trim(), texto: tx.value.trim(), grupo: gr.value })
+    post({ action: 'evidModeloSalvar', id: m ? m.id : '', titulo: tit.value.trim(), texto: tx.value.trim(), grupo: gr.value, faixa: fx.value.trim() })
       .then(function () { s.textContent = '✓ Salvo.'; if (!m) carregaModelos(); }).catch(function (e) { s.className = 'st err'; s.textContent = e.message; });
   };
   if (m) d.querySelector('[data-tira]').onclick = function () {
