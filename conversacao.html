@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='21' font-weight='900' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/fisk-shared.css?v=39c29aec05">
-<script src="assets/fisk-shared.js?v=c5d47ae780"></script>
+<script src="assets/fisk-shared.js?v=8a2c8c9cc8"></script>
 <style>
   /* A CONVERSAÇÃO DA SEMANA NA TV (Pedro, 27/11/2026; fase 1, protótipo aprovado em 26/11).
      Sem ?id: a lista das atividades da pasta da semana (backend ConversaSemana.js), por idioma.
@@ -52,6 +52,7 @@
   .seta{ width: 38px; height: 38px; flex: none; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.5); background: rgba(255,255,255,.14); color: #fff; font-size: 1.2rem; font-weight: 900; cursor: pointer; }
   .seta:hover{ background: rgba(255,255,255,.26); } .seta[disabled]{ opacity: .35; cursor: default; }
   .hoje-btn{ border: 0; background: #fde047; color: #3b0764; font: 900 .88rem var(--font-body, inherit); border-radius: 99px; padding: .45rem .85rem; cursor: pointer; }
+  .cab-dir{ justify-self: end; display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
   .pill{ justify-self: end; font: 800 .9rem var(--font-body, inherit); background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.45); color: #fff; border-radius: 99px; padding: .5rem .95rem; cursor: pointer; }
   .pill:hover{ background: rgba(255,255,255,.26); }
   /* contain: sem ele, a faixa larga demais alargava a página inteira no celular */
@@ -457,7 +458,7 @@
         <div class="cab-top">
           <button type="button" class="hoje-btn" id="semHoje" title="Voltar para a semana de hoje" data-i18n="hoje" data-i18n-title="hojeTit">● Hoje</button>
           <div class="mes"><button type="button" class="seta" id="semAnt" aria-label="Semanas anteriores" data-i18n-aria="semAnt">‹</button><span id="semMes" data-i18n="semanasTit">💬 Semanas</span><button type="button" class="seta" id="semProx" aria-label="Próximas semanas" data-i18n-aria="semProx">›</button></div>
-          <button type="button" class="pill" id="bPastas" data-i18n="todasSem">📁 Todas as semanas</button>
+          <span class="cab-dir"><button type="button" class="pill" id="bAtualiza" data-i18n="atualizar" data-i18n-title="atualizarTit" title="Buscar de novo no Drive as atividades desta semana">↻ Atualizar</button><button type="button" class="pill" id="bPastas" data-i18n="todasSem">📁 Todas as semanas</button></span>
         </div>
         <div class="sems" id="sems"></div>
         <div class="pontos" id="semPontos"></div>
@@ -520,7 +521,7 @@
     pt: {
       docTit: 'Conversação da semana, FISK', heroTit: 'Conversações', heroSub: 'As ACs (Atividades Comunicativas) previstas para cada semana',
       voltarHub: 'Voltar ao Fisk Hub', hoje: '● Hoje', hojeTit: 'Voltar para a semana de hoje', semAnt: 'Semanas anteriores', semProx: 'Próximas semanas',
-      semanas: 'Semanas', semanasTit: '💬 Semanas', todasSem: '📁 Todas as semanas', buscando: 'Buscando as atividades da semana…',
+      semanas: 'Semanas', semanasTit: '💬 Semanas', todasSem: '📁 Todas as semanas', atualizar: '↻ Atualizar', atualizarTit: 'Buscar de novo no Drive as atividades desta semana', atualizando: 'Atualizando…', atualizado: '✓ Atualizado', emDia: '✓ Já estava em dia', buscando: 'Buscando as atividades da semana…',
       erroBusca: 'Não consegui buscar as atividades ({e}).', tentar: '↻ Tentar de novo', tagHoje: 'HOJE', ponHoje: ' · hoje',
       ativ1: '{n} atividade', ativN: '{n} atividades', nenhumaAinda: 'nenhuma atividade ainda', semana: 'Semana {n}', outras: 'Outras',
       offline: 'Sem internet: mostrando o que ficou guardado neste computador.', naoHoje: 'Atenção: esta NÃO é a semana de hoje.',
@@ -573,7 +574,7 @@
     en: {
       docTit: 'Conversation of the week, FISK', heroTit: 'Conversations', heroSub: 'The communicative activities (CAs) planned for each week',
       voltarHub: 'Back to Fisk Hub', hoje: '● Today', hojeTit: 'Back to this week', semAnt: 'Previous weeks', semProx: 'Next weeks',
-      semanas: 'Weeks', semanasTit: '💬 Weeks', todasSem: '📁 All weeks', buscando: 'Loading this week\'s activities…',
+      semanas: 'Weeks', semanasTit: '💬 Weeks', todasSem: '📁 All weeks', atualizar: '↻ Refresh', atualizarTit: 'Look in the Drive again for this week\'s activities', atualizando: 'Refreshing…', atualizado: '✓ Updated', emDia: '✓ Already up to date', buscando: 'Loading this week\'s activities…',
       erroBusca: 'I couldn\'t load the activities ({e}).', tentar: '↻ Try again', tagHoje: 'TODAY', ponHoje: ' · today',
       ativ1: '{n} activity', ativN: '{n} activities', nenhumaAinda: 'no activities yet', semana: 'Week {n}', outras: 'Other',
       offline: 'No internet: showing what was saved on this computer.', naoHoje: 'Heads up: this is NOT the current week.',
@@ -626,7 +627,7 @@
     es: {
       docTit: 'Conversación de la semana, FISK', heroTit: 'Conversaciones', heroSub: 'Las AC (actividades comunicativas) previstas para cada semana',
       voltarHub: 'Volver al Fisk Hub', hoje: '● Hoy', hojeTit: 'Volver a la semana actual', semAnt: 'Semanas anteriores', semProx: 'Próximas semanas',
-      semanas: 'Semanas', semanasTit: '💬 Semanas', todasSem: '📁 Todas las semanas', buscando: 'Buscando las actividades de la semana…',
+      semanas: 'Semanas', semanasTit: '💬 Semanas', todasSem: '📁 Todas las semanas', atualizar: '↻ Actualizar', atualizarTit: 'Buscar de nuevo en el Drive las actividades de esta semana', atualizando: 'Actualizando…', atualizado: '✓ Actualizado', emDia: '✓ Ya estaba al día', buscando: 'Buscando las actividades de la semana…',
       erroBusca: 'No pude cargar las actividades ({e}).', tentar: '↻ Intentar de nuevo', tagHoje: 'HOY', ponHoje: ' · hoy',
       ativ1: '{n} actividad', ativN: '{n} actividades', nenhumaAinda: 'ninguna actividad todavía', semana: 'Semana {n}', outras: 'Otras',
       offline: 'Sin internet: mostrando lo que quedó guardado en esta computadora.', naoHoje: 'Atención: esta NO es la semana actual.',
@@ -831,6 +832,21 @@
   function guardada(id) { try { return JSON.parse(localStorage.getItem(CH_LISTA + (id || 'atual')) || 'null'); } catch (e) { return null; } }
   function semCarimbo(j) { return JSON.stringify({ s: j && j.semana, i: j && j.idiomas, ss: j && j.semanas }); }
   function aplica(j) { dados = j; semKids(); juntaMinhas(ultMinhas || []); juntaAcervo(ultAcervo || []); juntaBuddy(ultBuddy || []); juntaPaises(ultPaises || []); juntaVida(ultVida || []); juntaYt(ultYt || []); semanaId = j.semana ? j.semana.id : ''; desenhaLista(); }
+  /* O ATUALIZAR (Pedro, 30/11/2026: "um botão para refazer a busca no Drive, para ver se houve atualização nas atividades").
+     A semana é lida do Drive na hora (ConversaSemana.js, sem cache no servidor); o botão só pede de novo e redesenha.
+     Atividade em PDF ou do Conversation Maker aparece pronta na hora; PowerPoint aparece "em preparação" até a versão de
+     cliques ficar pronta (a rotina de hora em hora, ConversaConversor.js). */
+  function atualizaSemana() {
+    var b = $('bAtualiza'); if (!b || b.disabled) return;
+    b.disabled = true; b.textContent = T('atualizando');
+    var antes = semCarimbo(dados);
+    buscaSemana(semanaId, 0).then(function (j) {
+      var mudou = semCarimbo(j) !== antes;
+      if (mudou) aplica(j);
+      b.textContent = T(mudou ? 'atualizado' : 'emDia');
+    }).catch(function () { b.textContent = T('naoVeio'); })
+      .then(function () { setTimeout(function () { b.disabled = false; b.textContent = T('atualizar'); }, 2200); });
+  }
   function carregaLista(id, depois) {
     var vez = ++vezLista, g = guardada(id), viu = false;
     if (g && g.semana && g.idiomas) { delete g._offline; aplica(g); viu = true; if (depois) { depois(); depois = null; } }
@@ -953,6 +969,7 @@
   $('semAnt').onclick = function () { var b = $('sems'); b.scrollLeft -= b.clientWidth; };
   $('semProx').onclick = function () { var b = $('sems'); b.scrollLeft += b.clientWidth; };
   $('semPontos').addEventListener('click', function (e) { var i = e.target.closest('[data-pg]'); if (i) { var b = $('sems'); b.scrollLeft = +i.dataset.pg * b.clientWidth; } });
+  $('bAtualiza').onclick = atualizaSemana;
   $('semHoje').onclick = function () {
     var h = semanaAtual(); if (!h) return;
     semMostra($('sems').querySelector('[data-sem="' + h.id + '"]'));
