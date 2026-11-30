@@ -52,6 +52,8 @@
   .seta{ width: 38px; height: 38px; flex: none; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.5); background: rgba(255,255,255,.14); color: #fff; font-size: 1.2rem; font-weight: 900; cursor: pointer; }
   .seta:hover{ background: rgba(255,255,255,.26); } .seta[disabled]{ opacity: .35; cursor: default; }
   .hoje-btn{ border: 0; background: #fde047; color: #3b0764; font: 900 .88rem var(--font-body, inherit); border-radius: 99px; padding: .45rem .85rem; cursor: pointer; }
+  /* a lista da aba nunca é mais baixa que a tela: trocar de aba não encolhe a página nem puxa a rolagem (30/11/2026) */
+  [data-grade]{ min-height: 75vh; }
   .cab-dir{ justify-self: end; display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
   .pill{ justify-self: end; font: 800 .9rem var(--font-body, inherit); background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.45); color: #fff; border-radius: 99px; padding: .5rem .95rem; cursor: pointer; }
   .pill:hover{ background: rgba(255,255,255,.26); }
@@ -1175,7 +1177,14 @@
   function porId(id) { return todos().filter(function (i) { return i.id === id; })[0]; }
   $('corpo').addEventListener('click', function (e) {
     var t;
-    if ((t = e.target.closest('[data-aba]'))) { aba = t.dataset.aba; [].forEach.call(document.querySelectorAll('[data-aba]'), function (b) { b.classList.toggle('on', b === t); }); [].forEach.call(document.querySelectorAll('[data-grade]'), function (g) { g.hidden = g.dataset.grade !== aba; }); observaMiniaturas(); ajustaTitulos(); return; }
+    /* TROCAR DE ABA NÃO MEXE NA ROLAGEM (Pedro, 30/11/2026: "ignorando o fato de que eu já tinha rolado a página"): a lista
+       nova costuma ser mais curta, a página encolhia e o navegador puxava a tela para cima. Agora as abas ficam no mesmo
+       lugar da tela depois da troca (a lista tem altura mínima, no CSS, para a página não encolher abaixo delas). */
+    if ((t = e.target.closest('[data-aba]'))) {
+      var y0 = t.getBoundingClientRect().top;
+      aba = t.dataset.aba; [].forEach.call(document.querySelectorAll('[data-aba]'), function (b) { b.classList.toggle('on', b === t); }); [].forEach.call(document.querySelectorAll('[data-grade]'), function (g) { g.hidden = g.dataset.grade !== aba; });
+      var dy = t.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollBy(0, dy);
+      observaMiniaturas(); ajustaTitulos(); return; }
     if ((t = e.target.closest('[data-abre]'))) { abre(t.dataset.abre); return; }
     if ((t = e.target.closest('[data-th]'))) {
       var it = porId(t.dataset.th); if (!it || !it.pronto) return;
