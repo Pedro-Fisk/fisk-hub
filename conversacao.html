@@ -441,24 +441,24 @@
 <body>
 <div id="lista">
   <header class="hero">
-    <a class="back-link" href="index.html" title="Voltar ao Fisk Hub">&larr; Hub</a>
+    <a class="back-link" href="index.html" title="Voltar ao Fisk Hub" data-i18n-title="voltarHub">&larr; Hub</a>
     <button type="button" class="theme-toggle" id="themeToggle" aria-label="Alternar modo escuro" title="Alternar modo escuro">🌙</button>
     <img class="hero-logo" src="assets/fisk-logo.png" alt="FISK Taubaté · Caçapava">
-    <h1>Conversações</h1>
-    <p>As ACs (Atividades Comunicativas) previstas para cada semana</p>
+    <h1 data-i18n="heroTit">Conversações</h1>
+    <p data-i18n="heroSub">As ACs (Atividades Comunicativas) previstas para cada semana</p>
   </header>
   <main class="conv">
     <div class="jan">
       <div class="cab">
         <div class="cab-top">
-          <button type="button" class="hoje-btn" id="semHoje" title="Voltar para a semana de hoje">● Hoje</button>
-          <div class="mes"><button type="button" class="seta" id="semAnt" aria-label="Semanas anteriores">‹</button><span id="semMes">💬 Semanas</span><button type="button" class="seta" id="semProx" aria-label="Próximas semanas">›</button></div>
-          <button type="button" class="pill" id="bPastas">📁 Todas as semanas</button>
+          <button type="button" class="hoje-btn" id="semHoje" title="Voltar para a semana de hoje" data-i18n="hoje" data-i18n-title="hojeTit">● Hoje</button>
+          <div class="mes"><button type="button" class="seta" id="semAnt" aria-label="Semanas anteriores" data-i18n-aria="semAnt">‹</button><span id="semMes" data-i18n="semanasTit">💬 Semanas</span><button type="button" class="seta" id="semProx" aria-label="Próximas semanas" data-i18n-aria="semProx">›</button></div>
+          <button type="button" class="pill" id="bPastas" data-i18n="todasSem">📁 Todas as semanas</button>
         </div>
         <div class="sems" id="sems"></div>
         <div class="pontos" id="semPontos"></div>
       </div>
-      <div class="corpo" id="corpo"><div class="espera"><i></i> Buscando as atividades da semana…</div></div>
+      <div class="corpo" id="corpo"><div class="espera"><i></i> <span data-i18n="buscando">Buscando as atividades da semana…</span></div></div>
     </div>
   </main>
 </div>
@@ -467,37 +467,37 @@
 <div id="tocador" hidden>
   <div id="palco" aria-live="polite"></div>
   <div id="prog"></div>
-  <div id="barra" role="toolbar" aria-label="Controles da conversação">
-    <button type="button" id="bAnt" title="Voltar um clique (←)">◀</button>
+  <div id="barra" role="toolbar" aria-label="Controles da conversação" data-i18n-aria="barraAria">
+    <button type="button" id="bAnt" title="Voltar um clique (←)" data-i18n-title="tAnt">◀</button>
     <span class="n" id="bN">1 de 1</span>
-    <button type="button" id="bProx" title="Próximo clique (→, espaço)">▶</button>
+    <button type="button" id="bProx" title="Próximo clique (→, espaço)" data-i18n-title="tProx">▶</button>
     <span class="sep"></span>
-    <button type="button" id="bInicio" title="Voltar ao início (Home)">⏮<span class="tx"> Início</span></button>
-    <button type="button" id="bCheia" title="Tela cheia (F)">⛶<span class="tx"> Tela cheia</span></button>
-    <button type="button" id="bFone" title="Usar o celular como controle remoto">📱<span class="tx"> Controlar pelo celular</span></button>
-    <button type="button" id="bSorteio" hidden title="Sortear um aluno ou formar duplas, com os nomes da turma de agora">🎲<span class="tx"> Sorteio</span></button>
-    <button type="button" id="bCrono" title="Cronômetro do Pair Work (e o botão do sorteio)">⏱<span class="tx"> Cronômetro</span></button>
-    <button type="button" id="bAlunos" title="Os alunos acompanham no celular os cliques que você já mostrou">👥<span class="tx"> Alunos</span></button>
-    <button type="button" id="bSair" title="Voltar à abertura (Esc)">✕</button>
+    <button type="button" id="bInicio" title="Voltar ao início (Home)" data-i18n-title="tInicio">⏮<span class="tx" data-i18n="xInicio"> Início</span></button>
+    <button type="button" id="bCheia" title="Tela cheia (F)" data-i18n-title="tCheia">⛶<span class="tx" data-i18n="xCheia"> Tela cheia</span></button>
+    <button type="button" id="bFone" title="Usar o celular como controle remoto" data-i18n-title="tFone">📱<span class="tx" data-i18n="xFone"> Controlar pelo celular</span></button>
+    <button type="button" id="bSorteio" hidden title="Sortear um aluno ou formar duplas, com os nomes da turma de agora" data-i18n-title="tSorteio">🎲<span class="tx" data-i18n="xSorteio"> Sorteio</span></button>
+    <button type="button" id="bCrono" title="Cronômetro do Pair Work (e o botão do sorteio)" data-i18n-title="tCrono">⏱<span class="tx" data-i18n="xCrono"> Cronômetro</span></button>
+    <button type="button" id="bAlunos" title="Os alunos acompanham no celular os cliques que você já mostrou" data-i18n-title="tAlunos">👥<span class="tx" data-i18n="xAlunos"> Alunos</span></button>
+    <button type="button" id="bSair" title="Voltar à abertura (Esc)" data-i18n-title="tSair">✕</button>
   </div>
   <div id="capa"><div id="capaFundo"></div><div class="cx" id="capaCorpo"></div></div>
-  <div id="qrFone" hidden><div class="cx"><h2>📱 Controle pelo celular</h2><p>Abra a câmera do seu celular e aponte para o código.</p><div class="qr" id="qrImg"></div><p id="qrTxt" style="font-size:.85rem">Preparando…</p><button type="button" id="qrFecha">Fechar</button></div></div>
-  <div id="qrAula" hidden><div class="cx"><div class="bolhas" aria-hidden="true"><i style="left:5%;top:5%">💬</i><i style="right:6%;top:8%;animation-delay:.8s">🎉</i><img class="logo" src="assets/fisk-logo-balao-360.png" alt="" style="left:2.5%;top:33%"><i style="left:8%;top:64%;animation-delay:1.6s">✨</i><i style="right:7%;top:50%;animation-delay:2.2s">💬</i></div><span class="chip">AO VIVO</span><h2>Bora conversar! 📱</h2><p>Abra a câmera, aponte para o código e siga os slides junto com a turma.</p><div class="qr" id="qrAulaImg"></div><p class="cod" id="qrAulaCod"></p><p id="qrAulaTxt" style="font-size:.9rem">Preparando…</p><div class="linha"><button type="button" class="fim" id="aulaFim">✓ Finalizar e liberar a atividade inteira</button><button type="button" id="aulaFd" hidden title="Vale para a aula inteira: 20 por acerto e 5 por responder, no Portal do Aluno de quem entrou pelo card ou está logado">💰 Jogo vale Fisk Dólares: SIM</button><button type="button" id="aulaAval" title="O que a turma respondeu no slide de avaliação, com os comentários (sem nome de aluno)">📝 Avaliações</button><button type="button" id="aulaCopia" title="Para a turma online: cole no chat do Google Meet e cada aluno abre numa aba">📋 Copiar o link para o chat</button><button type="button" id="qrAulaFecha">Fechar</button></div></div></div>
+  <div id="qrFone" hidden><div class="cx"><h2 data-i18n="foneTit">📱 Controle pelo celular</h2><p data-i18n="foneP">Abra a câmera do seu celular e aponte para o código.</p><div class="qr" id="qrImg"></div><p id="qrTxt" style="font-size:.85rem" data-i18n="preparando">Preparando…</p><button type="button" id="qrFecha" data-i18n="fechar">Fechar</button></div></div>
+  <div id="qrAula" hidden><div class="cx"><div class="bolhas" aria-hidden="true"><i style="left:5%;top:5%">💬</i><i style="right:6%;top:8%;animation-delay:.8s">🎉</i><img class="logo" src="assets/fisk-logo-balao-360.png" alt="" style="left:2.5%;top:33%"><i style="left:8%;top:64%;animation-delay:1.6s">✨</i><i style="right:7%;top:50%;animation-delay:2.2s">💬</i></div><span class="chip" data-i18n="aulaChip">AO VIVO</span><h2 data-i18n="aulaH2">Bora conversar! 📱</h2><p data-i18n="aulaP">Abra a câmera, aponte para o código e siga os slides junto com a turma.</p><div class="qr" id="qrAulaImg"></div><p class="cod" id="qrAulaCod"></p><p id="qrAulaTxt" style="font-size:.9rem" data-i18n="preparando">Preparando…</p><div class="linha"><button type="button" class="fim" id="aulaFim" data-i18n="aulaFim">✓ Finalizar e liberar a atividade inteira</button><button type="button" id="aulaFd" hidden title="Vale para a aula inteira: 20 por acerto e 5 por responder, no Portal do Aluno de quem entrou pelo card ou está logado" data-i18n-title="tFd">💰 Jogo vale Fisk Dólares: SIM</button><button type="button" id="aulaAval" title="O que a turma respondeu no slide de avaliação, com os comentários (sem nome de aluno)" data-i18n="aval" data-i18n-title="tAval">📝 Avaliações</button><button type="button" id="aulaCopia" title="Para a turma online: cole no chat do Google Meet e cada aluno abre numa aba" data-i18n="copia" data-i18n-title="tCopia">📋 Copiar o link para o chat</button><button type="button" id="qrAulaFecha" data-i18n="fechar">Fechar</button></div></div></div>
   <div id="aulaPlacar" hidden aria-live="polite"></div>
-  <div id="avalVer" hidden><div class="cx"><h2>📝 Avaliações da aula</h2><div id="avalVerCorpo"></div><button type="button" id="avalVerFecha">Fechar</button></div></div>
+  <div id="avalVer" hidden><div class="cx"><h2 data-i18n="avalTit">📝 Avaliações da aula</h2><div id="avalVerCorpo"></div><button type="button" id="avalVerFecha" data-i18n="fechar">Fechar</button></div></div>
   <div id="ferr" hidden>
-    <div class="topo"><b>⏱ Cronômetro</b><button type="button" id="fFecha" title="Fechar">✕</button></div>
+    <div class="topo"><b data-i18n="cronoTit">⏱ Cronômetro</b><button type="button" id="fFecha" title="Fechar" data-i18n-title="fechar">✕</button></div>
     <div class="chips" id="fChips"><button type="button" data-m="1">1</button><button type="button" data-m="2">2</button><button type="button" data-m="3">3</button><button type="button" data-m="5">5</button><button type="button" data-m="10">10</button></div>
-    <div class="ajuste"><button type="button" id="fMenos" title="Um minuto a menos">−</button><span id="fMin">3:00</span><button type="button" id="fMais" title="Um minuto a mais">+</button></div>
-    <div class="acoes"><button type="button" id="fJa" title="Começar agora, em qualquer slide">▶ Começar</button><button type="button" id="fPausa" hidden>⏸ Pausar</button><button type="button" id="fPara" hidden>■ Parar</button></div>
-    <label class="liga"><input type="checkbox" id="fCrono"> Começar sozinho em todo Pair Work</label>
-    <label class="liga"><input type="checkbox" id="fSorteio"> 🎲 Mostrar o Sorteio na barra</label>
-    <small>Fica guardado neste computador.</small></div>
-  <div id="crono" hidden title="Clique para pausar ou continuar"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="trilho"></circle><circle cx="60" cy="60" r="52" class="arco" id="cronoArco"></circle><circle cx="112" cy="60" r="6" class="ponta" id="cronoPonta"></circle></svg><span class="meio"><span id="cronoT">3:00</span><span id="cronoS">PAIR WORK</span></span><button type="button" id="cronoDe" title="Recomeçar">↻</button><button type="button" id="cronoX" title="Esconder">✕</button></div>
+    <div class="ajuste"><button type="button" id="fMenos" title="Um minuto a menos" data-i18n-title="menos">−</button><span id="fMin">3:00</span><button type="button" id="fMais" title="Um minuto a mais" data-i18n-title="mais">+</button></div>
+    <div class="acoes"><button type="button" id="fJa" title="Começar agora, em qualquer slide" data-i18n-title="tJa">▶ Começar</button><button type="button" id="fPausa" hidden>⏸ Pausar</button><button type="button" id="fPara" hidden data-i18n="parar">■ Parar</button></div>
+    <label class="liga"><input type="checkbox" id="fCrono"> <span data-i18n="ligaCrono">Começar sozinho em todo Pair Work</span></label>
+    <label class="liga"><input type="checkbox" id="fSorteio"> <span data-i18n="ligaSorteio">🎲 Mostrar o Sorteio na barra</span></label>
+    <small data-i18n="guardadoAqui">Fica guardado neste computador.</small></div>
+  <div id="crono" hidden title="Clique para pausar ou continuar" data-i18n-title="tCronoAnel"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="trilho"></circle><circle cx="60" cy="60" r="52" class="arco" id="cronoArco"></circle><circle cx="112" cy="60" r="6" class="ponta" id="cronoPonta"></circle></svg><span class="meio"><span id="cronoT">3:00</span><span id="cronoS">PAIR WORK</span></span><button type="button" id="cronoDe" title="Recomeçar" data-i18n-title="tRecomecar">↻</button><button type="button" id="cronoX" title="Esconder" data-i18n-title="tEsconder">✕</button></div>
   <div id="sorteio" hidden><div class="cx"><p class="tit" id="sorTit">🎲</p><div id="sorNome">…</div><div id="sorDuplas" hidden></div>
-    <div class="linha"><button type="button" id="sorDeNovo">🎲 Sortear de novo</button><button type="button" id="sorDup">👥 Formar duplas</button><label><input type="checkbox" id="sorRep" checked> não repetir</label><button type="button" id="sorFecha">Fechar</button></div></div></div>
-  <div id="aulaCanto" hidden title="Os alunos acompanham por este código"><div class="qr" id="aulaCantoImg"></div><span id="aulaCantoCod"></span></div>
-  <div id="foneAviso" hidden>📱 Celular ligado: pode conduzir por ele</div>
+    <div class="linha"><button type="button" id="sorDeNovo" data-i18n="sorDeNovo">🎲 Sortear de novo</button><button type="button" id="sorDup" data-i18n="sorDup">👥 Formar duplas</button><label><input type="checkbox" id="sorRep" checked> <span data-i18n="sorRep">não repetir</span></label><button type="button" id="sorFecha" data-i18n="fechar">Fechar</button></div></div></div>
+  <div id="aulaCanto" hidden title="Os alunos acompanham por este código" data-i18n-title="tCanto"><div class="qr" id="aulaCantoImg"></div><span id="aulaCantoCod"></span></div>
+  <div id="foneAviso" hidden data-i18n="foneAviso">📱 Celular ligado: pode conduzir por ele</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
@@ -506,6 +506,196 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  /* ── O IDIOMA DO PROFESSOR (29/11/2026, pedido da direção: "se o Hub está em inglês, a página inteira em inglês") ──
+     A moldura da página (rótulos, botões, avisos, datas) segue o fisk_lang do menu do professor (fiskIdioma: pt, en ou
+     es). O CONTEÚDO das atividades não se traduz: o texto dos slides, os nomes das atividades, as etiquetas de nível
+     (BASIC, INTERMEDIATE...) e as séries (Buddy Talks, Countries...). O que a TURMA lê na TV (o QR dos alunos, o placar,
+     o sorteio, o PAIR WORK) continua na língua da AULA, como antes. Em pt o texto é exatamente o de antes. */
+  var L = (typeof fiskIdioma === 'function') ? fiskIdioma() : 'pt';
+  var TX = {
+    pt: {
+      docTit: 'Conversação da semana, FISK', heroTit: 'Conversações', heroSub: 'As ACs (Atividades Comunicativas) previstas para cada semana',
+      voltarHub: 'Voltar ao Fisk Hub', hoje: '● Hoje', hojeTit: 'Voltar para a semana de hoje', semAnt: 'Semanas anteriores', semProx: 'Próximas semanas',
+      semanas: 'Semanas', semanasTit: '💬 Semanas', todasSem: '📁 Todas as semanas', buscando: 'Buscando as atividades da semana…',
+      erroBusca: 'Não consegui buscar as atividades ({e}).', tentar: '↻ Tentar de novo', tagHoje: 'HOJE', ponHoje: ' · hoje',
+      ativ1: '{n} atividade', ativN: '{n} atividades', nenhumaAinda: 'nenhuma atividade ainda', semana: 'Semana {n}', outras: 'Outras',
+      offline: 'Sem internet: mostrando o que ficou guardado neste computador.', naoHoje: 'Atenção: esta NÃO é a semana de hoje.',
+      mista: 'turma mista', aulaAgora: 'Aula agora: ', proxAula: 'Próxima aula: ',
+      dicaMista: 'As ACs sugeridas para cada nível estão destacadas: escolha a da turma', dicaUma: 'A AC sugerida está destacada abaixo',
+      dicaLista: 'As atividades desta semana estão abaixo', semAula: 'Sem aula agora',
+      guardar: '📥 Guardar a semana neste computador', guardada: '✓ Semana guardada neste computador', guardando: '📥 Guardando… {a} de {b}',
+      naoDeu: '📥 Não deu: tente de novo', vazio: 'Nenhuma atividade nesta semana ainda.',
+      sugN: '⭐ Sugerida · {n} alunos de {nivel}', sug1: '⭐ Sugerida para esta turma', desta: '📚 Desta semana', principal: '⭐ Atividade principal',
+      opcional: '✨ Atividade opcional', daSemana: '📅 Da semana', minhas: 'Minhas conversações', acervo: 'Acervo dos professores',
+      jaUsou: 'Já usou? Sua nota: ', media: 'média {m} de {n}', semNota: 'ninguém deu nota ainda', salvando: 'salvando…',
+      notaSalva: '✓ nota salva · média {m} de {n}', naoSalvou: 'não salvou: tente de novo',
+      espanhol: 'ESPANHOL', todosNiveis: 'TODOS OS NÍVEIS', atividade: 'Atividade', prepMini: 'preparando a miniatura…', emPrep: 'em preparação',
+      slideAnt: 'Slide anterior', slideProx: 'Próximo slide', por: 'por {a}', nota1: 'nota', notaN: 'notas', semNotaAinda: 'ainda sem nota',
+      comecar: '▶ Começar', off: '✓ offline', semNetMini: 'sem internet para a miniatura', fechar: 'Fechar',
+      naoVeio: 'não veio', emPrepErro: 'esta atividade ainda está em preparação', semConteudo: 'atividade sem conteúdo', naoDeuErr: 'não deu',
+      semQr: 'sem o gerador de QR', abrindo: 'Abrindo {x}…', naoAbriu: 'Não consegui abrir ({e}).', voltaLista: '← Voltar à lista', cliqueAlt: 'Clique {n}',
+      nSlides: '{n} slides', nCliques: '{n} cliques', doAcervo: '🗂️ Do acervo · por {a}', naoDaSemana: 'Esta atividade não é da semana de hoje.',
+      cheiaComeca: '▶ Começar na tela cheia', semCheia: 'Começar sem tela cheia',
+      dicaTec: 'Avance com <kbd>clique</kbd>, <kbd>→</kbd>, <kbd>espaço</kbd> ou o passador de slides. Volte com <kbd>←</kbd>.<br><kbd>F</kbd> tela cheia · <kbd>Esc</kbd> volta para cá',
+      bNcm: 'slide {a} de {b}', bNpdf: '{a} de {b}', barraAria: 'Controles da conversação',
+      tAnt: 'Voltar um clique (←)', tProx: 'Próximo clique (→, espaço)', tInicio: 'Voltar ao início (Home)', xInicio: ' Início',
+      tCheia: 'Tela cheia (F)', xCheia: ' Tela cheia', tFone: 'Usar o celular como controle remoto', xFone: ' Controlar pelo celular',
+      tSorteio: 'Sortear um aluno ou formar duplas, com os nomes da turma de agora', xSorteio: ' Sorteio',
+      tCrono: 'Cronômetro do Pair Work (e o botão do sorteio)', xCrono: ' Cronômetro',
+      tAlunos: 'Os alunos acompanham no celular os cliques que você já mostrou', xAlunos: ' Alunos', tSair: 'Voltar à abertura (Esc)',
+      foneTit: '📱 Controle pelo celular', foneP: 'Abra a câmera do seu celular e aponte para o código.', preparando: 'Preparando…',
+      foneUm: 'O código vale para um celular só. Depois de ligado, ele some.', foneQrErro: 'Não consegui desenhar o código. Confira a internet.',
+      foneSemNet: 'Sem internet: o celular não consegue ligar agora.', foneErro: 'Não consegui preparar o controle ({e}). Confira a internet.',
+      foneAviso: '📱 Celular ligado: pode conduzir por ele', salaAbertura: 'Na tela de abertura. Toque ▶ para começar.', salaLista: 'Na lista de atividades.',
+      aulaChip: 'AO VIVO', aulaH2: 'Bora conversar! 📱', aulaP: 'Abra a câmera, aponte para o código e siga os slides junto com a turma.',
+      aulaFim: '✓ Finalizar e liberar a atividade inteira',
+      tFd: 'Vale para a aula inteira: 20 por acerto e 5 por responder, no Portal do Aluno de quem entrou pelo card ou está logado',
+      fd: '💰 Jogo vale Fisk Dólares: {v}', sim: 'SIM', nao: 'NÃO', aval: '📝 Avaliações',
+      tAval: 'O que a turma respondeu no slide de avaliação, com os comentários (sem nome de aluno)', copia: '📋 Copiar o link para o chat',
+      tCopia: 'Para a turma online: cole no chat do Google Meet e cada aluno abre numa aba', copiado: '✓ Link copiado: cole no chat do Meet',
+      copiaTxt: '💬 Conversação ao vivo: abra numa aba e acompanhe os slides → {u}', copiaPrompt: 'Copie o link e cole no chat do Meet:',
+      alunosErro: 'Não consegui abrir para os alunos ({e}). Confira a internet.', enviando: 'Enviando os slides…', faltaram: 'faltaram slides',
+      finErro: 'Não consegui finalizar ({e}). Tente de novo.', avalTit: '📝 Avaliações da aula', carregando: 'Carregando…',
+      avalVazio: 'Nenhuma avaliação ainda. Elas aparecem quando a turma chega ao slide de avaliação.', aval1: '{n} avaliação', avalN: '{n} avaliações',
+      mediaAval: ' · média ', avalErro: 'Não consegui carregar. Confira a internet.',
+      cronoTit: '⏱ Cronômetro', menos: 'Um minuto a menos', mais: 'Um minuto a mais', tJa: 'Começar agora, em qualquer slide',
+      recomecar: '↻ Recomeçar', continuar: '▶ Continuar', pausar: '⏸ Pausar', parar: '■ Parar',
+      ligaCrono: 'Começar sozinho em todo Pair Work', ligaSorteio: '🎲 Mostrar o Sorteio na barra', guardadoAqui: 'Fica guardado neste computador.',
+      tCronoAnel: 'Clique para pausar ou continuar', tRecomecar: 'Recomeçar', tEsconder: 'Esconder',
+      sorDeNovo: '🎲 Sortear de novo', sorDup: '👥 Formar duplas', sorRep: 'não repetir', tCanto: 'Os alunos acompanham por este código',
+      faixaLivro: '📢 Toque a faixa do livro: ',
+      pf_Jovens: 'Jovens', pf_Adultos: 'Adultos', nv_Basic: 'Básico', nv_Intermediate: 'Intermediário', nv_Advanced: 'Avançado'
+    },
+    en: {
+      docTit: 'Conversation of the week, FISK', heroTit: 'Conversations', heroSub: 'The communicative activities (CAs) planned for each week',
+      voltarHub: 'Back to Fisk Hub', hoje: '● Today', hojeTit: 'Back to this week', semAnt: 'Previous weeks', semProx: 'Next weeks',
+      semanas: 'Weeks', semanasTit: '💬 Weeks', todasSem: '📁 All weeks', buscando: 'Loading this week\'s activities…',
+      erroBusca: 'I couldn\'t load the activities ({e}).', tentar: '↻ Try again', tagHoje: 'TODAY', ponHoje: ' · today',
+      ativ1: '{n} activity', ativN: '{n} activities', nenhumaAinda: 'no activities yet', semana: 'Week {n}', outras: 'Other',
+      offline: 'No internet: showing what was saved on this computer.', naoHoje: 'Heads up: this is NOT the current week.',
+      mista: 'mixed class', aulaAgora: 'Class now: ', proxAula: 'Next class: ',
+      dicaMista: 'The suggested CAs for each level are highlighted: pick the one for your class', dicaUma: 'The suggested CA is highlighted below',
+      dicaLista: 'This week\'s activities are below', semAula: 'No class right now',
+      guardar: '📥 Save this week on this computer', guardada: '✓ Week saved on this computer', guardando: '📥 Saving… {a} of {b}',
+      naoDeu: '📥 That didn\'t work: try again', vazio: 'No activities for this week yet.',
+      sugN: '⭐ Suggested · {n} {nivel} students', sug1: '⭐ Suggested for this class', desta: '📚 This week', principal: '⭐ Main activity',
+      opcional: '✨ Optional activity', daSemana: '📅 This week', minhas: 'My conversations', acervo: 'Teachers\' library',
+      jaUsou: 'Used it? Your rating: ', media: 'average {m} · {n} rated', semNota: 'no ratings yet', salvando: 'saving…',
+      notaSalva: '✓ rating saved · average {m} · {n} rated', naoSalvou: 'not saved: try again',
+      espanhol: 'SPANISH', todosNiveis: 'ALL LEVELS', atividade: 'Activity', prepMini: 'preparing the preview…', emPrep: 'being prepared',
+      slideAnt: 'Previous slide', slideProx: 'Next slide', por: 'by {a}', nota1: 'rating', notaN: 'ratings', semNotaAinda: 'no ratings yet',
+      comecar: '▶ Start', off: '✓ offline', semNetMini: 'no internet for the preview', fechar: 'Close',
+      naoVeio: 'nothing came back', emPrepErro: 'this activity is still being prepared', semConteudo: 'the activity has no content', naoDeuErr: 'it didn\'t work',
+      semQr: 'QR code generator unavailable', abrindo: 'Opening {x}…', naoAbriu: 'I couldn\'t open it ({e}).', voltaLista: '← Back to the list', cliqueAlt: 'Click {n}',
+      nSlides: '{n} slides', nCliques: '{n} clicks', doAcervo: '🗂️ From the library · by {a}', naoDaSemana: 'This activity is not from the current week.',
+      cheiaComeca: '▶ Start in full screen', semCheia: 'Start without full screen',
+      dicaTec: 'Move forward with a <kbd>click</kbd>, <kbd>→</kbd>, <kbd>space</kbd> or the slide clicker. Go back with <kbd>←</kbd>.<br><kbd>F</kbd> full screen · <kbd>Esc</kbd> brings you back here',
+      bNcm: 'slide {a} of {b}', bNpdf: '{a} of {b}', barraAria: 'Conversation controls',
+      tAnt: 'Back one click (←)', tProx: 'Next click (→, space)', tInicio: 'Back to the start (Home)', xInicio: ' Start',
+      tCheia: 'Full screen (F)', xCheia: ' Full screen', tFone: 'Use your phone as a remote control', xFone: ' Phone remote',
+      tSorteio: 'Pick a student or make pairs from the current class list', xSorteio: ' Random pick',
+      tCrono: 'Pair Work timer (and the random pick button)', xCrono: ' Timer',
+      tAlunos: 'Students follow on their phones the clicks you have already shown', xAlunos: ' Students', tSair: 'Back to the opening screen (Esc)',
+      foneTit: '📱 Phone remote control', foneP: 'Open your phone\'s camera and point it at the code.', preparando: 'Getting ready…',
+      foneUm: 'The code works for one phone only. Once the phone connects, it disappears.', foneQrErro: 'I couldn\'t draw the code. Check the internet connection.',
+      foneSemNet: 'No internet: the phone can\'t connect right now.', foneErro: 'I couldn\'t set up the remote ({e}). Check the internet connection.',
+      foneAviso: '📱 Phone connected: you can run the class from it', salaAbertura: 'On the opening screen. Tap ▶ to start.', salaLista: 'On the activity list.',
+      aulaChip: 'LIVE', aulaH2: 'Let\'s talk! 📱', aulaP: 'Open your camera, point it at the code and follow the slides with the class.',
+      aulaFim: '✓ Finish and unlock the whole activity',
+      tFd: 'Applies to the whole class: 20 per correct answer and 5 for answering, on the Student Portal of students who came in from the card or are logged in',
+      fd: '💰 Game pays Fisk Dollars: {v}', sim: 'YES', nao: 'NO', aval: '📝 Feedback',
+      tAval: 'What the class answered on the feedback slide, with comments (no student names)', copia: '📋 Copy the link for the chat',
+      tCopia: 'For online classes: paste it in the Google Meet chat and each student opens it in a tab', copiado: '✓ Link copied: paste it in the Meet chat',
+      copiaTxt: '💬 Live conversation: open it in a tab and follow the slides → {u}', copiaPrompt: 'Copy the link and paste it in the Meet chat:',
+      alunosErro: 'I couldn\'t open it for the students ({e}). Check the internet connection.', enviando: 'Sending the slides…', faltaram: 'some slides are missing',
+      finErro: 'I couldn\'t finish ({e}). Try again.', avalTit: '📝 Class feedback', carregando: 'Loading…',
+      avalVazio: 'No feedback yet. It shows up when the class reaches the feedback slide.', aval1: '{n} response', avalN: '{n} responses',
+      mediaAval: ' · average ', avalErro: 'I couldn\'t load it. Check the internet connection.',
+      cronoTit: '⏱ Timer', menos: 'One minute less', mais: 'One minute more', tJa: 'Start now, on any slide',
+      recomecar: '↻ Restart', continuar: '▶ Resume', pausar: '⏸ Pause', parar: '■ Stop',
+      ligaCrono: 'Start automatically on every Pair Work', ligaSorteio: '🎲 Show Random pick on the bar', guardadoAqui: 'Saved on this computer.',
+      tCronoAnel: 'Click to pause or resume', tRecomecar: 'Restart', tEsconder: 'Hide',
+      sorDeNovo: '🎲 Pick again', sorDup: '👥 Make pairs', sorRep: 'no repeats', tCanto: 'Students follow along with this code',
+      faixaLivro: '📢 Play the book track: ',
+      pf_Jovens: 'Youth', pf_Adultos: 'Adults', nv_Basic: 'Basic', nv_Intermediate: 'Intermediate', nv_Advanced: 'Advanced'
+    },
+    es: {
+      docTit: 'Conversación de la semana, FISK', heroTit: 'Conversaciones', heroSub: 'Las AC (actividades comunicativas) previstas para cada semana',
+      voltarHub: 'Volver al Fisk Hub', hoje: '● Hoy', hojeTit: 'Volver a la semana actual', semAnt: 'Semanas anteriores', semProx: 'Próximas semanas',
+      semanas: 'Semanas', semanasTit: '💬 Semanas', todasSem: '📁 Todas las semanas', buscando: 'Buscando las actividades de la semana…',
+      erroBusca: 'No pude cargar las actividades ({e}).', tentar: '↻ Intentar de nuevo', tagHoje: 'HOY', ponHoje: ' · hoy',
+      ativ1: '{n} actividad', ativN: '{n} actividades', nenhumaAinda: 'ninguna actividad todavía', semana: 'Semana {n}', outras: 'Otras',
+      offline: 'Sin internet: mostrando lo que quedó guardado en esta computadora.', naoHoje: 'Atención: esta NO es la semana actual.',
+      mista: 'clase mixta', aulaAgora: 'Clase ahora: ', proxAula: 'Próxima clase: ',
+      dicaMista: 'Las AC sugeridas para cada nivel están destacadas: elige la de tu clase', dicaUma: 'La AC sugerida está destacada abajo',
+      dicaLista: 'Las actividades de esta semana están abajo', semAula: 'Sin clase ahora',
+      guardar: '📥 Guardar la semana en esta computadora', guardada: '✓ Semana guardada en esta computadora', guardando: '📥 Guardando… {a} de {b}',
+      naoDeu: '📥 No funcionó: intenta de nuevo', vazio: 'Todavía no hay actividades esta semana.',
+      sugN: '⭐ Sugerida · {n} alumnos de {nivel}', sug1: '⭐ Sugerida para esta clase', desta: '📚 De esta semana', principal: '⭐ Actividad principal',
+      opcional: '✨ Actividad opcional', daSemana: '📅 De la semana', minhas: 'Mis conversaciones', acervo: 'Biblioteca de los profesores',
+      jaUsou: '¿Ya la usaste? Tu nota: ', media: 'promedio {m} de {n}', semNota: 'nadie la calificó todavía', salvando: 'guardando…',
+      notaSalva: '✓ nota guardada · promedio {m} de {n}', naoSalvou: 'no se guardó: intenta de nuevo',
+      espanhol: 'ESPAÑOL', todosNiveis: 'TODOS LOS NIVELES', atividade: 'Actividad', prepMini: 'preparando la miniatura…', emPrep: 'en preparación',
+      slideAnt: 'Diapositiva anterior', slideProx: 'Diapositiva siguiente', por: 'por {a}', nota1: 'nota', notaN: 'notas', semNotaAinda: 'todavía sin nota',
+      comecar: '▶ Empezar', off: '✓ offline', semNetMini: 'sin internet para la miniatura', fechar: 'Cerrar',
+      naoVeio: 'no llegó', emPrepErro: 'esta actividad todavía está en preparación', semConteudo: 'la actividad no tiene contenido', naoDeuErr: 'no funcionó',
+      semQr: 'sin el generador de QR', abrindo: 'Abriendo {x}…', naoAbriu: 'No pude abrirla ({e}).', voltaLista: '← Volver a la lista', cliqueAlt: 'Clic {n}',
+      nSlides: '{n} diapositivas', nCliques: '{n} clics', doAcervo: '🗂️ De la biblioteca · por {a}', naoDaSemana: 'Esta actividad no es de la semana actual.',
+      cheiaComeca: '▶ Empezar en pantalla completa', semCheia: 'Empezar sin pantalla completa',
+      dicaTec: 'Avanza con <kbd>clic</kbd>, <kbd>→</kbd>, <kbd>espacio</kbd> o el control de diapositivas. Retrocede con <kbd>←</kbd>.<br><kbd>F</kbd> pantalla completa · <kbd>Esc</kbd> vuelve aquí',
+      bNcm: 'diapositiva {a} de {b}', bNpdf: '{a} de {b}', barraAria: 'Controles de la conversación',
+      tAnt: 'Retroceder un clic (←)', tProx: 'Siguiente clic (→, espacio)', tInicio: 'Volver al inicio (Home)', xInicio: ' Inicio',
+      tCheia: 'Pantalla completa (F)', xCheia: ' Pantalla completa', tFone: 'Usar el celular como control remoto', xFone: ' Control desde el celular',
+      tSorteio: 'Sortear un alumno o formar parejas con los nombres de la clase actual', xSorteio: ' Sorteo',
+      tCrono: 'Cronómetro del Pair Work (y el botón del sorteo)', xCrono: ' Cronómetro',
+      tAlunos: 'Los alumnos siguen en el celular los clics que ya mostraste', xAlunos: ' Alumnos', tSair: 'Volver a la pantalla de inicio (Esc)',
+      foneTit: '📱 Control desde el celular', foneP: 'Abre la cámara de tu celular y apunta al código.', preparando: 'Preparando…',
+      foneUm: 'El código sirve para un solo celular. Cuando el celular se conecta, desaparece.', foneQrErro: 'No pude generar el código. Revisa la conexión a internet.',
+      foneSemNet: 'Sin internet: el celular no puede conectarse ahora.', foneErro: 'No pude preparar el control ({e}). Revisa la conexión a internet.',
+      foneAviso: '📱 Celular conectado: puedes conducir la clase desde él', salaAbertura: 'En la pantalla de inicio. Toca ▶ para empezar.', salaLista: 'En la lista de actividades.',
+      aulaChip: 'EN VIVO', aulaH2: '¡A conversar! 📱', aulaP: 'Abre la cámara, apunta al código y sigue las diapositivas con la clase.',
+      aulaFim: '✓ Finalizar y liberar toda la actividad',
+      tFd: 'Vale para toda la clase: 20 por acierto y 5 por responder, en el Portal del Alumno de quien entró por la tarjeta o tiene la sesión iniciada',
+      fd: '💰 El juego vale Fisk Dólares: {v}', sim: 'SÍ', nao: 'NO', aval: '📝 Evaluaciones',
+      tAval: 'Lo que la clase respondió en la diapositiva de evaluación, con los comentarios (sin nombres de alumnos)', copia: '📋 Copiar el enlace para el chat',
+      tCopia: 'Para la clase en línea: pégalo en el chat de Google Meet y cada alumno lo abre en una pestaña', copiado: '✓ Enlace copiado: pégalo en el chat de Meet',
+      copiaTxt: '💬 Conversación en vivo: ábrela en una pestaña y sigue las diapositivas → {u}', copiaPrompt: 'Copia el enlace y pégalo en el chat de Meet:',
+      alunosErro: 'No pude abrirla para los alumnos ({e}). Revisa la conexión a internet.', enviando: 'Enviando las diapositivas…', faltaram: 'faltaron diapositivas',
+      finErro: 'No pude finalizar ({e}). Intenta de nuevo.', avalTit: '📝 Evaluaciones de la clase', carregando: 'Cargando…',
+      avalVazio: 'Todavía no hay evaluaciones. Aparecen cuando la clase llega a la diapositiva de evaluación.', aval1: '{n} evaluación', avalN: '{n} evaluaciones',
+      mediaAval: ' · promedio ', avalErro: 'No pude cargarlas. Revisa la conexión a internet.',
+      cronoTit: '⏱ Cronómetro', menos: 'Un minuto menos', mais: 'Un minuto más', tJa: 'Empezar ahora, en cualquier diapositiva',
+      recomecar: '↻ Reiniciar', continuar: '▶ Continuar', pausar: '⏸ Pausar', parar: '■ Detener',
+      ligaCrono: 'Empezar solo en cada Pair Work', ligaSorteio: '🎲 Mostrar el Sorteo en la barra', guardadoAqui: 'Queda guardado en esta computadora.',
+      tCronoAnel: 'Haz clic para pausar o continuar', tRecomecar: 'Reiniciar', tEsconder: 'Ocultar',
+      sorDeNovo: '🎲 Sortear de nuevo', sorDup: '👥 Formar parejas', sorRep: 'no repetir', tCanto: 'Los alumnos siguen la clase con este código',
+      faixaLivro: '📢 Pon la pista del libro: ',
+      pf_Jovens: 'Jóvenes', pf_Adultos: 'Adultos', nv_Basic: 'Básico', nv_Intermediate: 'Intermedio', nv_Advanced: 'Avanzado'
+    }
+  };
+  /* T('chave', { n: 3 }) troca {n} pelo valor; o que faltar no idioma cai no português */
+  function T(k, v) {
+    var d = TX[L] || TX.pt, t = d[k] != null ? d[k] : (TX.pt[k] != null ? TX.pt[k] : k);
+    if (v) Object.keys(v).forEach(function (x) { t = t.split('{' + x + '}').join(v[x]); });
+    return t;
+  }
+  function plural(n, k) { return T(n === 1 ? k + '1' : k + 'N', { n: n }); }
+  /* número decimal: vírgula em pt e es, ponto em en */
+  function dec(v) { return L === 'en' ? String(v) : String(v).replace('.', ','); }
+  /* Jovens/Adultos e o nível do card de espanhol: rótulos da moldura (o nome em inglês do nível, BASIC..., fica) */
+  function rotPerfil(p) { return p === 'Jovens' || p === 'Adultos' ? T('pf_' + p) : p; }
+  /* os meses: os nomes em português são também a régua para ler o nome das pastas (MESES, mais abaixo) */
+  var MESES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var MESES_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  /* aplica o idioma no HTML fixo: data-i18n (texto), data-i18n-title, data-i18n-aria */
+  function aplicaIdioma() {
+    document.documentElement.lang = L === 'pt' ? 'pt-BR' : L;
+    document.title = T('docTit');
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = T(el.getAttribute('data-i18n')); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-title]'), function (el) { el.setAttribute('title', T(el.getAttribute('data-i18n-title'))); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (el) { el.setAttribute('aria-label', T(el.getAttribute('data-i18n-aria'))); });
+  }
+  aplicaIdioma();
   var CACHE = 'fisk-conversa-v1', PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/';
   var s = fiskSessao();
   if (!s || !s.token) { location.replace('index.html'); return; }
@@ -520,7 +710,7 @@
   function buscaSemana(id, tentativa) {
     return fiskFetch(FISK_HUB_EP, { action: 'conversaSemana', token: s.token, semanaId: id || '' }, { timeoutMs: 60000 })
       .then(function (j) {
-        if (!j || !j.ok) throw new Error((j && (j.error || j.erro)) || 'não veio');
+        if (!j || !j.ok) throw new Error((j && (j.error || j.erro)) || T('naoVeio'));
         j._em = Date.now();
         try { localStorage.setItem(CH_LISTA + (id || 'atual'), JSON.stringify(j)); if (j.semana) localStorage.setItem(CH_LISTA + j.semana.id, JSON.stringify(j)); } catch (e) {}
         return j;
@@ -640,7 +830,7 @@
   function carregaLista(id, depois) {
     var vez = ++vezLista, g = guardada(id), viu = false;
     if (g && g.semana && g.idiomas) { delete g._offline; aplica(g); viu = true; if (depois) { depois(); depois = null; } }
-    else $('corpo').innerHTML = '<div class="espera"><i></i> Buscando as atividades da semana…</div>';
+    else $('corpo').innerHTML = '<div class="espera"><i></i> ' + esc(T('buscando')) + '</div>';
     pedeSemana(id).then(function (j) {
       if (vez !== vezLista) return;
       if (!viu || j._offline || semCarimbo(j) !== semCarimbo(g)) { if (!(viu && j._offline)) aplica(j); }
@@ -648,7 +838,7 @@
       vizinhas();
     }).catch(function (e) {
       if (vez !== vezLista || viu) return;
-      $('corpo').innerHTML = '<p class="erro">Não consegui buscar as atividades (' + esc(e.message) + ').</p><button type="button" class="bt2" id="bTenta">↻ Tentar de novo</button>';
+      $('corpo').innerHTML = '<p class="erro">' + esc(T('erroBusca', { e: e.message })) + '</p><button type="button" class="bt2" id="bTenta">' + esc(T('tentar')) + '</button>';
       $('bTenta').onclick = function () { carregaLista(id, depois); };
     });
   }
@@ -691,10 +881,33 @@
      das semanas à vista; as bolinhas são as "páginas" de quatro. */
   var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   function mesesDe(txt) { var t = csemTiraAcento(String(txt || '')).toLowerCase(), out = []; MESES.forEach(function (m, k) { var re = new RegExp('\\b' + csemTiraAcento(m) + '\\b'); if (re.test(t)) out.push(k); }); return out; }
+  /* O NOME DA SEMANA NO IDIOMA DO PROFESSOR: as pastas do Drive são em português ("Semana 4 - de 21 a 27 de novembro");
+     aqui só se troca a moldura. "Semana 4" → "Week 4"; "21 a 27 de novembro" → "Nov 21–27" ou "21 al 27 de noviembre";
+     "28 de novembro a 4 de dezembro" → "Nov 28 – Dec 4" ou "28 de noviembre al 4 de diciembre". O que não casar fica
+     como veio. Em pt nada muda. */
+  function mesIdx(nome) { var t = csemTiraAcento(String(nome || '')).toLowerCase(); for (var k = 0; k < 12; k++) if (csemTiraAcento(MESES[k]) === t) return k; return -1; }
+  function mesNome(k, curto) {
+    if (L === 'en') return curto ? MESES_EN[k].slice(0, 3) : MESES_EN[k];
+    return L === 'es' ? MESES_ES[k] : MESES[k];
+  }
+  function mesCap(k) { var m = mesNome(k); return m.charAt(0).toUpperCase() + m.slice(1); }
+  function rotSemana(n) { if (L === 'pt') return n; var m = String(n || '').match(/^Semana\s*(\d+)$/i); return m ? T('semana', { n: m[1] }) : n; }
+  function rotDatas(d) {
+    if (L === 'pt' || !d) return d;
+    var m = String(d).trim().match(/^(?:de\s+)?(\d{1,2})(?:\s+de\s+([a-zà-ú]+))?\s+(?:a|até)\s+(\d{1,2})\s+de\s+([a-zà-ú]+)\.?$/i);
+    if (!m) return d;
+    var k2 = mesIdx(m[4]), k1 = m[2] ? mesIdx(m[2]) : k2;
+    if (k1 < 0 || k2 < 0) return d;
+    var d1 = +m[1], d2 = +m[3];
+    if (L === 'en') return k1 === k2 ? mesNome(k1, true) + ' ' + d1 + '–' + d2 : mesNome(k1, true) + ' ' + d1 + ' – ' + mesNome(k2, true) + ' ' + d2;
+    return k1 === k2 ? d1 + ' al ' + d2 + ' de ' + mesNome(k2) : d1 + ' de ' + mesNome(k1) + ' al ' + d2 + ' de ' + mesNome(k2);
+  }
+  /* o nome inteiro da pasta (a janela de todas as semanas) */
+  function rotNomeSemana(nome) { if (L === 'pt') return nome; var p = partesSemana(nome); return p.d ? rotSemana(p.n) + ' · ' + rotDatas(p.d) : rotSemana(p.n); }
   function contaDe(sem) {
     var d = sem.id === (dados.semana && dados.semana.id) ? dados : guardada(sem.id); if (!d || !d.idiomas) return '';
     var n = 0; Object.keys(d.idiomas).forEach(function (k) { if (k !== MINHAS && k !== ACERVO && k !== BUDDY && k !== PAISES && k !== VIDA && k !== YT) n += (d.idiomas[k] || []).length; });
-    return n ? n + (n === 1 ? ' atividade' : ' atividades') : (sem.id === (dados.semana && dados.semana.id) ? 'nenhuma atividade ainda' : '');
+    return n ? plural(n, 'ativ') : (sem.id === (dados.semana && dados.semana.id) ? T('nenhumaAinda') : '');
   }
   var topoIds = '';
   function desenhaTopo() {
@@ -704,7 +917,7 @@
     box.innerHTML = lista.map(function (x, k) {
       var p = partesSemana(x.nome), c = contaDe(x);
       return '<button type="button" class="sem' + (hojeI > -1 && k < hojeI ? ' passada' : '') + (x.atual ? ' hoje' : '') + (x.id === escolhida ? ' on' : '') + '" data-sem="' + esc(x.id) + '" data-mes="' + mesesDe(p.d || x.nome).join(',') + '">' +
-        (x.atual ? '<i class="tag">HOJE</i>' : '') + '<b>' + esc(p.n) + '</b><span>' + esc(p.d) + '</span>' + (c ? '<small>' + esc(c) + '</small>' : '') + '</button>';
+        (x.atual ? '<i class="tag">' + esc(T('tagHoje')) + '</i>' : '') + '<b>' + esc(rotSemana(p.n)) + '</b><span>' + esc(rotDatas(p.d)) + '</span>' + (c ? '<small>' + esc(c) + '</small>' : '') + '</button>';
     }).join('');
     box.style.scrollBehavior = 'auto';
     if (nova) { var on = box.querySelector('.sem.on') || box.querySelector('.sem.hoje'); semMostra(on, true); }
@@ -725,7 +938,7 @@
     (vis.length ? vis : bs.slice(0, 1)).forEach(function (b) { (b.dataset.mes || '').split(',').filter(String).forEach(function (m) { if (ms.indexOf(+m) < 0) ms.push(+m); }); });
     ms.sort(function (a, b) { return a - b; });
     if (ms.length > 1 && ms[ms.length - 1] - ms[0] > 6) ms = ms.slice(-1).concat(ms.slice(0, -1));   /* dezembro · janeiro */
-    $('semMes').textContent = '💬 ' + (ms.length ? ms.map(function (m) { return MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1); }).join(' · ') : 'Semanas');
+    $('semMes').textContent = '💬 ' + (ms.length ? ms.map(function (m) { return mesCap(m); }).join(' · ') : T('semanas'));
     var pg = Math.max(1, Math.ceil(box.scrollWidth / Math.max(1, box.clientWidth) - .05)), at = Math.round(box.scrollLeft / Math.max(1, box.clientWidth));
     $('semPontos').innerHTML = pg > 1 ? Array.apply(null, Array(Math.min(pg, 12))).map(function (_, k) { return '<i data-pg="' + k + '"' + (k === Math.min(at, pg - 1) ? ' class="on"' : '') + '></i>'; }).join('') : '';
     $('semAnt').disabled = box.scrollLeft < 4; $('semProx').disabled = box.scrollLeft + box.clientWidth > box.scrollWidth - 4;
@@ -762,24 +975,24 @@
   function desenhaLista() {
     desenhaTopo();
     var t = turmaBase(), dest = escolheDestaque(t), mista = dest.length > 1, h = '';
-    if (dados._offline) h += '<div class="aviso-sem">Sem internet: mostrando o que ficou guardado neste computador.</div>';
-    else if (!semanaCerta()) h += '<div class="aviso-sem">Atenção: esta NÃO é a semana de hoje.</div>';
-    var quem = t ? esc(t.turma) + (mista ? ' · turma mista: ' + t.niveis.map(function (n) { return esc(n.nivel) + ' (' + n.alunos + ')'; }).join(' + ') : (t.nivel ? ' · ' + esc(t.nivel) + (t.perfil ? ' ' + esc(t.perfil) : '') : '')) : '';
-    h += '<div class="agora"><span class="em">' + (t && t.agora ? '🟢' : '🕐') + '</span><div>' + (t ? (t.agora ? 'Aula agora: ' : 'Próxima aula: ') + quem +
-      '<small>' + (dest.length ? (mista ? 'As ACs sugeridas para cada nível estão destacadas: escolha a da turma' : 'A AC sugerida está destacada abaixo') : 'As atividades desta semana estão abaixo') + '</small>' : 'Sem aula agora<small>As atividades desta semana estão abaixo</small>') +
-      '</div><button type="button" class="ok nao" id="bOff">📥 Guardar a semana neste computador</button></div>';
-    if (dados.vazio || !todos().length) { $('corpo').innerHTML = h + '<p style="font-weight:700;color:#64748b">Nenhuma atividade nesta semana ainda.</p>'; marcaOffline(); return; }
+    if (dados._offline) h += '<div class="aviso-sem">' + esc(T('offline')) + '</div>';
+    else if (!semanaCerta()) h += '<div class="aviso-sem">' + esc(T('naoHoje')) + '</div>';
+    var quem = t ? esc(t.turma) + (mista ? ' · ' + esc(T('mista')) + ': ' + t.niveis.map(function (n) { return esc(n.nivel) + ' (' + n.alunos + ')'; }).join(' + ') : (t.nivel ? ' · ' + esc(t.nivel) + (t.perfil ? ' ' + esc(rotPerfil(t.perfil)) : '') : '')) : '';
+    h += '<div class="agora"><span class="em">' + (t && t.agora ? '🟢' : '🕐') + '</span><div>' + (t ? esc(t.agora ? T('aulaAgora') : T('proxAula')) + quem +
+      '<small>' + esc(dest.length ? (mista ? T('dicaMista') : T('dicaUma')) : T('dicaLista')) + '</small>' : esc(T('semAula')) + '<small>' + esc(T('dicaLista')) + '</small>') +
+      '</div><button type="button" class="ok nao" id="bOff">' + esc(T('guardar')) + '</button></div>';
+    if (dados.vazio || !todos().length) { $('corpo').innerHTML = h + '<p style="font-weight:700;color:#64748b">' + esc(T('vazio')) + '</p>'; marcaOffline(); return; }
     var grupos = gruposDe(), sug = {};
-    dest.forEach(function (d) { sug[d.it.id] = mista ? '⭐ Sugerida · ' + d.alunos + ' alunos de ' + d.nivel : '⭐ Sugerida para esta turma'; });
+    dest.forEach(function (d) { sug[d.it.id] = mista ? T('sugN', { n: d.alunos, nivel: d.nivel }) : T('sug1'); });
     if (!aba || !grupos.some(function (g) { return g.k === aba; })) aba = grupos[0] ? grupos[0].k : '';
-    h += '<h3 class="sub">📚 Desta semana</h3><div class="tabs">' + grupos.map(function (g) {
+    h += '<h3 class="sub">' + esc(T('desta')) + '</h3><div class="tabs">' + grupos.map(function (g) {
       return '<button type="button" data-aba="' + esc(g.k) + '"' + (g.k === aba ? ' class="on"' : '') + '>' + esc(g.rot) + ' · ' + g.itens.length + '</button>'; }).join('') + '</div>';
     grupos.forEach(function (g) {
       var cards = function (l) { return l.map(function (it) { return cartao(it, sug[it.id]); }).join(''); };
       if (!g.opcionais || !g.opcionais.length) { h += '<div class="grade" data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + cards(g.itens) + '</div>'; return; }
       /* as duas prateleiras com título, e nenhuma com subtítulo (Pedro, 28/11/2026) */
-      h += '<div data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + (g.itens.length ? '<h3 class="sub prat-tit">⭐ Atividade principal</h3><div class="grade">' + cards(g.itens) + '</div>' : '') +
-        '<div class="prat-opc"><h3 class="sub prat-tit">✨ Atividade opcional</h3><div class="grade">' + cards(g.opcionais) + '</div></div></div>';
+      h += '<div data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + (g.itens.length ? '<h3 class="sub prat-tit">' + esc(T('principal')) + '</h3><div class="grade">' + cards(g.itens) + '</div>' : '') +
+        '<div class="prat-opc"><h3 class="sub prat-tit">' + esc(T('opcional')) + '</h3><div class="grade">' + cards(g.opcionais) + '</div></div></div>';
     });
     $('corpo').innerHTML = h;
     $('bOff').onclick = guardarSemana;
@@ -813,10 +1026,10 @@
         Object.keys(gs).forEach(function (g) { extras.push({ k: idioma + '|' + g, rot: '📁 ' + g.replace(/^Extra\s*-\s*/i, 'Extra: '), itens: gs[g].sort(ordem) }); });
       }
     });
-    if (semana.length || opcionais.length) out.push({ k: 'semana', rot: '📅 Da semana', itens: semana.sort(ordem), opcionais: opcionais.sort(ordem) });
+    if (semana.length || opcionais.length) out.push({ k: 'semana', rot: T('daSemana'), itens: semana.sort(ordem), opcionais: opcionais.sort(ordem) });
     out = out.concat(extras);
     [[MINHAS, '🧩 '], [ACERVO, '🗂️ '], [BUDDY, '🐻 '], [PAISES, '🌍 '], [VIDA, '🏡 '], [YT, '▶️ ']].forEach(function (x) {
-      var itens = (dados.idiomas || {})[x[0]]; if (itens && itens.length) out.push({ k: x[0], rot: x[1] + x[0], itens: itens.slice().sort(ordem) });
+      var itens = (dados.idiomas || {})[x[0]]; if (itens && itens.length) out.push({ k: x[0], rot: x[1] + (x[0] === MINHAS ? T('minhas') : x[0] === ACERVO ? T('acervo') : x[0]), itens: itens.slice().sort(ordem) });
     });
     return out;
   }
@@ -837,40 +1050,41 @@
   function notaAcervo() {
     var box = $('notaAc'); if (!box || !atual) return;
     var it = atual, desenha = function (msg) {
-      box.innerHTML = '<span>Já usou? Sua nota: </span>' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-n="' + n + '" class="' + (n <= (it.minha || 0) ? 'on' : '') + '">★</button>'; }).join('') +
-        '<small>' + (msg || (it.notas ? 'média ' + String(it.nota).replace('.', ',') + ' de ' + it.notas : 'ninguém deu nota ainda')) + '</small>';
+      box.innerHTML = '<span>' + esc(T('jaUsou')) + '</span>' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-n="' + n + '" class="' + (n <= (it.minha || 0) ? 'on' : '') + '">★</button>'; }).join('') +
+        '<small>' + esc(msg || (it.notas ? T('media', { m: dec(it.nota), n: it.notas }) : T('semNota'))) + '</small>';
       [].forEach.call(box.querySelectorAll('button'), function (b) {
         b.onclick = function () {
-          var n = +b.getAttribute('data-n'); it.minha = n; desenha('salvando…');
+          var n = +b.getAttribute('data-n'); it.minha = n; desenha(T('salvando'));
           fiskFetch(FISK_HUB_EP, { action: 'cmNota', token: s.token, id: it.id, nota: n }, { timeoutMs: 30000 }).then(function (j) {
-            if (!j || !j.ok) throw 0; it.nota = j.nota; it.notas = j.notas; desenha('✓ nota salva · média ' + String(j.nota).replace('.', ',') + ' de ' + j.notas);
-          }).catch(function () { desenha('não salvou: tente de novo'); });
+            if (!j || !j.ok) throw 0; it.nota = j.nota; it.notas = j.notas; desenha(T('notaSalva', { m: dec(j.nota), n: j.notas }));
+          }).catch(function () { desenha(T('naoSalvou')); });
         };
       });
     };
     desenha();
   }
   /* o cartão: a faixa na cor do nível, a miniatura, o título numa linha e o ▶. sug = o texto do selo da sugerida */
-  var NIVEL_PT = { Basic: 'Básico', Intermediate: 'Intermediário', Advanced: 'Avançado', Teens: 'Teens', Kids: 'Kids', Todos: 'Todos' };
+  /* o nível por extenso no card de espanhol, no idioma do professor (era o NIVEL_PT: Básico, Intermediário, Avançado) */
+  function nivelExtenso(n) { return /^(Basic|Intermediate|Advanced)$/.test(n) ? T('nv_' + n) : ({ Teens: 'Teens', Kids: 'Kids', Todos: 'Todos' })[n]; }
   function cartao(it, sug) {
     var n = nivelDe(it), pf = perfilDe(it), es = it._idioma === 'Español';
-    var cor = es ? (n === 'Advanced' ? 'n-es-adv' : 'n-es') : 'n-' + n, tg = es ? 'ESPANHOL' : (n === 'Todos' ? 'TODOS OS NÍVEIS' : (n || 'Atividade').toUpperCase());
-    var dir = es ? (NIVEL_PT[n] || '') : pf;
+    var cor = es ? (n === 'Advanced' ? 'n-es-adv' : 'n-es') : 'n-' + n, tg = es ? T('espanhol') : (n === 'Todos' ? T('todosNiveis') : (n || T('atividade')).toUpperCase());
+    var dir = es ? (nivelExtenso(n) || '') : rotPerfil(pf);
     return '<div class="rec' + (sug ? ' sug' : '') + '" data-rec="' + esc(it.id) + '">' + (sug ? '<span class="sug-tag">' + esc(sug) + '</span>' : '') +
       '<div class="capa ' + esc(cor) + '"><span class="e">' + (es ? '🌍' : (EM[n] || '💬')) + '</span><span class="tg">' + esc(tg) + '</span>' + (dir ? '<span class="pf' + (es ? '' : ' pf-' + esc(pf)) + '">' + esc(dir) + '</span>' : '') + '</div>' +
-      '<div class="th" data-th="' + esc(it.id) + '" title="' + esc(it.nome) + '">' + (it.pronto ? '<span class="carrega"><i></i> preparando a miniatura…</span>' : '<span class="carrega">em preparação</span>') +
-      '<span class="l" title="Slide anterior">‹</span><span class="r" title="Próximo slide">›</span><span class="cnt" hidden></span></div>' +
+      '<div class="th" data-th="' + esc(it.id) + '" title="' + esc(it.nome) + '">' + (it.pronto ? '<span class="carrega"><i></i> ' + esc(T('prepMini')) + '</span>' : '<span class="carrega">' + esc(T('emPrep')) + '</span>') +
+      '<span class="l" title="' + esc(T('slideAnt')) + '">‹</span><span class="r" title="' + esc(T('slideProx')) + '">›</span><span class="cnt" hidden></span></div>' +
       '<div class="inf"><b title="' + esc(titulo(it)) + '">' + esc(titulo(it)) + '</b>' +
-      (it.origem === 'acervo' ? '<span class="dica">por ' + esc(it.autor || '') + (+it.notas ? ' · ★ ' + String(+it.nota || 0).replace('.', ',') + ' (' + (+it.notas) + (+it.notas === 1 ? ' nota' : ' notas') + ')' : ' · ainda sem nota') + '</span>' : '') +
-      '<div class="rod">' + (it.pronto ? '<button type="button" class="bt" data-abre="' + esc(it.id) + '">▶ Começar</button>' : '') +
-      (it.pronto ? '<span class="off" data-off="' + esc(it.id) + '" hidden>✓ offline</span>' : '<span class="prep">em preparação</span>') + '</div></div></div>';
+      (it.origem === 'acervo' ? '<span class="dica">' + esc(T('por', { a: it.autor || '' })) + (+it.notas ? ' · ★ ' + dec(+it.nota || 0) + ' (' + (+it.notas) + ' ' + esc(+it.notas === 1 ? T('nota1') : T('notaN')) + ')' : ' · ' + esc(T('semNotaAinda'))) + '</span>' : '') +
+      '<div class="rod">' + (it.pronto ? '<button type="button" class="bt" data-abre="' + esc(it.id) + '">' + esc(T('comecar')) + '</button>' : '') +
+      (it.pronto ? '<span class="off" data-off="' + esc(it.id) + '" hidden>' + esc(T('off')) + '</span>' : '<span class="prep">' + esc(T('emPrep')) + '</span>') + '</div></div></div>';
   }
   function marcaOffline() {
     if (!window.caches || !dados) return;
     caches.open(CACHE).then(function (c) {
       var prontos = todos().filter(function (i) { return i.pronto; });
       return Promise.all(prontos.map(function (it) { return c.match(chaveCache(it)).then(function (r) { [].forEach.call(document.querySelectorAll('[data-off="' + it.id + '"]'), function (e) { e.hidden = !r; }); return !!r; }); }))
-        .then(function (rs) { var b = $('bOff'); if (!b) return; if (rs.length && rs.every(Boolean)) { b.textContent = '✓ Semana guardada neste computador'; b.className = 'ok'; } else { b.textContent = '📥 Guardar a semana neste computador'; b.className = 'ok nao'; } });
+        .then(function (rs) { var b = $('bOff'); if (!b) return; if (rs.length && rs.every(Boolean)) { b.textContent = T('guardada'); b.className = 'ok'; } else { b.textContent = T('guardar'); b.className = 'ok nao'; } });
     }).catch(function () {});
   }
 
@@ -911,7 +1125,7 @@
       miniTroca(box, pg, n);
       var w = box.querySelector('.carrega'); if (w) w.remove();
       var k = box.querySelector('.cnt'); k.hidden = false; k.textContent = n + ' / ' + deck.slides.length;
-    }).catch(function () { delete decksMini[it.id]; var w = box.querySelector('.carrega'); if (w) w.textContent = 'sem internet para a miniatura'; });
+    }).catch(function () { delete decksMini[it.id]; var w = box.querySelector('.carrega'); if (w) w.textContent = T('semNetMini'); });
   }
   function miniPagina(box, it, n) {
     if (it.tipo === 'cm') return miniCm(box, it, n);
@@ -929,7 +1143,7 @@
           var k = box.querySelector('.cnt'); k.hidden = false; k.textContent = n + ' / ' + d.numPages;
         });
       });
-    }).catch(function () { var w = box.querySelector('.carrega'); if (w) w.textContent = 'sem internet para a miniatura'; });
+    }).catch(function () { var w = box.querySelector('.carrega'); if (w) w.textContent = T('semNetMini'); });
   }
   function observaMiniaturas() {
     var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
@@ -953,9 +1167,9 @@
   $('bPastas').addEventListener('click', function () {
     if (!dados) return;
     var porMes = {}, ordem = [];
-    (dados.semanas || []).forEach(function (x) { var m = (String(x.nome).match(/de\s+([a-zç]+)\s*(?:\(|$)/i) || [])[1] || 'outras'; m = m.charAt(0).toUpperCase() + m.slice(1); if (!porMes[m]) { porMes[m] = []; ordem.push(m); } porMes[m].push(x); });
-    $('pastasCx').innerHTML = '<div style="display:flex;align-items:center"><b style="font:800 1.15rem var(--font-heading,inherit);flex:1">📁 Todas as semanas</b><button type="button" class="bt2" id="bFechaPastas">Fechar</button></div>' +
-      ordem.map(function (m) { return '<h4>📂 ' + esc(m) + '</h4>' + porMes[m].map(function (x) { return '<button type="button" class="w' + (x.id === semanaId ? ' on' : '') + '" data-w="' + esc(x.id) + '">📁 ' + esc(x.nome) + (x.atual ? ' · hoje' : '') + '</button>'; }).join(''); }).join('');
+    (dados.semanas || []).forEach(function (x) { var m = (String(x.nome).match(/de\s+([a-zç]+)\s*(?:\(|$)/i) || [])[1] || 'outras', km = mesIdx(m); m = L !== 'pt' && km > -1 ? mesNome(km) : (m === 'outras' ? T('outras') : m); m = m.charAt(0).toUpperCase() + m.slice(1); if (!porMes[m]) { porMes[m] = []; ordem.push(m); } porMes[m].push(x); });
+    $('pastasCx').innerHTML = '<div style="display:flex;align-items:center"><b style="font:800 1.15rem var(--font-heading,inherit);flex:1">' + esc(T('todasSem')) + '</b><button type="button" class="bt2" id="bFechaPastas">' + esc(T('fechar')) + '</button></div>' +
+      ordem.map(function (m) { return '<h4>📂 ' + esc(m) + '</h4>' + porMes[m].map(function (x) { return '<button type="button" class="w' + (x.id === semanaId ? ' on' : '') + '" data-w="' + esc(x.id) + '">📁 ' + esc(rotNomeSemana(x.nome)) + (x.atual ? esc(T('ponHoje')) : '') + '</button>'; }).join(''); }).join('');
     $('pastas').hidden = false;
   });
   $('pastas').addEventListener('click', function (e) {
@@ -968,18 +1182,18 @@
   function obterCm(it) {
     var k = chaveCache(it);
     var baixa = function () {
-      if (it.origem === 'youtubers') return fetch('youtubers/' + encodeURIComponent(it.id) + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('não veio'); return r.text(); });
-      if (it.origem === 'everyday') return fetch('everyday-life/' + encodeURIComponent(it.id) + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('não veio'); return r.text(); });
-      if (it.origem === 'countries') return fetch('countries/' + encodeURIComponent(it.id) + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('não veio'); return r.text(); });
-      if (it.origem === 'buddy') return fetch('buddy-talks/' + encodeURIComponent(it.id) + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('não veio'); return r.text(); });
+      if (it.origem === 'youtubers') return fetch('youtubers/' + encodeURIComponent(it.id) + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(T('naoVeio')); return r.text(); });
+      if (it.origem === 'everyday') return fetch('everyday-life/' + encodeURIComponent(it.id) + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(T('naoVeio')); return r.text(); });
+      if (it.origem === 'countries') return fetch('countries/' + encodeURIComponent(it.id) + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(T('naoVeio')); return r.text(); });
+      if (it.origem === 'buddy') return fetch('buddy-talks/' + encodeURIComponent(it.id) + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(T('naoVeio')); return r.text(); });
       var doMaker = it.origem === 'minha' || it.origem === 'acervo';   /* do Conversation Maker: as minhas e as do acervo */
       var pedido = doMaker ? { action: 'cmLer', token: s.token, id: it.id } : { action: 'conversaLer', token: s.token, id: it.id };
       return fiskFetch(FISK_HUB_EP, pedido, { timeoutMs: 60000 }).then(function (j) {
-        if (!j || !j.ok || !j.dados) throw new Error((j && (j.error || j.erro)) || 'não veio');
+        if (!j || !j.ok || !j.dados) throw new Error((j && (j.error || j.erro)) || T('naoVeio'));
         return doMaker ? j.dados : decodeURIComponent(escape(atob(j.dados)));
       });
     };
-    var parse = function (t) { var o = JSON.parse(t); if (!o || !o.lesson) throw new Error('atividade sem conteúdo'); return o; };
+    var parse = function (t) { var o = JSON.parse(t); if (!o || !o.lesson) throw new Error(T('semConteudo')); return o; };
     if (!window.caches) return baixa().then(parse);
     return caches.open(CACHE).then(function (c) {
       return c.match(k).then(function (r) {
@@ -994,8 +1208,8 @@
     var k = chaveCache(it);
     var baixa = function () {
       return fiskFetch(FISK_HUB_EP, { action: 'conversaLer', token: s.token, id: it.id }, { timeoutMs: 120000 }).then(function (j) {
-        if (!j || !j.ok) throw new Error((j && (j.error || j.erro)) || 'não veio');
-        if (j.preparando) throw new Error('esta atividade ainda está em preparação');
+        if (!j || !j.ok) throw new Error((j && (j.error || j.erro)) || T('naoVeio'));
+        if (j.preparando) throw new Error(T('emPrepErro'));
         return b64(j.dados);
       });
     };
@@ -1018,11 +1232,11 @@
     fiskGuardarPaginaOffline('conversacao.html').then(function () {
       var cadeia = Promise.resolve();
       prontos.forEach(function (it) {
-        cadeia = cadeia.then(function () { return obter(it).catch(function () {}); }).then(function () { feitos++; b.textContent = '📥 Guardando… ' + feitos + ' de ' + prontos.length; });
+        cadeia = cadeia.then(function () { return obter(it).catch(function () {}); }).then(function () { feitos++; b.textContent = T('guardando', { a: feitos, b: prontos.length }); });
       });
       return cadeia;
     }).then(function () { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} b.disabled = false; marcaOffline(); })
-      .catch(function () { b.disabled = false; b.textContent = '📥 Não deu: tente de novo'; });
+      .catch(function () { b.disabled = false; b.textContent = T('naoDeu'); });
   }
 
   /* ── o tocador ── */
@@ -1035,7 +1249,7 @@
     if (aula && aula.ativId !== id) aulaSolta();
     $('lista').hidden = true; $('tocador').hidden = false; $('capa').hidden = false; tocando = false;
     var cf0 = $('capaFundo'); if (cf0) { cf0.classList.remove('on'); cf0.style.backgroundImage = ''; }
-    $('capaCorpo').innerHTML = '<div class="espera"><i></i> Abrindo ' + esc(atual.nome) + '…</div>';
+    $('capaCorpo').innerHTML = '<div class="espera"><i></i> ' + esc(T('abrindo', { x: atual.nome })) + '</div>';
     history.replaceState(null, '', '?id=' + encodeURIComponent(id) + (semanaId ? '&semana=' + encodeURIComponent(semanaId) : ''));
     deck = null;
     if (atual.tipo === 'cm') {
@@ -1044,15 +1258,15 @@
         vozLingua = o.lesson && o.lesson.language === 'spanish' ? 'es' : 'en'; vozCache = {}; vozDoCm(o); vozArqCarrega(atual).then(vozAntecipa);
         aulaBotao();
         capa();
-      }).catch(function (e) { $('capaCorpo').innerHTML = '<p class="erro">Não consegui abrir (' + esc(e.message) + ').</p><div class="linha"><button class="sec" id="bVolta">← Voltar à lista</button></div>'; $('bVolta').onclick = volta; });
+      }).catch(function (e) { $('capaCorpo').innerHTML = '<p class="erro">' + esc(T('naoAbriu', { e: e.message })) + '</p><div class="linha"><button class="sec" id="bVolta">' + esc(T('voltaLista')) + '</button></div>'; $('bVolta').onclick = volta; });
       return;
     }
     obter(atual).then(function (u) { return pdfjsLib.getDocument({ data: u }).promise; }).then(function (d) {
       doc = d; paginas = []; $('palco').innerHTML = '';
       aulaBotao();
-      for (var i = 0; i < d.numPages; i++) { var im = new Image(); im.alt = 'Clique ' + (i + 1); $('palco').appendChild(im); paginas.push(im); }
+      for (var i = 0; i < d.numPages; i++) { var im = new Image(); im.alt = T('cliqueAlt', { n: i + 1 }); $('palco').appendChild(im); paginas.push(im); }
       return desenha(0).then(capa);
-    }).catch(function (e) { $('capaCorpo').innerHTML = '<p class="erro">Não consegui abrir (' + esc(e.message) + ').</p><div class="linha"><button class="sec" id="bVolta">← Voltar à lista</button></div>'; $('bVolta').onclick = volta; });
+    }).catch(function (e) { $('capaCorpo').innerHTML = '<p class="erro">' + esc(T('naoAbriu', { e: e.message })) + '</p><div class="linha"><button class="sec" id="bVolta">' + esc(T('voltaLista')) + '</button></div>'; $('bVolta').onclick = volta; });
   }
   function desenha(i) {
     var im = paginas[i]; if (!im) return Promise.resolve();
@@ -1073,13 +1287,13 @@
     $('capa').hidden = false;
     var cf = $('capaFundo'); if (cf && paginas[0] && paginas[0].src) { cf.style.backgroundImage = 'url(' + paginas[0].src + ')'; cf.classList.add('on'); }
     if (cf && deck) { cf.style.backgroundImage = ''; cf.innerHTML = ''; var fx = deck.slides[0].el.cloneNode(true); cf.appendChild(fx); FiskTema.encaixar(fx, cf); cf.classList.add('on'); }
-    $('capaCorpo').innerHTML = '<h1>💬 ' + esc(titulo(atual)) + '</h1><p class="sub">' + esc(atual.niveis.join(' · ')) + (atual.niveis.length ? ' · ' : '') + (deck ? deck.slides.length + ' slides' : paginas.length + (atual.tipo === 'pdf' ? ' slides' : ' cliques')) + '</p>' +
+    $('capaCorpo').innerHTML = '<h1>💬 ' + esc(titulo(atual)) + '</h1><p class="sub">' + esc(atual.niveis.map(rotPerfil).join(' · ')) + (atual.niveis.length ? ' · ' : '') + esc(deck ? T('nSlides', { n: deck.slides.length }) : T(atual.tipo === 'pdf' ? 'nSlides' : 'nCliques', { n: paginas.length })) + '</p>' +
       (deck ? '<div class="capinha" id="capinhaCm" style="position:relative;overflow:hidden;margin:0 auto"></div>' : '<img class="capinha" src="' + (paginas[0] && paginas[0].src || '') + '" alt="">') +
-      (atual.origem === 'acervo' ? '<p class="sub">🗂️ Do acervo · por ' + esc(atual.autor || '') + '</p><div class="notaAc" id="notaAc"></div>'
-        : semanaCerta() ? '' : '<p class="aviso ruim" style="margin-top:.8rem">Esta atividade não é da semana de hoje.</p>') +
-      '<div><button type="button" class="comeca" id="comeca">▶ Começar na tela cheia</button></div>' +
-      '<div class="linha"><button type="button" class="sec" id="semCheia">Começar sem tela cheia</button><button type="button" class="sec" id="bVolta">← Voltar à lista</button></div>' +
-      '<p class="dica">Avance com <kbd>clique</kbd>, <kbd>→</kbd>, <kbd>espaço</kbd> ou o passador de slides. Volte com <kbd>←</kbd>.<br><kbd>F</kbd> tela cheia · <kbd>Esc</kbd> volta para cá</p>';
+      (atual.origem === 'acervo' ? '<p class="sub">' + esc(T('doAcervo', { a: atual.autor || '' })) + '</p><div class="notaAc" id="notaAc"></div>'
+        : semanaCerta() ? '' : '<p class="aviso ruim" style="margin-top:.8rem">' + esc(T('naoDaSemana')) + '</p>') +
+      '<div><button type="button" class="comeca" id="comeca">' + esc(T('cheiaComeca')) + '</button></div>' +
+      '<div class="linha"><button type="button" class="sec" id="semCheia">' + esc(T('semCheia')) + '</button><button type="button" class="sec" id="bVolta">' + esc(T('voltaLista')) + '</button></div>' +
+      '<p class="dica">' + T('dicaTec') + '</p>';
     salaEstado();
     if (atual.origem === 'acervo') notaAcervo();
     $('comeca').onclick = function () { comecar(true); }; $('semCheia').onclick = function () { comecar(false); }; $('bVolta').onclick = volta;
@@ -1104,7 +1318,7 @@
     if (sl.jogo && sl.jogo.ouvir && et === 0 && vozOnde !== aqui) vozToca(sl.jogo.ouvir, sl.el.querySelector('.ft-ouvir'));
     vozOnde = aqui;
     var tot = passos(), n = passoAtual();
-    $('bN').textContent = 'slide ' + (ci + 1) + ' de ' + deck.slides.length;
+    $('bN').textContent = T('bNcm', { a: ci + 1, b: deck.slides.length });
     $('prog').style.width = (n * 100 / tot) + '%';
     if (registro) registro.etapa(n, tot);
     salaEstado(); aulaMostrou(); cronoNoSlide();
@@ -1115,7 +1329,7 @@
     var cadeia = desenha(vez);
     for (var k = vez + 1; k < vez + 4; k++) (function (n) { cadeia = cadeia.then(function () { return desenha(n); }); })(k);
     paginas.forEach(function (im, k) { im.classList.toggle('on', k === vez); });
-    $('bN').textContent = (vez + 1) + ' de ' + paginas.length;
+    $('bN').textContent = T('bNpdf', { a: vez + 1, b: paginas.length });
     $('prog').style.width = ((vez + 1) * 100 / paginas.length) + '%';
     if (registro) registro.etapa(vez + 1, paginas.length);
     salaEstado(); aulaMostrou();
@@ -1179,23 +1393,23 @@
     if (window.qrcode) return Promise.resolve(faz());
     return new Promise(function (ok, nao) {
       var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
-      sc.onload = function () { ok(faz()); }; sc.onerror = function () { nao(new Error('sem o gerador de QR')); }; document.head.appendChild(sc);
+      sc.onload = function () { ok(faz()); }; sc.onerror = function () { nao(new Error(T('semQr'))); }; document.head.appendChild(sc);
     });
   }
   function mostraQr(par) {
     var url = SALA_FONE + '#s=' + sala.id + '&p=' + par;
     $('qrFone').hidden = false;
-    qrDe(url).then(function (svg) { $('qrImg').innerHTML = svg; $('qrTxt').textContent = 'O código vale para um celular só. Depois de ligado, ele some.'; })
-      .catch(function () { $('qrImg').innerHTML = ''; $('qrTxt').textContent = 'Não consegui desenhar o código. Confira a internet.'; });
+    qrDe(url).then(function (svg) { $('qrImg').innerHTML = svg; $('qrTxt').textContent = T('foneUm'); })
+      .catch(function () { $('qrImg').innerHTML = ''; $('qrTxt').textContent = T('foneQrErro'); });
   }
   function foneBotao() {
-    if (sala) { salaApi({ op: 'novoPar', sala: sala.id, chaveTV: sala.chave }).then(function (r) { if (r.ok) { $('bFone').classList.remove('on'); mostraQr(r.par); } else { salaFim(); foneBotao(); } }).catch(function () { $('qrFone').hidden = false; $('qrTxt').textContent = 'Sem internet: o celular não consegue ligar agora.'; }); return; }
-    $('qrFone').hidden = false; $('qrImg').innerHTML = '<div class="espera" style="color:#475569"><i></i></div>'; $('qrTxt').textContent = 'Preparando…';
+    if (sala) { salaApi({ op: 'novoPar', sala: sala.id, chaveTV: sala.chave }).then(function (r) { if (r.ok) { $('bFone').classList.remove('on'); mostraQr(r.par); } else { salaFim(); foneBotao(); } }).catch(function () { $('qrFone').hidden = false; $('qrTxt').textContent = T('foneSemNet'); }); return; }
+    $('qrFone').hidden = false; $('qrImg').innerHTML = '<div class="espera" style="color:#475569"><i></i></div>'; $('qrTxt').textContent = T('preparando');
     salaApi({ op: 'criar', token: s.token }, 25000).then(function (r) {
-      if (!r.ok) throw new Error(r.error || 'não deu');
+      if (!r.ok) throw new Error(r.error || T('naoDeuErr'));
       sala = { id: r.sala, chave: r.chaveTV }; salaVez++;
       mostraQr(r.par); salaEscuta(salaVez); salaEstado();
-    }).catch(function (e) { $('qrImg').innerHTML = ''; $('qrTxt').textContent = 'Não consegui preparar o controle (' + e.message + '). Confira a internet.'; });
+    }).catch(function (e) { $('qrImg').innerHTML = ''; $('qrTxt').textContent = T('foneErro', { e: e.message }); });
   }
   function salaEscuta(vez) {
     if (!sala || vez !== salaVez) return;
@@ -1231,7 +1445,7 @@
     if (!sala) return;
     clearTimeout(tEstado); tEstado = setTimeout(function () {
       var e = {};
-      if (!tocando) e = { titulo: atual ? titulo(atual) : '', agora: atual ? 'Na tela de abertura. Toque ▶ para começar.' : 'Na lista de atividades.' };
+      if (!tocando) e = { titulo: atual ? titulo(atual) : '', agora: atual ? T('salaAbertura') : T('salaLista') };
       else if (deck) { var sl = deck.slides[ci], pr = deck.slides[ci + 1]; e = { slide: ci + 1, total: deck.slides.length, etapa: et, etapas: sl.etapas, titulo: tituloDe(sl.el), agora: roteiroDe(sl.el).slice(0, 600), depois: pr ? tituloDe(pr.el) || textoDe(pr.el).slice(0, 80) : '' }; }
       else e = { slide: vez + 1, total: paginas.length, titulo: atual ? titulo(atual) : '' };
       salaApi({ op: 'estado', sala: sala.id, chaveTV: sala.chave, estado: e }).catch(function () {});
@@ -1367,7 +1581,7 @@
       return audioDe(a.id).then(function (x) { return tocaUrl('data:' + x.mime + ';base64,' + x.b64, botao); }).then(function (au) { au.__id = a.id; });
     }).catch(function () {
       botao.textContent = '▶';
-      var av = slideEl.querySelector('.ft-leia-audio'); if (av) av.textContent = '📢 Toque a faixa do livro: ' + (a.ref || '') + ' · ' + (a.nome || '');
+      var av = slideEl.querySelector('.ft-leia-audio'); if (av) av.textContent = T('faixaLivro') + (a.ref || '') + ' · ' + (a.nome || '');
     });
   };
   /* para o celular dos alunos: a faixa vai junto do clique do slide, se couber no limite do servidor da aula */
@@ -1440,7 +1654,7 @@
     var fb = $('aulaFd'), temJogo = !!(deck && deck.slides.some(function (x) { return x.tipo === 'jogo'; }));
     fb.hidden = !aula.fdPaga || !temJogo || !!aula.fim;
     fb.classList.toggle('nao', !aula.fd);
-    fb.textContent = '💰 Jogo vale Fisk Dólares: ' + (aula.fd ? 'SIM' : 'NÃO');
+    fb.textContent = T('fd', { v: aula.fd ? T('sim') : T('nao') });
     $('qrAulaCod').textContent = aula.id;
     $('aulaCantoCod').textContent = aula.id;
   }
@@ -1448,14 +1662,14 @@
     if (!atual || !aulaTotal()) return;
     if (aula) { aulaTexto(); $('qrAula').hidden = false; return; }
     var turma = aulaTurma();
-    $('qrAula').hidden = false; $('qrAulaImg').innerHTML = '<div class="espera" style="color:#475569"><i></i></div>'; $('qrAulaCod').textContent = ''; $('qrAulaTxt').textContent = 'Preparando…'; $('aulaFim').hidden = true;
+    $('qrAula').hidden = false; $('qrAulaImg').innerHTML = '<div class="espera" style="color:#475569"><i></i></div>'; $('qrAulaCod').textContent = ''; $('qrAulaTxt').textContent = T('preparando'); $('aulaFim').hidden = true;
     aulaApi({ op: 'abrir', token: s.token, titulo: titulo(atual), ativ: atual.id + '_' + String(atual.quando || '').replace(/\W/g, '') + '_' + aulaVersao(), total: aulaTotal(), rafs: turma ? turma.rafs : [], fd: true, lingua: aulaLingua(), semente: atual.id, ate: aulaProxima(turma) }, 25000).then(function (r) {
-      if (!r.ok) throw new Error(r.error || 'não deu');
+      if (!r.ok) throw new Error(r.error || T('naoDeuErr'));
       aula = { exp: r.exp, id: r.aula, chave: r.chave, ativId: atual.id, feitos: {}, alvo: 0, agora: 1, fim: false, alunos: r.alunos, turma: turma ? turma.turma : '', fd: r.fd !== false, fdPaga: !!r.fdPaga };
       aulaBotao(); aulaTexto(); aulaDesenhaQr();
       $('aulaCanto').hidden = false;
       if (tocando) aulaMostrou();
-    }).catch(function (e) { $('qrAulaImg').innerHTML = ''; $('qrAulaTxt').textContent = 'Não consegui abrir para os alunos (' + e.message + '). Confira a internet.'; });
+    }).catch(function (e) { $('qrAulaImg').innerHTML = ''; $('qrAulaTxt').textContent = T('alunosErro', { e: e.message }); });
   }
   /* a imagem de um clique, menor que a da TV (1280 px, ~60 a 150 KB): é o que vai para o celular. Sai da imagem que a
      TV JÁ desenhou (desenha devolve o desenho em andamento); desenhar a página de novo no pdf.js, em outro tamanho e
@@ -1562,18 +1776,18 @@
   }
   function aulaAvalVer() {
     if (!aula) return;
-    var box = $('avalVerCorpo'); $('avalVer').hidden = false; box.innerHTML = '<p>Carregando…</p>';
+    var box = $('avalVerCorpo'); $('avalVer').hidden = false; box.innerHTML = '<p>' + esc(T('carregando')) + '</p>';
     aulaApi({ op: 'avaliacoes', aula: aula.id, chave: aula.chave }, 15000).then(function (r) {
       if (!r || !r.ok) throw 0;
-      if (!r.total) { box.innerHTML = '<p>Nenhuma avaliação ainda. Elas aparecem quando a turma chega ao slide de avaliação.</p>'; return; }
-      var h = '<p class="res"><b>' + r.total + (r.total === 1 ? ' avaliação' : ' avaliações') + '</b>' + (r.media ? ' · média ' + EMO[Math.round(r.media) - 1] + ' ' + String(r.media).replace('.', ',') : '') + '</p>';
+      if (!r.total) { box.innerHTML = '<p>' + esc(T('avalVazio')) + '</p>'; return; }
+      var h = '<p class="res"><b>' + esc(plural(r.total, 'aval')) + '</b>' + (r.media ? esc(T('mediaAval')) + EMO[Math.round(r.media) - 1] + ' ' + dec(r.media) : '') + '</p>';
       h += '<div class="dist">' + r.dist.map(function (q, i) { return '<span>' + EMO[i] + ' ' + q + '</span>'; }).join('') + '</div>';
       h += r.itens.map(function (it) {
         return '<div class="it">' + (it.r ? '<span class="em">' + EMO[it.r - 1] + '</span>' : '') + (it.a || []).map(function (x, i) { return x ? '<p><small>' + esc(r.perguntas[i] || '') + '</small><br>' + esc(x) + '</p>' : ''; }).join('') +
           (it.c ? '<p class="com">💬 ' + esc(it.c) + '</p>' : '') + '</div>';
       }).join('');
       box.innerHTML = h;
-    }).catch(function () { box.innerHTML = '<p>Não consegui carregar. Confira a internet.</p>'; });
+    }).catch(function () { box.innerHTML = '<p>' + esc(T('avalErro')) + '</p>'; });
   }
   function aulaTiraGraficos() {
     if (!deck) return;
@@ -1696,16 +1910,16 @@
   }
   function aulaFinaliza() {
     if (!aula || aula.fim) return;
-    var a = aula, b = $('aulaFim'); b.disabled = true; b.textContent = 'Enviando os slides…';
+    var a = aula, b = $('aulaFim'); b.disabled = true; b.textContent = T('enviando');
     var tot = aulaTotal();
     aulaEnvia(tot, aulaAgora()).then(function () {
-      if (aulaFeitos(a) < tot) throw new Error('faltaram slides');
+      if (aulaFeitos(a) < tot) throw new Error(T('faltaram'));
       return aulaApi({ op: 'fim', aula: a.id, chave: a.chave });
     }).then(function (r) {
-      if (!r || !r.ok) throw new Error(r && r.error || 'não deu');
+      if (!r || !r.ok) throw new Error(r && r.error || T('naoDeuErr'));
       a.fim = true; aulaTexto(); aulaPaga();
-    }).catch(function (e) { $('qrAulaTxt').textContent = 'Não consegui finalizar (' + e.message + '). Tente de novo.'; })
-      .then(function () { b.disabled = false; b.textContent = '✓ Finalizar e liberar a atividade inteira'; });
+    }).catch(function (e) { $('qrAulaTxt').textContent = T('finErro', { e: e.message }); })
+      .then(function () { b.disabled = false; b.textContent = T('aulaFim'); });
   }
   /* trocar de atividade ou sair: a aula fica com o que já foi mostrado (o professor finaliza se quiser liberar tudo) */
   function aulaSolta() { aula = null; clearTimeout(placarT); $('aulaPlacar').hidden = true; $('aulaCanto').hidden = true; $('qrAula').hidden = true; aulaBotao(); }
@@ -1713,9 +1927,9 @@
   $('bAlunos').onclick = alunosBotao; $('aulaFim').onclick = aulaFinaliza; $('aulaFd').onclick = aulaFdTroca;
   $('aulaCopia').onclick = function () {
     if (!aula) return;
-    var b = $('aulaCopia'), url = AULA_URL + '#a=' + aula.id, txt = '💬 Conversação ao vivo: abra numa aba e acompanhe os slides → ' + url;
-    var feito = function () { b.classList.add('ok'); b.textContent = '✓ Link copiado: cole no chat do Meet'; setTimeout(function () { b.classList.remove('ok'); b.textContent = '📋 Copiar o link para o chat'; }, 3500); };
-    (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt) : Promise.reject()).then(feito).catch(function () { window.prompt('Copie o link e cole no chat do Meet:', url); });
+    var b = $('aulaCopia'), url = AULA_URL + '#a=' + aula.id, txt = T('copiaTxt', { u: url });
+    var feito = function () { b.classList.add('ok'); b.textContent = T('copiado'); setTimeout(function () { b.classList.remove('ok'); b.textContent = T('copia'); }, 3500); };
+    (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt) : Promise.reject()).then(feito).catch(function () { window.prompt(T('copiaPrompt'), url); });
   };
   $('aulaCanto').onclick = function () { aulaTexto(); $('qrAula').hidden = false; };
   $('qrAula').onclick = function (e) { if (e.target.id === 'qrAula' || e.target.id === 'qrAulaFecha') $('qrAula').hidden = true; };
@@ -1783,8 +1997,8 @@
     var anda = !$('crono').hidden;
     $('fCrono').checked = cronoLig; $('fSorteio').checked = sorteioLig; $('fMin').textContent = cronoMin + ':00';
     [].forEach.call($('fChips').children, function (b) { b.classList.toggle('sel', +b.getAttribute('data-m') === cronoMin); });
-    $('fJa').textContent = anda ? '↻ Recomeçar' : '▶ Começar';
-    $('fPausa').hidden = $('fPara').hidden = !anda || crono.resta <= 0; $('fPausa').textContent = crono.pausa ? '▶ Continuar' : '⏸ Pausar';
+    $('fJa').textContent = anda ? T('recomecar') : T('comecar');
+    $('fPausa').hidden = $('fPara').hidden = !anda || crono.resta <= 0; $('fPausa').textContent = crono.pausa ? T('continuar') : T('pausar');
     $('bSorteio').hidden = !sorteioLig; $('bCrono').classList.toggle('on', cronoLig || anda);
   }
   function cronoMinimo(m) { cronoMin = Math.max(1, Math.min(15, m)); guardaPref('min', cronoMin); ferrDesenha(); }
@@ -1849,6 +2063,16 @@
   pedeAcervo().then(function (itens) { ultAcervo = itens; if (dados && !$('lista').hidden) { juntaAcervo(itens); desenhaLista(); } });
   try { if (localStorage.getItem('fisk_theme') === 'dark') document.body.classList.add('theme-dark'); } catch (e) {}
   if (typeof fiskInitThemeToggle === 'function') fiskInitThemeToggle('themeToggle');   /* o 🌙 do cabeçalho padrão */
+  /* O MENU DO PROFESSOR NESTA PÁGINA (29/11/2026): é nele que mora o seletor de idioma, e aqui a troca vale NA HORA
+     (onIdioma): a moldura fixa e a lista se redesenham. O menu só existe na lista (o tocador cobre o cabeçalho), então
+     a troca nunca acontece com uma atividade aberta. */
+  try {
+    if (typeof fiskInitUserMenu === 'function') fiskInitUserMenu({ onIdioma: function (lang) {
+      L = TX[lang] ? lang : 'pt';
+      aplicaIdioma(); ferrDesenha();
+      if (dados && !$('lista').hidden) desenhaLista();
+    } });
+  } catch (e) {}
   fiskApresEnviar(false);   /* o que ficou na fila de uma aula sem internet */
   try { fiskRegistrarUso('Conversação da semana', 'conversacao'); } catch (e) {}
 })();
