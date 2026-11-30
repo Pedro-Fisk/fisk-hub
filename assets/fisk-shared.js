@@ -874,8 +874,8 @@ function fiskInitUserMenu(opts) {
     lupa.type = 'button'; lupa.className = 'fisk-busca-btn';
     lupa.setAttribute('aria-label', 'Buscar aluno, telefone, turma ou ferramenta');
     /* um CAMPO, e não um botãozinho (Pedro, 30/11/2026: "um cilindro maior, para ver que é campo de pesquisa", com o texto em
-       itálico cinza "Pesquisar aluno"). Continua sendo um botão: o clique abre a janela da busca, com o teclado já nela. */
-    lupa.innerHTML = '<span aria-hidden="true">🔍</span><span class="fb-rot">Pesquisar aluno…</span><kbd>' + (/Mac|iP(hone|ad)/.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K') + '</kbd>';
+       itálico cinza; "Pesquisar…", pedido de 30/11/2026). Continua sendo um botão: o clique abre a janela da busca, com o teclado já nela. */
+    lupa.innerHTML = '<span aria-hidden="true">🔍</span><span class="fb-rot">Pesquisar…</span><kbd>' + (/Mac|iP(hone|ad)/.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K') + '</kbd>';
     lupa.addEventListener('click', function () { if (typeof window.fiskBuscaAbre === 'function') window.fiskBuscaAbre(); });
     wrap.appendChild(lupa); wrap.classList.add('com-busca');
   }
