@@ -308,3 +308,21 @@ html.fk-novo #prat-em-aula .prat-grid > .tt-card:not([hidden]) ~ .tt-card{ grid-
 /* O RECADO DA ESCOLA na Central (Pedro, 29/11/2026): capa âmbar, sem "Li e estou ciente" */
 .bd-capa.c-esc{ background:linear-gradient(120deg, #fbbf24, #d97706); }
 .bd-recado .bd-capa{ min-height:64px; }
+
+/* ENTRAR COM FACE ID / DIGITAL (29/11/2026, mock-up D): o botão no login e o convite depois da senha */
+.pg-pk{width:100%;margin-top:14px;padding:14px;border:0;border-radius:999px;background:#14161c;color:#fff;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 4px 0 #000;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.pg-pk:disabled{opacity:.6;cursor:default}
+.pg-ou{display:flex;align-items:center;gap:.6rem;margin:14px 0 2px;color:#94a3b8;font-weight:800;font-size:.8rem}
+.pg-ou::before,.pg-ou::after{content:'';flex:1;height:1px;background:#e2e8f0}
+#pgPkWrap[hidden]{display:none}
+.pk-veu{position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center}
+.pk-folha{width:min(520px,100%);background:#fff;color:#14161c;border-radius:22px 22px 0 0;padding:1.3rem 1.2rem calc(1.3rem + env(safe-area-inset-bottom));text-align:center;box-shadow:0 -10px 30px rgba(0,0,0,.25);animation:pkSobe .22s ease-out}
+@keyframes pkSobe{from{transform:translateY(40px);opacity:0}}
+.pk-ic{width:58px;height:58px;margin:0 auto .6rem;border-radius:16px;background:#14161c;display:grid;place-items:center;font-size:1.8rem}
+.pk-folha h3{margin:0 0 .4rem;font-size:1.15rem}
+.pk-p{margin:0 0 1rem;font-size:.9rem;color:#64748b;line-height:1.45}
+.pk-ligar{width:100%;background:#31a889;color:#fff;border:0;border-radius:999px;padding:.8rem;font:inherit;font-weight:900;box-shadow:0 4px 0 #1f7a63;cursor:pointer}
+.pk-nao{display:block;margin:.7rem auto 0;background:none;border:0;color:#1d3685;font:inherit;font-weight:800;cursor:pointer}
+.pk-msg{min-height:1.2em;margin:.5rem 0 0;font-size:.85rem;font-weight:700;color:#d81f26}
+body.theme-dark .pk-folha{background:#161b26;color:#e4e7ec}
+@media (prefers-reduced-motion:reduce){.pk-folha{animation:none}}
