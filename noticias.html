@@ -135,6 +135,21 @@
   .luz .palco img{ max-width: min(1000px, 100%); max-height: 100%; border-radius: 8px; object-fit: contain; }
   .luz .seta{ flex: none; width: 52px; height: 52px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 1.4rem; cursor: pointer; }
   @media (max-width: 640px){ .luz .seta{ position: absolute; bottom: 1rem; } .luz .seta.ant{ left: 1rem; } .luz .seta.prox{ right: 1rem; } }
+  /* o vídeo da evidência (30/11/2026) */
+  .video-box{ margin-top: .9rem; }
+  .video-box .add-video{ width: 100%; min-height: 64px; flex-direction: row; gap: .5rem; }
+  .vid-cx{ position: relative; border-radius: 14px; overflow: hidden; background: #0b0e14; max-width: 520px; }
+  .vid-cx video{ display: block; width: 100%; max-height: 420px; filter: saturate(1.25) contrast(1.12); }
+  .vid-tira{ order: 9; margin-top: .5rem; border: 1.5px solid #f3c2c4; background: #fff; color: #b3151c; font: 800 .82rem var(--font-body); border-radius: 999px; padding: .35rem .9rem; cursor: pointer; }
+  #videoArea{ display: flex; flex-direction: column; align-items: flex-start; }
+  #videoArea .vid-cx, #videoArea .vid-st, #videoArea .add-video, #videoArea .vid-enviado{ align-self: stretch; }
+  .vid-st{ display: flex; align-items: center; gap: .6rem; margin-top: .5rem; font-weight: 800; font-size: .88rem; color: var(--ui, #2b4d70); }
+  .vid-st.err{ color: #b3151c; }
+  .vid-barra{ flex: 1; height: 8px; border-radius: 99px; background: var(--ui-soft, #e9eff5); overflow: hidden; }
+  .vid-barra i{ display: block; height: 100%; width: 0; background: linear-gradient(90deg, #31a889, #1f7a63); transition: width .3s; }
+  .vid-enviado{ display: flex; align-items: center; gap: .6rem; padding: .9rem 1rem; border-radius: 14px; background: var(--ui-soft, #e9eff5); font-weight: 800; }
+  .nt .chip-video{ position: absolute; left: 10px; top: 10px; z-index: 3; background: rgba(15,23,42,.8); color: #fff; font-size: .75rem; font-weight: 900; border-radius: 99px; padding: 3px 10px; }
+  .nt .capa-img{ position: relative; }
 </style>
 </head>
 <body>
@@ -188,6 +203,12 @@
           <input type="file" id="arq" accept="image/*" multiple hidden>
           <span class="dica">Toque numa foto para ela ser a capa. Elas encolhem aqui antes de subir, para não gastar seu 4G.</span>
           <div class="alerta" id="alertaImagem" hidden></div>
+          <div class="video-box" id="videoBox" hidden>
+            <div class="rot-linha"><span class="rot">Vídeo (opcional)</span><span class="dica">um por evidência, até 60 segundos</span></div>
+            <div id="videoArea"></div>
+            <input type="file" id="arqVideo" accept="video/*" hidden>
+            <span class="dica">Vídeo tem a voz das crianças: confira se ninguém diz o nome de um aluno. Ele encolhe aqui antes de subir, para abrir rápido no celular dos pais.</span>
+          </div>
         </div>
 
         <div class="campo">
@@ -411,6 +432,7 @@ function cartao(n) {
   var resto = fotos.filter(function (f) { return f !== capa; });
   var ordem = capa ? [capa].concat(resto) : resto;
   var c = document.createElement('div'); c.className = 'capa-img'; el.appendChild(c);
+  if (n.video) { var chv = document.createElement('span'); chv.className = 'chip-video'; chv.textContent = '🎬 + vídeo'; c.appendChild(chv); }
   if (capa) { if (n.local) { var im = document.createElement('img'); im.alt = ''; im.src = n.local[capa]; c.appendChild(im); poeFaixa(im, n, capa); } else poeFoto(c, capa, 'grande', n); c.onclick = function () { abreLuz(n, ordem, 0); }; }
   if (resto.length) {
     var m = document.createElement('div'); m.className = 'minis';
@@ -436,7 +458,7 @@ function pintaTudo() {
   var local = {}; est.fotos.forEach(function (f) { if (f.id) local[f.id] = f.mini; });
   var prev = { data: hojeIso(), autor: sessao().name || '', titulo: $('titulo').value.trim() || 'Título curto',
                texto: $('texto').value.trim() || 'O recado para as famílias aparece aqui.', fotos: est.fotos.filter(function (f) { return f.id; }).map(function (f) { return f.id; }),
-               capa: est.capa, local: local, faixa: $('faixa').value.trim(), faixaPos: est.faixaPos };
+               capa: est.capa, local: local, faixa: $('faixa').value.trim(), faixaPos: est.faixaPos, video: est.video && est.video.estado === 'pronto' ? est.video.id || 'local' : '' };
   $('previa').innerHTML = ''; $('previa').appendChild(cartao(prev));
   /* a lista do professor */
   var lp = $('listaPub'); lp.innerHTML = '';
@@ -529,6 +551,126 @@ function pintaFotos() {
   $('btAdd').hidden = $('btCamera').hidden = est.fotos.length >= MAX_FOTOS;
   $('contaFotos').textContent = est.fotos.length + ' de ' + MAX_FOTOS;
 }
+/* ══ O VÍDEO (30/11/2026; só a direção até a família conseguir assistir pelo portal) ═══════════════════════════════
+   O vídeo do celular em qualidade máxima tem 100 a 150 MB por minuto e travaria no 4G dos pais. Aqui ele vira uma
+   VERSÃO LEVE (720p, uns 2,5 Mbps, cerca de 20 MB por minuto): o vídeo toca escondido, cada quadro é desenhado num canvas
+   menor e o MediaRecorder grava, com o som tirado por um AudioContext (o professor não ouve nada). Leva o tempo do vídeo.
+   Depois sobe em pedaços de 8 MB DIRETO para a pasta privada do Drive (noticiaVideoInicia abre a sessão; o Drive nunca é
+   mostrado a ninguém). Aparelho que não sabe gravar: manda o original se couber, senão avisa. */
+var VID_MAX_S = 61, VID_LADO = 1280, VID_BPS = 2500000, VID_PEDACO = 8 * 1024 * 1024, VID_MAX_B = 80 * 1024 * 1024;
+function vidTipoGravacao() {
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return '';
+  var t = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  for (var i = 0; i < t.length; i++) if (MediaRecorder.isTypeSupported(t[i])) return t[i];
+  return '';
+}
+function vidDuracao(url) {
+  return new Promise(function (ok, falha) {
+    var v = document.createElement('video'); v.preload = 'metadata'; v.muted = true; v.playsInline = true;
+    v.onloadedmetadata = function () { ok({ d: v.duration, w: v.videoWidth, h: v.videoHeight }); v.removeAttribute('src'); v.load(); };
+    v.onerror = function () { falha(new Error('Não consegui abrir este vídeo.')); };
+    v.src = url;
+  });
+}
+function vidLeve(arquivo, url, info, aoAndar) {
+  var tipo = vidTipoGravacao();
+  if (!tipo) return Promise.resolve(arquivo);
+  return new Promise(function (ok, falha) {
+    var k = Math.min(1, VID_LADO / Math.max(info.w, info.h)), w = Math.round(info.w * k / 2) * 2, h = Math.round(info.h * k / 2) * 2;
+    var v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.src = url;
+    v.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0';
+    document.body.appendChild(v);
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    var cx = cv.getContext('2d'), fluxo = cv.captureStream(30), ac = null, pedacos = [], rec, fim = false;
+    function limpa() { fim = true; try { v.pause(); } catch (e) {} v.remove(); if (ac) try { ac.close(); } catch (e) {} }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { ac = new AC(); var fonte = ac.createMediaElementSource(v), dest = ac.createMediaStreamDestination(); fonte.connect(dest);
+        dest.stream.getAudioTracks().forEach(function (t) { fluxo.addTrack(t); }); }
+    } catch (e) { ac = null; }
+    try { rec = new MediaRecorder(fluxo, { mimeType: tipo, videoBitsPerSecond: VID_BPS, audioBitsPerSecond: 128000 }); }
+    catch (e) { limpa(); ok(arquivo); return; }
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) pedacos.push(e.data); };
+    rec.onstop = function () { limpa(); var b = new Blob(pedacos, { type: tipo.split(';')[0] }); ok(b.size && b.size < arquivo.size ? b : arquivo); };
+    function quadro() { if (fim) return; cx.drawImage(v, 0, 0, w, h); aoAndar(Math.min(.99, v.currentTime / (info.d || 1)));
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(quadro); else requestAnimationFrame(quadro); }
+    v.onended = function () { if (rec.state !== 'inactive') rec.stop(); };
+    v.onerror = function () { limpa(); falha(new Error('O vídeo parou no meio. Tente de novo.')); };
+    (ac && ac.resume ? ac.resume() : Promise.resolve()).catch(function () {}).then(function () {
+      return v.play();
+    }).then(function () { rec.start(1000); quadro(); }).catch(function () { limpa(); ok(arquivo); });   /* sem tocar: manda o original */
+  });
+}
+function vidSobe(blob, aoAndar) {
+  return post({ action: 'noticiaVideoInicia', tamanho: blob.size, tipo: blob.type || 'video/mp4', origem: location.origin }).then(function (r) {
+    return new Promise(function (ok, falha) {
+      var total = blob.size, ini = 0, tentativas = 0;
+      function manda() {
+        var fimB = Math.min(ini + VID_PEDACO, total) - 1, x = new XMLHttpRequest();
+        x.open('PUT', r.url);
+        x.setRequestHeader('Content-Range', 'bytes ' + ini + '-' + fimB + '/' + total);
+        x.upload.onprogress = function (e) { if (e.lengthComputable) aoAndar((ini + e.loaded) / total); };
+        x.onload = function () {
+          if (x.status === 308) { ini = fimB + 1; tentativas = 0; aoAndar(ini / total); manda(); return; }
+          if (x.status === 200 || x.status === 201) { try { ok(JSON.parse(x.responseText).id); } catch (e) { falha(new Error('O Drive não devolveu o vídeo.')); } return; }
+          if (x.status >= 500 && tentativas++ < 3) { setTimeout(manda, 1500 * tentativas); return; }
+          falha(new Error('O envio do vídeo parou (' + x.status + '). Tente de novo.'));
+        };
+        x.onerror = function () { if (tentativas++ < 3) setTimeout(manda, 1500 * tentativas); else falha(new Error('A internet caiu no meio do vídeo. Tente de novo.')); };
+        x.send(blob.slice(ini, fimB + 1));
+      }
+      manda();
+    });
+  });
+}
+function pintaVideo() {
+  var a = $('videoArea'), V = est.video; a.innerHTML = '';
+  if (!V) { a.innerHTML = '<button type="button" class="add add-video" id="btVideo"><span aria-hidden="true">🎬</span>Pôr um vídeo</button>'; $('btVideo').onclick = function () { $('arqVideo').click(); }; return; }
+  if (V.local) {
+    var cx = document.createElement('div'); cx.className = 'vid-cx';
+    var vd = document.createElement('video'); vd.src = V.local; vd.controls = true; vd.playsInline = true; vd.preload = 'metadata'; cx.appendChild(vd);
+    /* a faixa vai EM CIMA no vídeo: embaixo ficam os controles do player */
+    vd.addEventListener('loadedmetadata', function () { if (window.FiskFaixa && window.FiskFaixa.sobreCaixa) { cx.style.aspectRatio = vd.videoWidth + ' / ' + vd.videoHeight; window.FiskFaixa.sobreCaixa(cx, $('faixa').value.trim(), 'video', 'topo-dir'); } }, { once: true });
+    a.appendChild(cx);
+  } else {
+    a.innerHTML = '<div class="vid-enviado"><span aria-hidden="true">🎬</span>O vídeo desta evidência já está guardado.</div>';
+  }
+  var t = document.createElement('button'); t.type = 'button'; t.className = 'vid-tira'; t.textContent = 'Tirar o vídeo';
+  t.onclick = function () { if (V.local) URL.revokeObjectURL(V.local); V.cancelado = true; est.video = null; pintaVideo(); pintaTudo(); };
+  a.appendChild(t);   /* fora do vídeo: em cima ficam a faixa e o logo, embaixo os controles do player */
+  if (V.estado !== 'pronto') {
+    var stv = document.createElement('div'); stv.className = 'vid-st' + (V.estado === 'erro' ? ' err' : '');
+    stv.innerHTML = V.estado === 'erro' ? esc('⚠️ ' + V.erro) : '<span>' + (V.estado === 'preparando' ? 'Preparando a versão leve' : 'Subindo') + ' · ' + Math.round((V.pct || 0) * 100) + '%</span><span class="vid-barra"><i style="width:' + Math.round((V.pct || 0) * 100) + '%"></i></span>';
+    a.appendChild(stv);
+  } else if (V.local) {
+    var okv = document.createElement('div'); okv.className = 'vid-st'; okv.textContent = '✓ Vídeo guardado' + (V.mb ? ' (' + V.mb + ' MB)' : '') + '.'; a.appendChild(okv);
+  }
+}
+function vidAndamento(V, estado, pct) {
+  if (V !== est.video) return;
+  V.estado = estado; V.pct = pct;
+  var b = document.querySelector('#videoArea .vid-barra i'), tx = document.querySelector('#videoArea .vid-st span');
+  if (b && tx) { b.style.width = Math.round(pct * 100) + '%'; tx.textContent = (estado === 'preparando' ? 'Preparando a versão leve' : 'Subindo') + ' · ' + Math.round(pct * 100) + '%'; }
+  else pintaVideo();
+}
+function adicionaVideo(arquivo) {
+  if (!arquivo) return;
+  if (est.video && est.video.local) URL.revokeObjectURL(est.video.local);
+  var url = URL.createObjectURL(arquivo), V = { local: url, estado: 'preparando', pct: 0, id: '' };
+  est.video = V; pintaVideo();
+  vidDuracao(url).then(function (info) {
+    if (info.d > VID_MAX_S) throw new Error('O vídeo tem ' + Math.round(info.d) + ' segundos. Corte para até 60 no celular e mande de novo.');
+    return vidLeve(arquivo, url, info, function (p) { vidAndamento(V, 'preparando', p); });
+  }).then(function (blob) {
+    if (V.cancelado) return;
+    if (blob.size > VID_MAX_B) throw new Error('Este celular não conseguiu encolher o vídeo, e ele ficou grande demais (' + Math.round(blob.size / 1048576) + ' MB). Grave um trecho mais curto.');
+    V.mb = Math.round(blob.size / 1048576 * 10) / 10;
+    vidAndamento(V, 'subindo', 0);
+    return vidSobe(blob, function (p) { vidAndamento(V, 'subindo', p); }).then(function (id) { if (V.cancelado) return; V.id = id; V.estado = 'pronto'; pintaVideo(); pintaTudo(); });
+  }).catch(function (e) { if (V !== est.video) return; V.estado = 'erro'; V.erro = e.message; pintaVideo(); });
+}
+$('arqVideo').addEventListener('change', function () { var a = this.files && this.files[0]; this.value = ''; adicionaVideo(a); });
+
 var _fila = Promise.resolve();
 function adicionaFotos(lista) {
   var vagas = MAX_FOTOS - est.fotos.length;
@@ -585,6 +727,7 @@ var REVISAO = true;   /* até o servidor responder; o novo manda false */
 function txtEnviar(de_novo){ return REVISAO ? (de_novo ? 'Enviar de novo para a coordenação' : 'Enviar para a coordenação') : (de_novo ? 'Publicar a correção' : 'Publicar para as famílias'); }
 function limpaForm() {
   est.fotos = []; est.capa = ''; est.editando = ''; est.frase = ''; est.faixaPos = {};
+  if (est.video && est.video.local) URL.revokeObjectURL(est.video.local); est.video = null; pintaVideo();
   $('frase').value = ''; $('titulo').value = ''; $('texto').value = ''; $('titulo').dataset.ia = ''; $('faixa').value = ''; $('faixa').dataset.ia = '';
   $('tituloForm').textContent = 'Nova evidência'; $('btPub').textContent = txtEnviar(false); $('btCancela').hidden = true;
   $('faixaDevolvida').hidden = true;
@@ -594,6 +737,7 @@ function publicar() {
   var t = est.turma, bt = $('btPub');
   if (!t) { st('stPub', 'Escolha a turma.', true); return; }
   if (est.fotos.some(function (f) { return !f.id && !f.erro; })) { st('stPub', 'Espere as fotos terminarem de subir.', true); return; }
+  if (est.video && est.video.estado !== 'pronto') { st('stPub', est.video.estado === 'erro' ? 'O vídeo não subiu: tire o vídeo ou mande de novo.' : 'Espere o vídeo terminar de subir.', true); return; }
   var ids = est.fotos.filter(function (f) { return f.id; }).map(function (f) { return f.id; });
   if (!ids.length) { st('stPub', 'Mande pelo menos uma foto.', true); return; }
   if (!$('texto').value.trim()) { st('stPub', 'Falta o recado para as famílias.', true); $('texto').focus(); return; }
@@ -604,7 +748,7 @@ function publicar() {
   bt.disabled = true; st('stPub', REVISAO ? 'Enviando…' : 'Publicando…');
   post({ action: 'noticiaSalvar', id: est.editando || '', escola: t.escola, prof: t.prof, turma: t.titulo, titulo: $('titulo').value.trim(),
          texto: $('texto').value.trim(), frase: $('frase').value.trim(), fotos: ids, capa: est.capa,
-         faixa: $('faixa').value.trim(), faixaPos: est.faixaPos }).then(function () {
+         faixa: $('faixa').value.trim(), faixaPos: est.faixaPos, video: est.video ? est.video.id : '' }).then(function () {
     limpaForm(); st('stPub', REVISAO ? '✓ Enviada para a coordenação. Quando for publicada, a situação muda aqui embaixo.' : '✓ Publicada! As famílias da turma já veem no portal.');
     carregaLista();
   }).catch(function (e) { st('stPub', e.message, true); }).then(function () { bt.disabled = false; });
@@ -614,6 +758,7 @@ function editar(n) {
   est.fotos = n.fotos.map(function (fid) { return { id: fid, mini: '' }; });
   $('frase').value = n.frase || ''; $('titulo').value = n.titulo; $('texto').value = n.texto;
   $('faixa').value = n.faixa || ''; $('faixa').dataset.ia = ''; est.faixaPos = JSON.parse(JSON.stringify(n.faixaPos || {}));
+  est.video = n.video ? { id: n.video, estado: 'pronto', local: '' } : null; pintaVideo();
   $('tituloForm').textContent = 'Editando: ' + n.titulo; $('btPub').textContent = txtEnviar(true); $('btCancela').hidden = false;
   $('faixaDevolvida').hidden = n.status !== 'devolvida';
   if (n.status === 'devolvida') $('faixaDevolvida').innerHTML = '<b>' + (/^Tirada do ar/.test(n.motivo || '') ? 'A coordenação tirou do ar' : 'A coordenação pediu um ajuste') + ':</b> ' + esc(String(n.motivo || '').replace(/^Tirada do ar pela coordenação:\s*/, ''));
@@ -736,6 +881,7 @@ if (!token()) {
   post({ action: 'noticiasEstado' }).then(function (r) {
     if (!r.pode) { $('fechado').hidden = false; return; }
     MAX_FOTOS = r.maxFotos || MAX_FOTOS;
+    $('videoBox').hidden = !r.dir;   /* o vídeo fica com a direção até a família conseguir assistir */
     REVISAO = r.revisao !== false; limpaForm();   /* o servidor antigo não manda o campo e AINDA revisa: só o novo (false) tira a revisão */
     $('dicaEnvio').textContent = REVISAO ? 'A coordenação confere as fotos e o recado antes de chegar às famílias. A situação aparece em "Enviadas nesta turma". Só os pais desta turma veem, por 60 dias, e a escola guarda a cópia.' : 'Vai direto para as famílias desta turma, no portal, por 60 dias, e a escola guarda a cópia. A coordenação acompanha e pode tirar do ar, com o motivo, se precisar.';
     $('app').hidden = false; $('faixaFechado').hidden = !!r.aberto;
