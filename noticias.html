@@ -46,7 +46,7 @@
   .foto.capa{ border-color: var(--ui, #2b4d70); }
   .foto .selo{ position: absolute; left: 6px; bottom: 6px; background: var(--ui, #2b4d70); color: #fff; font-size: .7rem; font-weight: 800; border-radius: 999px; padding: 2px 8px; }
   .foto .selo, .foto .tira, .foto .pos{ z-index: 2; }
-  .foto .pos{ position: absolute; left: 6px; top: 6px; height: 28px; border-radius: 999px; border: 0; background: rgba(22,20,20,.7); color: #fff; font-size: .72rem; font-weight: 800; padding: 0 9px; cursor: pointer; }
+  .foto .pos{ position: absolute; left: 6px; top: 6px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(22,20,20,.7); color: #fff; padding: 0; display: grid; place-items: center; cursor: pointer; }
   .foto .tira{ position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(22,20,20,.7); color: #fff; font-size: 1rem; cursor: pointer; }
   .foto .subindo{ position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,255,255,.7); font-weight: 800; font-size: .8rem; color: var(--ui-dark); }
   .add{ aspect-ratio: 1 / 1; border-radius: 12px; border: 2px dashed var(--ui-bd, #9db6cb); background: var(--ui-soft, #f6f9fc); color: var(--ui, #2b4d70);
@@ -218,7 +218,7 @@
         <div class="campo">
           <label for="faixa">Frase da faixa nas fotos</label>
           <input type="text" id="faixa" maxlength="48" placeholder="Festa de Halloween!">
-          <span class="dica">Aparece na faixa vermelha (ou branca) por cima das fotos, com o balão da Fisk. A IA e os modelos já trazem uma; deixe vazio para mandar as fotos sem faixa. Se a faixa tapar um rosto, toque em ⇅ na foto para mudar o lugar dela.</span>
+          <span class="dica">Aparece na faixa vermelha (ou branca) por cima das fotos, com o balão da Fisk. A IA e os modelos já trazem uma; vazio, a faixa vai sem frase. Se ela tapar um rosto, toque em ↻ na foto para mudar o lugar dela.</span>
         </div>
 
         <div class="campo">
@@ -394,11 +394,12 @@ function foto(fid, tam) {
 function poeFoto(el, fid, tam, n) {
   foto(fid, tam).then(function (src) { var img = document.createElement('img'); img.alt = ''; img.src = src; el.appendChild(img); if (n) poeFaixa(img, n, fid); }).catch(function () {});
 }
-/* A FAIXA (29/11/2026): desenhada por cima da foto (assets/faixa-foto.js do portal), nunca gravada nela. Sem frase, sem
-   faixa; sem o script (portal fora do ar), a foto aparece limpa. */
+/* A FAIXA (29/11/2026): desenhada por cima da foto (assets/faixa-foto.js do portal), nunca gravada nela. Vai SEMPRE
+   (Pedro: "a faixa e o logo da Fisk é para continuar indo anyway"); sem frase, só a pílula some. Sem o script (portal
+   fora do ar), a foto aparece limpa. */
 function poeFaixa(img, n, fid) {
   var velho = img.parentNode && img.parentNode.querySelector(':scope > canvas.fk-faixa');
-  if (!n.faixa || !window.FiskFaixa) { if (velho) velho.remove(); return; }
+  if (!window.FiskFaixa) { if (velho) velho.remove(); return; }
   window.FiskFaixa.sobre(img, n.faixa, fid, (n.faixaPos || {})[fid]);
 }
 var POS_ROT = { '': 'sorteada', 'baixo-dir': 'embaixo, logo à direita', 'baixo-esq': 'embaixo, logo à esquerda', 'topo-dir': 'em cima, logo à direita', 'topo-esq': 'em cima, logo à esquerda' };
@@ -503,9 +504,9 @@ function pintaFotos() {
     d.setAttribute('role', 'button'); d.tabIndex = 0; d.setAttribute('aria-label', 'Usar esta foto como capa');
     var im = document.createElement('img'); im.alt = ''; im.src = f.mini; d.appendChild(im);
     var frase = $('faixa').value.trim();
-    if (f.id && frase) {
+    if (f.id) {
       poeFaixa(im, { faixa: frase, faixaPos: est.faixaPos }, f.id);
-      var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'pos'; pb.textContent = '⇅ faixa';
+      var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'pos'; pb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
       var atual = est.faixaPos[f.id] || '';
       pb.title = 'Lugar da faixa: ' + POS_ROT[atual] + '. Toque para trocar.';
       pb.setAttribute('aria-label', pb.title);
