@@ -1281,6 +1281,11 @@
             onSair: function(){ $('profLogout').click(); }
           });
         }
+        /* O CONVITE DO FACE ID TAMBÉM PARA QUEM JÁ ESTAVA LOGADO (30/11/2026: o Pedro abriu no celular e nada pediu o Face ID).
+           O convite só aparecia logo depois de entrar com a senha; quem já tinha a sessão no aparelho nunca o via. Agora a
+           home também convida, com as mesmas regras: direção, aparelho com Face ID ou digital, ainda sem a chave guardada
+           e sem um "Agora não" antes. */
+        try { if (s && s.token && s.name) pkConvite(s, s.name); } catch (e) {}
       }
       else {
         loadProfs(); setMode('login'); setPlaceholders();
