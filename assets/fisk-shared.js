@@ -873,7 +873,9 @@ function fiskInitUserMenu(opts) {
     var lupa = document.createElement('button');
     lupa.type = 'button'; lupa.className = 'fisk-busca-btn';
     lupa.setAttribute('aria-label', 'Buscar aluno, telefone, turma ou ferramenta');
-    lupa.innerHTML = '<span aria-hidden="true">🔍</span><span class="fb-rot">Buscar</span><kbd>' + (/Mac|iP(hone|ad)/.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K') + '</kbd>';
+    /* um CAMPO, e não um botãozinho (Pedro, 30/11/2026: "um cilindro maior, para ver que é campo de pesquisa", com o texto em
+       itálico cinza "Pesquisar aluno"). Continua sendo um botão: o clique abre a janela da busca, com o teclado já nela. */
+    lupa.innerHTML = '<span aria-hidden="true">🔍</span><span class="fb-rot">Pesquisar aluno…</span><kbd>' + (/Mac|iP(hone|ad)/.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K') + '</kbd>';
     lupa.addEventListener('click', function () { if (typeof window.fiskBuscaAbre === 'function') window.fiskBuscaAbre(); });
     wrap.appendChild(lupa); wrap.classList.add('com-busca');
   }
@@ -2638,8 +2640,9 @@ var FISK_BUSCA_FERR = [
           if (minha !== seq || !aberto) return;
           var l = (r && r.achados) || [];
           pinta(l.map(function (a) {
-            var doAl = /^aluno/.test(a.quem);
-            var nome = doAl ? a.aluno + ' · ' + (a.rotulo || 'Aluno').toLowerCase().replace(/^aluno/, 'o próprio aluno') : (a.nome || 'sem nome no card') + ' · ' + (a.rotulo || 'Responsável').toLowerCase() + ' de ' + a.aluno;
+            var DOAL = { aluno: 'o próprio aluno', 'aluno-maior': 'o próprio aluno (maior de idade)', 'resp-proprio': 'o próprio aluno, responsável por si' };
+            var doAl = !!DOAL[a.quem];
+            var nome = doAl ? a.aluno + ' · ' + DOAL[a.quem] : (a.nome || 'sem nome no card') + ' · ' + (a.rotulo || 'Responsável').toLowerCase() + ' de ' + a.aluno;
             return { g: 'Telefone ' + (l[0] && l[0].fone || ''), ic: doAl ? '👤' : '👪', n: nome,
                      d: [a.turma, a.escola, a.ativo ? '' : 'não está ativo'].filter(Boolean).join(' · '), url: 'aluno.html#raf=' + encodeURIComponent(a.raf), raf: a.raf };
           }), l.length ? (r.parcial ? 'Uma das escolas não respondeu agora: pode faltar resultado.' : '') : 'Este telefone não está no card de nenhum aluno.');
