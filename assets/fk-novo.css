@@ -130,3 +130,115 @@ html.fk-novo .ak-secao h2{ display: flex; align-items: center; gap: .5rem; margi
   font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: var(--ui-dark, #223e5a); }
 body.theme-dark .ak-secao h2{ color: #e4e7ec; border-bottom-color: #344054; }
 @media (max-width: 640px){ html.fk-novo main.boletins-grid:not(.ce-antigo){ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+
+/* ═══ A LARGURA PADRÃO DO CARD DE ESCOLHA (Pedro, 29/11/2026: "padronizar a largura, pelo menos desse filtro inicial, para
+   ter uma coesão estética"). As páginas antigas têm o <main> estreito (685 a 860 px) e o card ficava espremido; agora ele tem
+   a mesma largura em todas, 1100 px (a das páginas novas: Centro de Estudos, Answer Keys, Boletins), centrado na página
+   mesmo saindo do <main>, e nunca passa da tela (no celular fica com a largura do <main>). Sem transform, para não mudar a
+   camada das listas que abrem por cima. ═══ */
+html.fk-novo .fk-filtro{
+  --fk-w: min(1100px, calc(100vw - 2.4rem));
+  width: var(--fk-w); max-width: none; box-sizing: border-box;
+  margin-left: calc(50% - var(--fk-w) / 2); margin-right: calc(50% - var(--fk-w) / 2);
+}
+
+/* ═══ O CONTEÚDO NA MESMA LARGURA DO CARD (Pedro, 29/11/2026: "alargue o conteúdo dessas páginas para os mesmos 1.100").
+   As páginas com o card vermelho de escolha (Radar do Aluno, Radar da Turma, Corretor MET, Central de Pedidos, 2nd Chance,
+   Termo de Atraso, E-counseling) tinham o <main> de 760 a 980 px; agora o miolo tem 1100 px, alinhado ao card. O :has()
+   prende a regra só nessas páginas; a gaveta e o embutido (body.embed, body.em-gaveta) ficam como estavam. ═══ */
+html.fk-novo body:not(.embed):not(.em-gaveta):not(.mini) main:has(.fk-filtro, .fk-filtro-faixa){ max-width: calc(1100px + 2.4rem); }
+
+
+/* ═══ A 2ª LEVA (Pedro, 29/11/2026: "faz todos exceto os da coordenação"): RAF temporário, Enviar evidências,
+   Frequência do Centro de Estudos e Aplicativos. As mesmas peças da 1ª leva, mais o que essas páginas pediram. ═══ */
+
+/* o que só existe no desenho novo (o título do card dos Aplicativos) */
+html:not(.fk-novo) .fk-so-novo{ display: none !important; }
+
+/* o texto de apoio, os campos sem type e os botões dessas páginas, dentro do card colorido */
+html.fk-novo .fk-filtro .aviso{ color: rgba(255,255,255,.95); text-shadow: 0 1px 3px rgba(0,0,0,.2); }
+html.fk-novo .fk-filtro .aviso b{ color: #fff; }
+html.fk-novo .fk-filtro input:not([type]), html.fk-novo .fk-filtro .linha input{
+  box-sizing: border-box; min-height: 46px; border: 0 !important; border-radius: 999px !important; padding: .55rem 1.1rem; background: #fff; color: #0f172a;
+  font: 900 .95rem var(--font-body, inherit); box-shadow: 0 4px 0 rgba(0,0,0,.15); outline: none; }
+html.fk-novo .fk-filtro input:not([type])::placeholder, html.fk-novo .fk-filtro .linha input::placeholder{ font-weight: 700; color: #64748b; }
+html.fk-novo .fk-filtro .bt{ border: 0; border-radius: 999px; background: #31a889; color: #fff; font-weight: 900; padding: .65rem 1.3rem; min-height: 46px; box-shadow: 0 4px 0 #1f7a63; }
+html.fk-novo .fk-filtro .bt:disabled{ background: #e2e8f0; color: #64748b; box-shadow: none; opacity: 1; }
+html.fk-novo .fk-filtro .btn-leve, html.fk-novo .fk-filtro-faixa .btn-rev{ background: rgba(255,255,255,.16) !important; color: #fff !important; border: 1.5px solid rgba(255,255,255,.55) !important; border-radius: 999px; font-weight: 900; }
+
+/* os botões de escolha (Meus/Todos, Enviar/Ver como a família, os filtros dos apps): vidro no card, o escolhido branco */
+html.fk-novo .fk-filtro .seg, html.fk-novo .fk-filtro-faixa .abas{ background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.55); border-radius: 999px; overflow: hidden; }
+html.fk-novo .fk-filtro .seg button, html.fk-novo .fk-filtro-faixa .abas button{ background: transparent; color: #fff; font-weight: 900; }
+html.fk-novo .fk-filtro .seg button[aria-pressed="true"], html.fk-novo .fk-filtro-faixa .abas button[aria-pressed="true"]{ background: #fff; color: #b3151c; }
+html.fk-novo .fk-filtro.fk-verde .seg button[aria-pressed="true"]{ color: #047857; }
+
+/* caixa branca dentro do card colorido (achados, resumo, pendências); some vazia */
+html.fk-novo .fk-filtro .fk-branco{ background: #fff; color: #14161c; border-radius: 14px; padding: .6rem .8rem; margin-top: .7rem; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+html.fk-novo .fk-filtro .fk-branco:empty{ display: none; }
+html.fk-novo .fk-filtro .fk-branco .aviso{ color: var(--gray, #475569); text-shadow: none; }
+html.fk-novo .fk-filtro #ficha .ficha{ color: #14161c; background: #fff; border: 0; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+html.fk-novo .fk-filtro #ficha .aviso{ color: var(--gray, #475569); text-shadow: none; }
+html.fk-novo body.theme-dark .fk-filtro .fk-branco, html.fk-novo body.theme-dark .fk-filtro #ficha .ficha{ background: #161b26; color: #e4e7ec; }
+
+/* o verde do Centro de Estudos (a Frequência é uma página dele): o mesmo degradê da faixa do Centro */
+html.fk-novo .fk-filtro.fk-verde{ background: linear-gradient(120deg, #047857, #10b981, #34d399); background-size: 300% 300%; box-shadow: 0 10px 26px rgba(4,120,87,.3); }
+
+/* o título de cada seção, igual ao das prateleiras da home */
+html.fk-novo .fk-secao h2, html.fk-novo .ap-sec-t{ font-family: var(--font-heading, inherit); font-weight: 800; font-size: 1.15rem; color: #223e5a;
+  padding-bottom: .4rem; border-bottom: 2px solid #a8bfd2; margin-bottom: .7rem; }
+html.fk-novo body.theme-dark .fk-secao h2, html.fk-novo body.theme-dark .ap-sec-t{ color: #e4e7ec; border-color: #344054; }
+
+/* Enviar evidências: a barra da turma vira a faixa vermelha */
+html.fk-novo .barra.fk-filtro-faixa{ margin: 0 0 1rem; }
+html.fk-novo .barra.fk-filtro-faixa select{ flex: 1 1 260px; }
+
+/* Aplicativos: os filtros no card vermelho; os cards continuam largos (cabem o nome e os dois botões de loja) */
+html.fk-novo .fk-apfiltro{ margin-bottom: 1.6rem; }
+html.fk-novo .fk-apfiltro .ap-filtros{ margin-bottom: .8rem; }
+html.fk-novo .fk-apfiltro .ap-chip{ background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.55); color: #fff; font-weight: 900; }
+html.fk-novo .fk-apfiltro .ap-chip.is-on{ background: #fff; border-color: #fff; color: #b3151c; }
+html.fk-novo .fk-apfiltro .ap-estagios{ margin: 0 0 .8rem; background: rgba(255,255,255,.14); border: 0; }
+html.fk-novo .fk-apfiltro .ap-est{ background: #fff; color: #0f172a; }
+html.fk-novo .fk-apfiltro .ap-est.is-on{ background: #7c2d12; color: #fde047; }
+html.fk-novo .fk-apfiltro .ap-busca{ margin: 0; max-width: 460px; border: 0; border-radius: 999px; min-height: 46px; padding: .55rem 1.1rem; font-weight: 900; box-shadow: 0 4px 0 rgba(0,0,0,.15); background: #fff; color: #0f172a; }
+html.fk-novo .ap-card{ border-radius: 18px; border-left-width: 6px; }
+html.fk-novo .ap-sec-t{ margin-top: 2.2rem; }
+/* o bloco da página ocupa a largura toda até o teto, e não só o tamanho do que tem dentro: em páginas cujo <body> centraliza
+   os filhos, a lista dos Aplicativos encolhia para 680 px quando o filtro mostrava poucos apps (29/11/2026) */
+html.fk-novo .ap-wrap{ width: 100%; max-width: calc(1100px + 3rem); box-sizing: border-box; }
+html.fk-novo body:not(.embed):not(.em-gaveta):not(.mini) main:has(.fk-filtro, .fk-filtro-faixa){ width: 100%; box-sizing: border-box; }
+
+
+/* ═══ A FICHA DO ALUNO (Pedro, 29/11/2026, mock-up D) ═══ o Radar do Aluno como prontuário: o cartão do aluno com a foto,
+   os quatro números grandes, as 3 aulas do planner (a Minha aula embutida) e os blocos de baixo fechados. */
+html.fk-novo #pnAluno{ border: 0; border-radius: 18px; box-shadow: 0 8px 22px rgba(15,23,42,.08); }
+html.fk-novo #pnAluno .aluno-head{ align-items: center; gap: .9rem; }
+html.fk-novo #pnAluno .nome{ font-family: var(--font-heading, inherit); font-weight: 800; font-size: 1.45rem; }
+html.fk-novo .al-foto{ width: 76px; height: 96px; flex: none; border-radius: 14px; overflow: hidden; background: #e2e8f0; box-shadow: 0 4px 10px rgba(0,0,0,.18); }
+html.fk-novo .al-foto img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+html.fk-novo .al-foto:not([hidden]) + .al-capa{ display: none; }   /* com foto, a capa do livro sai do cartão */
+html.fk-novo .fk-selo{ display: inline-block; margin-top: .35rem; background: linear-gradient(120deg, #b3151c, #d81f26); color: #fff; font-weight: 900; font-size: .8rem; border-radius: 999px; padding: .15rem .7rem; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+html.fk-novo .fk-selo[hidden]{ display: none; }
+html.fk-novo #pnAluno .btn-ver{ border-radius: 999px; font-weight: 900; }
+html.fk-novo #btnCounseling{ background: #31a889; color: #fff; border-color: #31a889; box-shadow: 0 3px 0 #1f7a63; }
+html.fk-novo .fk-ficha-kpis{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin-top: 1rem; }
+html.fk-novo .fk-ficha-kpis[hidden]{ display: none; }
+html.fk-novo .fk-kpi{ background: #fff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: .8rem 1rem; box-shadow: 0 2px 6px rgba(15,23,42,.05); }
+html.fk-novo .fk-kpi small{ display: block; font: 900 .68rem var(--font-body, inherit); letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
+html.fk-novo .fk-kpi b{ display: block; font: 800 1.6rem var(--font-heading, inherit); color: #223e5a; margin-top: .15rem; }
+html.fk-novo .fk-kpi.r b{ color: #b3151c; } html.fk-novo .fk-kpi.m b{ color: #b45309; } html.fk-novo .fk-kpi.g b{ color: #1f7a63; } html.fk-novo .fk-kpi.a b{ color: #1d3685; }
+html.fk-novo .fk-ficha-pl{ margin-top: 1.1rem; }
+html.fk-novo .fk-ficha-pl[hidden]{ display: none; }
+html.fk-novo .fk-ficha-pl h3{ font-family: var(--font-heading, inherit); font-weight: 800; font-size: 1.15rem; color: #223e5a; padding-bottom: .4rem; border-bottom: 2px solid #a8bfd2; margin: 0 0 .7rem; }
+html.fk-novo .fk-ficha-pl iframe{ width: 100%; border: 0; display: block; background: transparent; min-height: 60px; }
+html.fk-novo body.theme-dark .fk-kpi{ background: #161b26; border-color: #2a3242; }
+html.fk-novo body.theme-dark .fk-kpi b, html.fk-novo body.theme-dark .fk-ficha-pl h3{ color: #e4e7ec; }
+/* os blocos de baixo: fechados, o título abre (o que fez, o que ouviu, como fala, simulados) */
+html.fk-novo .painel.fk-dobra > h2{ cursor: pointer; display: flex; align-items: center; margin: 0; user-select: none; }
+html.fk-novo .painel.fk-dobra > h2::after{ content: '▾'; margin-left: auto; font-size: 1rem; color: #64748b; transition: transform .2s; }
+html.fk-novo .painel.fk-dobra.aberto > h2::after{ transform: rotate(180deg); }
+html.fk-novo .painel.fk-dobra:not(.aberto) > :not(h2){ display: none !important; }
+html.fk-novo .painel.fk-dobra.aberto > h2{ margin-bottom: .6rem; }
+@media (max-width: 640px){ html.fk-novo .fk-ficha-kpis{ grid-template-columns: repeat(2, minmax(0, 1fr)); } html.fk-novo .al-foto{ width: 60px; height: 76px; } }
+@media (prefers-reduced-motion: reduce){ html.fk-novo .painel.fk-dobra > h2::after{ transition: none; } }

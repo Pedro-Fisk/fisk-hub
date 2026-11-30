@@ -962,3 +962,38 @@ html.fk-novo body.th-com-turma.th-recolhido #thpFiltro, html.fk-novo body.th-com
 html.fk-novo body.th-com-turma.th-recolhido #thTopo{ display:none !important; }
 html.fk-novo body.th-com-turma.th-recolhido #thpPlanners{ margin-top:1.4rem; }
 @media (max-width:640px){ html.fk-novo .th-faixa b{ white-space:normal; font-size:.98rem; } }
+
+/* o card da conversação some de verdade quando escondido (o display:flex vencia o hidden; revisão de 29/11/2026) */
+#conv-card[hidden]{ display:none !important; }
+html.fk-novo .th-prat .obs-toggle{ margin-left:.6rem; order:4; border:1.5px solid #c9d4e8; background:#fff; color:#1d3685; border-radius:999px; padding:.4rem .9rem; font:900 .82rem var(--font-body); cursor:pointer; white-space:nowrap; min-height:0; width:auto; }
+html.fk-novo body.th-com-turma .th-faixa{ cursor:pointer; user-select:none; transition:filter .15s ease; }
+html.fk-novo body.th-com-turma .th-faixa:hover{ filter:brightness(1.08); }
+
+/* A FAIXA DA AULA COM PARTÍCULAS E O DEGRADÊ QUE CORRE (Pedro, 29/11/2026: "animação de partículas, assim como o card do filtro,
+   da atividade comunicativa e da ordem de atendimento, e o flow de degradê de azul claro para azul escuro"). O mesmo confete do
+   card da Minha aula na home, se mexendo devagar; o degradê vai do azul-marinho ao azul claro e volta. */
+html.fk-novo body.th-com-turma .th-faixa{ position:relative; overflow:hidden; isolation:isolate;
+  background:linear-gradient(110deg, #1e2f86, #1d3685 25%, #2a4fbf 55%, #4f8ff7 80%, #7cb3ff); background-size:260% 260%;
+  animation:thfDegrade 14s ease-in-out infinite; }
+html.fk-novo body.th-com-turma .th-faixa::before{ content:''; position:absolute; inset:-70px; z-index:-1; pointer-events:none; opacity:.3;
+  background-image:radial-gradient(circle, #fff 1.6px, transparent 2.1px), radial-gradient(circle, #fde047 2.4px, transparent 2.9px), radial-gradient(circle, #fff 1.1px, transparent 1.5px);
+  background-size:46px 46px, 70px 70px, 30px 30px; background-position:0 0, 18px 26px, 8px 14px; animation:thfParticulas 14s linear infinite; }
+html.fk-novo .th-faixa b{ text-shadow:0 1px 4px rgba(0,0,0,.25); }
+@keyframes thfDegrade{ 0%, 100%{ background-position:0% 50%; } 50%{ background-position:100% 50%; } }
+@keyframes thfParticulas{ from{ transform:translate(0, 0); } to{ transform:translate(46px, -46px); } }
+@media (prefers-reduced-motion: reduce){ html.fk-novo body.th-com-turma .th-faixa, html.fk-novo body.th-com-turma .th-faixa::before{ animation:none; } }
+
+/* O SELO DE ATENÇÃO NO CARD DO ALUNO (Pedro, 29/11/2026, mock-up A): a pílula vermelha da Fisk, a primeira do cabeçalho
+   depois do nome. Quem decide é o riscoAluno (turma-de-hoje.js). */
+html.fk-novo .al-cab .pill.risco{ background:linear-gradient(120deg, #b3151c, #d81f26); color:#fff; font-weight:900; border:0; box-shadow:0 2px 0 rgba(0,0,0,.15); }
+html.fk-novo body.theme-dark .al-cab .pill.risco{ background:linear-gradient(120deg, #8f1016, #b3151c); }
+
+/* A MINHA AULA DENTRO DA FICHA DO ALUNO (29/11/2026): só o card do aluno, sem o topo, os filtros, a fila e os botões de
+   sala (atendido, faltou, tirar da tela, mover). O status fica, para dizer "lendo" e os erros. */
+body.th-ficha{ background: transparent !important; }
+body.th-ficha header.hero, body.th-ficha footer, body.th-ficha #fkBuddyFab, body.th-ficha #fkBusca{ display: none !important; }
+body.th-ficha main > *:not(#alunos){ display: none !important; }
+body.th-ficha main{ padding: 0 !important; margin: 0 !important; max-width: none !important; }
+body.th-ficha #alunos .al{ margin: 0 !important; max-width: none !important; }
+body.th-ficha .al-cab .mover, body.th-ficha .al-cab [data-tirar], body.th-ficha .al-cab .visita, body.th-ficha .al .atend{ display: none !important; }
+body.th-ficha .ficha-aviso{ margin: .4rem 0; padding: .8rem 1rem; border-radius: 12px; background: #f1f5f9; color: #334155; font-weight: 700; }

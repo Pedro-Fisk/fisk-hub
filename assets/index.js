@@ -1131,6 +1131,7 @@
           p = post({ action:'profLogin', name:name, password:pass });
         }
         sub.disabled = true; msg.textContent = tr('pg-wait');
+        try { localStorage.removeItem('fisk_cofre_k'); } catch (e) {}   /* a chave aberta de quem estava antes nunca fica para o próximo */
         p.then(function(res){
           sub.disabled = false;
           if (res && res.ok){
@@ -1173,7 +1174,7 @@
         var era = saved();
         /* sessão E o que o Hub guardou sobre os alunos neste aparelho (M12); a fila de marcas pendentes fica */
         if (typeof fiskLimparAoSair === 'function') fiskLimparAoSair();
-        else { try{ localStorage.removeItem('fisk_prof'); localStorage.removeItem('fisk_actas'); localStorage.removeItem('fisk_minidash'); }catch(e){} }
+        else { try{ localStorage.removeItem('fisk_prof'); localStorage.removeItem('fisk_actas'); localStorage.removeItem('fisk_minidash'); localStorage.removeItem('fisk_cofre_k'); }catch(e){} }
         try{ if (window.fiskLigaLogo) window.fiskLigaLogo(); }catch(e){}
         // saindo de uma visita da direção: volta para o Painel da Direção
         if (era && era.viewingAs){ location.href = 'https://portalfisk.com.br/diretor.html'; return; }
@@ -1266,7 +1267,8 @@
             return (r && r.perfil) ? r.perfil : post({ action:'profCheck', token: s.token });
           }).then(function(res){
             if (res && res.ok === false && /sess[ãa]o/i.test(String(res.error || ''))) {
-              try { localStorage.removeItem('fisk_prof'); localStorage.removeItem('fisk_actas'); sessionStorage.setItem('fisk_sessao_caiu', '1'); } catch (e) {}
+              if (typeof fiskSessaoCai === 'function') fiskSessaoCai();
+              else { try { localStorage.removeItem('fisk_prof'); localStorage.removeItem('fisk_actas'); localStorage.removeItem('fisk_cofre_k'); sessionStorage.setItem('fisk_sessao_caiu', '1'); } catch (e) {} }
               location.reload();
             }
           }).catch(function(){});
@@ -1770,7 +1772,7 @@
           if (pedido !== leitura) return;
           var todas = fixas.concat(((ji && ji.informes) || []).filter(recadoServe).map(doInforme), pedidos, recadoAniv());
           todas.sort(function(a, b){ return a.quando - b.quando; });
-          urgentes((ji && ji.informes) || []);
+          urgentes(((ji && ji.informes) || []).filter(recadoServe));
           /* só refaz a conversa quando chegou ou saiu recado: reler a cada 3 minutos não pode redigitar tudo */
           var ass = lang() + '|' + eu() + '|' + todas.map(function(m){ return m.id + (m.ciente ? '+' : ''); }).join(',');
           if (ass === assinatura) { conta(); return; }
@@ -2179,9 +2181,9 @@
 (function () {
   var el = document.getElementById('proxAula'); if (!el) return;
   /* no idioma do Hub (Pedro, 27/10/2026); o nome da ferramenta é o mesmo do card: Minha aula, My Class, Mi clase */
-  var TXT = { pt: { prox: 'Sua próxima aula', agora: 'Em aula agora', ate: 'até', as: 'às', em: 'em', alunos: 'alunos', depois: 'depois mais N hoje', abrir: 'Abrir na Minha aula' },
-              en: { prox: 'Your next class', agora: 'In class now', ate: 'until', as: 'at', em: 'in', alunos: 'students', depois: 'N more later today', abrir: 'Open in My Class' },
-              es: { prox: 'Tu próxima clase', agora: 'En clase ahora', ate: 'hasta las', as: 'a las', em: 'en', alunos: 'alumnos', depois: 'después N más hoy', abrir: 'Abrir en Mi clase' } };
+  var TXT = { pt: { prox: 'Sua próxima aula', agora: 'Em aula agora', ate: 'até', as: 'às', em: 'em', alunos: 'alunos', depois: 'depois mais N hoje', abrir: 'Abrir na Minha aula', atencao: 'em atenção' },
+              en: { prox: 'Your next class', agora: 'In class now', ate: 'until', as: 'at', em: 'in', alunos: 'students', depois: 'N more later today', abrir: 'Open in My Class', atencao: 'need attention' },
+              es: { prox: 'Tu próxima clase', agora: 'En clase ahora', ate: 'hasta las', as: 'a las', em: 'en', alunos: 'alumnos', depois: 'después N más hoy', abrir: 'Abrir en Mi clase', atencao: 'en atención' } };
   function idioma() { try { return typeof fiskIdioma === 'function' ? fiskIdioma() : 'pt'; } catch (e) { return 'pt'; } }
   function sess() { try { return JSON.parse(localStorage.getItem('fisk_prof') || 'null'); } catch (e) { return null; } }
   function nP(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
@@ -2198,6 +2200,18 @@
     var d = new Date(), hoje = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     return c.some(function (x) { return x.i <= hoje && hoje <= x.f && (!x.u || !x.u.length || x.u.some(function (u) { return escolas.indexOf(u) > -1; })); });
   }
+  /* QUANTOS ALUNOS DA PRÓXIMA AULA ESTÃO EM ATENÇÃO (Pedro, 29/11/2026): a mesma regra do selo vermelho da Minha aula
+     (fiskRiscoAluno, no kit), sobre o que a pré-carga já guardou desta aula (FiskPreAula). Sem pré-carga, nada aparece:
+     nenhuma leitura nova ao servidor. Só a direção até janeiro (fiskNovidades); a pré-carga não roda para a direção,
+     então na prática o número aparece quando os professores ganharem o desenho novo. */
+  function emAtencao(t) {
+    try {
+      if (typeof fiskNovidades !== 'function' || !fiskNovidades() || !window.FiskPreAula || typeof fiskRiscoAluno !== 'function') return 0;
+      var g = FiskPreAula.le(t.escola, t.prof, t.linha); if (!g || !g.alunos || !g.dados) return 0;
+      var d = new Date(), hoje = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      return g.alunos.filter(function (a) { return a && a.raf && fiskRiscoAluno(a, g.dados[a.raf] || {}, hoje).length; }).length;
+    } catch (e) { return 0; }
+  }
   function pinta() {
     var s = sess(); if (!s || !s.token) { el.hidden = true; return; }
     var g = null; try { g = JSON.parse(localStorage.getItem('cal:turmas:' + nP(eu(s))) || 'null'); } catch (e) {}
@@ -2211,7 +2225,7 @@
     el.className = 'prox-aula' + (agora ? ' agora' : '');
     el.href = 'turma-de-hoje.html#t=' + encodeURIComponent(t.escola + '|' + t.prof + '|' + t.linha);
     el.innerHTML = '<span class="ic" aria-hidden="true">' + (agora ? '🟢' : '🕒') + '</span><span class="tx"><small>' + (agora ? T.agora : T.prox) + '</small>' +
-      '<b>' + fiskEsc(curto(t.titulo)) + ' ' + quando + '</b><span>' + (t.alunos || []).length + ' ' + T.alunos + (hoje.length > 1 ? ' · ' + T.depois.replace('N', hoje.length - 1) : '') + '</span></span>' +
+      '<b>' + fiskEsc(curto(t.titulo)) + ' ' + quando + '</b><span>' + (t.alunos || []).length + ' ' + T.alunos + (function () { var n = emAtencao(t); return n ? ' · <em class="pa-at">🚨 ' + n + ' ' + T.atencao + '</em>' : ''; })() + (hoje.length > 1 ? ' · ' + T.depois.replace('N', hoje.length - 1) : '') + '</span></span>' +
       '<span class="go"><span>' + T.abrir + '</span> →</span>';
     el.hidden = false;
   }

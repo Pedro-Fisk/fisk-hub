@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Notificação 2nd Chance, FISK</title>
-<link rel="stylesheet" href="assets/fisk-shared.css?v=f12a68d93f">
-<link rel="stylesheet" href="assets/fk-novo.css?v=654bdbe625">
+<link rel="stylesheet" href="assets/fisk-shared.css?v=a47b7e9611">
+<link rel="stylesheet" href="assets/fk-novo.css?v=5ea0e7f971">
   <!-- a casa do professor veste a faixa do topo (campanha de 09/2026) -->
   <link rel="stylesheet" href="assets/casa-tema.css?v=1e1bb28a31">
 <meta name="theme-color" content="#161414">
@@ -105,6 +105,8 @@
                     display:inline-flex;align-items:center;gap:.35rem;text-decoration:none}
   .doc-actions .btn:disabled{opacity:.5;cursor:not-allowed}
   .doc-actions .status{margin-top:0;flex:1 1 100%;text-align:right}
+  /* menos movimento (29/11/2026): a bolinha de espera gira devagar, nunca para (parada parece tela travada); enfeite sai */
+  @media (prefers-reduced-motion: reduce){ .ind.spin{ animation-duration:2.4s; } }
 </style>
 </head>
 <body>
@@ -248,7 +250,7 @@
   Ferramenta interna das escolas Fisk Taubaté · Caçapava.
 </footer>
 
-<script src="assets/fisk-shared.js?v=31da271a1b"></script>
+<script src="assets/fisk-shared.js?v=85d59c8eba"></script>
 <!-- aviso de aluno fora do card -->
 <script src="fisk-fora-do-card.js"></script>
 <script>
@@ -777,7 +779,7 @@ function esconderPreview() { $('previewWrap').hidden = true; }
 /* ---- 📁 salvar na pasta do aluno (Drive) ---- */
 function salvarNaPasta(btn) {
   if (!ultimoPDF) { statusDoc('Gere o PDF primeiro. É ele que vai para a pasta.', 'err'); return; }
-  if (typeof fiskEnviarParaPasta !== 'function') { alert('Helper de Drive não carregou (fisk-shared.js).'); return; }
+  if (typeof fiskEnviarParaPasta !== 'function') { (window.fiskAviso || window.alert)('Helper de Drive não carregou (fisk-shared.js).'); return; }
   fiskEnviarParaPasta(btn, {
     token: tokenSessao(), tipo: 'aluno',
     escola: (turma && turma.escola) || '',
@@ -897,10 +899,10 @@ pares('btnLancar').forEach(function (b) { b.addEventListener('click', lancarNoCa
 /* ============ PDF AZUL (paleta do boletim de jovens e adultos) ============ */
 async function gerarPDF() {
   if (modoLivre) sincronizarLivre();
-  if (!alunoSel || !(alunoSel.nome || '').trim()) { alert('Informe o nome do aluno.'); return; }
+  if (!alunoSel || !(alunoSel.nome || '').trim()) { fiskAviso('Informe o nome do aluno.'); return; }
   var abaixo = provasAbaixo(alunoSel);
   if (!abaixo.length) {
-    if (!confirm('Nenhuma prova está abaixo de 6,0 para este aluno. Gerar o comunicado mesmo assim?')) return;
+    if (!(await fiskConfirma('Nenhuma prova está abaixo de 6,0 para este aluno. Gerar o comunicado mesmo assim?', { sim: 'Gerar mesmo assim' }))) return;
   }
   var btnsPDF = pares('btnPDF'), lbl = btnsPDF.length ? btnsPDF[0].textContent : '📄 Gerar PDF';
   btnsPDF.forEach(function (b) { b.disabled = true; b.textContent = '⏳ Gerando…'; });
@@ -933,7 +935,7 @@ async function gerarPDF() {
     registrarTudo();   /* pasta, card e counseling de uma vez; sem vínculo com o card, não faz nada */
     avisarForaDoCard('2nd chance');
   } catch (e) {
-    alert('Não consegui gerar o PDF: ' + e.message);
+    fiskAviso('Não consegui gerar o PDF: ' + e.message);
   } finally { btnsPDF.forEach(function (b) { b.disabled = false; b.textContent = lbl; }); }
 }
 /* ============ BOOT ============ */
@@ -1001,7 +1003,7 @@ function itensDoLote(p) {
   return itens;
 }
 $('btnLote').addEventListener('click', function () {
-  if (!turma || !(turma.alunos || []).length) { alert('Abra uma turma primeiro: o lote usa os alunos dela.'); return; }
+  if (!turma || !(turma.alunos || []).length) { fiskAviso('Abra uma turma primeiro: o lote usa os alunos dela.'); return; }
   $('painelAluno').hidden = true; alunoSel = null; ultimoPDF = null;
   $('lista').querySelectorAll('.aluno').forEach(function (x) { x.classList.remove('sel'); });
   $('loteSug').innerHTML = SUGESTOES.map(function (sg) { return '<label><input type="checkbox" value="' + sg.k + '"' + (sg.on ? ' checked' : '') + '><span>' + sg.t + '</span></label>'; }).join('');

@@ -109,6 +109,9 @@ node scripts/bump-version.js
 # cópia nova do repositório: git config core.hooksPath .githooks): acusa se algum ?v= não bate com o arquivo em disco,
 # ou se uma atividade das séries mudou depois das vozes (<pasta>/voz/fonte.json) ou falta mp3 do índice
 node scripts/conferir-publicacao.js
+# mudou o ícone ou a cor (--accent) de um card da home? o topo da página daquela ferramenta usa os mesmos (o hero novo, 29/11/2026):
+# o gerador reescreve a tabela FISK_HERO_ICONES dentro do assets/fisk-shared.js (pode rodar quantas vezes quiser)
+node scripts/hero-icones.js && node scripts/bump-version.js
 # rodou um build-buddy-talks/countries/everyday/youtubers.js? gere as vozes (edge-tts + playwright, no computador)
 python3 scripts/series-vozes.py && python3 scripts/series-vozes.py --listar   # o --listar sai com 1 se faltar mp3
 
@@ -196,6 +199,7 @@ Estudos** (= Learning Center = plantão; o glossário de três linhas é o
 | id | nome |
 |---|---|
 | `hub-inicio` | Fisk Hub (início) |
+| `busca-hub` | Busca do Hub (a janela do Ctrl+K, no `fisk-shared.js`; só a direção até janeiro) |
 | `minha-aula` | Minha aula (`turma-de-hoje.html`) |
 | `radar-turma` | Radar da Turma (`visao-geral.html`) |
 | `radar-aluno` | Radar do Aluno (`aluno.html`, também a gaveta) |

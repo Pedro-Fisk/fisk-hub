@@ -5,11 +5,13 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Enviar evidências, FISK</title>
-<link rel="stylesheet" href="assets/fisk-shared.css?v=f12a68d93f">
+<link rel="stylesheet" href="assets/fisk-shared.css?v=a47b7e9611">
 <link rel="stylesheet" href="assets/casa-tema.css?v=1e1bb28a31">
+<link rel="stylesheet" href="assets/fk-novo.css?v=5ea0e7f971">
 <meta name="theme-color" content="#161414">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='21' font-weight='900' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
-<script src="assets/fisk-shared.js?v=31da271a1b"></script>
+<script src="assets/fisk-shared.js?v=85d59c8eba"></script>
+<script src="https://portalfisk.com.br/assets/faixa-foto.js?v=31a25ae219"></script>
 <style>
   [hidden]{ display: none !important; }
   main{ max-width: 1180px; margin: 0 auto; padding: 1.4rem 1rem 3rem; width: 100%; box-sizing: border-box; }
@@ -43,6 +45,8 @@
   .foto img{ width: 100%; height: 100%; object-fit: cover; display: block; }
   .foto.capa{ border-color: var(--ui, #2b4d70); }
   .foto .selo{ position: absolute; left: 6px; bottom: 6px; background: var(--ui, #2b4d70); color: #fff; font-size: .7rem; font-weight: 800; border-radius: 999px; padding: 2px 8px; }
+  .foto .selo, .foto .tira, .foto .pos{ z-index: 2; }
+  .foto .pos{ position: absolute; left: 6px; top: 6px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(22,20,20,.7); color: #fff; padding: 0; display: grid; place-items: center; cursor: pointer; }
   .foto .tira{ position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(22,20,20,.7); color: #fff; font-size: 1rem; cursor: pointer; }
   .foto .subindo{ position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,255,255,.7); font-weight: 800; font-size: .8rem; color: var(--ui-dark); }
   .add{ aspect-ratio: 1 / 1; border-radius: 12px; border: 2px dashed var(--ui-bd, #9db6cb); background: var(--ui-soft, #f6f9fc); color: var(--ui, #2b4d70);
@@ -135,13 +139,14 @@
 </head>
 <body>
 <script>/* o tema salvo (fisk_theme, a mesma chave do Portal e da Secretaria) antes da 1ª pintura: sem piscar claro (auditoria de 30/10/2026, M11) */try{var _t=localStorage.getItem("fisk_theme");if(_t==="dark"||(!_t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.body.classList.add("theme-dark");}catch(e){}</script>
+<script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 
 <header class="hero">
   <a class="back-link" href="index.html" title="Voltar ao Fisk Hub">&larr; Hub</a>
   <button type="button" class="theme-toggle" id="themeToggle" aria-label="Alternar modo escuro" title="Alternar modo escuro">🌙</button>
   <img class="hero-logo" src="assets/fisk-logo.png" alt="FISK Taubaté · Caçapava">
   <h1>Enviar evidências</h1>
-  <p>As fotos da aula vão para as famílias da turma, depois da conferência da coordenação</p>
+  <p>As fotos da aula vão direto para as famílias da turma, no portal</p>
 </header>
 
 <main>
@@ -157,7 +162,7 @@
   <div id="app" hidden>
     <div class="faixa-fechado" id="faixaFechado" hidden>🔒 <span><b>Só a direção vê esta ferramenta.</b> Nada daqui aparece para professores nem famílias até o lançamento ser autorizado.</span></div>
 
-    <div class="barra">
+    <div class="barra fk-filtro-faixa">
       <span class="abas" role="group" aria-label="Modo">
         <button type="button" id="abaPub" aria-pressed="true">Enviar</button>
         <button type="button" id="abaVer" aria-pressed="false">Ver como a família</button>
@@ -169,7 +174,7 @@
     <p class="st" id="stTurmas"></p>
 
     <div class="colunas" id="telaPub">
-      <section class="painel col-form">
+      <section class="painel col-form fk-secao">
         <h2 id="tituloForm">Nova evidência</h2>
         <div class="faixa-devolvida" id="faixaDevolvida" hidden></div>
 
@@ -211,6 +216,12 @@
         </div>
 
         <div class="campo">
+          <label for="faixa">Frase da faixa nas fotos</label>
+          <input type="text" id="faixa" maxlength="48" placeholder="Festa de Halloween!">
+          <span class="dica">Aparece na faixa vermelha (ou branca) por cima das fotos, com o balão da Fisk. A IA e os modelos já trazem uma; vazio, a faixa vai sem frase. Se ela tapar um rosto, toque em ↻ na foto para mudar o lugar dela.</span>
+        </div>
+
+        <div class="campo">
           <label for="texto">Recado pronto</label>
           <textarea id="texto" rows="5" maxlength="1500" placeholder="O recado aparece aqui. Você pode mudar o que quiser."></textarea>
           <div class="alerta" id="alertaColchete" hidden>✏️ <span>Ainda há parte entre [colchetes] para completar.</span></div>
@@ -221,19 +232,19 @@
         </div>
 
         <div class="rodape">
-          <button type="button" class="btn-pub" id="btPub">Enviar para a coordenação</button>
+          <button type="button" class="btn-pub" id="btPub">Publicar para as famílias</button>
           <button type="button" class="pilula" id="btCancela" hidden>Cancelar a edição</button>
           <p class="st" id="stPub"></p>
         </div>
-        <p class="dica-envio">A coordenação confere as fotos e o recado antes de chegar às famílias. A situação aparece em "Enviadas nesta turma". Só os pais desta turma veem, por 60 dias, e a escola guarda a cópia.</p>
+        <p class="dica-envio" id="dicaEnvio">A coordenação confere as fotos e o recado antes de chegar às famílias. A situação aparece em "Enviadas nesta turma". Só os pais desta turma veem, por 60 dias, e a escola guarda a cópia.</p>
       </section>
 
       <aside class="col-lado">
-        <section class="painel">
+        <section class="painel fk-secao">
           <h2>Como a família vai ver</h2>
           <div class="portal"><div id="previa"></div></div>
         </section>
-        <section class="painel">
+        <section class="painel fk-secao">
           <h2>Enviadas nesta turma</h2>
           <div class="lista-pub" id="listaPub"><p class="aviso">Escolha a turma.</p></div>
         </section>
@@ -274,7 +285,7 @@
  * ════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 var EP = FISK_HUB_EP;
 var MAX_FOTOS = 10;
-var est = { turmas: [], turma: null, fotos: [], capa: '', editando: '', lista: [], frase: '', modelos: [], grupo: '' };
+var est = { turmas: [], turma: null, fotos: [], capa: '', editando: '', lista: [], frase: '', modelos: [], grupo: '', faixaPos: {} };
 var COLCHETE = /\[[^\]]*\]/;
 var cacheFoto = {};
 function $(id) { return document.getElementById(id); }
@@ -380,9 +391,18 @@ function foto(fid, tam) {
     .catch(function (e) { delete cacheFoto[k]; throw e; });
   return cacheFoto[k];
 }
-function poeFoto(el, fid, tam) {
-  foto(fid, tam).then(function (src) { var img = document.createElement('img'); img.alt = ''; img.src = src; el.appendChild(img); }).catch(function () {});
+function poeFoto(el, fid, tam, n) {
+  foto(fid, tam).then(function (src) { var img = document.createElement('img'); img.alt = ''; img.src = src; el.appendChild(img); if (n) poeFaixa(img, n, fid); }).catch(function () {});
 }
+/* A FAIXA (29/11/2026): desenhada por cima da foto (assets/faixa-foto.js do portal), nunca gravada nela. Vai SEMPRE
+   (Pedro: "a faixa e o logo da Fisk é para continuar indo anyway"); sem frase, só a pílula some. Sem o script (portal
+   fora do ar), a foto aparece limpa. */
+function poeFaixa(img, n, fid) {
+  var velho = img.parentNode && img.parentNode.querySelector(':scope > canvas.fk-faixa');
+  if (!window.FiskFaixa) { if (velho) velho.remove(); return; }
+  window.FiskFaixa.sobre(img, n.faixa, fid, (n.faixaPos || {})[fid]);
+}
+var POS_ROT = { '': 'sorteada', 'baixo-dir': 'embaixo, logo à direita', 'baixo-esq': 'embaixo, logo à esquerda', 'topo-dir': 'em cima, logo à direita', 'topo-esq': 'em cima, logo à esquerda' };
 
 /* ── o cartão da notícia, igual na prévia e no mural ── */
 function cartao(n) {
@@ -391,7 +411,7 @@ function cartao(n) {
   var resto = fotos.filter(function (f) { return f !== capa; });
   var ordem = capa ? [capa].concat(resto) : resto;
   var c = document.createElement('div'); c.className = 'capa-img'; el.appendChild(c);
-  if (capa) { if (n.local) { var im = document.createElement('img'); im.alt = ''; im.src = n.local[capa]; c.appendChild(im); } else poeFoto(c, capa, 'grande'); c.onclick = function () { abreLuz(n, ordem, 0); }; }
+  if (capa) { if (n.local) { var im = document.createElement('img'); im.alt = ''; im.src = n.local[capa]; c.appendChild(im); poeFaixa(im, n, capa); } else poeFoto(c, capa, 'grande', n); c.onclick = function () { abreLuz(n, ordem, 0); }; }
   if (resto.length) {
     var m = document.createElement('div'); m.className = 'minis';
     resto.slice(0, 4).forEach(function (f, i) {
@@ -416,7 +436,7 @@ function pintaTudo() {
   var local = {}; est.fotos.forEach(function (f) { if (f.id) local[f.id] = f.mini; });
   var prev = { data: hojeIso(), autor: sessao().name || '', titulo: $('titulo').value.trim() || 'Título curto',
                texto: $('texto').value.trim() || 'O recado para as famílias aparece aqui.', fotos: est.fotos.filter(function (f) { return f.id; }).map(function (f) { return f.id; }),
-               capa: est.capa, local: local };
+               capa: est.capa, local: local, faixa: $('faixa').value.trim(), faixaPos: est.faixaPos };
   $('previa').innerHTML = ''; $('previa').appendChild(cartao(prev));
   /* a lista do professor */
   var lp = $('listaPub'); lp.innerHTML = '';
@@ -448,13 +468,28 @@ function pintaTudo() {
 }
 
 /* ── as fotos: reduzir aqui, subir uma de cada vez ── */
+/* A COR DAS FOTOS (Pedro, 29/11/2026: "intensidade média"): saturação +25% e contraste +12%, igual em toda foto, no
+   mesmo passo em que ela é encolhida. Pixel a pixel, e não o ctx.filter do canvas, que iPhone antigo (Safari < 18) não
+   tem. Leva uns 100 ms numa foto de 1600 px. */
+var COR_SAT = 1.25, COR_CON = 1.12;
+function trataCor(ctx, w, h) {
+  try {
+    var d = ctx.getImageData(0, 0, w, h), p = d.data;
+    for (var i = 0; i < p.length; i += 4) {
+      var r = p[i], g = p[i + 1], b = p[i + 2], l = .2126 * r + .7152 * g + .0722 * b;
+      r = (l + (r - l) * COR_SAT - 128) * COR_CON + 128; g = (l + (g - l) * COR_SAT - 128) * COR_CON + 128; b = (l + (b - l) * COR_SAT - 128) * COR_CON + 128;
+      p[i] = r < 0 ? 0 : r > 255 ? 255 : r; p[i + 1] = g < 0 ? 0 : g > 255 ? 255 : g; p[i + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+    }
+    ctx.putImageData(d, 0, 0);
+  } catch (e) {}   /* se o aparelho não deixar ler os pixels, a foto vai como veio */
+}
 function reduz(arquivo, lado, qual) {
   return new Promise(function (ok, falha) {
     var url = URL.createObjectURL(arquivo), img = new Image();
     img.onload = function () {
       var k = Math.min(1, lado / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
       var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, w, h); trataCor(cx, w, h);
       URL.revokeObjectURL(url);
       ok(cv.toDataURL('image/jpeg', qual));
     };
@@ -468,6 +503,21 @@ function pintaFotos() {
     var d = document.createElement('div'); d.className = 'foto' + (f.id && f.id === est.capa ? ' capa' : '');
     d.setAttribute('role', 'button'); d.tabIndex = 0; d.setAttribute('aria-label', 'Usar esta foto como capa');
     var im = document.createElement('img'); im.alt = ''; im.src = f.mini; d.appendChild(im);
+    var frase = $('faixa').value.trim();
+    if (f.id) {
+      poeFaixa(im, { faixa: frase, faixaPos: est.faixaPos }, f.id);
+      var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'pos'; pb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
+      var atual = est.faixaPos[f.id] || '';
+      pb.title = 'Lugar da faixa: ' + POS_ROT[atual] + '. Toque para trocar.';
+      pb.setAttribute('aria-label', pb.title);
+      pb.onclick = function (ev) {
+        ev.stopPropagation();
+        var P = window.FiskFaixa ? window.FiskFaixa.POSICOES : [''], i = P.indexOf(est.faixaPos[f.id] || ''), prox = P[(i + 1) % P.length];
+        if (prox) est.faixaPos[f.id] = prox; else delete est.faixaPos[f.id];
+        pintaFotos(); pintaTudo();
+      };
+      d.appendChild(pb);
+    }
     if (f.id && f.id === est.capa) { var s = document.createElement('span'); s.className = 'selo'; s.textContent = 'capa'; d.appendChild(s); }
     if (!f.id) { var sb = document.createElement('div'); sb.className = 'subindo'; sb.textContent = f.erro ? '⚠️ falhou' : 'subindo…'; d.appendChild(sb); }
     var x = document.createElement('button'); x.type = 'button'; x.className = 'tira'; x.textContent = '×'; x.setAttribute('aria-label', 'Tirar esta foto');
@@ -510,7 +560,8 @@ function melhora() {
   post({ action: 'noticiaTexto', frase: frase, livro: (est.turma || {}).livro || '' }).then(function (r) {
     $('texto').value = r.texto; est.frase = frase;
     if (r.titulo && (!$('titulo').value.trim() || $('titulo').dataset.ia === '1')) { $('titulo').value = r.titulo; $('titulo').dataset.ia = '1'; }
-    pintaTudo();
+    if (r.faixa && (!$('faixa').value.trim() || $('faixa').dataset.ia === '1')) { $('faixa').value = r.faixa; $('faixa').dataset.ia = '1'; }
+    pintaFotos(); pintaTudo();
   }).catch(function (e) { st('stPub', e.message, true); }).then(function () { bt.disabled = false; bt.textContent = '✨ Transformar em recado'; });
 }
 
@@ -526,11 +577,16 @@ function nomesNaFrase(frase) {
   return achou;
 }
 
-/* ── publicar, editar, excluir ── */
+/* ── publicar, editar, excluir ──
+   SEM REVISÃO ANTES (Pedro, 29/11/2026): o professor publica direto para as famílias. O servidor diz se a revisão está
+   ligada (noticiasEstado.revisao, NT_REVISAO no Noticias.js); os textos seguem isso. A coordenação ainda pode tirar do ar
+   (revisao-evidencias.html, aba Publicadas), e a evidência volta aqui como "Voltou para ajuste", com o motivo. */
+var REVISAO = true;   /* até o servidor responder; o novo manda false */
+function txtEnviar(de_novo){ return REVISAO ? (de_novo ? 'Enviar de novo para a coordenação' : 'Enviar para a coordenação') : (de_novo ? 'Publicar a correção' : 'Publicar para as famílias'); }
 function limpaForm() {
-  est.fotos = []; est.capa = ''; est.editando = ''; est.frase = '';
-  $('frase').value = ''; $('titulo').value = ''; $('texto').value = ''; $('titulo').dataset.ia = '';
-  $('tituloForm').textContent = 'Nova evidência'; $('btPub').textContent = 'Enviar para a coordenação'; $('btCancela').hidden = true;
+  est.fotos = []; est.capa = ''; est.editando = ''; est.frase = ''; est.faixaPos = {};
+  $('frase').value = ''; $('titulo').value = ''; $('texto').value = ''; $('titulo').dataset.ia = ''; $('faixa').value = ''; $('faixa').dataset.ia = '';
+  $('tituloForm').textContent = 'Nova evidência'; $('btPub').textContent = txtEnviar(false); $('btCancela').hidden = true;
   $('faixaDevolvida').hidden = true;
   st('stPub', ''); pintaFotos(); pintaTudo();
 }
@@ -545,10 +601,11 @@ function publicar() {
   if (COLCHETE.test($('texto').value + ' ' + $('titulo').value)) { st('stPub', 'Complete as partes entre [colchetes] antes de enviar.', true); $('texto').focus(); return; }
   var nomes = nomesNaFrase($('texto').value + ' ' + $('titulo').value);
   if (nomes.length) { st('stPub', 'O texto cita nome de aluno (' + nomes.join(', ') + '). Tire antes de publicar.', true); $('texto').focus(); return; }
-  bt.disabled = true; st('stPub', 'Enviando…');
+  bt.disabled = true; st('stPub', REVISAO ? 'Enviando…' : 'Publicando…');
   post({ action: 'noticiaSalvar', id: est.editando || '', escola: t.escola, prof: t.prof, turma: t.titulo, titulo: $('titulo').value.trim(),
-         texto: $('texto').value.trim(), frase: $('frase').value.trim(), fotos: ids, capa: est.capa }).then(function () {
-    limpaForm(); st('stPub', '✓ Enviada para a coordenação. Quando for publicada, a situação muda aqui embaixo.');
+         texto: $('texto').value.trim(), frase: $('frase').value.trim(), fotos: ids, capa: est.capa,
+         faixa: $('faixa').value.trim(), faixaPos: est.faixaPos }).then(function () {
+    limpaForm(); st('stPub', REVISAO ? '✓ Enviada para a coordenação. Quando for publicada, a situação muda aqui embaixo.' : '✓ Publicada! As famílias da turma já veem no portal.');
     carregaLista();
   }).catch(function (e) { st('stPub', e.message, true); }).then(function () { bt.disabled = false; });
 }
@@ -556,10 +613,11 @@ function editar(n) {
   est.editando = n.id; est.capa = n.capa || n.fotos[0];
   est.fotos = n.fotos.map(function (fid) { return { id: fid, mini: '' }; });
   $('frase').value = n.frase || ''; $('titulo').value = n.titulo; $('texto').value = n.texto;
-  $('tituloForm').textContent = 'Editando: ' + n.titulo; $('btPub').textContent = 'Enviar de novo para a coordenação'; $('btCancela').hidden = false;
+  $('faixa').value = n.faixa || ''; $('faixa').dataset.ia = ''; est.faixaPos = JSON.parse(JSON.stringify(n.faixaPos || {}));
+  $('tituloForm').textContent = 'Editando: ' + n.titulo; $('btPub').textContent = txtEnviar(true); $('btCancela').hidden = false;
   $('faixaDevolvida').hidden = n.status !== 'devolvida';
-  if (n.status === 'devolvida') $('faixaDevolvida').innerHTML = '<b>A coordenação pediu um ajuste:</b> ' + esc(n.motivo || '');
-  else if (n.status === 'publicada') st('stPub', 'Esta já está publicada. Se mudar, ela sai das famílias até a coordenação conferir de novo.');
+  if (n.status === 'devolvida') $('faixaDevolvida').innerHTML = '<b>' + (/^Tirada do ar/.test(n.motivo || '') ? 'A coordenação tirou do ar' : 'A coordenação pediu um ajuste') + ':</b> ' + esc(String(n.motivo || '').replace(/^Tirada do ar pela coordenação:\s*/, ''));
+  else if (n.status === 'publicada') st('stPub', REVISAO ? 'Esta já está publicada. Se mudar, ela sai das famílias até a coordenação conferir de novo.' : 'Esta já está publicada. A correção aparece para as famílias assim que você publicar.');
   est.fotos.forEach(function (f) { foto(f.id, 'mini').then(function (src) { f.mini = src; pintaFotos(); pintaTudo(); }).catch(function () {}); });
   pintaFotos(); pintaTudo(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -577,6 +635,8 @@ function mostraLuz() {
   $('luzTit').textContent = luz.n.titulo || ''; $('luzPos').textContent = dataLonga(luz.n.data) + ' · foto ' + (luz.i + 1) + ' de ' + luz.ordem.length;
   $('luzAnt').hidden = luz.i === 0; $('luzProx').hidden = luz.i >= luz.ordem.length - 1;
   img.removeAttribute('src');
+  var cvL = img.parentNode.querySelector(':scope > canvas.fk-faixa'); if (cvL) cvL.remove();
+  img.onload = function () { if (luz.ordem[luz.i] === fid) poeFaixa(img, luz.n, fid); };
   if (luz.n.local) { img.src = luz.n.local[fid]; return; }
   foto(fid, 'grande').then(function (src) { if (luz.ordem[luz.i] === fid) img.src = src; }).catch(function () {});
 }
@@ -636,7 +696,8 @@ $('listaModelos').addEventListener('click', function (e) {
   if ($('texto').value.trim() && !confirm('Trocar o recado que já está escrito por este modelo?')) return;
   $('texto').value = m.texto;
   if (!$('titulo').value.trim() || $('titulo').dataset.ia === '1') { $('titulo').value = m.titulo; $('titulo').dataset.ia = '1'; }
-  pintaTudo();
+  if (m.faixa && (!$('faixa').value.trim() || $('faixa').dataset.ia === '1')) { $('faixa').value = m.faixa; $('faixa').dataset.ia = '1'; }
+  pintaFotos(); pintaTudo();
   var i = m.texto.indexOf('['); $('texto').focus(); if (i > -1) $('texto').setSelectionRange(i, m.texto.indexOf(']', i) + 1);
 });
 function abaRecado(modelos) {
@@ -646,6 +707,8 @@ function abaRecado(modelos) {
 $('abaContar').onclick = function () { abaRecado(false); };
 $('abaModelos').onclick = function () { abaRecado(true); };
 $('titulo').addEventListener('input', function () { this.dataset.ia = ''; });
+var _faixaT = 0;
+$('faixa').addEventListener('input', function () { this.dataset.ia = ''; clearTimeout(_faixaT); _faixaT = setTimeout(function () { pintaFotos(); pintaTudo(); }, 250); });
 
 function modo(ver) {
   $('abaPub').setAttribute('aria-pressed', ver ? 'false' : 'true'); $('abaVer').setAttribute('aria-pressed', ver ? 'true' : 'false');
@@ -673,6 +736,8 @@ if (!token()) {
   post({ action: 'noticiasEstado' }).then(function (r) {
     if (!r.pode) { $('fechado').hidden = false; return; }
     MAX_FOTOS = r.maxFotos || MAX_FOTOS;
+    REVISAO = r.revisao !== false; limpaForm();   /* o servidor antigo não manda o campo e AINDA revisa: só o novo (false) tira a revisão */
+    $('dicaEnvio').textContent = REVISAO ? 'A coordenação confere as fotos e o recado antes de chegar às famílias. A situação aparece em "Enviadas nesta turma". Só os pais desta turma veem, por 60 dias, e a escola guarda a cópia.' : 'Vai direto para as famílias desta turma, no portal, por 60 dias, e a escola guarda a cópia. A coordenação acompanha e pode tirar do ar, com o motivo, se precisar.';
     $('app').hidden = false; $('faixaFechado').hidden = !!r.aberto;
     if (r.revisor) { $('btRevisar').hidden = false; $('btRevisar').textContent = 'Revisar evidências' + (r.fila ? ' (' + r.fila + ')' : ''); }
     if (sessao().master) montaVerComo();

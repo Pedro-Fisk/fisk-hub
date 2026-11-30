@@ -309,6 +309,9 @@ html.fk-novo #prat-em-aula .prat-grid > .tt-card:not([hidden]) ~ .tt-card{ grid-
 .bd-capa.c-esc{ background:linear-gradient(120deg, #fbbf24, #d97706); }
 .bd-recado .bd-capa{ min-height:64px; }
 
+/* o "em atenção" da próxima aula (29/11/2026): a pílula vermelha do selo da Minha aula, em miniatura */
+.prox-aula .pa-at{ font-style: normal; font-weight: 900; background: #d81f26; color: #fff; border-radius: 999px; padding: .05rem .5rem; white-space: nowrap; }
+
 /* ENTRAR COM FACE ID / DIGITAL (29/11/2026, mock-up D): o botão no login e o convite depois da senha */
 .pg-pk{width:100%;margin-top:14px;padding:14px;border:0;border-radius:999px;background:#14161c;color:#fff;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 4px 0 #000;display:flex;align-items:center;justify-content:center;gap:.5rem}
 .pg-pk:disabled{opacity:.6;cursor:default}

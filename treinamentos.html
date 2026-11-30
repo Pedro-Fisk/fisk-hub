@@ -150,6 +150,8 @@
   /* a saída da porteira: quem chegou sem sessão e não vai entrar volta ao Hub */
   .pw-out{display:inline-block;margin-top:.6rem;color:var(--tn-mut);font-size:.88rem;font-weight:700;text-decoration:none}
   .pw-out:hover{color:#fff;text-decoration:underline}
+  /* menos movimento (29/11/2026): o tremido do campo errado sai */
+  @media (prefers-reduced-motion: reduce){ .pw-field.shake{ animation:none; } }
 </style>
 </head>
 <body>
@@ -202,7 +204,7 @@
     <p>Ferramenta desenvolvida exclusivamente para uso interno das escolas Fisk. A utilização deste sistema e de seu conteúdo por pessoas ou instituições não autorizadas, incluindo professores particulares, é proibida. Desenvolvido por @fiskcacapava e @taubatefisk</p>
   </footer>
 
-<script src="assets/fisk-shared.js?v=31da271a1b"></script>
+<script src="assets/fisk-shared.js?v=85d59c8eba"></script>
 <script src="treinamentos-data.js"></script>
 <script>
 /* ── Porta de entrada ───────────────────────────────────────────────────────
