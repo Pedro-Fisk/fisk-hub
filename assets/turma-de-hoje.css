@@ -942,14 +942,15 @@ html.fk-novo .th-prat .leg-det[open] .leg-itens{ position:absolute; right:0; top
 body.theme-dark .th-prat .af-guardar, body.theme-dark .th-prat .leg-det > summary{ background:#172232; color:#dbe6f3; border-color:#2e4560; }
 html.fk-novo .tn-pe{ display:flex; justify-content:flex-end; }
 html.fk-novo .tn-pe .obs-toggle{ margin-left:0; border-color:#f59e0b; color:#7c2d12; background:rgba(255,255,255,.92); }
-/* o "Esconder as anotações" esconde também as da turma e os recados (tela na TV) */
-html.fk-novo body.sem-obs .tn-box textarea, html.fk-novo body.sem-obs .tn-box .tn-rec, html.fk-novo body.sem-obs .tn-box .tn-st{ display:none !important; }
-html.fk-novo body.sem-obs .tn-box .tn-cab::after{ content:'escondidas enquanto a tela estiver na TV'; margin-left:auto; font-weight:800; font-size:.8rem; color:#92400e; }
-html.fk-novo body.sem-obs .tn-box{ flex:0 0 auto; }
+/* o "Esconder as anotações" esconde também as da turma e os recados (tela na TV). Desde 30/11/2026 do MESMO jeito das do
+   aluno (Pedro: "o card é colapsado, e não é isso que eu queria"): o card fica do tamanho de sempre, o conteúdo desfocado,
+   e o aviso por cima. O botão de mostrar de novo continua nítido e clicável. */
+html.fk-novo body.sem-obs .tn-box{ position:relative; }
+html.fk-novo body.sem-obs .tn-box textarea, html.fk-novo body.sem-obs .tn-box .tn-rec, html.fk-novo body.sem-obs .tn-box .tn-st{ filter:blur(7px); pointer-events:none; user-select:none; }
+html.fk-novo body.sem-obs .tn-box::after{ content:'🙈 anotações escondidas'; position:absolute; inset:0; display:grid; place-items:center; font-size:.82rem; font-weight:800; color:#92400e; pointer-events:none; }
+html.fk-novo .tn-box textarea, html.fk-novo .tn-box .tn-rec, html.fk-novo .tn-box .tn-st, .obs > *{ transition:filter .2s ease; }
 html.fk-novo .th-prat .leg-itens > span{ display:inline-flex; align-items:center; gap:.4rem; }
 html.fk-novo .th-prat .leg-itens .mk{ flex:none; display:inline-block; }
-html.fk-novo body.sem-obs .tn-box .tn-cab{ flex-wrap:wrap; }
-html.fk-novo body.sem-obs .tn-box .tn-cab::after{ flex-basis:100%; margin-left:0; }
 /* o "Esconder as anotações" na largura dos cartões do bloco (Pedro, 29/11/2026) */
 html.fk-novo .tn-pe .obs-toggle{ width:100%; text-align:center; justify-content:center; }
 /* a turma carregada: só o ✓ cinza, redondo (Pedro, 29/11/2026) */
