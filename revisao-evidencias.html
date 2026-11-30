@@ -69,7 +69,7 @@
 
   .mods{ display: flex; flex-direction: column; gap: .8rem; }
   .mod{ border: 1.5px solid var(--surface-border-color, #e1e8ef); border-radius: 14px; padding: .9rem; display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: .6rem; }
-  .mod textarea{ grid-column: 1 / -1; }
+  .mod textarea, .mod .m-faixa{ grid-column: 1 / -1; }
   .mod .linha{ grid-column: 1 / -1; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
   @media (max-width: 640px){ .mod{ grid-template-columns: minmax(0, 1fr); } }
 
@@ -347,14 +347,15 @@ function formModelo(m) {
   var id = m ? m.id : 'novo', d = document.createElement('div'); d.className = 'mod';
   d.innerHTML = '<input type="text" maxlength="60" aria-label="Nome do modelo" placeholder="Nome do modelo (ex.: Música em sala)">' +
     '<select aria-label="Grupo">' + est.grupos.map(function (g) { return '<option>' + esc(g) + '</option>'; }).join('') + '</select>' +
+    '<input type="text" class="m-faixa" maxlength="48" aria-label="Frase da faixa nas fotos" placeholder="Frase da faixa nas fotos (ex.: Festa de Halloween!)">' +
     '<textarea rows="3" maxlength="1200" aria-label="Texto do modelo" placeholder="Hoje a turma [o que fizeram]... Use [colchetes] no que o professor deve completar."></textarea>' +
     '<div class="linha"><button type="button" class="bt sec" data-salva>' + (m ? 'Salvar' : 'Criar o modelo') + '</button>' +
     (m ? '<button type="button" class="bt dev" data-tira>Tirar da lista</button>' : '') + '<p class="st"></p></div>';
-  var tit = d.querySelector('input'), gr = d.querySelector('select'), tx = d.querySelector('textarea'), s = d.querySelector('.st');
-  tit.value = m ? m.titulo : ''; gr.value = m ? m.grupo : (est.grupos[0] || 'Geral'); tx.value = m ? m.texto : '';
+  var tit = d.querySelector('input'), fx = d.querySelector('.m-faixa'), gr = d.querySelector('select'), tx = d.querySelector('textarea'), s = d.querySelector('.st');
+  tit.value = m ? m.titulo : ''; gr.value = m ? m.grupo : (est.grupos[0] || 'Geral'); tx.value = m ? m.texto : ''; fx.value = m ? (m.faixa || '') : '';
   d.querySelector('[data-salva]').onclick = function () {
     s.className = 'st'; s.textContent = 'Salvando…';
-    post({ action: 'evidModeloSalvar', id: m ? m.id : '', titulo: tit.value.trim(), texto: tx.value.trim(), grupo: gr.value })
+    post({ action: 'evidModeloSalvar', id: m ? m.id : '', titulo: tit.value.trim(), texto: tx.value.trim(), grupo: gr.value, faixa: fx.value.trim() })
       .then(function () { s.textContent = '✓ Salvo.'; if (!m) carregaModelos(); }).catch(function (e) { s.className = 'st err'; s.textContent = e.message; });
   };
   if (m) d.querySelector('[data-tira]').onclick = function () {
