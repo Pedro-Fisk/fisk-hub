@@ -237,6 +237,15 @@ html.fk-novo .hero p{ max-width: 46rem; margin-left: auto; margin-right: auto; m
   overflow: hidden;
 }
 .fisk-user.is-open .fisk-user-menu{ display: block; }
+/* a lupa ao lado do menu do nome (30/11/2026): pílula branca, a mesma altura do botão do nome */
+.fisk-user.com-busca{ display: flex; align-items: center; gap: .5rem; }
+.fisk-busca-btn{ display: inline-flex; align-items: center; gap: .45rem; height: 2.6rem; padding: 0 .55rem 0 .9rem; border: 0; border-radius: 999px;
+  background: #fff; color: #14161c; font: 800 .85rem var(--font-body); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  transition: transform .12s cubic-bezier(.23,1,.32,1), box-shadow .15s ease; }
+.fisk-busca-btn kbd{ font: 800 .68rem var(--font-body); background: #eef2f8; color: #64748b; border-radius: 6px; padding: .15rem .4rem; }
+@media (hover: hover) and (pointer: fine){ .fisk-busca-btn:hover{ transform: translateY(-1px); box-shadow: 0 6px 14px rgba(0,0,0,.3); } }
+.fisk-busca-btn:active{ transform: scale(.97); }
+@media (max-width: 640px){ .fisk-busca-btn{ height: 2.3rem; padding: 0 .7rem; } .fisk-busca-btn .fb-rot, .fisk-busca-btn kbd{ display: none; } }
 .fu-head{
   padding: 0.5rem 0.7rem 0.6rem;
   border-bottom: 1px solid var(--gray-light);

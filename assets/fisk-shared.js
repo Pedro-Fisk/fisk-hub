@@ -867,6 +867,16 @@ function fiskInitUserMenu(opts) {
     '<div class="fu-sep"></div>' +
     '<button type="button" class="fu-item fu-sair">🚪 Sair desta conta</button>';
 
+  /* A LUPA NO TOPO (Pedro, 30/11/2026: "um ícone de lupa, talvez uma pílula branca, ao lado do menu do meu nome"): abre a
+     mesma busca do Ctrl+K, para quem não sabe do atalho. Só onde a busca existe (fiskNovidades: a direção até janeiro). */
+  if (fiskNovidades() && s.token) {
+    var lupa = document.createElement('button');
+    lupa.type = 'button'; lupa.className = 'fisk-busca-btn';
+    lupa.setAttribute('aria-label', 'Buscar aluno, telefone, turma ou ferramenta');
+    lupa.innerHTML = '<span aria-hidden="true">🔍</span><span class="fb-rot">Buscar</span><kbd>' + (/Mac|iP(hone|ad)/.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K') + '</kbd>';
+    lupa.addEventListener('click', function () { if (typeof window.fiskBuscaAbre === 'function') window.fiskBuscaAbre(); });
+    wrap.appendChild(lupa); wrap.classList.add('com-busca');
+  }
   wrap.appendChild(btn); wrap.appendChild(menu);
   hero.appendChild(wrap);
 
@@ -2614,8 +2624,32 @@ var FISK_BUSCA_FERR = [
     aberto.querySelector('.fb-l').innerHTML = html || '<div class="fb-v">Nada com esse nome.</div>';
     var on = aberto.querySelector('.fb-i.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
   }
+  /* O TELEFONE (Pedro, 30/11/2026: "copiar o telefone de um responsável que me mandou mensagem, colar na caixa e descobrir de
+     quem é"). Sem letra e com 8 dígitos ou mais, a caixa procura o número no card das duas escolas (rota contatoBusca,
+     Contatos.js): o responsável, o pedagógico ou o próprio aluno. O resultado abre a Ficha do aluno. */
+  function ehFone(t) { return !/[a-z]/i.test(t) && String(t).replace(/\D/g, '').length >= 8; }
+  function buscaFone(bruto, minha) {
+    pinta([], 'Procurando o telefone no card das duas escolas…');
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      var s = fiskSessao() || {};
+      fiskFetch(FISK_HUB_EP, { action: 'contatoBusca', token: s.token, q: bruto }).then(function (r) { return r.json ? r.json() : r; })
+        .then(function (r) {
+          if (minha !== seq || !aberto) return;
+          var l = (r && r.achados) || [];
+          pinta(l.map(function (a) {
+            var doAl = /^aluno/.test(a.quem);
+            var nome = doAl ? a.aluno + ' · ' + (a.rotulo || 'Aluno').toLowerCase().replace(/^aluno/, 'o próprio aluno') : (a.nome || 'sem nome no card') + ' · ' + (a.rotulo || 'Responsável').toLowerCase() + ' de ' + a.aluno;
+            return { g: 'Telefone ' + (l[0] && l[0].fone || ''), ic: doAl ? '👤' : '👪', n: nome,
+                     d: [a.turma, a.escola, a.ativo ? '' : 'não está ativo'].filter(Boolean).join(' · '), url: 'aluno.html#raf=' + encodeURIComponent(a.raf), raf: a.raf };
+          }), l.length ? (r.parcial ? 'Uma das escolas não respondeu agora: pode faltar resultado.' : '') : 'Este telefone não está no card de nenhum aluno.');
+        })
+        .catch(function () { if (minha === seq && aberto) pinta([], 'Sem conexão para procurar o telefone.'); });
+    }, 300);
+  }
   function busca() {
     var bruto = aberto.querySelector('input').value.trim(), q = sem(bruto), minha = ++seq;
+    if (ehFone(bruto)) { buscaFone(bruto, minha); return; }
     var tl = turmas().filter(function (t) { return !q || sem([t.titulo, t.escola, t.prof].join(' ')).indexOf(q) > -1; }).slice(0, q ? 6 : 8).map(daTurma);
     var fl = ferramentas(q).slice(0, q ? 8 : 6);
     if (q.length < 2) { pinta(tl.concat(fl), tl.length ? '' : ''); return; }
@@ -2645,7 +2679,7 @@ var FISK_BUSCA_FERR = [
     if (aberto || !pode()) return;
     css(); sel = 0;
     aberto = document.createElement('div'); aberto.id = 'fkBusca'; aberto.setAttribute('role', 'dialog'); aberto.setAttribute('aria-modal', 'true'); aberto.setAttribute('aria-label', 'Buscar no Hub');
-    aberto.innerHTML = '<div class="fb-cx"><div class="fb-in"><span aria-hidden="true">🔎</span><input type="search" autocomplete="off" spellcheck="false" placeholder="Aluno, RAF, turma ou ferramenta" aria-label="Buscar no Hub"><button type="button" class="fb-k" data-x>Esc</button></div>' +
+    aberto.innerHTML = '<div class="fb-cx"><div class="fb-in"><span aria-hidden="true">🔎</span><input type="search" autocomplete="off" spellcheck="false" placeholder="Aluno, RAF, telefone, turma ou ferramenta" aria-label="Buscar no Hub"><button type="button" class="fb-k" data-x>Esc</button></div>' +
       '<div class="fb-l" role="listbox"></div><div class="fb-pe"><span>↑ ↓ escolhe</span><span>Enter abre em outra aba</span><span>Esc fecha</span></div></div>';
     document.body.appendChild(aberto); document.documentElement.style.overflow = 'hidden';
     var inp = aberto.querySelector('input');
