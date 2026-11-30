@@ -396,14 +396,16 @@ body.theme-dark .pl-salvar .rt-data, body.theme-dark .pl-salvar .rt-data input{ 
   /* ══ A MINHA AULA DAS TURMAS KIDS E TEENS (23/10/2026, redesenho a pedido do Pedro) ══════════════════════
      Mais leve e colorida: cada livro com a cor dele (a mesma do Modo Kids do portal), fonte maior, a aula em
      MOMENTOS e as presenças num bloco próprio. Coluna mais estreita no computador e respiro de 14px no celular. */
-  body.pt-ativo main{ max-width: 1180px; margin-left: auto; margin-right: auto; }
+  body.pt-ativo main{ max-width: 1520px; margin-left: auto; margin-right: auto; }
   #alunos.pre-velho{ opacity: .6; cursor: progress; }
-  body.pt-ativo .painel, body.pt-ativo #alunos, body.pt-ativo .pt{ width: 100%; max-width: 1180px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+  body.pt-ativo .painel, body.pt-ativo #alunos, body.pt-ativo .pt{ width: 100%; max-width: 1520px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
   body.pt-ativo #resumo{ display: none !important; }
   /* O RESPIRO DOS LADOS VALE PARA TODA TURMA (30/11/2026, Pedro: "ficou tudo grudado nas bordas"). Antes só a turma
      com o plano do livro (body.pt-ativo) ganhava os 24 px; Fluency, adultos e personalizadas encostavam na borda da
      tela. A medida é a da Conversações (main.conv: 24 px, 12 a 14 px no celular). A Ficha embutida (th-ficha) zera. */
-  main{ max-width: 1180px; margin-left: auto; margin-right: auto; padding-left: 24px; padding-right: 24px; box-sizing: border-box; }
+  /* 1.520 px desde 30/11/2026: com 1.180 as colunas das aulas ficaram apertadas ("ficou tudo muito apertado"); o Pedro
+     escolheu +30% no mock-up (miolo de 1.472 px) */
+  main{ width: 100%; max-width: 1520px; margin-left: auto; margin-right: auto; padding-left: 24px; padding-right: 24px; box-sizing: border-box; }
   @media (max-width: 720px){ main{ padding-left: 14px; padding-right: 14px; } }
   .pt{ display: grid; gap: 1.1rem; margin: 0 auto 1.4rem; font-size: 1.04rem; }
   .pt-cab{ text-align: center; padding: 1.3rem 1rem 1.1rem; border-radius: 22px; color: #fff; position: relative; overflow: hidden;
@@ -848,7 +850,7 @@ html.fk-novo .th-prat{ display:flex; align-items:center; gap:.5rem; max-width:15
 html.fk-novo #thpFiltro{ margin-top:2.2rem; }   /* longe do hero (Pedro, 29/11/2026) */
 body.theme-dark .th-prat{ color:#e4e7ec; border-bottom-color:#344054; }
 html.fk-novo .th-prat:has(+ #conv-card[hidden]), html.fk-novo .th-prat:has(+ #fila[hidden]), html.fk-novo .th-prat:has(+ #alunos:empty){ display:none; }
-html.fk-novo body.pt-ativo .th-prat{ max-width:1180px; }
+html.fk-novo body.pt-ativo .th-prat{ max-width:1520px; }
 
 /* ═══ O BLOCO DO TOPO (Pedro, 29/11/2026): os dois cards no desenho C (o texto em cima, a faixa de botões no pé, o botão
    principal no canto inferior DIREITO nos dois) e as anotações da turma à direita. Só a direção até janeiro. ═══ */
@@ -859,7 +861,7 @@ html.fk-novo .th-topo:has(> .th-nota:not([hidden])){ grid-template-columns:minma
 html.fk-novo .th-topo-esq{ display:block; min-width:0; }
 html.fk-novo .th-nota:not([hidden]){ display:flex; flex-direction:column; min-width:0; }
 html.fk-novo body.pt-ativo .th-nota{ display:none; }
-html.fk-novo body.pt-ativo .th-topo{ grid-template-columns:minmax(0, 1fr); max-width:1180px; }
+html.fk-novo body.pt-ativo .th-topo{ grid-template-columns:minmax(0, 1fr); max-width:1520px; }
 @media (max-width: 1000px){ html.fk-novo .th-topo:has(> .th-nota:not([hidden])){ grid-template-columns:minmax(0, 1fr); } }
 /* os dois cards: corpo em cima, faixa no pé */
 html.fk-novo .conv-card, html.fk-novo main .fila-info.roteiro.c-novo{ display:flex; flex-direction:column; align-items:stretch; gap:0; padding:0; min-height:0; max-width:none; }
