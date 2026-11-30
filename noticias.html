@@ -450,13 +450,28 @@ function pintaTudo() {
 }
 
 /* ── as fotos: reduzir aqui, subir uma de cada vez ── */
+/* A COR DAS FOTOS (Pedro, 29/11/2026: "intensidade média"): saturação +25% e contraste +12%, igual em toda foto, no
+   mesmo passo em que ela é encolhida. Pixel a pixel, e não o ctx.filter do canvas, que iPhone antigo (Safari < 18) não
+   tem. Leva uns 100 ms numa foto de 1600 px. */
+var COR_SAT = 1.25, COR_CON = 1.12;
+function trataCor(ctx, w, h) {
+  try {
+    var d = ctx.getImageData(0, 0, w, h), p = d.data;
+    for (var i = 0; i < p.length; i += 4) {
+      var r = p[i], g = p[i + 1], b = p[i + 2], l = .2126 * r + .7152 * g + .0722 * b;
+      r = (l + (r - l) * COR_SAT - 128) * COR_CON + 128; g = (l + (g - l) * COR_SAT - 128) * COR_CON + 128; b = (l + (b - l) * COR_SAT - 128) * COR_CON + 128;
+      p[i] = r < 0 ? 0 : r > 255 ? 255 : r; p[i + 1] = g < 0 ? 0 : g > 255 ? 255 : g; p[i + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+    }
+    ctx.putImageData(d, 0, 0);
+  } catch (e) {}   /* se o aparelho não deixar ler os pixels, a foto vai como veio */
+}
 function reduz(arquivo, lado, qual) {
   return new Promise(function (ok, falha) {
     var url = URL.createObjectURL(arquivo), img = new Image();
     img.onload = function () {
       var k = Math.min(1, lado / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
       var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, w, h); trataCor(cx, w, h);
       URL.revokeObjectURL(url);
       ok(cv.toDataURL('image/jpeg', qual));
     };
