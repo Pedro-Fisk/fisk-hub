@@ -607,10 +607,10 @@ function reordenaComAnimacao(a, foiAtender) {
       if (el.dataset.raf === a.raf) { el.style.position = 'relative'; el.style.zIndex = '3'; el.style.boxShadow = '0 22px 48px rgba(15,31,78,.28)'; }
     });
     void document.body.offsetHeight;   /* o navegador pinta a posição antiga antes de soltar */
-    var dur = Math.min(1500, 650 + maior / 8);
+    var dur = Math.min(450, 300 + maior / 10);   /* revisão de 30/11/2026: acontece a cada aluno atendido; era 650 a 1500 ms */
     cartoes.forEach(function (el) {
       if (!el.style.transform) return;
-      el.style.transition = 'transform ' + dur + 'ms cubic-bezier(.3,.7,.25,1), box-shadow ' + dur + 'ms ease';
+      el.style.transition = 'transform ' + dur + 'ms cubic-bezier(.77,0,.175,1), box-shadow ' + dur + 'ms ease';
       el.style.transform = '';
       if (el.dataset.raf === a.raf) el.style.boxShadow = '';
     });

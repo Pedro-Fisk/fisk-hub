@@ -499,8 +499,9 @@ body.theme-dark .pl-salvar .rt-data, body.theme-dark .pl-salvar .rt-data input{ 
   .pt-extras > .tit + .pt-it{ border-top: 0; }
   .pt-extras .t, .pt-atras .t{ white-space: pre-line; }
   .pt-tipo.digital{ background: #e0f2fe; color: #0369a1; }
-  .pt-tick{ width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; border: 2.5px solid var(--lc, #9fb0c8); background: #fff; cursor: pointer; display: grid; place-items: center; font-weight: 900; color: #fff; font-size: .95rem; padding: 0; transition: transform .12s ease, background .15s ease; }
-  .pt-tick:hover{ transform: scale(1.08); }
+  .pt-tick{ width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; border: 2.5px solid var(--lc, #9fb0c8); background: #fff; cursor: pointer; display: grid; place-items: center; font-weight: 900; color: #fff; font-size: .95rem; padding: 0; transition: transform .12s cubic-bezier(.23,1,.32,1), background .15s ease; }
+  @media (hover: hover) and (pointer: fine){ .pt-tick:hover{ transform: scale(1.08); } }
+  .pt-tick:active{ transform: scale(.92); }   /* a bolinha mais tocada da aula responde ao dedo (revisão de 30/11/2026) */
   .pt-tick.on{ background: var(--lc, #10b981); border-color: var(--lc, #10b981); }
   .pt-mom .pt-tick{ --lc: var(--mc-tx); }
   .pt-tick:disabled{ opacity: .45; cursor: wait; }
@@ -669,11 +670,11 @@ body.theme-dark .pl-salvar .rt-data, body.theme-dark .pl-salvar .rt-data input{ 
 .conv-card .cc-abre{ position: relative; overflow: hidden; flex: none; text-decoration: none; background: #fde047; color: #7c2d12; font-weight: 900; border-radius: 999px;
   padding: .6rem 1.2rem; white-space: nowrap; box-shadow: 0 4px 0 #ca8a04, 0 8px 18px rgba(0,0,0,.18); transition: transform .15s ease, box-shadow .15s ease; }
 .conv-card .cc-abre::after{ content: ''; position: absolute; top: 0; bottom: 0; width: 40%; background: rgba(255,255,255,.55); animation: ccBrilho 3.2s ease-in-out infinite; }
-.conv-card .cc-abre:hover{ transform: translateY(-2px); box-shadow: 0 6px 0 #ca8a04, 0 12px 22px rgba(0,0,0,.22); }
+@media (hover: hover) and (pointer: fine){ .conv-card .cc-abre:hover{ transform: translateY(-2px); box-shadow: 0 6px 0 #ca8a04, 0 12px 22px rgba(0,0,0,.22); } }
 .conv-card .cc-abre:active{ transform: translateY(2px); box-shadow: 0 2px 0 #ca8a04; }
 .conv-card .cc-th{ position: relative; flex: none; width: 240px; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,.35); display: block;
   border: 3px solid #fff; box-shadow: 0 6px 16px rgba(0,0,0,.22); transform: rotate(-2deg); transition: transform .2s ease; }
-.conv-card .cc-th:hover{ transform: rotate(0deg) scale(1.03); }
+@media (hover: hover) and (pointer: fine){ .conv-card .cc-th:hover{ transform: rotate(0deg) scale(1.03); } }
 .conv-card .cc-th .ft-s{ position: absolute; left: 0; top: 0; }
 .conv-card .cc-th canvas{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .conv-card .cc-th-msg{ position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .78rem; font-weight: 800; color: #fff; text-align: center; }
@@ -694,7 +695,7 @@ body.pt-ativo #conv-card{ display: none !important; }
 html.fk-novo .conv-card, html.fk-novo .fila-info.roteiro, html.fk-novo .fila-info.roteiro.sem { min-height: 168px; box-sizing: border-box; border-radius: 18px; padding: .9rem 1.1rem; }
 /* a conversação: o botão da direita é "Ir para Conversações", verde */
 html.fk-novo .conv-card .cc-abre { background: #31a889; color: #fff; box-shadow: 0 4px 0 #1f7a63, 0 8px 18px rgba(0,0,0,.18); }
-html.fk-novo .conv-card .cc-abre:hover { box-shadow: 0 6px 0 #1f7a63, 0 12px 22px rgba(0,0,0,.22); }
+@media (hover: hover) and (pointer: fine){ html.fk-novo .conv-card .cc-abre:hover { box-shadow: 0 6px 0 #1f7a63, 0 12px 22px rgba(0,0,0,.22); } }
 html.fk-novo .conv-card .cc-abre:active { box-shadow: 0 2px 0 #1f7a63; }
 html.fk-novo .conv-card .cc-abre::after { background: rgba(255,255,255,.28); }
 html.fk-novo .conv-card.cc-vazio .cc-abre { background: #31a889; color: #fff; box-shadow: 0 4px 0 #1f7a63; }
@@ -725,7 +726,7 @@ html.fk-novo .fila-info.roteiro .dica-tx { flex-basis: 100%; order: 3; margin: 0
 html.fk-novo .fila-info.roteiro .pl-acoes { flex: 0 1 auto; align-items: center; justify-content: flex-end; }
 /* os botões verdes, com o mesmo relevo do "Ir para Conversações" */
 html.fk-novo .fila-info.roteiro .pl-acoes .prio-grande { flex: 0 0 auto; background: #31a889; color: #fff; border-radius: 999px; padding: .65rem 1.2rem; font-weight: 900; box-shadow: 0 4px 0 #1f7a63, 0 8px 18px rgba(0,0,0,.18); }
-html.fk-novo .fila-info.roteiro .pl-acoes .prio-grande:hover { transform: translateY(-1px); }
+@media (hover: hover) and (pointer: fine){ html.fk-novo .fila-info.roteiro .pl-acoes .prio-grande:hover { transform: translateY(-1px); } }
 html.fk-novo .fila-info.roteiro .pl-acoes .prio-grande.on { background: #fff; color: #1f7a63; box-shadow: 0 4px 0 #cbd5e1; }
 html.fk-novo .fila-info.roteiro .pl-salvar, html.fk-novo body.theme-dark .fila-info.roteiro .pl-salvar { background: #fff; border: 0; border-radius: 999px; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
 html.fk-novo .fila-info.roteiro .pl-salvar .rt-data, html.fk-novo .fila-info.roteiro .pl-salvar .rt-data input { color: #155a48; }
@@ -750,7 +751,7 @@ html.fk-novo .conv-card.cc-duas .cc-ths { gap: 0; }
 html.fk-novo .conv-card.cc-duas .cc-th { width: 220px; box-shadow: 0 8px 20px rgba(0,0,0,.28); }
 html.fk-novo .conv-card.cc-duas .cc-th:first-child { transform: rotate(-4deg); z-index: 1; }
 html.fk-novo .conv-card.cc-duas .cc-th + .cc-th { margin-left: -96px; transform: rotate(3deg) translateY(4px); z-index: 2; }
-html.fk-novo .conv-card.cc-duas .cc-th:hover { z-index: 3; transform: rotate(0deg) scale(1.04); }
+@media (hover: hover) and (pointer: fine){ html.fk-novo .conv-card.cc-duas .cc-th:hover { z-index: 3; transform: rotate(0deg) scale(1.04); } }
 @media (max-width: 1150px){ html.fk-novo .conv-card.cc-duas .cc-th { width: 190px; } html.fk-novo .conv-card.cc-duas .cc-th + .cc-th { margin-left: -80px; } }
 @media (max-width: 640px){ html.fk-novo .conv-card.cc-duas .cc-ths { justify-content: center; } html.fk-novo .conv-card.cc-duas .cc-ths .cc-th { flex: 0 0 62%; } html.fk-novo .conv-card.cc-duas .cc-th + .cc-th { margin-left: -24%; } }
 
@@ -787,7 +788,7 @@ html.fk-novo .aula-filtro .status.esperando { display: flex; align-items: center
 html.fk-novo .aula-filtro .status.esperando::before { content: ''; width: 18px; height: 18px; flex: none; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); border-top-color: #fde047; animation: afGira .8s linear infinite; }
 html.fk-novo .aula-filtro .status.esperando::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 35%; background: #fde047; border-radius: 3px; animation: afBarra 1.4s ease-in-out infinite; }
 @keyframes afGira{ to{ transform: rotate(360deg); } }
-@keyframes afBarra{ 0%{ left: -35%; } 100%{ left: 100%; } }
+@keyframes afBarra{ 0%{ transform: translateX(-100%); } 100%{ transform: translateX(286%); } }   /* transform, não left: roda na placa de vídeo (revisão de 30/11/2026) */
 /* a busca e a legenda na mesma linha */
 html.fk-novo .af-linha { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
 html.fk-novo .aula-filtro .busca-al { flex: 2 1 420px; margin: 0; display: flex; align-items: center; gap: .4rem; background: #fff; border-radius: 999px; padding: .3rem .3rem .3rem .9rem; box-shadow: 0 4px 0 rgba(0,0,0,.15); min-height: 48px; box-sizing: border-box; }
@@ -1000,3 +1001,11 @@ body.th-ficha main{ padding: 0 !important; margin: 0 !important; max-width: none
 body.th-ficha #alunos .al{ margin: 0 !important; max-width: none !important; }
 body.th-ficha .al-cab .mover, body.th-ficha .al-cab [data-tirar], body.th-ficha .al-cab .visita, body.th-ficha .al .atend{ display: none !important; }
 body.th-ficha .ficha-aviso{ margin: .4rem 0; padding: .8rem 1rem; border-radius: 12px; background: #f1f5f9; color: #334155; font-weight: 700; }
+
+/* ══ REVISÃO DAS ANIMAÇÕES (30/11/2026, skill emil-design-eng; Pedro aprovou os itens 1 a 6) ══════════════════════════
+   A Minha aula é aberta em toda aula, muitas vezes na TV. O que se mexe sem parar disputa o olhar do professor e pesa no
+   notebook da sala. Os ícones que pulam ou flutuam fazem dois ciclos e param na pose de descanso; o brilho do "Abrir"
+   passa duas vezes; o botão verde que pede atenção pulsa três vezes. Os degradês que correm devagar nos cards e a faixa
+   azul ficam, porque foram pedido do Pedro (29/11). */
+.conv-card .cc-ico, html.fk-novo .pl-ico, html.fk-novo .af-ico, .conv-card .cc-abre::after{ animation-iteration-count: 2; }
+html.fk-novo .af-ir.pede{ animation-iteration-count: 3; }
