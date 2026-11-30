@@ -224,6 +224,20 @@ html.fk-novo #pnAluno .btn-ver{ border-radius: 999px; font-weight: 900; }
 html.fk-novo #btnCounseling{ background: #31a889; color: #fff; border-color: #31a889; box-shadow: 0 3px 0 #1f7a63; }
 html.fk-novo .fk-ficha-kpis{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin-top: 1rem; }
 html.fk-novo .fk-ficha-kpis[hidden]{ display: none; }
+/* os contatos da família na Ficha (30/11/2026) */
+html.fk-novo .fk-contatos{ margin-top: 1rem; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: .8rem 1rem 1rem; box-shadow: 0 2px 6px rgba(15,23,42,.05); }
+html.fk-novo .fk-contatos[hidden]{ display: none; }
+html.fk-novo .fk-ct-tit{ font: 900 .72rem var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: #64748b; margin-bottom: .6rem; }
+html.fk-novo .fk-ct-v{ color: #64748b; font-weight: 700; font-size: .9rem; }
+html.fk-novo .fk-ct-l{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .8rem; }
+html.fk-novo .fk-ct{ display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; padding: .6rem .75rem; border-radius: 12px; background: #f6f8fc; }
+html.fk-novo .fk-ct small{ font: 800 .7rem var(--font-body); color: #64748b; }
+html.fk-novo .fk-ct b{ font: 800 1rem var(--font-heading); }
+html.fk-novo .fk-ct-wa{ display: inline-flex; align-items: center; gap: .4rem; background: #25d366; color: #fff; border-radius: 999px; padding: .35rem .8rem; font: 800 .85rem var(--font-body); text-decoration: none; box-shadow: 0 2px 0 #1a9e4b; transition: transform .12s cubic-bezier(.23,1,.32,1); }
+html.fk-novo .fk-ct-wa:active{ transform: scale(.97); }
+html.fk-novo .fk-ct-sem{ color: #64748b; font-weight: 700; font-size: .85rem; }
+html.fk-novo body.theme-dark .fk-contatos{ background: #161b26; border-color: #2a3242; }
+html.fk-novo body.theme-dark .fk-ct{ background: #1d2433; }
 html.fk-novo .fk-kpi{ background: #fff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: .8rem 1rem; box-shadow: 0 2px 6px rgba(15,23,42,.05); }
 html.fk-novo .fk-kpi small{ display: block; font: 900 .68rem var(--font-body, inherit); letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
 html.fk-novo .fk-kpi b{ display: block; font: 800 1.6rem var(--font-heading, inherit); color: #223e5a; margin-top: .15rem; }

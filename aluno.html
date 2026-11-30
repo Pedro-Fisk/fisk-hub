@@ -5,13 +5,13 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Radar do Aluno, FISK</title>
-<link rel="stylesheet" href="assets/fisk-shared.css?v=27c4d02b40">
+<link rel="stylesheet" href="assets/fisk-shared.css?v=3531275bf0">
   <!-- a casa do professor veste a faixa do topo (campanha de 09/2026) -->
   <link rel="stylesheet" href="assets/casa-tema.css?v=1e1bb28a31">
-<link rel="stylesheet" href="assets/fk-novo.css?v=27d8217ef5">
+<link rel="stylesheet" href="assets/fk-novo.css?v=b6e8fbe757">
 <meta name="theme-color" content="#161414">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='19' font-weight='800' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
-<script src="assets/fisk-shared.js?v=85d59c8eba"></script>
+<script src="assets/fisk-shared.js?v=d93aabc21f"></script>
 <!-- as capas redondas dos livros (FiskCapas), servidas pelo portal -->
 <script src="https://portalfisk.com.br/assets/capas.js?v=1"></script>
 <!-- activityId → nome legível ("mp:essentials-1:frozen-1" → "Frozen · Part I").
@@ -329,6 +329,8 @@
     <!-- A FICHA DO ALUNO (Pedro, 29/11/2026, mock-up D): os quatro números grandes e as 3 aulas do planner, como na
          Minha aula (a própria Minha aula embutida, em turma-de-hoje.html#ficha=<RAF>). Só a direção até janeiro. -->
     <div class="fk-ficha-kpis fk-so-novo" id="alFichaKpis" hidden></div>
+    <!-- OS CONTATOS DA FAMÍLIA (Pedro, 30/11/2026): responsável financeiro, pedagógico e o próprio aluno, com o WhatsApp a um toque -->
+    <div class="fk-contatos fk-so-novo" id="alContatos" hidden></div>
     <div class="fk-ficha-pl fk-so-novo" id="alFichaPl" hidden>
       <h3>🗂️ As 3 aulas do planner</h3>
       <iframe id="alFichaIf" title="As 3 aulas do planner do aluno" loading="lazy"></iframe>
@@ -722,6 +724,24 @@ function render(d){
 var _fichaRaf = '';
 function fichaNovo(){ return typeof fiskNovidades === 'function' && fiskNovidades(); }
 function fichaNum(v){ var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? null : n; }
+/* OS CONTATOS (rota alunoContatos, Contatos.js no backend): lidos do índice do card das duas escolas. O WhatsApp abre em outra
+   aba (wa.me), já no número; número sem DDD aparece sem link, porque não dá para saber o número inteiro. */
+function fichaContatos(raf){
+  var cx = $('alContatos'); if (!cx) return;
+  cx.hidden = false; cx.innerHTML = '<div class="fk-ct-tit">📞 Contatos</div><div class="fk-ct-v">Lendo os contatos no card…</div>';
+  post({ action: 'alunoContatos', token: token(), raf: raf }).then(function (r) {
+    if (atual !== raf) return;
+    var l = (r && r.contatos) || [];
+    if (!l.length) { cx.innerHTML = '<div class="fk-ct-tit">📞 Contatos</div><div class="fk-ct-v">Nenhum contato no card deste aluno.</div>'; return; }
+    cx.innerHTML = '<div class="fk-ct-tit">📞 Contatos</div><div class="fk-ct-l">' + l.map(function (c) {
+      return '<div class="fk-ct"><small>' + esc(c.rotulo) + '</small><b>' + esc(c.nome || (/^aluno/.test(c.quem) ? '' : 'sem nome no card')) + '</b>' +
+        (c.fones.length ? c.fones.map(function (f) {
+          return f.wa ? '<a class="fk-ct-wa" href="https://wa.me/' + esc(f.wa) + '" target="_blank" rel="noopener" title="Abrir conversa no WhatsApp">' +
+            '<span aria-hidden="true">💬</span>' + esc(f.txt) + '</a>' : '<span class="fk-ct-sem" title="Sem DDD no card: confira o número">' + esc(f.txt) + '</span>';
+        }).join('') : '<span class="fk-ct-sem">sem telefone no card</span>') + '</div>';
+    }).join('') + '</div>';
+  }).catch(function () { if (atual === raf) cx.innerHTML = '<div class="fk-ct-tit">📞 Contatos</div><div class="fk-ct-v">Não consegui ler os contatos agora.</div>'; });
+}
 function fichaPinta(d){
   if (!fichaNovo()) return;
   var st = d.student || {}, sit = d.situacao || {}, raf = st.raf || atual;
@@ -737,6 +757,7 @@ function fichaPinta(d){
     tile('Média', '…', 'a', 'fkMedia') +
     tile('Portal 30 dias', portal + (portal === 1 ? ' atividade' : ' atividades'), portal ? 'a' : 'r');
   $('alFichaKpis').hidden = false;
+  fichaContatos(raf);
   /* a média: o boletim do estágio atual (as notas que já existem, av1, av2 e final) */
   notasDo(raf).then(function (l) {
     if (atual !== raf) return;
