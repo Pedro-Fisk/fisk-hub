@@ -73,7 +73,7 @@
     if (css) return;
     css = document.createElement('style');
     css.textContent = '.ft-s{width:1920px;height:1080px;position:relative;overflow:hidden;box-sizing:border-box;transform-origin:0 0}' +
-      '.ft-s *{box-sizing:border-box}.ft-s [data-e]{transition:opacity .45s ease,transform .45s ease}.ft-s [data-e].ft-off{opacity:0;transform:translateY(14px)}' +
+      '.ft-s *{box-sizing:border-box}.ft-s [data-e]{transition:opacity .22s cubic-bezier(.23,1,.32,1),transform .22s cubic-bezier(.23,1,.32,1)}.ft-s [data-e].ft-off{opacity:0;transform:translateY(10px)}' +
       '.ft-s .ft-trad.ft-off{opacity:0;transform:none}.ft-s .ft-ico{position:absolute;filter:drop-shadow(0 10px 16px rgba(0,0,0,.18));pointer-events:none}' +
       '.ft-s .ft-op{cursor:pointer;transition:transform .15s,background .25s,border-color .25s}.ft-s .ft-op:hover{transform:translateY(-4px)}' +
       '.ft-s .ft-op.ft-certa{background:#31A889 !important;color:#fff !important;border-color:#31A889 !important;box-shadow:0 0 0 12px rgba(49,168,137,.25)}' +

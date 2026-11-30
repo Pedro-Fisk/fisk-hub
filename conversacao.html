@@ -59,6 +59,9 @@
   .sems::-webkit-scrollbar{ display: none; }
   .sem{ position: relative; text-align: left; background: rgba(255,255,255,.14); color: #fff; border: 1.5px solid rgba(255,255,255,.3); border-radius: 18px; padding: .75rem .9rem; cursor: pointer; font: inherit; min-width: 0; min-height: 86px; }
   .sem:hover{ background: rgba(255,255,255,.24); }
+  /* RESPOSTA AO TOQUE (revisão das animações, 30/11/2026, skill emil-design-eng): o que se aperta afunda de leve */
+  .sem, .seta, .hoje-btn, .pill, .bt, .comeca{ transition: transform .12s cubic-bezier(.23,1,.32,1), background-color .15s ease; }
+  .sem:active, .seta:not([disabled]):active, .hoje-btn:active, .pill:active, .bt:active, .comeca:active{ transform: scale(.97); }
   /* ARRASTAR TAMBÉM VAI DE QUATRO EM QUATRO (Pedro, 28/11/2026): só a 1ª, a 5ª, a 9ª... semana são ponto de parada, e o
      scroll-snap-stop impede pular mais de uma página num arrasto rápido. No celular (uma semana por vez) para em cada uma */
   .sem:nth-child(4n+1){ scroll-snap-align: start; scroll-snap-stop: always; }
@@ -170,7 +173,7 @@
   .erro{ color: #dc2626; font-weight: 700; }
   #tocador{ position: fixed; inset: 0; background: #000; }
   #palco{ position: absolute; inset: 0; cursor: pointer; }
-  #palco > img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .45s ease-in-out; }
+  #palco > img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .18s ease; }   /* era .45s: a cada clique do clicker os dois slides apareciam sobrepostos (revisão de 30/11/2026) */
   #palco > img.on{ opacity: 1; }
   body.esconde-cursor, body.esconde-cursor *{ cursor: none !important; }
   /* A BARRA DO PROFESSOR (Pedro, 28/11/2026: "mais bonito, mais colorido e com a letra um pouquinho maior"): cada
@@ -181,8 +184,9 @@
           opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 5; font-size: 1.1rem; white-space: nowrap; color: #fff; }
   body.mostra #barra{ opacity: 1; pointer-events: auto; }
   #barra button{ font: inherit; font-weight: 800; color: #fff; background: rgba(255,255,255,.12); border: 0; border-radius: 14px; padding: .55rem .95rem; cursor: pointer;
-                 transition: transform .15s, filter .15s, box-shadow .2s; }
-  #barra button:hover{ filter: brightness(1.12); transform: translateY(-2px); }
+                 transition: transform .15s cubic-bezier(.23,1,.32,1), filter .15s, box-shadow .2s; }
+  @media (hover: hover) and (pointer: fine){ #barra button:hover{ filter: brightness(1.12); transform: translateY(-2px); } }
+  #barra button:active{ transform: scale(.97); transition-duration: .12s; }
   #barra #bAnt, #barra #bProx{ background: #fff; color: #0f172a; min-width: 2.8rem; }
   #barra #bInicio{ background: #6366f1; } #barra #bCheia{ background: #0ea5e9; } #barra #bFone{ background: #31A889; }
   #barra #bCrono{ background: linear-gradient(135deg, #f59e0b, #f97316); } #barra #bSorteio{ background: #a855f7; }
@@ -206,7 +210,7 @@
   /* o card no clima do "Conversação de hoje" da home do aluno (azul, bolhas, chip vermelho de ao vivo) */
   #qrAula .cx{ position: relative; overflow: hidden; color: #fff; border-radius: 28px; padding: 1.6rem 2rem 1.4rem; text-align: center; max-width: 36rem;
     background: linear-gradient(135deg, #2b52c9 0%, #1d3a8a 35%, #14245a 65%, #23439f 100%); background-size: 240% 240%; box-shadow: 0 24px 70px rgba(0,0,0,.55);
-    animation: aulaEntra .45s cubic-bezier(.2,1.4,.4,1), aulaOnda 14s ease-in-out infinite; }
+    animation: aulaEntra .3s cubic-bezier(.23,1,.32,1), aulaOnda 14s ease-in-out infinite; }
   /* o fundo vivo (27/11/2026, pedido do Pedro): o azul ondula, e três bolhas claras derivam devagar, cada uma no seu ritmo */
   #qrAula .cx:before, #qrAula .cx:after, #qrAula .bolhas:before{ content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.09); pointer-events: none; }
   #qrAula .cx:before{ width: 260px; height: 260px; right: -90px; top: -110px; animation: aulaDeriva1 11s ease-in-out infinite; }
@@ -235,7 +239,7 @@
   #qrAula #aulaFd.nao{ background: rgba(255,255,255,.18); color: #fff; }
   #qrAula #aulaFd[hidden]{ display: none; }
   #qrAula button:disabled{ opacity: .6; cursor: default; }
-  @keyframes aulaEntra{ from{ transform: scale(.85) translateY(20px); opacity: 0; } }
+  @keyframes aulaEntra{ from{ transform: scale(.95); opacity: 0; } }
   #qrAula .bolhas .logo{ position: absolute; width: 104px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); animation: aulaLogo 4.6s ease-in-out infinite; }
   @keyframes aulaLogo{ 0%,100%{ transform: translateY(0) rotate(-8deg); } 50%{ transform: translateY(-12px) rotate(-3deg) scale(1.05); } }
   @keyframes aulaFlutua{ 25%{ transform: translate(4px, -8px) rotate(6deg); } 50%{ transform: translate(0, -14px) rotate(-6deg); } 75%{ transform: translate(-4px, -6px) rotate(4deg); } }
@@ -287,8 +291,8 @@
   #ferr .acoes button[hidden]{ display: none; }
   #ferr .liga{ display: flex; align-items: center; gap: 12px; margin-top: 14px; font-weight: 700; color: #334155; cursor: pointer; }
   #ferr .liga input{ appearance: none; -webkit-appearance: none; flex: none; width: 46px; height: 27px; border-radius: 14px; background: #cbd5e1; position: relative; cursor: pointer; transition: background .2s; margin: 0; }
-  #ferr .liga input::after{ content: ""; position: absolute; left: 3px; top: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
-  #ferr .liga input:checked{ background: #31A889; } #ferr .liga input:checked::after{ left: 22px; }
+  #ferr .liga input::after{ content: ""; position: absolute; left: 3px; top: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; transition: transform .2s cubic-bezier(.23,1,.32,1); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  #ferr .liga input:checked{ background: #31A889; } #ferr .liga input:checked::after{ transform: translateX(19px); }
   #ferr small{ display: block; margin-top: 10px; color: #64748b; font-weight: 500; font-size: .85rem; }
   /* O ANEL (28/11/2026, opção A): verde, amarelo nos últimos 30 s e vermelho no zero, com a bolinha na ponta */
   #crono{ position: fixed; right: 26px; top: 22px; z-index: 14; width: 230px; height: 230px; cursor: pointer; filter: drop-shadow(0 16px 30px rgba(0,0,0,.3)); }
@@ -329,8 +333,8 @@
   .ft-grafico.on{ opacity: 1; transform: none; }
   .ft-grafico .col{ flex: 1; min-width: 0; }
   .ft-grafico .trilho{ position: relative; height: 74px; border-radius: 37px; background: rgba(127,127,127,.18); overflow: hidden; }
-  .ft-grafico .barra{ position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 37px; background: #94a3b8;
-    transition: width 1.5s cubic-bezier(.16,1,.3,1); overflow: hidden; }
+  .ft-grafico .barra{ position: absolute; left: 0; top: 0; bottom: 0; width: 100%; transform: translateX(-100%); border-radius: 37px; background: #94a3b8;
+    transition: transform 1.5s cubic-bezier(.16,1,.3,1); overflow: hidden; }   /* desliza por transform (o trilho corta a ponta esquerda), não por width */
   .ft-grafico .barra.certa{ background: linear-gradient(90deg, #2a9a7d, #31A889 60%, #3cc29f); box-shadow: 0 0 0 6px rgba(49,168,137,.22); }
   .ft-grafico .barra.certa:after{ content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -45%;
     background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: ftBrilho 1.1s ease-in-out 1.7s 2; }
@@ -344,7 +348,7 @@
   #aulaCanto span{ display: block; font: 800 .62rem system-ui, sans-serif; color: #0f172a; margin-top: 2px; }
   #foneAviso{ position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 31; background: #31A889; color: #fff; font-weight: 800; padding: .55rem 1rem; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
   #foneAviso[hidden]{ display: none; }
-  #prog{ position: fixed; left: 0; bottom: 0; height: 4px; width: 0; background: linear-gradient(90deg, var(--verde2), var(--verde)); z-index: 4; opacity: .8; transition: width .3s; }
+  #prog{ position: fixed; left: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, var(--verde2), var(--verde)); z-index: 4; opacity: .8; width: 100%; transform: scaleX(0); transform-origin: left; transition: transform .3s cubic-bezier(.23,1,.32,1); }
   #capa{ position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 1.5rem; background: radial-gradient(120% 120% at 50% 0%, #1c2433 0%, #0b0e14 70%); }
   .cx{ max-width: 620px; width: 100%; text-align: center; }
   .cx h1{ font-family: var(--font-heading, inherit); font-size: 1.7rem; margin: 0 0 .3rem; text-align: center; }
@@ -501,7 +505,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
-<script src="assets/tema-slides.js?v=d875d9b370"></script>
+<script src="assets/tema-slides.js?v=8d4d260e83"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -1108,7 +1112,7 @@
     pg.style.visibility = '';
     var calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!antes || antes === n || calmo || !pg.animate) { velhas.forEach(function (x) { x.remove(); }); return; }
-    var d = n > antes ? 1 : -1, op = { duration: 340, easing: 'cubic-bezier(.22,.8,.24,1)' };
+    var d = n > antes ? 1 : -1, op = { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' };
     pg.animate([{ transform: 'translateX(' + (d * 100) + '%)' }, { transform: 'translateX(0)' }], op);
     velhas.forEach(function (x) { var a = x.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + (-d * 100) + '%)' }], op); a.onfinish = function () { x.remove(); }; });
   }
@@ -1319,7 +1323,7 @@
     vozOnde = aqui;
     var tot = passos(), n = passoAtual();
     $('bN').textContent = T('bNcm', { a: ci + 1, b: deck.slides.length });
-    $('prog').style.width = (n * 100 / tot) + '%';
+    $('prog').style.transform = 'scaleX(' + (n / tot) + ')';
     if (registro) registro.etapa(n, tot);
     salaEstado(); aulaMostrou(); cronoNoSlide();
   }
@@ -1330,7 +1334,7 @@
     for (var k = vez + 1; k < vez + 4; k++) (function (n) { cadeia = cadeia.then(function () { return desenha(n); }); })(k);
     paginas.forEach(function (im, k) { im.classList.toggle('on', k === vez); });
     $('bN').textContent = T('bNpdf', { a: vez + 1, b: paginas.length });
-    $('prog').style.width = ((vez + 1) * 100 / paginas.length) + '%';
+    $('prog').style.transform = 'scaleX(' + ((vez + 1) / paginas.length) + ')';
     if (registro) registro.etapa(vez + 1, paginas.length);
     salaEstado(); aulaMostrou();
   }
@@ -1837,7 +1841,7 @@
       var atraso = novo ? 450 + i * 180 : 0;
       barra.style.transitionDelay = atraso + 'ms';
       setTimeout(function () { aulaConta(num, antes, q, 1500, fmt); }, atraso);
-      requestAnimationFrame(function () { barra.style.width = Math.max(pct, q ? 4 : 0) + '%'; });
+      requestAnimationFrame(function () { barra.style.transform = 'translateX(' + (Math.max(pct, q ? 4 : 0) - 100) + '%)'; });
     });
   }
   function aulaFdTroca() {
