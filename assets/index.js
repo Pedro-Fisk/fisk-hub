@@ -35,7 +35,7 @@
         'pg-tab-login':'Entrar','pg-tab-register':'Criar conta','pg-name':'Seu nome',
         'pg-name-ph':'Selecione seu nome…','pg-fullname':'Nome completo (opcional)',
         'pg-fullname-ph':'Ex.: Maria Fernanda Silva','pg-pass':'Senha','pg-pass2':'Confirmar senha',
-        'pg-help':'Sem usuário ou esqueceu a senha? Fale com a direção.','pl-prof':'Sou professor','pl-sec':'Sou da secretaria','pl-dir':'Sou direção','pg-logout':'Sair','pg-loading':'Carregando…','pg-loading-names':'Buscando os professores no servidor…','pg-entering':'Preparando o seu Hub…',
+        'pg-help':'Sem usuário ou esqueceu a senha? Fale com a direção.','pk-ou':'ou','pk-com':'com','pk-dig':'a digital','pk-entrar':'Entrar','pk-conv-t':'Entrar com {x} da próxima vez?','pk-conv-p':'Sem digitar a senha. O rosto e a digital ficam só neste aparelho: a Fisk não recebe nem guarda. Ligue só no SEU celular ou computador, nunca no da escola.','pk-meu':'Este aparelho é meu: ligar','pk-agora-nao':'Agora não','pk-pronto':'Pronto! Da próxima vez, entre com {x}.','pk-erro':'Não deu certo agora. Entre com a senha.','pl-prof':'Sou professor','pl-sec':'Sou da secretaria','pl-dir':'Sou direção','pg-logout':'Sair','pg-loading':'Carregando…','pg-loading-names':'Buscando os professores no servidor…','pg-entering':'Preparando o seu Hub…',
         'pg-pick-name':'Selecione seu nome.','pg-need-pass':'Digite sua senha.','pg-wait':'Aguarde…',
         'pg-short':'Senha muito curta (mínimo 4).','pg-nomatch':'As senhas não conferem.',
         'pg-err':'Erro de conexão. Tente de novo.','pg-hello':'Olá',
@@ -128,7 +128,7 @@
         'pg-tab-login':'Sign in','pg-tab-register':'Create account','pg-name':'Your name',
         'pg-name-ph':'Select your name…','pg-fullname':'Full name (optional)',
         'pg-fullname-ph':'e.g., Maria Fernanda Silva','pg-pass':'Password','pg-pass2':'Confirm password',
-        'pg-help':"No account or forgot your password? Talk to the office.",'pl-prof':'I am a teacher','pl-sec':'I work at the front office','pl-dir':'I am the principal','pg-logout':'Log out','pg-loading':'Loading…','pg-loading-names':'Fetching the teachers from the server…','pg-entering':'Getting your Hub ready…',
+        'pg-help':"No account or forgot your password? Talk to the office.",'pk-ou':'or','pk-com':'with','pk-dig':'your fingerprint','pk-entrar':'Sign in','pk-conv-t':'Sign in with {x} next time?','pk-conv-p':'No password to type. Your face and fingerprint stay on this device: Fisk never receives or keeps them. Only turn it on on YOUR phone or computer, never a school one.','pk-meu':'This device is mine: turn on','pk-agora-nao':'Not now','pk-pronto':'Done! Next time, sign in with {x}.','pk-erro':'That did not work. Sign in with your password.','pl-prof':'I am a teacher','pl-sec':'I work at the front office','pl-dir':'I am the principal','pg-logout':'Log out','pg-loading':'Loading…','pg-loading-names':'Fetching the teachers from the server…','pg-entering':'Getting your Hub ready…',
         'pg-pick-name':'Select your name.','pg-need-pass':'Enter your password.','pg-wait':'Please wait…',
         'pg-short':'Password too short (min. 4).','pg-nomatch':"Passwords don't match.",
         'pg-err':'Connection error. Try again.','pg-hello':'Hi',
@@ -221,7 +221,7 @@
         'pg-tab-login':'Entrar','pg-tab-register':'Crear cuenta','pg-name':'Tu nombre',
         'pg-name-ph':'Selecciona tu nombre…','pg-fullname':'Nombre completo (opcional)',
         'pg-fullname-ph':'Ej.: María Fernanda Silva','pg-pass':'Contraseña','pg-pass2':'Confirmar contraseña',
-        'pg-help':'¿Sin usuario u olvidaste tu contraseña? Habla con la dirección.','pl-prof':'Soy profesor','pl-sec':'Soy de la secretaría','pl-dir':'Soy dirección','pg-logout':'Salir','pg-loading':'Cargando…','pg-loading-names':'Buscando a los profesores en el servidor…','pg-entering':'Preparando tu Hub…',
+        'pg-help':'¿Sin usuario u olvidaste tu contraseña? Habla con la dirección.','pk-ou':'o','pk-com':'con','pk-dig':'la huella','pk-entrar':'Entrar','pk-conv-t':'¿Entrar con {x} la próxima vez?','pk-conv-p':'Sin escribir la contraseña. Tu rostro y tu huella se quedan en este aparato: Fisk no los recibe ni los guarda. Actívalo solo en TU celular o computadora, nunca en una de la escuela.','pk-meu':'Este aparato es mío: activar','pk-agora-nao':'Ahora no','pk-pronto':'¡Listo! La próxima vez, entra con {x}.','pk-erro':'No funcionó. Entra con la contraseña.','pl-prof':'Soy profesor','pl-sec':'Soy de la secretaría','pl-dir':'Soy dirección','pg-logout':'Salir','pg-loading':'Cargando…','pg-loading-names':'Buscando a los profesores en el servidor…','pg-entering':'Preparando tu Hub…',
         'pg-pick-name':'Selecciona tu nombre.','pg-need-pass':'Escribe tu contraseña.','pg-wait':'Espera…',
         'pg-short':'Contraseña muy corta (mín. 4).','pg-nomatch':'Las contraseñas no coinciden.',
         'pg-err':'Error de conexión. Inténtalo de nuevo.','pg-hello':'Hola',
@@ -1015,6 +1015,9 @@
               var esc = String(p.escolas || '').replace(/,/g, ' + ');
               return '<option value="' + nm + '">' + nm + (esc ? ' · ' + esc : '') + (p.registered ? '  ✓' : '') + '</option>';
             }).join('');
+          /* o Face ID (29/11/2026): quem ligou neste aparelho já vem escolhido, com o botão */
+          try { var pk = window.FiskPasskey && FiskPasskey.guardada('prof'); if (pk && pk.sujeito) Array.prototype.forEach.call(sel.options, function(o){ if (o.value && o.value.toUpperCase() === String(pk.sujeito).toUpperCase()) sel.value = o.value; }); } catch (e) {}
+          pkPinta();
         }).catch(function(){
           /* o servidor acordando devagar deixava a lista vazia e calada (auditoria de 26/10/2026): agora diz e oferece de novo */
           pronto(); sel.innerHTML = '<option value="" disabled selected></option>';
@@ -1052,6 +1055,68 @@
         return p;
       };
 
+      /* ══ ENTRAR COM FACE ID / DIGITAL (Pedro, 29/11/2026, mock-up D) ══
+         O botão aparece quando ESTE aparelho já tem a chave da pessoa escolhida no menu (FiskPasskey.guardada('prof'),
+         do portal: assets/passkey-cliente.js). A Vercel confere a assinatura e o backend devolve a mesma sessão do
+         profLogin. O convite para ligar vem depois de entrar com a senha, só para a direção até janeiro, e pergunta se o
+         aparelho é da pessoa: no computador da escola, que é de todos, a chave entraria como ela. */
+      function pkNome(){ var n = FiskPasskey.nome(); return n === 'digital' ? tr('pk-dig') : n; }
+      function pkN(v){ return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase(); }
+      function pkPinta(){
+        var w = $('pgPkWrap'); if (!w) return;
+        var g = window.FiskPasskey && FiskPasskey.guardada('prof');
+        if (!g || mode === 'register' || pkN(g.sujeito) !== pkN(sel.value)) { w.hidden = true; return; }
+        FiskPasskey.disponivel().then(function(tem){
+          if (!tem) { w.hidden = true; return; }
+          $('pgPkTxt').textContent = tr('pk-entrar') + ' ' + tr('pk-com') + ' ' + pkNome();
+          $('pgPkOu').textContent = tr('pk-ou');
+          w.hidden = false;
+        });
+      }
+      function pkEntrar(){
+        var g = FiskPasskey.guardada('prof'), b = $('pgPk'); if (!g || b.disabled) return;
+        b.disabled = true; msg.textContent = '';
+        FiskPasskey.entrar('prof', g).then(function(r){
+          b.disabled = false;
+          if (r.ok && r.sessao && r.sessao.prof) { try { localStorage.removeItem('fisk_cofre_k'); } catch (e) {} enter(r.sessao.prof); return; }
+          if (!r.cancelado) msg.textContent = r.error || tr('pk-erro');
+          pkPinta();   /* chave revogada: o botão some */
+        }).catch(function(){ b.disabled = false; msg.textContent = tr('pk-erro'); });
+      }
+      function pkConvite(prof, nome){
+        try {
+          if (!window.FiskPasskey || !prof || !(FISK_NOVIDADES_TODOS || prof.master)) return;
+          var g = FiskPasskey.guardada('prof'), nao = 'fisk_pk_nao_prof_' + pkN(nome);
+          if (g && pkN(g.sujeito) === pkN(nome)) return;
+          try { if (localStorage.getItem(nao)) return; } catch (e) {}
+          FiskPasskey.disponivel().then(function(tem){
+            if (!tem) return;
+            setTimeout(function(){
+              var v = document.createElement('div'); v.className = 'pk-veu';
+              v.innerHTML = '<div class="pk-folha" role="dialog" aria-modal="true"><div class="pk-ic" aria-hidden="true">🙂</div><h3></h3><p class="pk-p"></p>' +
+                '<button type="button" class="pk-ligar"></button><button type="button" class="pk-nao"></button><p class="pk-msg" role="status"></p></div>';
+              v.querySelector('h3').textContent = tr('pk-conv-t').replace('{x}', pkNome());
+              v.querySelector('.pk-p').textContent = tr('pk-conv-p');
+              v.querySelector('.pk-ligar').textContent = tr('pk-meu');
+              v.querySelector('.pk-nao').textContent = tr('pk-agora-nao');
+              document.body.appendChild(v);
+              v.querySelector('.pk-nao').onclick = function(){ try { localStorage.setItem(nao, String(Date.now())); } catch (e) {} v.remove(); };
+              v.querySelector('.pk-ligar').onclick = function(ev){
+                var b = ev.currentTarget; b.disabled = true;
+                FiskPasskey.ligar('prof', { token: prof.token }).then(function(r){
+                  b.disabled = false;
+                  if (r.ok) { v.querySelector('h3').textContent = tr('pk-pronto').replace('{x}', pkNome()); v.querySelector('.pk-p').hidden = true; b.hidden = true; v.querySelector('.pk-nao').textContent = 'OK'; v.querySelector('.pk-nao').onclick = function(){ v.remove(); }; return; }
+                  if (!r.cancelado) v.querySelector('.pk-msg').textContent = r.error || tr('pk-erro');
+                }).catch(function(){ b.disabled = false; v.querySelector('.pk-msg').textContent = tr('pk-erro'); });
+              };
+            }, 1500);
+          });
+        } catch (e) {}
+      }
+      if ($('pgPk')) $('pgPk').addEventListener('click', pkEntrar);
+      sel.addEventListener('change', pkPinta);
+      setTimeout(pkPinta, 0);
+
       function submit(){
         if (sub.disabled) return;   /* o Enter na senha mandava um segundo login, e cada login troca o token */
         var name = sel.value, pass = $('pgPass').value;
@@ -1077,6 +1142,7 @@
                Até janeiro só a direção (o mesmo portão das novidades) */
             if (typeof fiskCofreCria === 'function' && (FISK_NOVIDADES_TODOS || (res.prof && res.prof.master))) fiskCofreCria(name, pass, res.prof);
             enter(res.prof);
+            if (mode !== 'register') pkConvite(res.prof, name);   /* "entrar com o Face ID da próxima vez?" */
           }
           else { msg.textContent = (res && res.error) || tr('pg-err'); }
         }).catch(function(){
