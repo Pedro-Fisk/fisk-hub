@@ -1088,7 +1088,10 @@
           if (!window.FiskPasskey || !prof || !(FISK_NOVIDADES_TODOS || prof.master)) return;
           var g = FiskPasskey.guardada('prof'), nao = 'fisk_pk_nao_prof_' + pkN(nome);
           if (g && pkN(g.sujeito) === pkN(nome) && !forca) return;
-          if (!forca) { try { if (localStorage.getItem(nao)) return; } catch (e) {} }
+          /* o "Agora não" vale só ATÉ FECHAR o Hub (Pedro, 30/11/2026: "convidado sempre, mesmo que a pessoa tenha clicado em
+             agora não sem querer"): fica no sessionStorage, e a recusa antiga, guardada para sempre, é esquecida */
+          try { localStorage.removeItem(nao); } catch (e) {}
+          if (!forca) { try { if (sessionStorage.getItem(nao)) return; } catch (e) {} }
           FiskPasskey.disponivel().then(function(tem){
             if (!tem) return;
             setTimeout(function(){
@@ -1101,7 +1104,7 @@
               v.querySelector('.pk-ligar').textContent = tr('pk-meu');
               v.querySelector('.pk-nao').textContent = tr('pk-agora-nao');
               document.body.appendChild(v);
-              v.querySelector('.pk-nao').onclick = function(){ try { localStorage.setItem(nao, String(Date.now())); } catch (e) {} v.remove(); };
+              v.querySelector('.pk-nao').onclick = function(){ try { sessionStorage.setItem(nao, String(Date.now())); } catch (e) {} v.remove(); };
               v.querySelector('.pk-ligar').onclick = function(ev){
                 var b = ev.currentTarget; b.disabled = true;
                 FiskPasskey.ligar('prof', { token: prof.token }).then(function(r){
