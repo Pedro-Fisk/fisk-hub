@@ -35,7 +35,7 @@
         'pg-tab-login':'Entrar','pg-tab-register':'Criar conta','pg-name':'Seu nome',
         'pg-name-ph':'Selecione seu nome…','pg-fullname':'Nome completo (opcional)',
         'pg-fullname-ph':'Ex.: Maria Fernanda Silva','pg-pass':'Senha','pg-pass2':'Confirmar senha',
-        'pg-help':'Sem usuário ou esqueceu a senha? Fale com a direção.','pk-ou':'ou','pk-com':'com','pk-dig':'a digital','pk-entrar':'Entrar','pk-conv-t':'Entrar com {x} da próxima vez?','pk-conv-p':'Sem digitar a senha. O rosto e a digital ficam só neste aparelho: a Fisk não recebe nem guarda. Ligue só no SEU celular ou computador, nunca no da escola.','pk-meu':'Este aparelho é meu: ligar','pk-agora-nao':'Agora não','pk-pronto':'Pronto! Da próxima vez, entre com {x}.','pk-erro':'Não deu certo agora. Entre com a senha.','pl-prof':'Sou professor','pl-sec':'Sou da secretaria','pl-dir':'Sou direção','pg-logout':'Sair','pg-loading':'Carregando…','pg-loading-names':'Buscando os professores no servidor…','pg-entering':'Preparando o seu Hub…',
+        'pg-help':'Sem usuário ou esqueceu a senha? Fale com a direção.','pk-ou':'ou','pk-com':'com','pk-dig':'a digital','pk-entrar':'Entrar','pk-menu':'Ligar {x} neste aparelho','pk-menu-de-novo':'Ligar {x} de novo neste aparelho','pk-conv-t':'Entrar com {x} da próxima vez?','pk-conv-p':'Sem digitar a senha. O rosto e a digital ficam só neste aparelho: a Fisk não recebe nem guarda. Ligue só no SEU celular ou computador, nunca no da escola.','pk-meu':'Este aparelho é meu: ligar','pk-agora-nao':'Agora não','pk-pronto':'Pronto! Da próxima vez, entre com {x}.','pk-erro':'Não deu certo agora. Entre com a senha.','pl-prof':'Sou professor','pl-sec':'Sou da secretaria','pl-dir':'Sou direção','pg-logout':'Sair','pg-loading':'Carregando…','pg-loading-names':'Buscando os professores no servidor…','pg-entering':'Preparando o seu Hub…',
         'pg-pick-name':'Selecione seu nome.','pg-need-pass':'Digite sua senha.','pg-wait':'Aguarde…',
         'pg-short':'Senha muito curta (mínimo 4).','pg-nomatch':'As senhas não conferem.',
         'pg-err':'Erro de conexão. Tente de novo.','pg-hello':'Olá',
@@ -128,7 +128,7 @@
         'pg-tab-login':'Sign in','pg-tab-register':'Create account','pg-name':'Your name',
         'pg-name-ph':'Select your name…','pg-fullname':'Full name (optional)',
         'pg-fullname-ph':'e.g., Maria Fernanda Silva','pg-pass':'Password','pg-pass2':'Confirm password',
-        'pg-help':"No account or forgot your password? Talk to the office.",'pk-ou':'or','pk-com':'with','pk-dig':'your fingerprint','pk-entrar':'Sign in','pk-conv-t':'Sign in with {x} next time?','pk-conv-p':'No password to type. Your face and fingerprint stay on this device: Fisk never receives or keeps them. Only turn it on on YOUR phone or computer, never a school one.','pk-meu':'This device is mine: turn on','pk-agora-nao':'Not now','pk-pronto':'Done! Next time, sign in with {x}.','pk-erro':'That did not work. Sign in with your password.','pl-prof':'I am a teacher','pl-sec':'I work at the front office','pl-dir':'I am the principal','pg-logout':'Log out','pg-loading':'Loading…','pg-loading-names':'Fetching the teachers from the server…','pg-entering':'Getting your Hub ready…',
+        'pg-help':"No account or forgot your password? Talk to the office.",'pk-ou':'or','pk-com':'with','pk-dig':'your fingerprint','pk-entrar':'Sign in','pk-menu':'Turn on {x} on this device','pk-menu-de-novo':'Turn on {x} again on this device','pk-conv-t':'Sign in with {x} next time?','pk-conv-p':'No password to type. Your face and fingerprint stay on this device: Fisk never receives or keeps them. Only turn it on on YOUR phone or computer, never a school one.','pk-meu':'This device is mine: turn on','pk-agora-nao':'Not now','pk-pronto':'Done! Next time, sign in with {x}.','pk-erro':'That did not work. Sign in with your password.','pl-prof':'I am a teacher','pl-sec':'I work at the front office','pl-dir':'I am the principal','pg-logout':'Log out','pg-loading':'Loading…','pg-loading-names':'Fetching the teachers from the server…','pg-entering':'Getting your Hub ready…',
         'pg-pick-name':'Select your name.','pg-need-pass':'Enter your password.','pg-wait':'Please wait…',
         'pg-short':'Password too short (min. 4).','pg-nomatch':"Passwords don't match.",
         'pg-err':'Connection error. Try again.','pg-hello':'Hi',
@@ -221,7 +221,7 @@
         'pg-tab-login':'Entrar','pg-tab-register':'Crear cuenta','pg-name':'Tu nombre',
         'pg-name-ph':'Selecciona tu nombre…','pg-fullname':'Nombre completo (opcional)',
         'pg-fullname-ph':'Ej.: María Fernanda Silva','pg-pass':'Contraseña','pg-pass2':'Confirmar contraseña',
-        'pg-help':'¿Sin usuario u olvidaste tu contraseña? Habla con la dirección.','pk-ou':'o','pk-com':'con','pk-dig':'la huella','pk-entrar':'Entrar','pk-conv-t':'¿Entrar con {x} la próxima vez?','pk-conv-p':'Sin escribir la contraseña. Tu rostro y tu huella se quedan en este aparato: Fisk no los recibe ni los guarda. Actívalo solo en TU celular o computadora, nunca en una de la escuela.','pk-meu':'Este aparato es mío: activar','pk-agora-nao':'Ahora no','pk-pronto':'¡Listo! La próxima vez, entra con {x}.','pk-erro':'No funcionó. Entra con la contraseña.','pl-prof':'Soy profesor','pl-sec':'Soy de la secretaría','pl-dir':'Soy dirección','pg-logout':'Salir','pg-loading':'Cargando…','pg-loading-names':'Buscando a los profesores en el servidor…','pg-entering':'Preparando tu Hub…',
+        'pg-help':'¿Sin usuario u olvidaste tu contraseña? Habla con la dirección.','pk-ou':'o','pk-com':'con','pk-dig':'la huella','pk-entrar':'Entrar','pk-menu':'Activar {x} en este dispositivo','pk-menu-de-novo':'Activar {x} de nuevo en este dispositivo','pk-conv-t':'¿Entrar con {x} la próxima vez?','pk-conv-p':'Sin escribir la contraseña. Tu rostro y tu huella se quedan en este aparato: Fisk no los recibe ni los guarda. Actívalo solo en TU celular o computadora, nunca en una de la escuela.','pk-meu':'Este aparato es mío: activar','pk-agora-nao':'Ahora no','pk-pronto':'¡Listo! La próxima vez, entra con {x}.','pk-erro':'No funcionó. Entra con la contraseña.','pl-prof':'Soy profesor','pl-sec':'Soy de la secretaría','pl-dir':'Soy dirección','pg-logout':'Salir','pg-loading':'Cargando…','pg-loading-names':'Buscando a los profesores en el servidor…','pg-entering':'Preparando tu Hub…',
         'pg-pick-name':'Selecciona tu nombre.','pg-need-pass':'Escribe tu contraseña.','pg-wait':'Espera…',
         'pg-short':'Contraseña muy corta (mín. 4).','pg-nomatch':'Las contraseñas no coinciden.',
         'pg-err':'Error de conexión. Inténtalo de nuevo.','pg-hello':'Hola',
@@ -1083,15 +1083,16 @@
           pkPinta();   /* chave revogada: o botão some */
         }).catch(function(){ b.disabled = false; msg.textContent = tr('pk-erro'); });
       }
-      function pkConvite(prof, nome){
+      function pkConvite(prof, nome, forca){
         try {
           if (!window.FiskPasskey || !prof || !(FISK_NOVIDADES_TODOS || prof.master)) return;
           var g = FiskPasskey.guardada('prof'), nao = 'fisk_pk_nao_prof_' + pkN(nome);
-          if (g && pkN(g.sujeito) === pkN(nome)) return;
-          try { if (localStorage.getItem(nao)) return; } catch (e) {}
+          if (g && pkN(g.sujeito) === pkN(nome) && !forca) return;
+          if (!forca) { try { if (localStorage.getItem(nao)) return; } catch (e) {} }
           FiskPasskey.disponivel().then(function(tem){
             if (!tem) return;
             setTimeout(function(){
+              if (document.querySelector('.pk-veu')) return;
               var v = document.createElement('div'); v.className = 'pk-veu';
               v.innerHTML = '<div class="pk-folha" role="dialog" aria-modal="true"><div class="pk-ic" aria-hidden="true">🙂</div><h3></h3><p class="pk-p"></p>' +
                 '<button type="button" class="pk-ligar"></button><button type="button" class="pk-nao"></button><p class="pk-msg" role="status"></p></div>';
@@ -1110,6 +1111,22 @@
                 }).catch(function(){ b.disabled = false; v.querySelector('.pk-msg').textContent = tr('pk-erro'); });
               };
             }, 1500);
+          });
+        } catch (e) {}
+      }
+      /* O ATALHO NO MENU DO NOME (30/11/2026): o convite some depois de um "Agora não", e o Pedro ficou sem como ligar o Face ID
+         no celular. Para a direção, o menu tem sempre "Ligar o Face ID neste aparelho" (ou a digital, no Android), que abre o
+         mesmo convite, sem esperar e sem olhar o "Agora não". */
+      function pkMenu(prof, nome){
+        try {
+          if (!window.FiskPasskey || !prof || !(FISK_NOVIDADES_TODOS || prof.master)) return;
+          FiskPasskey.disponivel().then(function(tem){
+            var m = document.querySelector('.fisk-user-menu'); if (!tem || !m || m.querySelector('.fu-pk')) return;
+            var g = FiskPasskey.guardada('prof'), ja = g && pkN(g.sujeito) === pkN(nome);
+            var b = document.createElement('button'); b.type = 'button'; b.className = 'fu-item fu-pk';
+            b.textContent = '🙂 ' + (ja ? tr('pk-menu-de-novo') : tr('pk-menu')).replace('{x}', pkNome());
+            b.addEventListener('click', function(){ var w = document.querySelector('.fisk-user'); if (w) w.classList.remove('is-open'); pkConvite(prof, nome, true); });
+            var sep = m.querySelector('.fu-sep'); m.insertBefore(b, sep || null);
           });
         } catch (e) {}
       }
@@ -1144,6 +1161,7 @@
             if (typeof fiskCofreCria === 'function' && (FISK_NOVIDADES_TODOS || (res.prof && res.prof.master))) fiskCofreCria(name, pass, res.prof);
             enter(res.prof);
             if (mode !== 'register') pkConvite(res.prof, name);   /* "entrar com o Face ID da próxima vez?" */
+            setTimeout(function(){ pkMenu(res.prof, name); }, 300);
           }
           else { msg.textContent = (res && res.error) || tr('pg-err'); }
         }).catch(function(){
@@ -1285,7 +1303,7 @@
            O convite só aparecia logo depois de entrar com a senha; quem já tinha a sessão no aparelho nunca o via. Agora a
            home também convida, com as mesmas regras: direção, aparelho com Face ID ou digital, ainda sem a chave guardada
            e sem um "Agora não" antes. */
-        try { if (s && s.token && s.name) pkConvite(s, s.name); } catch (e) {}
+        try { if (s && s.token && s.name) { pkConvite(s, s.name); pkMenu(s, s.name); } } catch (e) {}
       }
       else {
         loadProfs(); setMode('login'); setPlaceholders();
