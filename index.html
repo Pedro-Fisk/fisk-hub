@@ -579,6 +579,17 @@
       <div class="sem-pe"><span class="sem-dica" data-i18n="sem-dica">Toque numa aula para ver os alunos, fazer anotações e ver o radar da turma.</span><a class="abrir" href="calendario.html"><span aria-hidden="true">⤢</span> <span data-i18n="sem-abrir">Abrir em tela cheia</span></a></div>
     </div>
   </section>
+  <!-- O CALENDÁRIO DA EQUIPE NA HOME (01/12/2026, Pedro: "para o professor será uma visão na home"). Logo abaixo da
+       Minha semana, no mesmo molde: recolhido, e a página (calendario-equipe.html?embed=1) só carrega quando abre. -->
+  <section class="sem-home" id="calEqHome" hidden>
+    <button type="button" class="sem-home-btn" id="calEqBtn" aria-expanded="false" aria-controls="calEqCorpo">
+      <span aria-hidden="true">🗓️</span><span><span data-i18n="caleq-h2">Calendário da equipe</span><br><small data-i18n="caleq-p">Eventos da escola, atividades comunicativas da semana e o que enviar às famílias</small></span>
+      <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="sem-home-corpo" id="calEqCorpo" hidden>
+      <div class="sem-pe"><span class="sem-dica" data-i18n="caleq-dica">Passe o mouse (ou toque) num evento para ler tudo.</span><a class="abrir" href="calendario-equipe.html"><span aria-hidden="true">⤢</span> <span data-i18n="sem-abrir">Abrir em tela cheia</span></a></div>
+    </div>
+  </section>
   </div>
   <!-- O BUDDY DO PROFESSOR (06/10/2026): a coluna da direita. Em cima, a conversa do Buddy, com os informes da
        direção e da secretaria (Informes.js) e as novidades do Hub, cada um com a caixinha "Li e estou ciente".
@@ -653,6 +664,6 @@
   <script src="assets/fisk-pre-aula.js?v=7a59687eac"></script>
   <!-- o Face ID / a digital (29/11/2026): o MESMO arquivo do portal; ?v= = md5 do assets/passkey-cliente.js de lá (troque junto) -->
   <script src="https://portalfisk.com.br/assets/passkey-cliente.js?v=71dc853919"></script>
-  <script src="assets/index.js?v=f6bc413dfc"></script>
+  <script src="assets/index.js?v=1b4e89ae4c"></script>
 </body>
 </html>
