@@ -205,6 +205,7 @@ Estudos** (= Learning Center = plantão; o glossário de três linhas é o
 | `radar-aluno` | Radar do Aluno (`aluno.html`, também a gaveta) |
 | `centro-estudos` · `centro-estudos-frequencia` · `centro-estudos-horarios` | Centro de Estudos (hub, frequência, horários) |
 | `answer-keys` | Answer Keys (as quatro páginas) |
+| `slide-studio` | Slide Studio (o card da home abre `portalfisk.com.br/slides/` nos trabalhos dos alunos; o aviso `slides` da Central de Informes abre a revisão de um trabalho) |
 | `2nd-chance` · `termo-atraso` · `counseling` | 2nd Chance · Termo de Atraso · E-counseling |
 | `buddy` · `buddy-ajustes` | Buddy auxiliar · Ajustes do Buddy |
 | `calendario` | Minha semana (`calendario.html`) |

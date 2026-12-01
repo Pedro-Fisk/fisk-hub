@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="assets/fisk-shared.css?v=39c29aec05">
   <!-- a casa do professor veste a faixa do topo (campanha de 09/2026) -->
   <link rel="stylesheet" href="assets/casa-tema.css?v=1e1bb28a31">
-<link rel="stylesheet" href="style.css?v=ae2bc01e77">
+<link rel="stylesheet" href="style.css?v=d21339bf04">
 <meta name="theme-color" content="#161414">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='19' font-weight='800' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 </head>
@@ -23,7 +23,7 @@
 <script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>/* porteira do professor: decide antes da 1ª pintura se mostra o login ou o hub (sem flash) */try{document.body.classList.add(localStorage.getItem("fisk_prof")?"prof-in":"prof-out");}catch(e){document.body.classList.add("prof-out");}</script>
 
-  <link rel="stylesheet" href="assets/index.css?v=732ba5cfc0">
+  <link rel="stylesheet" href="assets/index.css?v=1d07022d47">
   <link rel="stylesheet" href="assets/perfis-login.css?v=619a050111">
 
   <div id="profGate">
@@ -537,6 +537,23 @@
       <p data-i18n="card-hw-p">Descubra a sua casa de Hogwarts, a mesma brincadeira que está na tela dos alunos</p>
     </a>
 
+    <!-- O SLIDE STUDIO DO PROFESSOR (Pedro, 01/12/2026): os alunos criam as apresentações no Portal do Aluno
+         (portal-aluno-fisk/slides/) e enviam para aprovação; aqui o professor acompanha, anota em cada slide,
+         pede correções ou aprova. Ele NÃO edita o slide do aluno. O card abre a página do portal direto nos
+         trabalhos (`ver=prof`), levando a sessão no fragmento (`pt=`, posto no login: ver levaIdentidadeAoPortal).
+         Só a direção vê por enquanto (html.fk-novo): no portal, o Slides Studio também está aberto só à direção. -->
+    <a class="card card-slides" id="card-slides" href="https://portalfisk.com.br/slides/#raf=0000-000&ver=prof">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="4" width="18" height="12" rx="1.6" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M12 16v3.5M8.5 20h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M7 12.5l3-3 2.2 2.2L16.5 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2 data-i18n="card-slides-h2">Slide Studio</h2>
+      <p data-i18n="card-slides-p">Acompanhe as apresentações dos seus alunos</p>
+    </a>
+
     <!-- O BUDDY HELPER (Pedro, 29/11/2026): na home nova o Buddy saiu da bolinha do canto (que virou o sino da Central de
          Informes) e mora aqui, abrindo a conversa numa aba nova. Só a direção vê, até janeiro (html.fk-novo). -->
     <a class="card card-buddy-helper" href="buddy.html" target="_blank" rel="noopener">
@@ -632,10 +649,10 @@
   <script src="https://portalfisk.com.br/assets/equipe-cortina.js?v=2026-10-24a"></script>
   <script src="https://portalfisk.com.br/assets/frases-equipe.js?v=2026-10-27a"></script>
   
-  <script src="assets/fisk-shared.js?v=8a2c8c9cc8"></script>
+  <script src="assets/fisk-shared.js?v=3d64430478"></script>
   <script src="assets/fisk-pre-aula.js?v=7a59687eac"></script>
   <!-- o Face ID / a digital (29/11/2026): o MESMO arquivo do portal; ?v= = md5 do assets/passkey-cliente.js de lá (troque junto) -->
   <script src="https://portalfisk.com.br/assets/passkey-cliente.js?v=71dc853919"></script>
-  <script src="assets/index.js?v=ed54833305"></script>
+  <script src="assets/index.js?v=f6bc413dfc"></script>
 </body>
 </html>
