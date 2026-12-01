@@ -52,6 +52,8 @@
         'card-conv-p':     'Crie Atividades Comunicativas completas e personalizadas',
         'card-answerkeys-h2': 'Answer Keys',
         'card-answerkeys-p':  'Gabaritos das provas dos estágios, do Essentials ao In Focus e Espanhol',
+        'card-slides-h2': 'Slide Studio',
+        'card-slides-p':  'Acompanhe as apresentações dos seus alunos',
         'card-turmahoje-h2': 'Minha aula',
         'card-turmahoje-p':  'Visão geral de todos os planners da turma',
         'card-corretor-h2':  'MET Practice Test Grader',
@@ -148,6 +150,8 @@
         'card-conv-p':     'Create complete, personalized Communicative Activities',
         'card-answerkeys-h2': 'Answer Keys',
         'card-answerkeys-p':  'Test answer keys for every stage, from Essentials to In Focus and Spanish',
+        'card-slides-h2': 'Slide Studio',
+        'card-slides-p':  'Follow your students\' presentations',
         'card-turmahoje-h2': 'My Class',
         'card-turmahoje-p':  'An overview of every planner in the class',
         'card-corretor-h2':  'MET Practice Test Grader',
@@ -244,6 +248,8 @@
         'card-conv-p':     'Crea Actividades Comunicativas completas y personalizadas',
         'card-answerkeys-h2': 'Answer Keys',
         'card-answerkeys-p':  'Claves de las pruebas de cada etapa, de Essentials a In Focus y Español',
+        'card-slides-h2': 'Slide Studio',
+        'card-slides-p':  'Acompaña las presentaciones de tus alumnos',
         'card-turmahoje-h2': 'Mi clase',
         'card-turmahoje-p':  'Vista general de todos los planners del grupo',
         'card-corretor-h2':  'MET Practice Test Grader',
@@ -573,9 +579,18 @@
           var f = document.getElementById(par[0]);
           if (f) f.href = 'https://portalfisk.com.br/#raf=0000-000&curso=' + par[1] + '&ir=worlds&pt=' + encodeURIComponent(s.token);
         });
+        /* o Slide Studio: a página dos trabalhos dos alunos no portal, já com a sessão (é ela que o servidor confere para
+           mostrar e deixar anotar). `ver=prof` abre direto na lista dos trabalhos. */
+        var cs = document.getElementById('card-slides');
+        if (cs) { cs.href = fiskSlidesUrl(s.token, ''); if (!cs.dataset.uso) { cs.dataset.uso = '1'; cs.addEventListener('click', function () { if (typeof fiskRegistrarUso === 'function') fiskRegistrarUso('Slide Studio', 'slide-studio'); }); } }
         var fwHub = document.getElementById('fwHub');
         if (fwHub) fwHub.hidden = false;
       }
+      /* o endereço do Slide Studio do professor; com `doc`, abre direto a revisão daquele trabalho (o link do aviso) */
+      function fiskSlidesUrl(token, doc) {
+        return 'https://portalfisk.com.br/slides/#raf=0000-000&ver=prof' + (doc ? '&abre=' + encodeURIComponent(doc) : '') + '&pt=' + encodeURIComponent(token || '');
+      }
+      window.fiskSlidesUrl = fiskSlidesUrl;
 
       function registrarHome(){
         /* o Hub sem internet: a home guarda a si e às páginas da aula (fiskOfflineLiga, no kit; só a direção até janeiro) */
@@ -1445,6 +1460,14 @@
       var hh = Math.floor(h.ini / 60), mm = h.ini % 60;
       return h.dias.map(function(d){ return AV_DIAS[d]; }).join('/') + ' ' + hh + 'h' + (mm ? ('0' + mm).slice(-2) : '');
     }
+    /* O ALUNO ENVIOU UMA APRESENTAÇÃO PARA APROVAÇÃO (Slide Studio, 01/12/2026): o backend grava o aviso com tipo
+       `slides` e id `slides|<apresentação>|<quando>`. O link abre a revisão daquele trabalho no portal, em outra aba,
+       com a sessão do professor. Id fora do formato: sem link (o aviso continua aparecendo). */
+    function slidesLink(a){
+      var m = /^slides\|([A-Za-z][A-Za-z0-9_-]{5,39})\|/.exec(String(a.id || '')), s = sess();
+      if (!m || !s || !s.token || typeof window.fiskSlidesUrl !== 'function') return null;
+      return { href: window.fiskSlidesUrl(s.token, m[1]), rot: '🎞️ Ver e anotar', nova: true };
+    }
     function avisoCurto(a){
       var t = String(a.titulo || ''), x = String(a.texto || ''), m;
       if ((a.tipo === 'matricula' || a.tipo === 'transferencia') && !/^Aluno novo na turma de (\d|Dom|Sáb)/.test(t) && (m = /^Aluno novo na turma (.+): ([^:]+)$/.exec(t))) {
@@ -1526,7 +1549,7 @@
         '<div class="bd-corpo">' +
         (m.titulo ? '<b class="bd-t">' + m.titulo + '</b>' : '') +
         '<div class="bd-tx">' + m.html + '</div>' + anexos +
-        (m.link ? '<a class="bd-ir" href="' + esc(m.link.href) + '">' + m.link.rot + '</a>' : '') +
+        (m.link ? '<a class="bd-ir" href="' + esc(m.link.href) + '"' + (m.link.nova ? ' target="_blank" rel="noopener"' : '') + '>' + m.link.rot + '</a>' : '') +
         (m.recado ? '' : '<label class="bd-ck"><input type="checkbox"' + (m.ciente ? ' checked' : '') + (como() ? ' disabled' : '') + '> ' + esc(tx('ciente')) + '</label>') + '</div>';
       if (m.recado) { d.classList.remove('lido'); d.classList.add('bd-recado'); return d; }
       d.querySelector('input').addEventListener('change', function(ev){
@@ -1791,12 +1814,12 @@
         /* O RETORNO DA SECRETARIA (22/10/2026): "foi impresso", "foi enviado à família", "não será impresso". O servidor
            gravava esses avisos desde 20/10 e o mural não os mostrava (só a tutoria). Entram como recado, com o "Ciente"
            marcando o aviso como lido e o link para os pedidos. */
-        var pedidos = (ja && ja.ok ? ja.avisos || [] : []).filter(function(a){ return (a.tipo === 'impressao' || a.tipo === 'transferencia' || a.tipo === 'matricula' || a.tipo === 'experimental' || a.tipo === 'exp_fechou') && a.quando >= corte; }).map(function(a){
+        var pedidos = (ja && ja.ok ? ja.avisos || [] : []).filter(function(a){ return (a.tipo === 'impressao' || a.tipo === 'transferencia' || a.tipo === 'matricula' || a.tipo === 'experimental' || a.tipo === 'exp_fechou' || a.tipo === 'slides') && a.quando >= corte; }).map(function(a){
           /* transferência de aluno entre turmas, aluno novo matriculado pelo portal e aula experimental na turma (Portal da Secretaria, 23/10/2026): recado sem link */
           var cu = avisoCurto(a);
           return { id: 'av|' + a.id, avId: a.id, aviso: true, quando: a.quando, tag: 'sec', titulo: esc(cu.titulo),
-                   ic: { impressao: '🖨️', transferencia: '🔁', matricula: '🎒', experimental: '🧪', exp_fechou: '🎉' }[a.tipo] || '',
-                   html: cu.texto ? '<p>' + texto(cu.texto) + '</p>' : '', anexos: [], link: a.tipo === 'impressao' ? { href: 'imprimir.html#meus', rot: '📬 Ver meus pedidos' } : null, ciente: !!a.lido };
+                   ic: { impressao: '🖨️', transferencia: '🔁', matricula: '🎒', experimental: '🧪', exp_fechou: '🎉', slides: '🎞️' }[a.tipo] || '',
+                   html: cu.texto ? '<p>' + texto(cu.texto) + '</p>' : '', anexos: [], link: a.tipo === 'impressao' ? { href: 'imprimir.html#meus', rot: '📬 Ver meus pedidos' } : a.tipo === 'slides' ? slidesLink(a) : null, ciente: !!a.lido };
         });
         tutoria(); aniversarios();
         if (ja && ja.ok && !como()) festaExpFechou((ja.avisos || []).filter(function(a){ return a.tipo === 'exp_fechou' && !a.lido && a.quando >= corte; }));
