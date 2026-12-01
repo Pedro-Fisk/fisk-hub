@@ -98,6 +98,9 @@
         'card-tutoria-p':  'Atender, frequência e horários do Centro de Estudos (o Learning Center, o plantão de dúvidas) num lugar só',
         'card-calendario-h2': 'Minha semana',
         'sem-abrir': 'Abrir em tela cheia',
+        'caleq-h2': 'Calendário da equipe',
+        'caleq-p': 'Eventos da escola, atividades comunicativas da semana e o que enviar às famílias',
+        'caleq-dica': 'Passe o mouse (ou toque) num evento para ler tudo.',
         'sem-dica':  'Toque numa aula para ver os alunos, fazer anotações e ver o radar da turma.',
         'infv-t': 'Informativo do mês',
         'infv-s': 'Passando sozinho. Para a TV da sala, use "Abrir na TV".',
@@ -193,6 +196,9 @@
         'card-tutoria-p':  'Attend, attendance and schedule of the Learning Center (the tutoring sessions), all in one place',
         'card-calendario-h2': 'My week',
         'sem-abrir': 'Open full screen',
+        'caleq-h2': 'Team calendar',
+        'caleq-p': 'School events, this week’s conversation activities and what to send to families',
+        'caleq-dica': 'Hover over (or tap) an event to read it all.',
         'sem-dica':  'Tap a class to see the students, take notes and see the class radar.',
         'infv-t': 'Monthly newsletter',
         'infv-s': 'Playing by itself. For the classroom TV, use "Abrir na TV".',
@@ -288,6 +294,9 @@
         'card-tutoria-p':  'Atender, asistencia y horarios del Centro de Estudios (el Learning Center, la tutoría) en un solo lugar',
         'card-calendario-h2': 'Mi semana',
         'sem-abrir': 'Abrir en pantalla completa',
+        'caleq-h2': 'Calendario del equipo',
+        'caleq-p': 'Eventos de la escuela, actividades comunicativas de la semana y qué enviar a las familias',
+        'caleq-dica': 'Pasa el mouse (o toca) un evento para leerlo todo.',
         'sem-dica':  'Toca una clase para ver a los alumnos, tomar notas y ver el radar del grupo.',
         'infv-t': 'Informativo del mes',
         'infv-s': 'Pasando solo. Para la TV del aula, usa "Abrir na TV".',
@@ -2096,6 +2105,34 @@
   }
   window.pintaMaisUsadas = pinta;
   setTimeout(pinta, 400);   /* depois de a sessão decidir quais cards aparecem */
+})();
+
+/* ═══ bloco 6b ═══ */
+/* O CALENDÁRIO DA EQUIPE NA HOME (01/12/2026): abre e fecha; a página (calendario-equipe.html?embed=1) só carrega
+   quando a seção abre, e a escolha fica no aparelho, por conta. Nasce fechada: a Minha semana vem primeiro. */
+(function () {
+  var sec = document.getElementById('calEqHome'), bt = document.getElementById('calEqBtn'), corpo = document.getElementById('calEqCorpo');
+  if (!sec) return;
+  var s = null; try { s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); } catch (e) {}
+  if (!s || !s.token) return;
+  sec.hidden = false;
+  var CH = 'hub:caleq:' + String(s.name || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  function abre(sim) {
+    try { localStorage.setItem(CH, sim ? '1' : '0'); } catch (e) {}
+    if (sim && !corpo.querySelector('iframe')) {
+      var f = document.createElement('iframe');
+      f.src = 'calendario-equipe.html?embed=1'; f.title = 'Calendário da equipe'; f.style.height = '640px';
+      window.addEventListener('message', function (ev) {
+        if (ev.origin !== location.origin || !ev.data || !ev.data.fiskCalEqAltura || ev.source !== f.contentWindow) return;
+        f.style.height = Math.min(Math.max(420, ev.data.fiskCalEqAltura), Math.round(window.innerHeight * 0.9)) + 'px';
+      });
+      corpo.insertBefore(f, corpo.firstChild);
+    }
+    bt.setAttribute('aria-expanded', sim ? 'true' : 'false'); corpo.hidden = !sim;
+  }
+  bt.addEventListener('click', function () { abre(corpo.hidden); });
+  var g = null; try { g = localStorage.getItem(CH); } catch (e) {}
+  if (g === '1') abre(true);
 })();
 
 /* ═══ bloco 7 ═══ */
