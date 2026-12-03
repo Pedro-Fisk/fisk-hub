@@ -2119,6 +2119,11 @@
   if (!sec) return;
   var s = null; try { s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); } catch (e) {}
   if (!s || !s.token) return;
+  /* SÓ O LEONARDO ENTRE OS PROFESSORES (Pedro, 03/12/2026): a direção vê; dos professores, só quem está em CALEQ_PROFS.
+     A mesma lista mora no calendario-equipe.html e no servidor (CalendarioEquipe.js), que é quem trava de verdade. */
+  var CALEQ_PROFS = ['LEONARDO', 'PEDRO (DIREÇÃO)', 'DAVI', 'NATÁLIA (DIREÇÃO)', 'RITA (DIREÇÃO)', 'MATHEUS LUZ (DIREÇÃO)']   /* + a direção (DIRETORES do servidor): quem dela entra pelo login comum não leva marca de direção na sessão */;
+  function nC(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
+  if (!s.master && !s.director && !CALEQ_PROFS.some(function (n) { return nC(n) === nC(s.name); })) return;
   sec.hidden = false;
   var CH = 'hub:caleq:' + String(s.name || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
   function abre(sim) {
