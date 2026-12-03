@@ -28,6 +28,10 @@
        migrada lá dentro. O padrão é português desde 31/10/2026 (auditoria de 30/10). */
     let _lang = (typeof fiskIdioma === 'function') ? fiskIdioma() : 'pt';
 
+    /* 20/01/2027 (Pedro, 03/12/2026): o Abridor de Planners se aposenta e o planner impresso fica sem datas
+       (a única data é o placeholder do card, no Portal). O link continua o mesmo: a página do planner-fisk
+       manda sozinha para os modelos em branco. Aqui só muda o nome do card. ?depois=1 mostra hoje como fica. */
+    var PLANNER_NEUTRO = /[?&]depois=1\b/.test(location.search) || Date.now() >= Date.parse('2027-01-20T00:00:00-03:00');
     const T = {
       pt: {
         subtitle:          'Ferramentas rápidas para o seu dia a dia em sala de aula',
@@ -39,9 +43,9 @@
         'pg-pick-name':'Selecione seu nome.','pg-need-pass':'Digite sua senha.','pg-wait':'Aguarde…',
         'pg-short':'Senha muito curta (mínimo 4).','pg-nomatch':'As senhas não conferem.',
         'pg-err':'Erro de conexão. Tente de novo.','pg-hello':'Olá',
-        'card-planner-h2': 'Abridor de Planners físicos',
+        'card-planner-h2': PLANNER_NEUTRO ? 'Planners em branco' : 'Abridor de Planners físicos',
         'prat-aula': 'Em aula', 'prat-docs': 'Documentos', 'prat-outras': 'Outras ferramentas',
-        'card-planner-p':  'Crie o PPT / Planner do aluno com as datas corretas',
+        'card-planner-p':  PLANNER_NEUTRO ? 'O planner impresso do aluno, sem datas, para imprimir' : 'Crie o PPT / Planner do aluno com as datas corretas',
         'card-infv-h2': 'Informativo do mês na TV',
         'card-conv-semana-h2': 'Conversação da Semana (AC)',
         'card-conv-semana-p': 'As atividades comunicativas da semana, direto na TV',
@@ -137,9 +141,9 @@
         'pg-pick-name':'Select your name.','pg-need-pass':'Enter your password.','pg-wait':'Please wait…',
         'pg-short':'Password too short (min. 4).','pg-nomatch':"Passwords don't match.",
         'pg-err':'Connection error. Try again.','pg-hello':'Hi',
-        'card-planner-h2': 'Printed Planner Opener',
+        'card-planner-h2': PLANNER_NEUTRO ? 'Blank Planners' : 'Printed Planner Opener',
         'prat-aula': 'In class', 'prat-docs': 'Documents', 'prat-outras': 'Other tools',
-        'card-planner-p':  'Create student planners with the correct dates',
+        'card-planner-p':  PLANNER_NEUTRO ? 'The printed student planner, without dates' : 'Create student planners with the correct dates',
         'card-infv-h2': 'Monthly newsletter on the TV',
         'card-conv-semana-h2': 'Conversation of the Week (CA)',
         'card-conv-semana-p': "This week's communicative activities, on the TV",
@@ -235,9 +239,9 @@
         'pg-pick-name':'Selecciona tu nombre.','pg-need-pass':'Escribe tu contraseña.','pg-wait':'Espera…',
         'pg-short':'Contraseña muy corta (mín. 4).','pg-nomatch':'Las contraseñas no coinciden.',
         'pg-err':'Error de conexión. Inténtalo de nuevo.','pg-hello':'Hola',
-        'card-planner-h2': 'Abridor de Planners físicos',
+        'card-planner-h2': PLANNER_NEUTRO ? 'Planners en blanco' : 'Abridor de Planners físicos',
         'prat-aula': 'En clase', 'prat-docs': 'Documentos', 'prat-outras': 'Otras herramientas',
-        'card-planner-p':  'Crea planners del alumno con las fechas correctas',
+        'card-planner-p':  PLANNER_NEUTRO ? 'El planner impreso del alumno, sin fechas' : 'Crea planners del alumno con las fechas correctas',
         'card-infv-h2': 'Informativo del mes en la TV',
         'card-conv-semana-h2': 'Conversación de la Semana (AC)',
         'card-conv-semana-p': 'Las actividades comunicativas de la semana, en la TV',
