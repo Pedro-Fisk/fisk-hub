@@ -54,6 +54,8 @@
   .hoje-btn{ border: 0; background: #fde047; color: #3b0764; font: 900 .88rem var(--font-body, inherit); border-radius: 99px; padding: .45rem .85rem; cursor: pointer; }
   /* a lista da aba nunca é mais baixa que a tela: trocar de aba não encolhe a página nem puxa a rolagem (30/11/2026) */
   [data-grade]{ min-height: 75vh; }
+  /* a altura mínima é da ABA, não das linhas: com poucas atividades a grade esticava cada linha (Pedro, 03/12/2026, lista da "My conversations") */
+  .grade{ align-content: start; }
   .cab-dir{ justify-self: end; display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
   .pill{ justify-self: end; font: 800 .9rem var(--font-body, inherit); background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.45); color: #fff; border-radius: 99px; padding: .5rem .95rem; cursor: pointer; }
   .pill:hover{ background: rgba(255,255,255,.26); }
