@@ -13,11 +13,51 @@
        (fisk_prof). Professor só lê.
        ⚠️ Os dois ?v= são o md5 (10 primeiros caracteres) dos arquivos do portal-aluno-fisk, os mesmos que o
        calendario-equipe.html de lá carrega. Mudou lá, muda aqui (md5 -q assets/calendario-equipe.js). -->
-  <link rel="stylesheet" href="https://portalfisk.com.br/assets/calendario-equipe.css?v=4b8f51ddb3">
+  <link rel="stylesheet" href="https://portalfisk.com.br/assets/calendario-equipe.css?v=4d0e599dbb">
 </head>
 <body>
   <div id="calEq"></div>
-  <script>window.CAL_EQ = { base: 'https://portalfisk.com.br/', voltar: 'index.html', semSessao: 'Entre no Fisk Hub para ver o calendário da equipe.' };</script>
-  <script src="https://portalfisk.com.br/assets/calendario-equipe.js?v=c13f3dc27c"></script>
+  <script src="assets/fisk-shared.js?v=3d64430478"></script>
+  <script>
+  /* MINHAS AULAS NO CALENDÁRIO (03/12/2026, Pedro: "o professor vê os eventos da escola junto com as suas aulas").
+     Quem sabe as turmas é o Hub: a mesma leitura da Minha semana (calendario.html), turmas do card (panoramaProf) com o
+     dia e a hora lidos do título por fiskHorarioDaTurma. Primeiro o que a Minha semana guardou no aparelho
+     (cal:turmas:<NOME>); sem isso, lê o card e guarda do mesmo jeito. O calendário (do portal) só recebe a lista. */
+  (function () {
+    function nP(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
+    function linha1(t) { return String(t || '').split('\n')[0].trim(); }
+    function nomeCurto(t) {
+      var partes = linha1(t).split(/\s+[-–]\s+|\s+[-–]|[-–]\s+/).filter(function (p) {
+        return p && !/\d{1,2}\s*[h:]\d{0,2}|\d[ªº°]|^\s*\d+\s*$|\b(seg|ter|qua|qui|sex|s[aá]b|dom)[a-z]*\b/i.test(p.replace(/\([^)]*\)/g, ''));
+      });
+      return partes.join(' - ') || linha1(t);
+    }
+    function sessao() { return fiskSessao() || {}; }
+    function como() { var s = sessao(); if (!s.master) return null; try { return JSON.parse(localStorage.getItem('fisk_actas') || 'null'); } catch (e) { return null; } }
+    function eu() { var c = como(); return (c && c.name) || sessao().name || ''; }
+    function escolas() { var c = como(), e = (c && c.name) ? c.escolas : sessao().escolas; return (Array.isArray(e) ? e : String(e || '').split(/[,;]/)).map(function (x) { return String(x).trim(); }).filter(Boolean); }
+    function get(p) { p.token = sessao().token || ''; return fiskFetch(FISK_HUB_EP + '?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&')); }
+    function paraCalendario(L) { return (L || []).filter(function (t) { return t.h && t.h.dias; }).map(function (t) { return { titulo: nomeCurto(t.titulo), escola: t.escola, dias: t.h.dias, ini: t.h.ini, fim: t.h.fim }; }); }
+    function aulas() {
+      var s = sessao(), nome = eu(); if (!s.token || !nome) return Promise.resolve([]);
+      try { var g = JSON.parse(localStorage.getItem('cal:turmas:' + nP(nome)) || 'null'); if (g && g.t && g.t.length) return Promise.resolve(paraCalendario(g.t)); } catch (e) {}
+      return Promise.all(escolas().map(function (escola) {
+        return get({ action: 'card', fn: 'profs', escola: escola }).then(function (j) {
+          var profs = (j && j.profs) || [], aba = profs.find(function (p) { return nP(p) === nP(nome); }) || profs.find(function (p) { return nP(p).indexOf(nP(nome).split(' ')[0]) === 0; });
+          if (!aba) return [];
+          return get({ action: 'panoramaProf', escola: escola, prof: aba }).then(function (pj) {
+            return ((pj && pj.turmas) || []).map(function (t) { return { escola: escola, prof: aba, titulo: linha1(t.turma), tituloInteiro: t.turma, alunos: [], h: fiskHorarioDaTurma(t.turma) }; });
+          });
+        }).catch(function () { return []; });
+      })).then(function (ls) {
+        var todas = [].concat.apply([], ls), com = todas.filter(function (t) { return t.h; });
+        try { if (com.length) localStorage.setItem('cal:turmas:' + nP(nome), JSON.stringify({ t: com, s: todas.filter(function (t) { return !t.h; }) })); } catch (e) {}
+        return paraCalendario(com);
+      });
+    }
+    window.CAL_EQ = { base: 'https://portalfisk.com.br/', voltar: 'index.html', semSessao: 'Entre no Fisk Hub para ver o calendário da equipe.', aulas: aulas };
+  })();
+  </script>
+  <script src="https://portalfisk.com.br/assets/calendario-equipe.js?v=741c8ef9f7"></script>
 </body>
 </html>
