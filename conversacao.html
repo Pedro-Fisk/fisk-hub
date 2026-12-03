@@ -119,6 +119,26 @@
   body.theme-dark .vis-op.on{ background: #1e3a8a; border-color: #60a5fa; color: #dbeafe; }
   body.theme-dark .vis-sw{ border-top-color: #334155; }
   .vis-nada{ min-height: 70px; }
+  .vis-busca{ width: 100%; box-sizing: border-box; font: 700 .92rem var(--font-body, inherit); padding: .55rem .75rem; border-radius: 10px; border: 1.5px solid #e2e8f0; background: #f8fafc; color: inherit; margin-bottom: .2rem; }
+  .vis-busca:focus{ outline: none; border-color: #2563eb; background: #fff; }
+  body.theme-dark .vis-busca{ background: #0f172a; border-color: #475569; }
+  /* quem já passou a atividade (03/12/2026) */
+  .uso{ align-self: flex-start; display: inline-flex; align-items: center; gap: .35rem; font: 800 .78rem var(--font-body, inherit); color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 99px; padding: .15rem .6rem; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  button.uso{ cursor: pointer; color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+  button.uso:hover{ border-color: #2563eb; }
+  .uso .fora{ color: #b45309; }
+  body.theme-dark .uso{ background: #064e3b; border-color: #047857; color: #a7f3d0; }
+  body.theme-dark button.uso{ background: #1e3a8a; border-color: #3b82f6; color: #dbeafe; }
+  body.theme-dark .uso .fora{ color: #fcd34d; }
+  #usoPop{ position: absolute; z-index: 60; width: 300px; max-height: 340px; overflow: auto; background: #fff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 16px 40px rgba(15,23,42,.2); padding: .7rem .8rem; font-size: .86rem; }
+  #usoPop b{ display: block; font-weight: 900; color: #64748b; font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: .4rem; }
+  #usoPop .lin{ display: flex; justify-content: space-between; gap: .6rem; padding: .35rem 0; border-top: 1px solid #f1f5f9; }
+  #usoPop .lin small{ color: #64748b; font-weight: 700; }
+  #usoPop .fora{ color: #b45309; font-weight: 900; font-size: .74rem; }
+  body.theme-dark #usoPop{ background: #1e293b; color: #e2e8f0; border-color: #334155; }
+  body.theme-dark #usoPop .lin{ border-top-color: #334155; }
+  .al-prin{ margin: .3rem 0 .1rem; padding: .6rem .9rem; border-radius: 12px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-weight: 800; font-size: .86rem; }
+  body.theme-dark .al-prin{ background: #451a03; border-color: #b45309; color: #fde68a; }
   .v-semmini .th{ display: none; }
   @media (min-width: 641px){
     .v-compacto .grade{ grid-template-columns: repeat(auto-fill, minmax(min(178px, 100%), 1fr)); gap: 24px 12px; }
@@ -141,6 +161,7 @@
     .v-lista .th .carrega{ font-size: .62rem; }
     .v-lista .inf{ flex-direction: row; align-items: center; padding: .5rem .9rem; gap: .9rem; min-width: 0; }
     .v-lista .inf b{ flex: 1; min-width: 0; font-size: 1rem; }
+    .v-lista .uso{ align-self: center; flex: none; max-width: 40%; }
     .v-lista .rod{ margin-top: 0; flex-wrap: nowrap; }
     .v-lista .rec.sug{ margin: 14px 0 4px; }
     .v-lista .sug-tag{ bottom: auto; top: -12px; left: auto; right: 18px; transform: none; }
@@ -629,6 +650,9 @@
       ajPublico: 'Público', ajAmbos: 'Jovens e adultos', ajTipo: 'Tipo', ajVolta: 'Voltar ao original', ajSalvo: 'Salvo para todos os professores',
       visBt: 'Visualização', visComo: 'Mostrar como', visBlocos: 'Blocos', visCompacto: 'Blocos compactos', visLista: 'Lista', visMini: 'Miniaturas dos slides',
       visNivel: 'Filtrar por nível', visTudo: 'Todos', visTodosNv: 'Todos os níveis', visEspanhol: 'Espanhol', visNada: 'Nenhuma atividade de {n} aqui.',
+      visBusca: 'Buscar pelo nome', visNaoUsei: 'Só as que ainda não usei', visNaoPassadas: 'Só as que nenhuma turma viu', visNadaFiltro: 'Nenhuma atividade com esse filtro.', visUsadasTag: 'não usadas',
+      usoProf: '✓ Usada com {t} · {d}', usoDir1: '1 turma', usoDirN: '{n} turmas', usoFora: '{n} fora da semana', usoForaRot: 'fora da semana', usoTit: 'Quem já passou',
+      alSem: 'Sem atividade principal: {n}', alDuas: 'Mais de uma principal: {n}',
       ajDica: 'Direção: arraste os cartões entre as prateleiras para escolher a principal e a opcional.', ajSolte: 'Solte uma atividade aqui',
       ajFoiOpc: '"{a}" agora é opcional', ajFoiPri: '"{a}" agora é principal',
       opcional: '✨ Atividade opcional', daSemana: '📅 Da semana', minhas: 'Minhas conversações', acervo: 'Acervo dos professores',
@@ -688,6 +712,9 @@
       ajPublico: 'Audience', ajAmbos: 'Teens and adults', ajTipo: 'Type', ajVolta: 'Back to the original', ajSalvo: 'Saved for every teacher',
       visBt: 'View', visComo: 'Show as', visBlocos: 'Cards', visCompacto: 'Compact cards', visLista: 'List', visMini: 'Slide previews',
       visNivel: 'Filter by level', visTudo: 'All', visTodosNv: 'All levels', visEspanhol: 'Spanish', visNada: 'No {n} activity here.',
+      visBusca: 'Search by name', visNaoUsei: "Only the ones I haven't used", visNaoPassadas: 'Only the ones no class has seen', visNadaFiltro: 'No activity matches this filter.', visUsadasTag: 'not used',
+      usoProf: '✓ Used with {t} · {d}', usoDir1: '1 class', usoDirN: '{n} classes', usoFora: '{n} off-week', usoForaRot: 'off-week', usoTit: 'Who has shown it',
+      alSem: 'No main activity: {n}', alDuas: 'More than one main activity: {n}',
       ajDica: 'Management: drag the cards between the shelves to pick the main and the optional activity.', ajSolte: 'Drop an activity here',
       ajFoiOpc: '"{a}" is now optional', ajFoiPri: '"{a}" is now the main activity',
       opcional: '✨ Optional activity', daSemana: '📅 This week', minhas: 'My conversations', acervo: 'Teachers\' library',
@@ -747,6 +774,9 @@
       ajPublico: 'Público', ajAmbos: 'Jóvenes y adultos', ajTipo: 'Tipo', ajVolta: 'Volver al original', ajSalvo: 'Guardado para todos los profesores',
       visBt: 'Vista', visComo: 'Mostrar como', visBlocos: 'Bloques', visCompacto: 'Bloques compactos', visLista: 'Lista', visMini: 'Miniaturas de las diapositivas',
       visNivel: 'Filtrar por nivel', visTudo: 'Todos', visTodosNv: 'Todos los niveles', visEspanhol: 'Español', visNada: 'Ninguna actividad de {n} aquí.',
+      visBusca: 'Buscar por nombre', visNaoUsei: 'Solo las que aún no usé', visNaoPassadas: 'Solo las que ningún grupo vio', visNadaFiltro: 'Ninguna actividad con este filtro.', visUsadasTag: 'no usadas',
+      usoProf: '✓ Usada con {t} · {d}', usoDir1: '1 grupo', usoDirN: '{n} grupos', usoFora: '{n} fuera de la semana', usoForaRot: 'fuera de la semana', usoTit: 'Quién ya la mostró',
+      alSem: 'Sin actividad principal: {n}', alDuas: 'Más de una principal: {n}',
       ajDica: 'Dirección: arrastra las tarjetas entre los estantes para elegir la principal y la opcional.', ajSolte: 'Suelta una actividad aquí',
       ajFoiOpc: '"{a}" ahora es opcional', ajFoiPri: '"{a}" ahora es principal',
       opcional: '✨ Actividad opcional', daSemana: '📅 De la semana', minhas: 'Mis conversaciones', acervo: 'Biblioteca de los profesores',
@@ -1126,13 +1156,13 @@
     grupos.forEach(function (g) {
       var cards = function (l) {
         var f = l.filter(visPassa);
-        if (!f.length && FILTRO && l.length) return '<div class="prat-vazia vis-nada">' + esc(T('visNada', { n: visRot(FILTRO) })) + '</div>';
+        if (!f.length && visFiltrando() && l.length) return '<div class="prat-vazia vis-nada">' + esc(BUSCA || NAOUSEI ? T('visNadaFiltro') : T('visNada', { n: visRot(FILTRO) })) + '</div>';
         return f.map(function (it) { return cartao(it, sug[it.id]); }).join('');
       };
       var arrasta = DIR && g.k === 'semana';   /* a direção vê as duas prateleiras sempre e arrasta entre elas (03/12/2026) */
       if (arrasta) {
         var prat = function (papel, l) { return '<div class="grade prat-alvo" data-prat="' + papel + '">' + (l.length ? cards(l) : '<div class="prat-vazia">' + esc(T('ajSolte')) + '</div>') + '</div>'; };
-        h += '<div data-grade="semana"' + (g.k === aba ? '' : ' hidden') + '><p class="prat-dica">' + esc(T('ajDica')) + '</p><h3 class="sub prat-tit">' + esc(T('principal')) + '</h3>' + prat('principal', g.itens) +
+        h += '<div data-grade="semana"' + (g.k === aba ? '' : ' hidden') + '>' + alertaPrincipal(g.itens) + '<p class="prat-dica">' + esc(T('ajDica')) + '</p><h3 class="sub prat-tit">' + esc(T('principal')) + '</h3>' + prat('principal', g.itens) +
           '<div class="prat-opc"><h3 class="sub prat-tit">' + esc(T('opcional')) + '</h3>' + prat('opcional', g.opcionais || []) + '</div></div>';
         return;
       }
@@ -1155,10 +1185,18 @@
      achando que faltam atividades. Agrupar por nível não entrou: a lista já vem na ordem da progressão. */
   var VIS = (function () { var v = {}; try { v = JSON.parse(localStorage.getItem('conv_vis') || '{}') || {}; } catch (e) {} return { modo: /^(compacto|lista)$/.test(v.modo) ? v.modo : 'blocos', mini: v.mini !== false }; })();
   var FILTRO = ''; try { FILTRO = sessionStorage.getItem('conv_filtro') || ''; } catch (e) {}
+  var BUSCA = '', NAOUSEI = false; try { BUSCA = sessionStorage.getItem('conv_busca') || ''; NAOUSEI = sessionStorage.getItem('conv_naousei') === '1'; } catch (e) {}
   var visAberto = false;
   var VIS_ORDEM = ['Teens', 'Basic', 'Intermediate', 'Advanced', 'Todos', 'outros', 'es'];
   function visChave(it) { return ehEspanhol(it) ? 'es' : (nivelDe(it) || 'outros'); }
-  function visPassa(it) { return !FILTRO || visChave(it) === FILTRO; }
+  /* a busca pelo nome e o "só as que ainda não usei" (03/12/2026) valem como o filtro de nível: só enquanto a página está aberta */
+  function visFiltrando() { return !!(FILTRO || BUSCA || NAOUSEI); }
+  function visPassa(it) {
+    if (FILTRO && visChave(it) !== FILTRO) return false;
+    if (NAOUSEI && (USOS[it.id] || []).length) return false;
+    if (BUSCA) { var q = csemTiraAcento(BUSCA).toLowerCase().trim(); if (q && csemTiraAcento(titulo(it) + ' ' + it.nome).toLowerCase().indexOf(q) < 0) return false; }
+    return true;
+  }
   function visRot(k) { return k === 'es' ? T('visEspanhol') : k === 'outros' ? T('atividade') : k === 'Todos' ? T('visTodosNv') : k; }
   function visNiveis(grupos) {
     var tem = {}; grupos.forEach(function (g) { g.itens.concat(g.opcionais || []).forEach(function (it) { tem[visChave(it)] = 1; }); });
@@ -1168,17 +1206,95 @@
     var ic = VIS.modo === 'lista' ? '☰' : VIS.modo === 'compacto' ? '▦' : '⊞';
     var op = function (m, i, rot) { return '<button type="button" class="vis-op' + (VIS.modo === m ? ' on' : '') + '" data-vismodo="' + m + '"><span class="vis-ic">' + i + '</span>' + esc(T(rot)) + '</button>'; };
     var chip = function (k, rot) { return '<button type="button" class="' + (FILTRO === k ? 'on' : '') + '" data-visnivel="' + esc(k) + '">' + esc(rot) + '</button>'; };
-    return '<div class="vis"><button type="button" class="vis-bt' + (FILTRO ? ' filtrando' : '') + '" id="bVis" aria-expanded="' + visAberto + '" aria-haspopup="true"><span class="vis-ic">' + ic + '</span><span class="vis-txt">' + esc(T('visBt')) + '</span>' +
-      (FILTRO ? '<span class="vis-tag">' + esc(visRot(FILTRO)) + '</span>' : '') + '<span class="vis-seta">▾</span></button>' +
-      '<div class="vis-menu" id="visMenu"' + (visAberto ? '' : ' hidden') + '><b>' + esc(T('visComo')) + '</b>' +
+    var tags = [FILTRO ? visRot(FILTRO) : '', BUSCA ? '“' + BUSCA + '”' : '', NAOUSEI ? T('visUsadasTag') : ''].filter(String);
+    return '<div class="vis"><button type="button" class="vis-bt' + (tags.length ? ' filtrando' : '') + '" id="bVis" aria-expanded="' + visAberto + '" aria-haspopup="true"><span class="vis-ic">' + ic + '</span><span class="vis-txt">' + esc(T('visBt')) + '</span>' +
+      (tags.length ? '<span class="vis-tag">' + esc(tags.join(' · ')) + '</span>' : '') + '<span class="vis-seta">▾</span></button>' +
+      '<div class="vis-menu" id="visMenu"' + (visAberto ? '' : ' hidden') + '><input type="search" class="vis-busca" id="visBusca" autocomplete="off" placeholder="🔍 ' + esc(T('visBusca')) + '" value="' + esc(BUSCA) + '"><b>' + esc(T('visComo')) + '</b>' +
       op('blocos', '⊞', 'visBlocos') + op('compacto', '▦', 'visCompacto') + op('lista', '☰', 'visLista') +
       '<label class="vis-sw"><span>🖼️ ' + esc(T('visMini')) + '</span><input type="checkbox" id="visMini"' + (VIS.mini ? ' checked' : '') + '></label>' +
       (niveis.length > 1 ? '<b>' + esc(T('visNivel')) + '</b><div class="aj-chips vis-chips">' + chip('', T('visTudo')) + niveis.map(function (k) { return chip(k, visRot(k)); }).join('') + '</div>' : '') +
+      '<label class="vis-sw"><span>✓ ' + esc(T(USOS_DIR ? 'visNaoPassadas' : 'visNaoUsei')) + '</span><input type="checkbox" id="visNaoUsei"' + (NAOUSEI ? ' checked' : '') + '></label>' +
       '</div></div>';
   }
-  function visGuarda() { try { localStorage.setItem('conv_vis', JSON.stringify(VIS)); sessionStorage.setItem('conv_filtro', FILTRO); } catch (e) {} }
-  function visRedesenha() { visGuarda(); var y = window.scrollY; desenhaLista(); window.scrollTo(0, y); }
-  $('corpo').addEventListener('change', function (e) { if (e.target.id === 'visMini') { VIS.mini = e.target.checked; visRedesenha(); } });
+  function visGuarda() { try { localStorage.setItem('conv_vis', JSON.stringify(VIS)); sessionStorage.setItem('conv_filtro', FILTRO); sessionStorage.setItem('conv_busca', BUSCA); sessionStorage.setItem('conv_naousei', NAOUSEI ? '1' : ''); } catch (e) {} }
+  /* redesenha sem perder a rolagem nem o cursor da busca (quem digita não pode perder o foco a cada letra) */
+  function visRedesenha() {
+    visGuarda(); var a = document.activeElement, foco = a && a.id === 'visBusca' ? [a.selectionStart, a.selectionEnd] : null, y = window.scrollY;
+    desenhaLista(); window.scrollTo(0, y);
+    if (foco) { var b = $('visBusca'); if (b) { b.focus(); try { b.setSelectionRange(foco[0], foco[1]); } catch (e) {} } }
+  }
+  $('corpo').addEventListener('change', function (e) {
+    if (e.target.id === 'visMini') { VIS.mini = e.target.checked; visRedesenha(); }
+    else if (e.target.id === 'visNaoUsei') { NAOUSEI = e.target.checked; visRedesenha(); }
+  });
+  var visBuscaT = 0;
+  $('corpo').addEventListener('input', function (e) {
+    if (e.target.id !== 'visBusca') return;
+    clearTimeout(visBuscaT); var v = e.target.value;
+    visBuscaT = setTimeout(function () { if (v === BUSCA) return; BUSCA = v; visRedesenha(); }, 200);
+  });
+
+  /* ── QUEM JÁ PASSOU CADA ATIVIDADE (Pedro, 03/12/2026), lido do registro da TV (_apresentacoes, rota conversaUsos) ──
+     Professor: "✓ Usada com 5B · 02/12" nas atividades que ele já passou, e o filtro "só as que ainda não usei".
+     Direção: "Passada em N turmas · M fora da semana", e o clique abre a lista (turma, escola, professor, dia).
+     Guardado no computador para o selo aparecer na hora; buscado de novo ao abrir e ao voltar da TV. */
+  var CH_USOS = 'conv_usos:' + String(s.nome || s.prof || s.name || '').toLowerCase();
+  var USOS = {}, USOS_DIR = false;
+  try { var gu = JSON.parse(localStorage.getItem(CH_USOS) || 'null'); if (gu && gu.u) { USOS = gu.u; USOS_DIR = !!gu.dir; } } catch (e) {}
+  function usosBusca() {
+    fiskFetch(FISK_HUB_EP, { action: 'conversaUsos', token: s.token }, { timeoutMs: 45000 }).then(function (j) {
+      if (!j || !j.ok) return;
+      var antes = JSON.stringify([USOS, USOS_DIR]); USOS = j.usos || {}; USOS_DIR = !!j.direcao;
+      try { localStorage.setItem(CH_USOS, JSON.stringify({ u: USOS, dir: USOS_DIR })); } catch (e) {}
+      if (antes !== JSON.stringify([USOS, USOS_DIR]) && dados && !tocando && !arrastando()) visRedesenha();
+    }).catch(function () {});
+  }
+  function arrastando() { return !!document.querySelector('.rec.arrastando, .rec.dragging'); }
+  function diaMes(ms) { var d = new Date(ms); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  function usoHtml(it) {
+    var l = USOS[it.id]; if (!l || !l.length) return '';
+    if (USOS_DIR) {
+      var fora = l.filter(function (u) { return u.f; }).length;
+      return '<button type="button" class="uso" data-usos="' + esc(it.id) + '" title="' + esc(T('usoTit')) + '">📺 ' + esc(l.length === 1 ? T('usoDir1') : T('usoDirN', { n: l.length })) +
+        (fora ? ' · <span class="fora">' + esc(T('usoFora', { n: fora })) + '</span>' : '') + '</button>';
+    }
+    var todas = l.map(function (u) { return u.t + ' · ' + diaMes(u.d); }).join('\n');
+    return '<span class="uso" title="' + esc(todas) + '">' + esc(T('usoProf', { t: l[0].t, d: diaMes(l[0].d) })) + (l.length > 1 ? ' +' + (l.length - 1) : '') + '</span>';
+  }
+  var usoAberto = '';
+  function usoFecha() { var p = $('usoPop'); if (p) p.hidden = true; usoAberto = ''; }
+  function usoAbre(bt) {
+    var id = bt.dataset.usos; if (usoAberto === id) { usoFecha(); return; }
+    var l = USOS[id] || [], p = $('usoPop');
+    if (!p) { p = document.createElement('div'); p.id = 'usoPop'; document.body.appendChild(p); }
+    p.innerHTML = '<b>' + esc(T('usoTit')) + '</b>' + l.map(function (u) {
+      return '<div class="lin"><span><strong>' + esc(u.t) + '</strong> <small>' + esc(u.e) + '</small><br><small>' + esc(u.p || '') + '</small></span><span style="text-align:right">' + esc(diaMes(u.d)) +
+        (u.f ? '<br><span class="fora">' + esc(T('usoForaRot')) + '</span>' : '') + '</span></div>';
+    }).join('');
+    p.hidden = false; usoAberto = id;
+    var r = bt.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight, x = Math.min(window.innerWidth - w - 8, Math.max(8, r.left)), y = r.bottom + 6;
+    if (y + h > window.innerHeight - 8 && r.top - h - 6 > 8) y = r.top - h - 6;
+    p.style.left = (x + window.scrollX) + 'px'; p.style.top = (y + window.scrollY) + 'px';
+  }
+  document.addEventListener('click', function (e) { if (usoAberto && !e.target.closest('#usoPop,[data-usos]')) usoFecha(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && usoAberto) usoFecha(); });
+  window.addEventListener('resize', function () { if (usoAberto) usoFecha(); });
+
+  /* ── O AVISO DA DIREÇÃO (03/12/2026): nível de inglês sem atividade principal na semana, ou com duas para o mesmo
+     público (Jovens, Adultos ou as duas). Uma principal de "Todos os níveis" cobre quem não tem a sua. ── */
+  var AL_NIVEIS = ['Teens', 'Basic', 'Intermediate', 'Advanced'];
+  function alertaPrincipal(itens) {
+    var en = itens.filter(function (it) { return !ehEspanhol(it); }); if (!en.length) return '';
+    var todosNv = en.some(function (it) { return nivelDe(it) === 'Todos'; }), falta = [], duas = [];
+    AL_NIVEIS.forEach(function (n) {
+      var l = en.filter(function (it) { return nivelDe(it) === n; });
+      if (!l.length) { if (!todosNv) falta.push(n); return; }
+      var pf = {}; l.forEach(function (it) { var k = perfilDe(it) || '*'; pf[k] = (pf[k] || 0) + 1; });
+      if ((pf['*'] || 0) > 1 || (pf.Jovens || 0) > 1 || (pf.Adultos || 0) > 1 || (pf['*'] && (pf.Jovens || pf.Adultos))) duas.push(n);
+    });
+    var m = []; if (falta.length) m.push(T('alSem', { n: falta.join(', ') })); if (duas.length) m.push(T('alDuas', { n: duas.join(', ') }));
+    return m.length ? '<div class="al-prin">⚠️ ' + m.map(esc).join('<br>⚠️ ') + '</div>' : '';
+  }
   document.addEventListener('click', function (e) {
     if (!visAberto || e.target.closest('.vis')) return;
     visAberto = false; var m = $('visMenu'); if (m) m.hidden = true; var b = $('bVis'); if (b) b.setAttribute('aria-expanded', 'false');
@@ -1265,7 +1381,7 @@
       (podeAjustar(it) ? '<button type="button" class="mais' + (it.ajuste ? ' ajustada' : '') + '" data-mais="' + esc(it.id) + '" title="' + esc(T('ajTit')) + '" aria-label="' + esc(T('ajTit')) + '">⋮</button>' : '') + '</div>' +
       '<div class="th" data-th="' + esc(it.id) + '" title="' + esc(it.nome) + '">' + (it.pronto ? '<span class="carrega"><i></i> ' + esc(T('prepMini')) + '</span>' : '<span class="carrega">' + esc(T('emPrep')) + '</span>') +
       '<span class="l" title="' + esc(T('slideAnt')) + '">‹</span><span class="r" title="' + esc(T('slideProx')) + '">›</span><span class="cnt" hidden></span></div>' +
-      '<div class="inf"><b title="' + esc(titulo(it)) + '">' + esc(titulo(it)) + '</b>' +
+      '<div class="inf"><b title="' + esc(titulo(it)) + '">' + esc(titulo(it)) + '</b>' + usoHtml(it) +
       (it.origem === 'acervo' ? '<span class="dica">' + esc(T('por', { a: it.autor || '' })) + (+it.notas ? ' · ★ ' + dec(+it.nota || 0) + ' (' + (+it.notas) + ' ' + esc(+it.notas === 1 ? T('nota1') : T('notaN')) + ')' : ' · ' + esc(T('semNotaAinda'))) + '</span>' : '') +
       '<div class="rod">' + (it.pronto ? '<button type="button" class="bt" data-abre="' + esc(it.id) + '">' + esc(T('comecar')) + '</button>' : '') +
       (it.pronto ? '<span class="off" data-off="' + esc(it.id) + '" hidden>' + esc(T('off')) + '</span>' : '<span class="prep">' + esc(T('emPrep')) + '</span>') + '</div></div></div>';
@@ -1508,6 +1624,7 @@
       aba = t.dataset.aba; [].forEach.call(document.querySelectorAll('[data-aba]'), function (b) { b.classList.toggle('on', b === t); }); [].forEach.call(document.querySelectorAll('[data-grade]'), function (g) { g.hidden = g.dataset.grade !== aba; });
       var dy = t.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollBy(0, dy);
       observaMiniaturas(); ajustaTitulos(); return; }
+    if ((t = e.target.closest('[data-usos]'))) { e.stopPropagation(); usoAbre(t); return; }
     if ((t = e.target.closest('[data-mais]'))) { e.stopPropagation(); ajAbre(t); return; }
     if ((t = e.target.closest('[data-abre]'))) { abre(t.dataset.abre); return; }
     if ((t = e.target.closest('[data-th]'))) {
@@ -1705,7 +1822,7 @@
     if (doc) { try { doc.destroy(); } catch (e) {} doc = null; }
     deck = null; deckFoto = null; var cfv = $('capaFundo'); if (cfv) cfv.innerHTML = '';
     tocando = false; atual = null; $('tocador').hidden = true; $('lista').hidden = false; salaEstado();
-    aulaSolta();
+    aulaSolta(); setTimeout(usosBusca, 5000);   /* o registro da sessão que acabou de fechar sobe antes disso */
     history.replaceState(null, '', 'conversacao.html' + (semanaId ? '?semana=' + encodeURIComponent(semanaId) : ''));
     marcaOffline();
   }
@@ -2407,6 +2524,7 @@
 
   var q = new URLSearchParams(location.search), qId = q.get('id'), qSem = q.get('semana');
   carregaLista(qSem || '', qId ? function () { abre(qId); } : null);
+  usosBusca();
   pedeMinhas().then(function (itens) { ultMinhas = itens; if (dados && !$('lista').hidden) { juntaMinhas(itens); desenhaLista(); } });
   if (COORD) {   /* o professor nem baixa as listas das séries */
     pedeBuddy().then(function (itens) { ultBuddy = itens; if (dados && !$('lista').hidden) { juntaBuddy(itens); desenhaLista(); } });
