@@ -52,6 +52,8 @@
         'card-conv-p':     'Crie Atividades Comunicativas completas e personalizadas',
         'card-answerkeys-h2': 'Answer Keys',
         'card-answerkeys-p':  'Gabaritos das provas dos estágios, do Essentials ao In Focus e Espanhol',
+        'card-slides-h2': 'Slide Studio',
+        'card-slides-p':  'Acompanhe as apresentações dos seus alunos',
         'card-turmahoje-h2': 'Minha aula',
         'card-turmahoje-p':  'Visão geral de todos os planners da turma',
         'card-corretor-h2':  'MET Practice Test Grader',
@@ -96,6 +98,9 @@
         'card-tutoria-p':  'Atender, frequência e horários do Centro de Estudos (o Learning Center, o plantão de dúvidas) num lugar só',
         'card-calendario-h2': 'Minha semana',
         'sem-abrir': 'Abrir em tela cheia',
+        'caleq-h2': 'Calendário da equipe',
+        'caleq-p': 'Eventos da escola, atividades comunicativas da semana e o que enviar às famílias',
+        'caleq-dica': 'Passe o mouse (ou toque) num evento para ler tudo.',
         'sem-dica':  'Toque numa aula para ver os alunos, fazer anotações e ver o radar da turma.',
         'infv-t': 'Informativo do mês',
         'infv-s': 'Passando sozinho. Para a TV da sala, use "Abrir na TV".',
@@ -145,6 +150,8 @@
         'card-conv-p':     'Create complete, personalized Communicative Activities',
         'card-answerkeys-h2': 'Answer Keys',
         'card-answerkeys-p':  'Test answer keys for every stage, from Essentials to In Focus and Spanish',
+        'card-slides-h2': 'Slide Studio',
+        'card-slides-p':  'Follow your students\' presentations',
         'card-turmahoje-h2': 'My Class',
         'card-turmahoje-p':  'An overview of every planner in the class',
         'card-corretor-h2':  'MET Practice Test Grader',
@@ -189,6 +196,9 @@
         'card-tutoria-p':  'Attend, attendance and schedule of the Learning Center (the tutoring sessions), all in one place',
         'card-calendario-h2': 'My week',
         'sem-abrir': 'Open full screen',
+        'caleq-h2': 'Team calendar',
+        'caleq-p': 'School events, this week’s conversation activities and what to send to families',
+        'caleq-dica': 'Hover over (or tap) an event to read it all.',
         'sem-dica':  'Tap a class to see the students, take notes and see the class radar.',
         'infv-t': 'Monthly newsletter',
         'infv-s': 'Playing by itself. For the classroom TV, use "Abrir na TV".',
@@ -238,6 +248,8 @@
         'card-conv-p':     'Crea Actividades Comunicativas completas y personalizadas',
         'card-answerkeys-h2': 'Answer Keys',
         'card-answerkeys-p':  'Claves de las pruebas de cada etapa, de Essentials a In Focus y Español',
+        'card-slides-h2': 'Slide Studio',
+        'card-slides-p':  'Acompaña las presentaciones de tus alumnos',
         'card-turmahoje-h2': 'Mi clase',
         'card-turmahoje-p':  'Vista general de todos los planners del grupo',
         'card-corretor-h2':  'MET Practice Test Grader',
@@ -282,6 +294,9 @@
         'card-tutoria-p':  'Atender, asistencia y horarios del Centro de Estudios (el Learning Center, la tutoría) en un solo lugar',
         'card-calendario-h2': 'Mi semana',
         'sem-abrir': 'Abrir en pantalla completa',
+        'caleq-h2': 'Calendario del equipo',
+        'caleq-p': 'Eventos de la escuela, actividades comunicativas de la semana y qué enviar a las familias',
+        'caleq-dica': 'Pasa el mouse (o toca) un evento para leerlo todo.',
         'sem-dica':  'Toca una clase para ver a los alumnos, tomar notas y ver el radar del grupo.',
         'infv-t': 'Informativo del mes',
         'infv-s': 'Pasando solo. Para la TV del aula, usa "Abrir na TV".',
@@ -564,9 +579,18 @@
           var f = document.getElementById(par[0]);
           if (f) f.href = 'https://portalfisk.com.br/#raf=0000-000&curso=' + par[1] + '&ir=worlds&pt=' + encodeURIComponent(s.token);
         });
+        /* o Slide Studio: a página dos trabalhos dos alunos no portal, já com a sessão (é ela que o servidor confere para
+           mostrar e deixar anotar). `ver=prof` abre direto na lista dos trabalhos. */
+        var cs = document.getElementById('card-slides');
+        if (cs) { cs.href = fiskSlidesUrl(s.token, ''); if (!cs.dataset.uso) { cs.dataset.uso = '1'; cs.addEventListener('click', function () { if (typeof fiskRegistrarUso === 'function') fiskRegistrarUso('Slide Studio', 'slide-studio'); }); } }
         var fwHub = document.getElementById('fwHub');
         if (fwHub) fwHub.hidden = false;
       }
+      /* o endereço do Slide Studio do professor; com `doc`, abre direto a revisão daquele trabalho (o link do aviso) */
+      function fiskSlidesUrl(token, doc) {
+        return 'https://portalfisk.com.br/slides/#raf=0000-000&ver=prof' + (doc ? '&abre=' + encodeURIComponent(doc) : '') + '&pt=' + encodeURIComponent(token || '');
+      }
+      window.fiskSlidesUrl = fiskSlidesUrl;
 
       function registrarHome(){
         /* o Hub sem internet: a home guarda a si e às páginas da aula (fiskOfflineLiga, no kit; só a direção até janeiro) */
@@ -1436,6 +1460,14 @@
       var hh = Math.floor(h.ini / 60), mm = h.ini % 60;
       return h.dias.map(function(d){ return AV_DIAS[d]; }).join('/') + ' ' + hh + 'h' + (mm ? ('0' + mm).slice(-2) : '');
     }
+    /* O ALUNO ENVIOU UMA APRESENTAÇÃO PARA APROVAÇÃO (Slide Studio, 01/12/2026): o backend grava o aviso com tipo
+       `slides` e id `slides|<apresentação>|<quando>`. O link abre a revisão daquele trabalho no portal, em outra aba,
+       com a sessão do professor. Id fora do formato: sem link (o aviso continua aparecendo). */
+    function slidesLink(a){
+      var m = /^slides\|([A-Za-z][A-Za-z0-9_-]{5,39})\|/.exec(String(a.id || '')), s = sess();
+      if (!m || !s || !s.token || typeof window.fiskSlidesUrl !== 'function') return null;
+      return { href: window.fiskSlidesUrl(s.token, m[1]), rot: '🎞️ Ver e anotar', nova: true };
+    }
     function avisoCurto(a){
       var t = String(a.titulo || ''), x = String(a.texto || ''), m;
       if ((a.tipo === 'matricula' || a.tipo === 'transferencia') && !/^Aluno novo na turma de (\d|Dom|Sáb)/.test(t) && (m = /^Aluno novo na turma (.+): ([^:]+)$/.exec(t))) {
@@ -1517,7 +1549,7 @@
         '<div class="bd-corpo">' +
         (m.titulo ? '<b class="bd-t">' + m.titulo + '</b>' : '') +
         '<div class="bd-tx">' + m.html + '</div>' + anexos +
-        (m.link ? '<a class="bd-ir" href="' + esc(m.link.href) + '">' + m.link.rot + '</a>' : '') +
+        (m.link ? '<a class="bd-ir" href="' + esc(m.link.href) + '"' + (m.link.nova ? ' target="_blank" rel="noopener"' : '') + '>' + m.link.rot + '</a>' : '') +
         (m.recado ? '' : '<label class="bd-ck"><input type="checkbox"' + (m.ciente ? ' checked' : '') + (como() ? ' disabled' : '') + '> ' + esc(tx('ciente')) + '</label>') + '</div>';
       if (m.recado) { d.classList.remove('lido'); d.classList.add('bd-recado'); return d; }
       d.querySelector('input').addEventListener('change', function(ev){
@@ -1782,12 +1814,12 @@
         /* O RETORNO DA SECRETARIA (22/10/2026): "foi impresso", "foi enviado à família", "não será impresso". O servidor
            gravava esses avisos desde 20/10 e o mural não os mostrava (só a tutoria). Entram como recado, com o "Ciente"
            marcando o aviso como lido e o link para os pedidos. */
-        var pedidos = (ja && ja.ok ? ja.avisos || [] : []).filter(function(a){ return (a.tipo === 'impressao' || a.tipo === 'transferencia' || a.tipo === 'matricula' || a.tipo === 'experimental' || a.tipo === 'exp_fechou') && a.quando >= corte; }).map(function(a){
+        var pedidos = (ja && ja.ok ? ja.avisos || [] : []).filter(function(a){ return (a.tipo === 'impressao' || a.tipo === 'transferencia' || a.tipo === 'matricula' || a.tipo === 'experimental' || a.tipo === 'exp_fechou' || a.tipo === 'slides') && a.quando >= corte; }).map(function(a){
           /* transferência de aluno entre turmas, aluno novo matriculado pelo portal e aula experimental na turma (Portal da Secretaria, 23/10/2026): recado sem link */
           var cu = avisoCurto(a);
           return { id: 'av|' + a.id, avId: a.id, aviso: true, quando: a.quando, tag: 'sec', titulo: esc(cu.titulo),
-                   ic: { impressao: '🖨️', transferencia: '🔁', matricula: '🎒', experimental: '🧪', exp_fechou: '🎉' }[a.tipo] || '',
-                   html: cu.texto ? '<p>' + texto(cu.texto) + '</p>' : '', anexos: [], link: a.tipo === 'impressao' ? { href: 'imprimir.html#meus', rot: '📬 Ver meus pedidos' } : null, ciente: !!a.lido };
+                   ic: { impressao: '🖨️', transferencia: '🔁', matricula: '🎒', experimental: '🧪', exp_fechou: '🎉', slides: '🎞️' }[a.tipo] || '',
+                   html: cu.texto ? '<p>' + texto(cu.texto) + '</p>' : '', anexos: [], link: a.tipo === 'impressao' ? { href: 'imprimir.html#meus', rot: '📬 Ver meus pedidos' } : a.tipo === 'slides' ? slidesLink(a) : null, ciente: !!a.lido };
         });
         tutoria(); aniversarios();
         if (ja && ja.ok && !como()) festaExpFechou((ja.avisos || []).filter(function(a){ return a.tipo === 'exp_fechou' && !a.lido && a.quando >= corte; }));
@@ -2073,6 +2105,34 @@
   }
   window.pintaMaisUsadas = pinta;
   setTimeout(pinta, 400);   /* depois de a sessão decidir quais cards aparecem */
+})();
+
+/* ═══ bloco 6b ═══ */
+/* O CALENDÁRIO DA EQUIPE NA HOME (01/12/2026): abre e fecha; a página (calendario-equipe.html?embed=1) só carrega
+   quando a seção abre, e a escolha fica no aparelho, por conta. Nasce fechada: a Minha semana vem primeiro. */
+(function () {
+  var sec = document.getElementById('calEqHome'), bt = document.getElementById('calEqBtn'), corpo = document.getElementById('calEqCorpo');
+  if (!sec) return;
+  var s = null; try { s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); } catch (e) {}
+  if (!s || !s.token) return;
+  sec.hidden = false;
+  var CH = 'hub:caleq:' + String(s.name || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  function abre(sim) {
+    try { localStorage.setItem(CH, sim ? '1' : '0'); } catch (e) {}
+    if (sim && !corpo.querySelector('iframe')) {
+      var f = document.createElement('iframe');
+      f.src = 'calendario-equipe.html?embed=1'; f.title = 'Calendário da equipe'; f.style.height = '640px';
+      window.addEventListener('message', function (ev) {
+        if (ev.origin !== location.origin || !ev.data || !ev.data.fiskCalEqAltura || ev.source !== f.contentWindow) return;
+        f.style.height = Math.min(Math.max(420, ev.data.fiskCalEqAltura), Math.round(window.innerHeight * 0.9)) + 'px';
+      });
+      corpo.insertBefore(f, corpo.firstChild);
+    }
+    bt.setAttribute('aria-expanded', sim ? 'true' : 'false'); corpo.hidden = !sim;
+  }
+  bt.addEventListener('click', function () { abre(corpo.hidden); });
+  var g = null; try { g = localStorage.getItem(CH); } catch (e) {}
+  if (g === '1') abre(true);
 })();
 
 /* ═══ bloco 7 ═══ */
