@@ -190,6 +190,7 @@
   .aj-lin input{ flex: 1; min-width: 0; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: .45rem .6rem; font: inherit; font-weight: 700; }
   .aj-lin input:focus{ border-color: #2563eb; outline: none; }
   .aj-ok{ border: 0; border-radius: 10px; background: #2563eb; color: #fff; font-weight: 900; padding: 0 .8rem; cursor: pointer; }
+  .aj-sec .aj-dica{ display: block; color: #64748b; margin-top: .35rem; font-size: .74rem; line-height: 1.35; }
   .aj-nome small{ display: block; color: #64748b; margin-top: .3rem; font-size: .74rem; word-break: break-word; }
   .aj-chips{ display: flex; flex-wrap: wrap; gap: 6px; }
   .aj-chips button{ border: 1.5px solid #e2e8f0; background: #f8fafc; color: #0f172a; border-radius: 99px; padding: .3rem .7rem; font: inherit; font-weight: 800; font-size: .8rem; cursor: pointer; }
@@ -654,7 +655,7 @@
       usoProf: '✓ Usada com {t} · {d}', usoDir1: '1 turma', usoDirN: '{n} turmas', usoFora: '{n} fora da semana', usoForaRot: 'fora da semana', usoTit: 'Quem já passou',
       alSem: 'Sem atividade principal: {n}', alDuas: 'Mais de uma principal: {n}',
       ajDica: 'Direção: arraste os cartões entre as prateleiras para escolher a principal e a opcional.', ajSolte: 'Solte uma atividade aqui',
-      ajFoiOpc: '"{a}" agora é opcional', ajFoiPri: '"{a}" agora é principal',
+      ajFoiOpc: '"{a}" agora é opcional', ajTipoDrive: 'Também move o arquivo no Drive (Voltar ao original não desfaz a pasta).', ajMovido: 'movida no Drive para {p}', ajFoiPri: '"{a}" agora é principal',
       opcional: '✨ Atividade opcional', daSemana: '📅 Da semana', minhas: 'Minhas conversações', acervo: 'Acervo dos professores',
       jaUsou: 'Já usou? Sua nota: ', media: 'média {m} de {n}', semNota: 'ninguém deu nota ainda', salvando: 'salvando…',
       notaSalva: '✓ nota salva · média {m} de {n}', naoSalvou: 'não salvou: tente de novo',
@@ -716,7 +717,7 @@
       usoProf: '✓ Used with {t} · {d}', usoDir1: '1 class', usoDirN: '{n} classes', usoFora: '{n} off-week', usoForaRot: 'off-week', usoTit: 'Who has shown it',
       alSem: 'No main activity: {n}', alDuas: 'More than one main activity: {n}',
       ajDica: 'Management: drag the cards between the shelves to pick the main and the optional activity.', ajSolte: 'Drop an activity here',
-      ajFoiOpc: '"{a}" is now optional', ajFoiPri: '"{a}" is now the main activity',
+      ajFoiOpc: '"{a}" is now optional', ajTipoDrive: 'Also moves the file in Drive (Back to the original does not undo the folder).', ajMovido: 'moved in Drive to {p}', ajFoiPri: '"{a}" is now the main activity',
       opcional: '✨ Optional activity', daSemana: '📅 This week', minhas: 'My conversations', acervo: 'Teachers\' library',
       jaUsou: 'Used it? Your rating: ', media: 'average {m} · {n} rated', semNota: 'no ratings yet', salvando: 'saving…',
       notaSalva: '✓ rating saved · average {m} · {n} rated', naoSalvou: 'not saved: try again',
@@ -778,7 +779,7 @@
       usoProf: '✓ Usada con {t} · {d}', usoDir1: '1 grupo', usoDirN: '{n} grupos', usoFora: '{n} fuera de la semana', usoForaRot: 'fuera de la semana', usoTit: 'Quién ya la mostró',
       alSem: 'Sin actividad principal: {n}', alDuas: 'Más de una principal: {n}',
       ajDica: 'Dirección: arrastra las tarjetas entre los estantes para elegir la principal y la opcional.', ajSolte: 'Suelta una actividad aquí',
-      ajFoiOpc: '"{a}" ahora es opcional', ajFoiPri: '"{a}" ahora es principal',
+      ajFoiOpc: '"{a}" ahora es opcional', ajTipoDrive: 'También mueve el archivo en el Drive (Volver al original no deshace la carpeta).', ajMovido: 'movida en el Drive a {p}', ajFoiPri: '"{a}" ahora es principal',
       opcional: '✨ Actividad opcional', daSemana: '📅 De la semana', minhas: 'Mis conversaciones', acervo: 'Biblioteca de los profesores',
       jaUsou: '¿Ya la usaste? Tu nota: ', media: 'promedio {m} de {n}', semNota: 'nadie la calificó todavía', salvando: 'guardando…',
       notaSalva: '✓ nota guardada · promedio {m} de {n}', naoSalvou: 'no se guardó: intenta de nuevo',
@@ -1495,7 +1496,7 @@
         (it.titulo ? '<small>' + esc(T('ajNoDrive')) + ' ' + esc(it.nome) + '</small>' : '') + '</div>' +
       '<div class="aj-sec"><b>🎯 ' + esc(T('ajNivel')) + '</b><div class="aj-chips">' + AJ_NIVEIS.map(function (v) { return chip('data-ajnivel', v, v === 'Todos' ? T('todosNiveis') : v, n === v); }).join('') + '</div></div>' +
       '<div class="aj-sec"><b>👥 ' + esc(T('ajPublico')) + '</b><div class="aj-chips">' + chip('data-ajperfil', 'Jovens', rotPerfil('Jovens'), pf === 'Jovens') + chip('data-ajperfil', 'Adultos', rotPerfil('Adultos'), pf === 'Adultos') + chip('data-ajperfil', 'Ambos', T('ajAmbos'), !pf) + '</div></div>' +
-      '<div class="aj-sec"><b>📌 ' + esc(T('ajTipo')) + '</b><div class="aj-chips">' + chip('data-ajpapel', 'principal', T('principal'), !op) + chip('data-ajpapel', 'opcional', T('opcional'), op) + '</div></div>' +
+      '<div class="aj-sec"><b>📌 ' + esc(T('ajTipo')) + '</b><div class="aj-chips">' + chip('data-ajpapel', 'principal', T('principal'), !op) + chip('data-ajpapel', 'opcional', T('opcional'), op) + '</div><small class="aj-dica">📁 ' + esc(T('ajTipoDrive')) + '</small></div>' +
       (aj.nome || aj.nivel || aj.perfil || aj.papel ? '<button type="button" class="aj-volta" id="ajLimpa">↩ ' + esc(T('ajVolta')) + '</button>' : '') +
       '<div class="aj-msg" aria-live="polite">' + esc(ajMsg) + '</div>';
     var inp = $('ajNome');
@@ -1511,7 +1512,7 @@
     Object.keys(campos).forEach(function (k) { pedido[k] = campos[k]; });
     return fiskFetch(FISK_HUB_EP, pedido, { timeoutMs: 45000 }).then(function (j) {
       if (!j || !j.ok) throw new Error((j && (j.error || j.erro)) || T('naoSalvou'));
-      return j.ajuste;
+      return j;   /* { ajuste, movido?, pasta?, aviso? }: mudar o tipo move o arquivo no Drive (03/12/2026) */
     });
   }
   function ajGrava(campos) {
@@ -1519,9 +1520,9 @@
     var id = it.id;
     ajMsg = T('salvando'); ajDesenha();
     [].forEach.call($('ajMenu').querySelectorAll('button,input'), function (b) { b.disabled = true; });
-    ajEnvia(id, campos).then(function (aj) {
-      ajLocal(id, aj);
-      ajMsg = '✓ ' + T('ajSalvo');
+    ajEnvia(id, campos).then(function (j) {
+      ajLocal(id, j.ajuste, ajGrupo(j, campos));
+      ajMsg = j.aviso ? '⚠️ ' + j.aviso : '✓ ' + T('ajSalvo') + (j.movido ? ' · ' + T('ajMovido', { p: j.pasta || '' }) : '');
       if (ajId === id) ajDesenha();
     }).catch(function (e) { ajMsg = '⚠️ ' + (e && e.message ? e.message : T('naoSalvou')); if (ajId === id) ajDesenha(); });
   }
@@ -1542,8 +1543,10 @@
     var novo = antes ? JSON.parse(JSON.stringify(antes)) : { nome: '', nivel: '', perfil: '', papel: '' };
     novo.papel = papel; ajFecha(); ajLocal(id, novo);
     var c = document.querySelector('[data-rec="' + id + '"]'); if (c) c.classList.add('salvando');
-    ajEnvia(id, { papel: papel }).then(function (aj) {
-      ajLocal(id, aj); ajAviso('✓ ' + T(papel === 'opcional' ? 'ajFoiOpc' : 'ajFoiPri', { a: titulo(porId(id) || it) }));
+    ajEnvia(id, { papel: papel }).then(function (j) {
+      ajLocal(id, j.ajuste, ajGrupo(j, { papel: papel }));
+      if (j.aviso) ajAviso('⚠️ ' + j.aviso, true);
+      else ajAviso('✓ ' + T(papel === 'opcional' ? 'ajFoiOpc' : 'ajFoiPri', { a: titulo(porId(id) || it) }) + (j.movido ? ' · ' + T('ajMovido', { p: j.pasta || '' }) : ''));
     }).catch(function (e) {
       ajLocal(id, antes); ajAviso('⚠️ ' + (e && e.message ? e.message : T('naoSalvou')), true);
     });
@@ -1575,7 +1578,13 @@
     ajMove(id, p.dataset.prat);
   });
   /* aplica o ajuste no item que está na tela (como o backend faria) e redesenha; a lista guardada também muda */
-  function ajLocal(id, aj) {
+  /* o arquivo mudou de pasta no Drive: a subpasta nova vira o grupo dele aqui (opcional), ou ele deixa de ter grupo (principal).
+     undefined = não mexer no grupo */
+  function ajGrupo(j, campos) {
+    if (!j || !j.movido || !campos.papel) return undefined;
+    return campos.papel === 'opcional' ? (String(j.pasta || '').split(' / ')[1] || 'Opcional') : '';
+  }
+  function ajLocal(id, aj, grupo) {
     var achou = function (d) {
       Object.keys((d && d.idiomas) || {}).forEach(function (k) { (d.idiomas[k] || []).forEach(function (it) {
         if (it.id !== id) return;
@@ -1591,6 +1600,7 @@
           it.ajuste = aj;
         }
         it.niveis = niv;
+        if (grupo !== undefined) { if (grupo) it.grupo = grupo; else delete it.grupo; }
       }); });
     };
     achou(dados);
