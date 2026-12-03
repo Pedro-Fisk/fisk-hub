@@ -125,6 +125,17 @@
   .aj-volta{ align-self: flex-start; border: 0; background: none; color: #b45309; font-weight: 900; cursor: pointer; padding: 0; }
   .aj-msg{ min-height: 1em; font-weight: 800; color: #047857; font-size: .8rem; }
   .aj-msg:empty{ display: none; }
+  .prat-dica{ margin: .2rem 0 -.2rem; color: #64748b; font-weight: 700; font-size: .82rem; }
+  .prat-alvo{ min-height: 120px; border-radius: 22px; transition: background .15s, box-shadow .15s; }
+  body.arrastando-ativ .prat-alvo{ box-shadow: 0 0 0 2px #cbd5e1 inset; background: rgba(148,163,184,.08); }
+  .prat-alvo.prat-sobre{ box-shadow: 0 0 0 3px #2563eb inset !important; background: rgba(37,99,235,.08) !important; }
+  .prat-vazia{ grid-column: 1 / -1; display: grid; place-items: center; min-height: 120px; border: 2px dashed #cbd5e1; border-radius: 20px; color: #94a3b8; font-weight: 800; }
+  .rec[draggable="true"]{ cursor: grab; }
+  .rec.arrastando{ opacity: .35; }
+  .rec.salvando{ opacity: .6; }
+  .aj-aviso{ position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 70; background: #0f172a; color: #fff; font-weight: 800; padding: .6rem 1.1rem; border-radius: 99px; box-shadow: 0 10px 30px rgba(15,23,42,.3); max-width: calc(100vw - 24px); }
+  #ajAviso.aj-aviso.erro{ background: #b91c1c; color: #fff; }
+  body.theme-dark .prat-vazia{ border-color: #475569; color: #64748b; }
   body.theme-dark .aj-menu{ background: #1e293b; color: #e2e8f0; border-color: #334155; }
   body.theme-dark .aj-lin input{ background: #0f172a; color: #e2e8f0; border-color: #475569; }
   body.theme-dark .aj-chips button{ background: #0f172a; color: #e2e8f0; border-color: #475569; }
@@ -471,6 +482,7 @@
 </head>
 <body>
 <div id="ajMenu" class="aj-menu" role="dialog" hidden></div>
+<div id="ajAviso" class="aj-aviso" role="status" hidden></div>
 <div id="lista">
   <header class="hero">
     <a class="back-link" href="index.html" title="Voltar ao Fisk Hub" data-i18n-title="voltarHub">&larr; Hub</a>
@@ -560,6 +572,8 @@
       sugN: '⭐ Sugerida · {n} alunos de {nivel}', sug1: '⭐ Sugerida para esta turma', desta: '📚 Desta semana', principal: '⭐ Atividade principal',
       ajTit: 'Ajustar a atividade (direção)', ajRenomear: 'Nome da atividade', ajSalvar: 'Salvar', ajNoDrive: 'No Drive:', ajNivel: 'Nível',
       ajPublico: 'Público', ajAmbos: 'Jovens e adultos', ajTipo: 'Tipo', ajVolta: 'Voltar ao original', ajSalvo: 'Salvo para todos os professores',
+      ajDica: 'Direção: arraste os cartões entre as prateleiras para escolher a principal e a opcional.', ajSolte: 'Solte uma atividade aqui',
+      ajFoiOpc: '"{a}" agora é opcional', ajFoiPri: '"{a}" agora é principal',
       opcional: '✨ Atividade opcional', daSemana: '📅 Da semana', minhas: 'Minhas conversações', acervo: 'Acervo dos professores',
       jaUsou: 'Já usou? Sua nota: ', media: 'média {m} de {n}', semNota: 'ninguém deu nota ainda', salvando: 'salvando…',
       notaSalva: '✓ nota salva · média {m} de {n}', naoSalvou: 'não salvou: tente de novo',
@@ -615,6 +629,8 @@
       sugN: '⭐ Suggested · {n} {nivel} students', sug1: '⭐ Suggested for this class', desta: '📚 This week', principal: '⭐ Main activity',
       ajTit: 'Adjust this activity (management)', ajRenomear: 'Activity name', ajSalvar: 'Save', ajNoDrive: 'On Drive:', ajNivel: 'Level',
       ajPublico: 'Audience', ajAmbos: 'Teens and adults', ajTipo: 'Type', ajVolta: 'Back to the original', ajSalvo: 'Saved for every teacher',
+      ajDica: 'Management: drag the cards between the shelves to pick the main and the optional activity.', ajSolte: 'Drop an activity here',
+      ajFoiOpc: '"{a}" is now optional', ajFoiPri: '"{a}" is now the main activity',
       opcional: '✨ Optional activity', daSemana: '📅 This week', minhas: 'My conversations', acervo: 'Teachers\' library',
       jaUsou: 'Used it? Your rating: ', media: 'average {m} · {n} rated', semNota: 'no ratings yet', salvando: 'saving…',
       notaSalva: '✓ rating saved · average {m} · {n} rated', naoSalvou: 'not saved: try again',
@@ -670,6 +686,8 @@
       sugN: '⭐ Sugerida · {n} alumnos de {nivel}', sug1: '⭐ Sugerida para esta clase', desta: '📚 De esta semana', principal: '⭐ Actividad principal',
       ajTit: 'Ajustar la actividad (dirección)', ajRenomear: 'Nombre de la actividad', ajSalvar: 'Guardar', ajNoDrive: 'En el Drive:', ajNivel: 'Nivel',
       ajPublico: 'Público', ajAmbos: 'Jóvenes y adultos', ajTipo: 'Tipo', ajVolta: 'Volver al original', ajSalvo: 'Guardado para todos los profesores',
+      ajDica: 'Dirección: arrastra las tarjetas entre los estantes para elegir la principal y la opcional.', ajSolte: 'Suelta una actividad aquí',
+      ajFoiOpc: '"{a}" ahora es opcional', ajFoiPri: '"{a}" ahora es principal',
       opcional: '✨ Actividad opcional', daSemana: '📅 De la semana', minhas: 'Mis conversaciones', acervo: 'Biblioteca de los profesores',
       jaUsou: '¿Ya la usaste? Tu nota: ', media: 'promedio {m} de {n}', semNota: 'nadie la calificó todavía', salvando: 'guardando…',
       notaSalva: '✓ nota guardada · promedio {m} de {n}', naoSalvou: 'no se guardó: intenta de nuevo',
@@ -1041,9 +1059,16 @@
     dest.forEach(function (d) { sug[d.it.id] = mista ? T('sugN', { n: d.alunos, nivel: d.nivel }) : T('sug1'); });
     if (!aba || !grupos.some(function (g) { return g.k === aba; })) aba = grupos[0] ? grupos[0].k : '';
     h += '<h3 class="sub">' + esc(T('desta')) + '</h3><div class="tabs">' + grupos.map(function (g) {
-      return '<button type="button" data-aba="' + esc(g.k) + '"' + (g.k === aba ? ' class="on"' : '') + '>' + esc(g.rot) + ' · ' + g.itens.length + '</button>'; }).join('') + '</div>';
+      return '<button type="button" data-aba="' + esc(g.k) + '"' + (g.k === aba ? ' class="on"' : '') + '>' + esc(g.rot) + ' · ' + (g.itens.length + (g.opcionais || []).length) + '</button>'; }).join('') + '</div>';
     grupos.forEach(function (g) {
       var cards = function (l) { return l.map(function (it) { return cartao(it, sug[it.id]); }).join(''); };
+      var arrasta = DIR && g.k === 'semana';   /* a direção vê as duas prateleiras sempre e arrasta entre elas (03/12/2026) */
+      if (arrasta) {
+        var prat = function (papel, l) { return '<div class="grade prat-alvo" data-prat="' + papel + '">' + (l.length ? cards(l) : '<div class="prat-vazia">' + esc(T('ajSolte')) + '</div>') + '</div>'; };
+        h += '<div data-grade="semana"' + (g.k === aba ? '' : ' hidden') + '><p class="prat-dica">' + esc(T('ajDica')) + '</p><h3 class="sub prat-tit">' + esc(T('principal')) + '</h3>' + prat('principal', g.itens) +
+          '<div class="prat-opc"><h3 class="sub prat-tit">' + esc(T('opcional')) + '</h3>' + prat('opcional', g.opcionais || []) + '</div></div>';
+        return;
+      }
       if (!g.opcionais || !g.opcionais.length) { h += '<div class="grade" data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + cards(g.itens) + '</div>'; return; }
       /* as duas prateleiras com título, e nenhuma com subtítulo (Pedro, 28/11/2026) */
       h += '<div data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + (g.itens.length ? '<h3 class="sub prat-tit">' + esc(T('principal')) + '</h3><div class="grade">' + cards(g.itens) + '</div>' : '') +
@@ -1129,7 +1154,7 @@
     var n = nivelDe(it), pf = perfilDe(it), es = it._idioma === 'Español';
     var cor = es ? (n === 'Advanced' ? 'n-es-adv' : 'n-es') : 'n-' + n, tg = es ? T('espanhol') : (n === 'Todos' ? T('todosNiveis') : (n || T('atividade')).toUpperCase());
     var dir = es ? (nivelExtenso(n) || '') : rotPerfil(pf);
-    return '<div class="rec' + (sug ? ' sug' : '') + '" data-rec="' + esc(it.id) + '">' + (sug ? '<span class="sug-tag">' + esc(sug) + '</span>' : '') +
+    return '<div class="rec' + (sug ? ' sug' : '') + '" data-rec="' + esc(it.id) + '"' + (podeAjustar(it) && ehDaSemana(it) ? ' draggable="true"' : '') + '>' + (sug ? '<span class="sug-tag">' + esc(sug) + '</span>' : '') +
       '<div class="capa ' + esc(cor) + '"><span class="e">' + (es ? '🌍' : (EM[n] || '💬')) + '</span><span class="tg">' + esc(tg) + '</span>' + (dir ? '<span class="pf' + (es ? '' : ' pf-' + esc(pf)) + '">' + esc(dir) + '</span>' : '') +
       (podeAjustar(it) ? '<button type="button" class="mais' + (it.ajuste ? ' ajustada' : '') + '" data-mais="' + esc(it.id) + '" title="' + esc(T('ajTit')) + '" aria-label="' + esc(T('ajTit')) + '">⋮</button>' : '') + '</div>' +
       '<div class="th" data-th="' + esc(it.id) + '" title="' + esc(it.nome) + '">' + (it.pronto ? '<span class="carrega"><i></i> ' + esc(T('prepMini')) + '</span>' : '<span class="carrega">' + esc(T('emPrep')) + '</span>') +
@@ -1258,19 +1283,74 @@
   }
   /* o título que o nome do arquivo daria (para "renomear" de volta ao mesmo nome apagar o ajuste) */
   function ajTituloDrive(it) { var t = it.titulo; it.titulo = ''; var r = titulo(it); it.titulo = t; return r; }
+  function ajEnvia(id, campos) {
+    var pedido = { action: 'conversaAjustar', token: s.token, id: id };
+    Object.keys(campos).forEach(function (k) { pedido[k] = campos[k]; });
+    return fiskFetch(FISK_HUB_EP, pedido, { timeoutMs: 45000 }).then(function (j) {
+      if (!j || !j.ok) throw new Error((j && (j.error || j.erro)) || T('naoSalvou'));
+      return j.ajuste;
+    });
+  }
   function ajGrava(campos) {
     var it = porId(ajId); if (!it) return;
-    var id = it.id, pedido = { action: 'conversaAjustar', token: s.token, id: id };
-    Object.keys(campos).forEach(function (k) { pedido[k] = campos[k]; });
+    var id = it.id;
     ajMsg = T('salvando'); ajDesenha();
     [].forEach.call($('ajMenu').querySelectorAll('button,input'), function (b) { b.disabled = true; });
-    fiskFetch(FISK_HUB_EP, pedido, { timeoutMs: 45000 }).then(function (j) {
-      if (!j || !j.ok) throw new Error((j && (j.error || j.erro)) || T('naoSalvou'));
-      ajLocal(id, j.ajuste);
+    ajEnvia(id, campos).then(function (aj) {
+      ajLocal(id, aj);
       ajMsg = '✓ ' + T('ajSalvo');
       if (ajId === id) ajDesenha();
     }).catch(function (e) { ajMsg = '⚠️ ' + (e && e.message ? e.message : T('naoSalvou')); if (ajId === id) ajDesenha(); });
   }
+
+  /* ── ARRASTAR ENTRE AS PRATELEIRAS (Pedro, 03/12/2026: "quero ver as prateleiras de principal e opcional e poder
+     arrastar para esses dois campos") ──
+     Só a direção, só na aba "Da semana", no computador (no celular segue o ⋮). Soltar numa prateleira grava o papel
+     (principal/opcional) pela mesma rota do menu. A tela muda na hora; se o servidor recusar, a atividade volta. */
+  function ehDaSemana(it) { return it._idioma !== MINHAS && it._idioma !== ACERVO && it._idioma !== BUDDY && it._idioma !== PAISES && it._idioma !== VIDA && it._idioma !== YT; }
+  var arrastaId = '';
+  function ajAviso(txt, erro) {
+    var t = $('ajAviso'); t.textContent = txt; t.className = 'aj-aviso' + (erro ? ' erro' : ''); t.hidden = false;
+    clearTimeout(ajAviso.t); ajAviso.t = setTimeout(function () { t.hidden = true; }, erro ? 6000 : 2500);
+  }
+  function ajMove(id, papel) {
+    var it = porId(id); if (!it || ehOpcional(it) === (papel === 'opcional')) return;
+    var antes = it.ajuste ? JSON.parse(JSON.stringify(it.ajuste)) : null;
+    var novo = antes ? JSON.parse(JSON.stringify(antes)) : { nome: '', nivel: '', perfil: '', papel: '' };
+    novo.papel = papel; ajFecha(); ajLocal(id, novo);
+    var c = document.querySelector('[data-rec="' + id + '"]'); if (c) c.classList.add('salvando');
+    ajEnvia(id, { papel: papel }).then(function (aj) {
+      ajLocal(id, aj); ajAviso('✓ ' + T(papel === 'opcional' ? 'ajFoiOpc' : 'ajFoiPri', { a: titulo(porId(id) || it) }));
+    }).catch(function (e) {
+      ajLocal(id, antes); ajAviso('⚠️ ' + (e && e.message ? e.message : T('naoSalvou')), true);
+    });
+  }
+  $('corpo').addEventListener('dragstart', function (e) {
+    var c = e.target.closest && e.target.closest('.rec[draggable]'); if (!c) return;
+    arrastaId = c.dataset.rec; ajFecha();
+    try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', arrastaId); } catch (x) {}
+    setTimeout(function () { c.classList.add('arrastando'); document.body.classList.add('arrastando-ativ'); }, 0);
+  });
+  /* no document: o cartão solto é redesenhado, e o dragend do nó antigo não sobe até o #corpo */
+  function ajFimArrasto() {
+    arrastaId = ''; document.body.classList.remove('arrastando-ativ');
+    [].forEach.call(document.querySelectorAll('.arrastando,.prat-sobre'), function (x) { x.classList.remove('arrastando', 'prat-sobre'); });
+  }
+  document.addEventListener('dragend', ajFimArrasto, true);
+  $('corpo').addEventListener('dragover', function (e) {
+    var p = arrastaId && e.target.closest('[data-prat]'); if (!p) return;
+    e.preventDefault(); try { e.dataTransfer.dropEffect = 'move'; } catch (x) {}
+    [].forEach.call(document.querySelectorAll('.prat-sobre'), function (x) { if (x !== p) x.classList.remove('prat-sobre'); });
+    p.classList.add('prat-sobre');
+  });
+  $('corpo').addEventListener('dragleave', function (e) {
+    var p = e.target.closest('[data-prat]'); if (p && !p.contains(e.relatedTarget)) p.classList.remove('prat-sobre');
+  });
+  $('corpo').addEventListener('drop', function (e) {
+    var p = arrastaId && e.target.closest('[data-prat]'); if (!p) return;
+    e.preventDefault(); var id = arrastaId; ajFimArrasto();
+    ajMove(id, p.dataset.prat);
+  });
   /* aplica o ajuste no item que está na tela (como o backend faria) e redesenha; a lista guardada também muda */
   function ajLocal(id, aj) {
     var achou = function (d) {
