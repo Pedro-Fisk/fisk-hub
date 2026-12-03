@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendário da Equipe · Fisk Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#ffffff">
+  <!-- O CALENDÁRIO DA EQUIPE NO HUB (01/12/2026). A página é a do Portal: o estilo e o programa vêm de lá, como o
+       radar.js e o planner-v2.js (uma implementação só). O Hub não pode embutir a página do portal num iframe (o portal
+       responde X-Frame-Options: DENY), então carrega os dois arquivos e a monta aqui, com a sessão do professor
+       (fisk_prof). Professor só lê.
+       ⚠️ Os dois ?v= são o md5 (10 primeiros caracteres) dos arquivos do portal-aluno-fisk, os mesmos que o
+       calendario-equipe.html de lá carrega. Mudou lá, muda aqui (md5 -q assets/calendario-equipe.js). -->
+  <link rel="stylesheet" href="https://portalfisk.com.br/assets/calendario-equipe.css?v=e85ca21d75">
+</head>
+<body>
+  <div id="calEq"></div>
+  <script>window.CAL_EQ = { base: 'https://portalfisk.com.br/', voltar: 'index.html', semSessao: 'Entre no Fisk Hub para ver o calendário da equipe.' };</script>
+  <script src="https://portalfisk.com.br/assets/calendario-equipe.js?v=aa8f80b9f7"></script>
+</body>
+</html>
