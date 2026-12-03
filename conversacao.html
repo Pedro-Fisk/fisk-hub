@@ -105,6 +105,30 @@
   .capa{ display: flex; align-items: center; gap: 6px; padding: .6rem .75rem; color: #fff; font-weight: 900; font-size: .84rem; border-radius: 19px 19px 0 0; }
   .capa .e{ font-size: 1.15rem; }
   .capa .tg{ background: rgba(255,255,255,.22); border-radius: 99px; padding: .15rem .6rem; letter-spacing: .02em; white-space: nowrap; }
+  /* o ⋮ da direção (03/12/2026) e o menu dele */
+  .capa .mais{ margin-left: 4px; flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(255,255,255,.22); color: inherit; font: 900 1.15rem/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; }
+  .capa .mais:hover, .capa .mais:focus-visible{ background: rgba(255,255,255,.4); outline: none; }
+  .capa .mais.ajustada{ box-shadow: 0 0 0 2px #fde047; }
+  .capa .tg + .mais{ margin-left: auto; }
+  .aj-menu{ position: absolute; z-index: 60; width: 320px; max-width: calc(100vw - 16px); background: #fff; color: #0f172a; border-radius: 16px; box-shadow: 0 16px 40px rgba(15,23,42,.22); border: 1px solid #e2e8f0; padding: .85rem; display: flex; flex-direction: column; gap: .7rem; font-size: .88rem; }
+  .aj-menu label, .aj-menu b{ display: block; font-weight: 900; margin-bottom: .35rem; }
+  .aj-lin{ display: flex; gap: 6px; }
+  .aj-lin input{ flex: 1; min-width: 0; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: .45rem .6rem; font: inherit; font-weight: 700; }
+  .aj-lin input:focus{ border-color: #2563eb; outline: none; }
+  .aj-ok{ border: 0; border-radius: 10px; background: #2563eb; color: #fff; font-weight: 900; padding: 0 .8rem; cursor: pointer; }
+  .aj-nome small{ display: block; color: #64748b; margin-top: .3rem; font-size: .74rem; word-break: break-word; }
+  .aj-chips{ display: flex; flex-wrap: wrap; gap: 6px; }
+  .aj-chips button{ border: 1.5px solid #e2e8f0; background: #f8fafc; color: #0f172a; border-radius: 99px; padding: .3rem .7rem; font: inherit; font-weight: 800; font-size: .8rem; cursor: pointer; }
+  .aj-chips button:hover{ border-color: #94a3b8; }
+  .aj-chips button.on{ background: #0f172a; border-color: #0f172a; color: #fff; cursor: default; }
+  .aj-menu button:disabled{ opacity: .55; cursor: wait; }
+  .aj-volta{ align-self: flex-start; border: 0; background: none; color: #b45309; font-weight: 900; cursor: pointer; padding: 0; }
+  .aj-msg{ min-height: 1em; font-weight: 800; color: #047857; font-size: .8rem; }
+  .aj-msg:empty{ display: none; }
+  body.theme-dark .aj-menu{ background: #1e293b; color: #e2e8f0; border-color: #334155; }
+  body.theme-dark .aj-lin input{ background: #0f172a; color: #e2e8f0; border-color: #475569; }
+  body.theme-dark .aj-chips button{ background: #0f172a; color: #e2e8f0; border-color: #475569; }
+  body.theme-dark .aj-chips button.on{ background: #e2e8f0; color: #0f172a; }
   .capa .pf{ margin-left: auto; background: #fff; color: #0f172a; border-radius: 99px; padding: .15rem .6rem; font-size: .76rem; white-space: nowrap; }
   /* JOVENS × ADULTOS NUM OLHAR (Pedro, 28/11/2026): a bolinha antes da palavra, azul para Jovens e azul-escuro para Adultos */
   .capa .pf.pf-Jovens::before, .capa .pf.pf-Adultos::before{ content: ""; display: inline-block; width: .62em; height: .62em; border-radius: 50%; margin-right: .35em; vertical-align: .02em; }
@@ -446,6 +470,7 @@
 </style>
 </head>
 <body>
+<div id="ajMenu" class="aj-menu" role="dialog" hidden></div>
 <div id="lista">
   <header class="hero">
     <a class="back-link" href="index.html" title="Voltar ao Fisk Hub" data-i18n-title="voltarHub">&larr; Hub</a>
@@ -533,6 +558,8 @@
       guardar: '📥 Guardar a semana neste computador', guardada: '✓ Semana guardada neste computador', guardando: '📥 Guardando… {a} de {b}',
       naoDeu: '📥 Não deu: tente de novo', vazio: 'Nenhuma atividade nesta semana ainda.',
       sugN: '⭐ Sugerida · {n} alunos de {nivel}', sug1: '⭐ Sugerida para esta turma', desta: '📚 Desta semana', principal: '⭐ Atividade principal',
+      ajTit: 'Ajustar a atividade (direção)', ajRenomear: 'Nome da atividade', ajSalvar: 'Salvar', ajNoDrive: 'No Drive:', ajNivel: 'Nível',
+      ajPublico: 'Público', ajAmbos: 'Jovens e adultos', ajTipo: 'Tipo', ajVolta: 'Voltar ao original', ajSalvo: 'Salvo para todos os professores',
       opcional: '✨ Atividade opcional', daSemana: '📅 Da semana', minhas: 'Minhas conversações', acervo: 'Acervo dos professores',
       jaUsou: 'Já usou? Sua nota: ', media: 'média {m} de {n}', semNota: 'ninguém deu nota ainda', salvando: 'salvando…',
       notaSalva: '✓ nota salva · média {m} de {n}', naoSalvou: 'não salvou: tente de novo',
@@ -586,6 +613,8 @@
       guardar: '📥 Save this week on this computer', guardada: '✓ Week saved on this computer', guardando: '📥 Saving… {a} of {b}',
       naoDeu: '📥 That didn\'t work: try again', vazio: 'No activities for this week yet.',
       sugN: '⭐ Suggested · {n} {nivel} students', sug1: '⭐ Suggested for this class', desta: '📚 This week', principal: '⭐ Main activity',
+      ajTit: 'Adjust this activity (management)', ajRenomear: 'Activity name', ajSalvar: 'Save', ajNoDrive: 'On Drive:', ajNivel: 'Level',
+      ajPublico: 'Audience', ajAmbos: 'Teens and adults', ajTipo: 'Type', ajVolta: 'Back to the original', ajSalvo: 'Saved for every teacher',
       opcional: '✨ Optional activity', daSemana: '📅 This week', minhas: 'My conversations', acervo: 'Teachers\' library',
       jaUsou: 'Used it? Your rating: ', media: 'average {m} · {n} rated', semNota: 'no ratings yet', salvando: 'saving…',
       notaSalva: '✓ rating saved · average {m} · {n} rated', naoSalvou: 'not saved: try again',
@@ -639,6 +668,8 @@
       guardar: '📥 Guardar la semana en esta computadora', guardada: '✓ Semana guardada en esta computadora', guardando: '📥 Guardando… {a} de {b}',
       naoDeu: '📥 No funcionó: intenta de nuevo', vazio: 'Todavía no hay actividades esta semana.',
       sugN: '⭐ Sugerida · {n} alumnos de {nivel}', sug1: '⭐ Sugerida para esta clase', desta: '📚 De esta semana', principal: '⭐ Actividad principal',
+      ajTit: 'Ajustar la actividad (dirección)', ajRenomear: 'Nombre de la actividad', ajSalvar: 'Guardar', ajNoDrive: 'En el Drive:', ajNivel: 'Nivel',
+      ajPublico: 'Público', ajAmbos: 'Jóvenes y adultos', ajTipo: 'Tipo', ajVolta: 'Volver al original', ajSalvo: 'Guardado para todos los profesores',
       opcional: '✨ Actividad opcional', daSemana: '📅 De la semana', minhas: 'Mis conversaciones', acervo: 'Biblioteca de los profesores',
       jaUsou: '¿Ya la usaste? Tu nota: ', media: 'promedio {m} de {n}', semNota: 'nadie la calificó todavía', salvando: 'guardando…',
       notaSalva: '✓ nota guardada · promedio {m} de {n}', naoSalvou: 'no se guardó: intenta de nuevo',
@@ -884,6 +915,7 @@
      ("04 - Everyday Life - Babies - Intermediate" → "Everyday Life - Babies"; antes de 27/11/2026 saía só "04") */
   var NAO_TITULO = /^(BASIC|BASICO|INTERMEDIATE|INTER|INTERM|INTERMEDIO|INTERMEDIARIO|ADVANCED|ADV|AVANZADO|AVANCADO|TEENS?|KIDS|ADULTOS?|ADULTS|JOVENS|PRE|ADOLESCENTES|REAL|BEGINNERS?|ALL|LEVELS|ESPANHOL|ESPANOL|VERSAO|&|AND|E|\d+|[()]+)$/;
   function titulo(it) {
+    if (it.titulo) return it.titulo;   /* o nome que a direção deu pelo menu ⋮ (03/12/2026) */
     var p = String(it.nome).replace(/^Ac\s*-\s*/i, '').replace(/^\d+\s*[-–—]\s*/, '').split(/\s+[-–—]\s+/).filter(function (x) {
       var w = csemTiraAcento(x).toUpperCase().replace(/[()]/g, ' ').split(/[\s-]+/).filter(String);
       return w.length && !w.every(function (k) { return NAO_TITULO.test(k); }) && !/PEDRO LUZ/.test(csemTiraAcento(x).toUpperCase());
@@ -983,7 +1015,7 @@
      e o professor escolhe. Devolve [{ it, nivel, alunos }], vazio quando não há o que sugerir. */
   function escolheDestaque(t) {
     if (!t || !t.nivel || !semanaCerta()) return [];
-    var lista = ((dados.idiomas && dados.idiomas[t.idioma]) || []).filter(function (it) { return it.pronto && !it.grupo; });
+    var lista = ((dados.idiomas && dados.idiomas[t.idioma]) || []).filter(function (it) { return it.pronto && ehPrincipal(it); });
     var um = function (nivel) {
       var perfil = t.perfil;
       if (nivel === 'Teens' && !lista.some(function (it) { return nivelDe(it) === 'Teens'; })) { nivel = 'Basic'; perfil = 'Jovens'; }
@@ -1033,7 +1065,11 @@
   /* A ATIVIDADE OPCIONAL (Pedro, 28/11/2026: "toda semana tem a atividade principal e a outra, que pode ser dada ou não"):
      a coordenação põe a opcional numa subpasta "Opcional" dentro de English ou Español da semana (o backend já entrega a
      subpasta como grupo). Ela vai para a prateleira de baixo, nunca é a sugerida da turma e não vira aba. */
-  function ehOpcional(it) { return /opcion/i.test(csemTiraAcento(it.grupo || '')); }
+  function pastaOpcional(it) { return /opcion/i.test(csemTiraAcento(it.grupo || '')); }
+  /* o menu ⋮ da direção (03/12/2026) manda mais que a pasta: papel 'opcional' ou 'principal' tira a atividade de onde a
+     pasta a pôs (até de uma pasta Extra); sem papel, vale a subpasta "Opcional" */
+  function ehOpcional(it) { return it.papel ? it.papel === 'opcional' : pastaOpcional(it); }
+  function ehPrincipal(it) { return it.papel ? it.papel === 'principal' : !it.grupo; }
   function gruposDe() {
     var semana = [], out = [], extras = [], opcionais = [];
     Object.keys(dados.idiomas || {}).forEach(function (idioma) {
@@ -1043,9 +1079,9 @@
     Object.keys(dados.idiomas || {}).forEach(function (idioma) {
       var itens = dados.idiomas[idioma] || [];
       if (daSemana(idioma)) {
-        semana = semana.concat(itens.filter(function (it) { return !it.grupo; }));
-        opcionais = opcionais.concat(itens.filter(function (it) { return ehOpcional(it); }));
-        var gs = {}; itens.filter(function (it) { return it.grupo && !ehOpcional(it); }).forEach(function (it) { (gs[it.grupo] = gs[it.grupo] || []).push(it); });
+        semana = semana.concat(itens.filter(ehPrincipal));
+        opcionais = opcionais.concat(itens.filter(ehOpcional));
+        var gs = {}; itens.filter(function (it) { return it.grupo && !it.papel && !pastaOpcional(it); }).forEach(function (it) { (gs[it.grupo] = gs[it.grupo] || []).push(it); });
         Object.keys(gs).forEach(function (g) { extras.push({ k: idioma + '|' + g, rot: '📁 ' + g.replace(/^Extra\s*-\s*/i, 'Extra: '), itens: gs[g].sort(ordem) }); });
       }
     });
@@ -1094,7 +1130,8 @@
     var cor = es ? (n === 'Advanced' ? 'n-es-adv' : 'n-es') : 'n-' + n, tg = es ? T('espanhol') : (n === 'Todos' ? T('todosNiveis') : (n || T('atividade')).toUpperCase());
     var dir = es ? (nivelExtenso(n) || '') : rotPerfil(pf);
     return '<div class="rec' + (sug ? ' sug' : '') + '" data-rec="' + esc(it.id) + '">' + (sug ? '<span class="sug-tag">' + esc(sug) + '</span>' : '') +
-      '<div class="capa ' + esc(cor) + '"><span class="e">' + (es ? '🌍' : (EM[n] || '💬')) + '</span><span class="tg">' + esc(tg) + '</span>' + (dir ? '<span class="pf' + (es ? '' : ' pf-' + esc(pf)) + '">' + esc(dir) + '</span>' : '') + '</div>' +
+      '<div class="capa ' + esc(cor) + '"><span class="e">' + (es ? '🌍' : (EM[n] || '💬')) + '</span><span class="tg">' + esc(tg) + '</span>' + (dir ? '<span class="pf' + (es ? '' : ' pf-' + esc(pf)) + '">' + esc(dir) + '</span>' : '') +
+      (podeAjustar(it) ? '<button type="button" class="mais' + (it.ajuste ? ' ajustada' : '') + '" data-mais="' + esc(it.id) + '" title="' + esc(T('ajTit')) + '" aria-label="' + esc(T('ajTit')) + '">⋮</button>' : '') + '</div>' +
       '<div class="th" data-th="' + esc(it.id) + '" title="' + esc(it.nome) + '">' + (it.pronto ? '<span class="carrega"><i></i> ' + esc(T('prepMini')) + '</span>' : '<span class="carrega">' + esc(T('emPrep')) + '</span>') +
       '<span class="l" title="' + esc(T('slideAnt')) + '">‹</span><span class="r" title="' + esc(T('slideProx')) + '">›</span><span class="cnt" hidden></span></div>' +
       '<div class="inf"><b title="' + esc(titulo(it)) + '">' + esc(titulo(it)) + '</b>' +
@@ -1175,6 +1212,102 @@
     [].forEach.call(document.querySelectorAll('[data-th]'), function (b) { var it = porId(b.dataset.th); if (!it || !it.pronto) return; if (io) io.observe(b); else miniPagina(b, it, 1); });
   }
   function porId(id) { return todos().filter(function (i) { return i.id === id; })[0]; }
+
+  /* ── O MENU ⋮ DA DIREÇÃO (Pedro, 03/12/2026: "eu queria ter o poder de editar o nome das atividades, categorizar por
+     nível e definir se é a atividade principal ou opcional") ──
+     Só a direção vê o ⋮, e o backend confere de novo (conversaAjustar, ConversaAjustes.js). O arquivo do Drive não
+     muda: o ajuste é uma camada por cima, por id, que vale para todos os professores na próxima vez que a lista vier.
+     Cada escolha grava na hora; "↩ Voltar ao original" apaga o ajuste. Só as atividades das pastas da semana (o que
+     o Conversation Maker e o acervo guardam é de cada professor). */
+  var DIR = !!(s.master || s.director || s.diretor);
+  if (!DIR) fiskFetch(FISK_HUB_EP, { action: 'profCheck', token: s.token }, { timeoutMs: 30000 }).then(function (j) {
+    if (j && j.ok && j.direcao) { DIR = true; if (dados && !tocando) desenhaLista(); }
+  }).catch(function () {});
+  function podeAjustar(it) { return DIR && it && it.origem !== 'acervo' && it._idioma !== MINHAS && it._idioma !== ACERVO; }
+  var AJ_NIVEIS = ['Teens', 'Basic', 'Intermediate', 'Advanced', 'Todos'], ajId = '', ajMsg = '';
+  function ajFecha() { var m = $('ajMenu'); if (m) m.hidden = true; ajId = ''; }
+  function ajAbre(bt) {
+    var it = porId(bt.dataset.mais); if (!it) return;
+    if (ajId === it.id && !$('ajMenu').hidden) { ajFecha(); return; }
+    ajId = it.id; ajMsg = ''; ajDesenha();
+    $('ajMenu').hidden = false; ajPosiciona(bt);
+  }
+  /* junto do ⋮, para baixo; sem espaço embaixo, para cima (e de novo quando o cartão muda de prateleira) */
+  function ajPosiciona(bt) {
+    var m = $('ajMenu'), r = bt.getBoundingClientRect();
+    var w = m.offsetWidth, h = m.offsetHeight, x = Math.min(window.innerWidth - w - 8, Math.max(8, r.right - w)), y = r.bottom + 6;
+    if (y + h > window.innerHeight - 8 && r.top - h - 6 > 8) y = r.top - h - 6;
+    m.style.left = (x + window.scrollX) + 'px'; m.style.top = (y + window.scrollY) + 'px';
+  }
+  function ajDesenha() {
+    var it = porId(ajId), m = $('ajMenu'); if (!it || !m) return;
+    var n = nivelDe(it), pf = perfilDe(it), op = ehOpcional(it), aj = it.ajuste || {};
+    var chip = function (attr, v, rot, on) { return '<button type="button" ' + attr + '="' + esc(v) + '"' + (on ? ' class="on"' : '') + '>' + esc(rot) + '</button>'; };
+    m.innerHTML = '<div class="aj-nome"><label for="ajNome">✏️ ' + esc(T('ajRenomear')) + '</label><div class="aj-lin"><input id="ajNome" maxlength="120" value="' + esc(titulo(it)) + '"><button type="button" class="aj-ok" id="ajSalvaNome">' + esc(T('ajSalvar')) + '</button></div>' +
+        (it.titulo ? '<small>' + esc(T('ajNoDrive')) + ' ' + esc(it.nome) + '</small>' : '') + '</div>' +
+      '<div class="aj-sec"><b>🎯 ' + esc(T('ajNivel')) + '</b><div class="aj-chips">' + AJ_NIVEIS.map(function (v) { return chip('data-ajnivel', v, v === 'Todos' ? T('todosNiveis') : v, n === v); }).join('') + '</div></div>' +
+      '<div class="aj-sec"><b>👥 ' + esc(T('ajPublico')) + '</b><div class="aj-chips">' + chip('data-ajperfil', 'Jovens', rotPerfil('Jovens'), pf === 'Jovens') + chip('data-ajperfil', 'Adultos', rotPerfil('Adultos'), pf === 'Adultos') + chip('data-ajperfil', 'Ambos', T('ajAmbos'), !pf) + '</div></div>' +
+      '<div class="aj-sec"><b>📌 ' + esc(T('ajTipo')) + '</b><div class="aj-chips">' + chip('data-ajpapel', 'principal', T('principal'), !op) + chip('data-ajpapel', 'opcional', T('opcional'), op) + '</div></div>' +
+      (aj.nome || aj.nivel || aj.perfil || aj.papel ? '<button type="button" class="aj-volta" id="ajLimpa">↩ ' + esc(T('ajVolta')) + '</button>' : '') +
+      '<div class="aj-msg" aria-live="polite">' + esc(ajMsg) + '</div>';
+    var inp = $('ajNome');
+    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('ajSalvaNome').click(); } if (e.key === 'Escape') ajFecha(); };
+    $('ajSalvaNome').onclick = function () { var v = inp.value.replace(/\s+/g, ' ').trim(); ajGrava({ nome: v === ajTituloDrive(it) ? '' : v }); };
+    if ($('ajLimpa')) $('ajLimpa').onclick = function () { ajGrava({ limpar: true }); };
+    var bt = document.querySelector('[data-mais="' + ajId + '"]'); if (bt && !m.hidden) ajPosiciona(bt);   /* o menu cresce ao salvar */
+  }
+  /* o título que o nome do arquivo daria (para "renomear" de volta ao mesmo nome apagar o ajuste) */
+  function ajTituloDrive(it) { var t = it.titulo; it.titulo = ''; var r = titulo(it); it.titulo = t; return r; }
+  function ajGrava(campos) {
+    var it = porId(ajId); if (!it) return;
+    var id = it.id, pedido = { action: 'conversaAjustar', token: s.token, id: id };
+    Object.keys(campos).forEach(function (k) { pedido[k] = campos[k]; });
+    ajMsg = T('salvando'); ajDesenha();
+    [].forEach.call($('ajMenu').querySelectorAll('button,input'), function (b) { b.disabled = true; });
+    fiskFetch(FISK_HUB_EP, pedido, { timeoutMs: 45000 }).then(function (j) {
+      if (!j || !j.ok) throw new Error((j && (j.error || j.erro)) || T('naoSalvou'));
+      ajLocal(id, j.ajuste);
+      ajMsg = '✓ ' + T('ajSalvo');
+      if (ajId === id) ajDesenha();
+    }).catch(function (e) { ajMsg = '⚠️ ' + (e && e.message ? e.message : T('naoSalvou')); if (ajId === id) ajDesenha(); });
+  }
+  /* aplica o ajuste no item que está na tela (como o backend faria) e redesenha; a lista guardada também muda */
+  function ajLocal(id, aj) {
+    var achou = function (d) {
+      Object.keys((d && d.idiomas) || {}).forEach(function (k) { (d.idiomas[k] || []).forEach(function (it) {
+        if (it.id !== id) return;
+        /* o nível parte SEMPRE do que o nome do arquivo diz (niveisDrive, que o backend manda quando há ajuste) */
+        var niv = (it.niveisDrive || it.niveis || []).slice();
+        it.niveisDrive = niv.slice();
+        delete it.titulo; delete it.papel; delete it.ajuste;
+        if (aj) {
+          if (aj.nivel) niv = niv.filter(function (n) { return AJ_NIVEIS.indexOf(n) < 0 && n !== 'Kids'; }).concat([aj.nivel]);
+          if (aj.perfil) { niv = niv.filter(function (n) { return n !== 'Jovens' && n !== 'Adultos'; }); if (aj.perfil !== 'Ambos') niv.push(aj.perfil); }
+          if (aj.nome) it.titulo = aj.nome;
+          if (aj.papel) it.papel = aj.papel;
+          it.ajuste = aj;
+        }
+        it.niveis = niv;
+      }); });
+    };
+    achou(dados);
+    try { [semanaId || 'atual', 'atual', dados && dados.semana && dados.semana.id].forEach(function (k) {
+      if (!k) return; var g = localStorage.getItem(CH_LISTA + k); if (!g) return; var d = JSON.parse(g); achou(d); localStorage.setItem(CH_LISTA + k, JSON.stringify(d));
+    }); } catch (e) {}
+    var y = window.scrollY; desenhaLista(); window.scrollTo(0, y);
+    var bt = ajId && document.querySelector('[data-mais="' + ajId + '"]');
+    if (bt && !$('ajMenu').hidden) { var c = bt.getBoundingClientRect(); if (c.top < 60 || c.bottom > window.innerHeight - 60) bt.scrollIntoView({ block: 'center' }); }
+  }
+  $('ajMenu').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var b = e.target.closest('[data-ajnivel],[data-ajperfil],[data-ajpapel]'); if (!b || b.classList.contains('on')) return;
+    if (b.dataset.ajnivel) ajGrava({ nivel: b.dataset.ajnivel });
+    else if (b.dataset.ajperfil) ajGrava({ perfil: b.dataset.ajperfil });
+    else ajGrava({ papel: b.dataset.ajpapel });
+  });
+  document.addEventListener('click', function (e) { if (ajId && !e.target.closest('#ajMenu')) ajFecha(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ajId) ajFecha(); });
+  window.addEventListener('resize', ajFecha);
   $('corpo').addEventListener('click', function (e) {
     var t;
     /* TROCAR DE ABA NÃO MEXE NA ROLAGEM (Pedro, 30/11/2026: "ignorando o fato de que eu já tinha rolado a página"): a lista
@@ -1185,6 +1318,7 @@
       aba = t.dataset.aba; [].forEach.call(document.querySelectorAll('[data-aba]'), function (b) { b.classList.toggle('on', b === t); }); [].forEach.call(document.querySelectorAll('[data-grade]'), function (g) { g.hidden = g.dataset.grade !== aba; });
       var dy = t.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollBy(0, dy);
       observaMiniaturas(); ajustaTitulos(); return; }
+    if ((t = e.target.closest('[data-mais]'))) { e.stopPropagation(); ajAbre(t); return; }
     if ((t = e.target.closest('[data-abre]'))) { abre(t.dataset.abre); return; }
     if ((t = e.target.closest('[data-th]'))) {
       var it = porId(t.dataset.th); if (!it || !it.pronto) return;
