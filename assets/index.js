@@ -94,6 +94,7 @@
         'card-portal-es-p': 'As ferramentas do aluno em espanhol, com Teacher Mode para projetar na TV',
         'card-portal-kids-h2':'Portal Kids',
         'card-portal-kids-p':'Áudios, vídeos e aplicativos dos livros infantis, do Magic Way ao Fun at School',
+        'card-portais-h2':'Portal do Aluno', 'card-portais-p':'Inglês, espanhol e kids, com Teacher Mode para projetar na TV', 'portais-en':'Inglês', 'portais-es':'Espanhol', 'portais-kids':'Kids',
         'card-checking-h2': 'Checking Guide',
         'card-checking-p':  'Verifique o aproveitamento do aluno antes de avançar para a próxima lição',
         'card-ecounsel-h2': 'E-counseling',
@@ -192,6 +193,7 @@
         'card-portal-es-p': 'The student tools in Spanish, with Teacher Mode to project on the TV',
         'card-portal-kids-h2':'Kids Portal',
         'card-portal-kids-p':'Audio, videos and apps of the kids books, from Magic Way to Fun at School',
+        'card-portais-h2':'Student Portal', 'card-portais-p':'English, Spanish and kids, with Teacher Mode to project on the TV', 'portais-en':'English', 'portais-es':'Spanish', 'portais-kids':'Kids',
         'card-checking-h2': 'Checking Guide',
         'card-checking-p':  'Verify student progress before moving on to the next lesson',
         'card-ecounsel-h2': 'E-counseling',
@@ -290,6 +292,7 @@
         'card-portal-es-p': 'Las herramientas del alumno en español, con Modo Profesor para proyectar en la TV',
         'card-portal-kids-h2':'Portal Kids',
         'card-portal-kids-p':'Audios, videos y aplicaciones de los libros infantiles, de Magic Way a Fun at School',
+        'card-portais-h2':'Portal del Alumno', 'card-portais-p':'Inglés, español y kids, con Modo Profesor para proyectar en la TV', 'portais-en':'Inglés', 'portais-es':'Español', 'portais-kids':'Kids',
         'card-checking-h2': 'Checking Guide',
         'card-checking-p':  'Verifica el aprovechamiento del alumno antes de avanzar a la próxima lección',
         'card-ecounsel-h2': 'E-counseling',
@@ -2139,7 +2142,7 @@
   /* SEMPRE TRÊS (Pedro, 06/10/2026). Entram as mais clicadas neste aparelho; enquanto o professor não tiver três,
      a faixa completa com as de sala de aula, nesta ordem. O nome do atalho é o do card de AGORA (o guardado
      envelhece quando o card muda de nome), e card escondido para este professor não entra. */
-  var PADRAO = ['a.card-turmahoje', 'a.card-conversation', '#card-portal', 'a.card-termo', 'a.card-boletim'];
+  var PADRAO = ['a.card-turmahoje', 'a.card-conversation', 'a.card-termo', 'a.card-boletim'];   /* os portais viraram um card de três botões (04/12/2026) */
   function pinta() {
     if (!BOX) return;
     var u = le(), vistos = {}, lista = [];
@@ -2329,7 +2332,7 @@
    o script reescreve (o do Portal leva a identidade) e o que nasce depois (as mais usadas) entram sozinhos. Links para
    dentro da própria home (#) e os botões continuam onde estão. */
 (function () {
-  var SEL = 'main.grid a.card[href], #maisUsadas a[href], a#proxAula[href], #fwHub a[href], .bol-menu a[href]';
+  var SEL = 'main.grid a.card[href], main.grid a.portal-bt[href], #maisUsadas a[href], a#proxAula[href], #fwHub a[href], .bol-menu a[href]';
   function marca() {
     [].forEach.call(document.querySelectorAll(SEL), function (a) {
       var h = a.getAttribute('href') || '';
@@ -2465,4 +2468,16 @@
   /* logo depois do Centro de Estudos: na linha das ferramentas, antes dos quadros de quem veio e dos aniversariantes */
   poeNa('card-noticias', 'prat-em-aula', 'card-tutoria');
   poeNa('card-raftemp', 'prat-outras');
+})();
+
+/* O CARD DOS TRÊS PORTAIS (Pedro, 04/12/2026): no mouse os botões aparecem ao passar por cima (CSS); no toque, o primeiro
+   toque no card mostra os botões e o segundo, num botão, abre. Tocar fora esconde. */
+(function () {
+  var c = document.getElementById('cardPortais'); if (!c) return;
+  c.addEventListener('click', function (e) {
+    if (e.target.closest('.portal-bt')) return;
+    c.classList.toggle('abre');
+  });
+  c.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); c.classList.add('abre'); var b = c.querySelector('.portal-bt'); if (b) b.focus(); } });
+  document.addEventListener('click', function (e) { if (!c.contains(e.target)) c.classList.remove('abre'); });
 })();
