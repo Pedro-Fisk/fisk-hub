@@ -408,7 +408,26 @@ body.theme-dark .portais-op{ background:color-mix(in srgb, #141c2b 97%, transpar
   /* cinco numa linha deixam o card mais estreito: o texto vai até três linhas e o ícone encolhe, para o card seguir quadrado */
   html.hub-sino #prat-em-aula .prat-grid > .card .icon{ width:44px; height:44px; flex:none; }
   html.hub-sino #prat-em-aula .prat-grid > .card .icon svg{ width:24px; height:24px; }
-  html.hub-sino #prat-em-aula .prat-grid > .card h2{ font-size:1.05rem; }
   html.hub-sino #prat-em-aula .prat-grid > .card p{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
-  html.hub-sino #prat-em-aula .prat-grid > .tt-card{ flex:1 1 0; min-width:0; order:2; height:300px; }
+  /* TÍTULO E TEXTO NA MEDIDA DO CARD (Pedro, 04/12/2026: "padronizar o tamanho da letra, sempre em duas linhas, e o
+     subtítulo está cortando"). Menos a Minha aula, que tem cara própria: o título de todos ocupa sempre duas linhas, no
+     mesmo tamanho, que acompanha a largura do card (cqi = 1% da largura dele), e o texto embaixo para numa linha
+     inteira, com reticências, em vez de sair cortado ao meio pela borda. O Portal do Aluno (uma <div>, não um <a>) passa
+     a ter o mesmo título dos outros. */
+  html.hub-sino #prat-em-aula .prat-grid > .card:not(.card-turmahoje){ container-type:inline-size; padding:.95rem 1rem; }
+  html.hub-sino #prat-em-aula .prat-grid > .card:not(.card-turmahoje) .icon{ width:clamp(32px, 20cqi, 44px); height:clamp(32px, 20cqi, 44px); }
+  html.hub-sino #prat-em-aula .prat-grid > .card:not(.card-turmahoje) .icon svg{ width:clamp(19px, 11cqi, 24px); height:clamp(19px, 11cqi, 24px); }
+  html.hub-sino #prat-em-aula .prat-grid > .card:not(.card-turmahoje) h2{ font-size:clamp(.95rem, 10cqi, 1.1rem) !important; line-height:1.2 !important;
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; min-height:2.4em; flex:none; margin:0; }
+  html.hub-sino #prat-em-aula .prat-grid > .card:not(.card-turmahoje) p{ font-size:clamp(.72rem, 5.8cqi, .88rem) !important; line-height:1.35; margin:0; }
+  html.hub-sino #prat-em-aula .prat-grid > .tt-card{ flex:1 1 0; min-width:0; order:2; height:210px; }   /* 300 → 210 (-30%, 04/12/2026) */
+}
+/* o texto embaixo do título nunca encolhe (sairia cortado ao meio): em card estreito ele perde linhas inteiras e, se
+   nem duas cabem (janela pequena, seis ferramentas na linha da direção), sai e fica só o título */
+html.hub-sino #prat-em-aula .prat-grid > .card:not(.card-turmahoje) p{ flex:none; }
+@container (max-width: 185px){
+  html.hub-sino #prat-em-aula .prat-grid > .card:not(.card-turmahoje) p{ -webkit-line-clamp:2; }
+}
+@container (max-width: 140px){
+  html.hub-sino #prat-em-aula .prat-grid > .card:not(.card-turmahoje) p{ display:none; }
 }
