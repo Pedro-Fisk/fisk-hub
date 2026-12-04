@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" id="htmlRoot">
+<html lang="pt-BR" id="htmlRoot" class="hub-sino">
 <head>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
@@ -23,7 +23,7 @@
 <script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>/* porteira do professor: decide antes da 1ª pintura se mostra o login ou o hub (sem flash) */try{document.body.classList.add(localStorage.getItem("fisk_prof")?"prof-in":"prof-out");}catch(e){document.body.classList.add("prof-out");}</script>
 
-  <link rel="stylesheet" href="assets/index.css?v=1d07022d47">
+  <link rel="stylesheet" href="assets/index.css?v=d663b3fa2d">
   <link rel="stylesheet" href="assets/perfis-login.css?v=619a050111">
 
   <div id="profGate">
@@ -299,6 +299,15 @@
       <h2 data-i18n="card-tutoria-h2">Centro de Estudos</h2>
       <p data-i18n="card-tutoria-p">Minha Tutoria, Frequência e Horários de tutoria: tudo do plantão de dúvidas num lugar só</p>
     </a>
+
+    <!-- OS ÚLTIMOS INFORMES (Pedro, 04/12/2026: "a Central de Informes ficou muito grande"). A coluna da direita saiu:
+         a Central abre pelo sino ao lado do nome, no banner, e aqui fica um cartão do tamanho do "Quem veio" com os três
+         informes mais recentes, rolando por dentro. Clicar abre a Central. Quem preenche é o script do Buddy. -->
+    <div class="tt-card nt-card" id="ntCard" hidden>
+      <div class="tt-cab"><span id="ntTit">🔔 Central de Informes<small>os três mais recentes</small></span><b id="ntN" hidden></b></div>
+      <div class="tt-lista" id="ntLista"></div>
+      <button type="button" class="av-rodape nt-todos" id="ntTodos">Ver todos os informes →</button>
+    </div>
 
     <!-- QUEM VEIO À TUTORIA (Pedro, 06/10/2026): a lista que ficava embaixo do Buddy virou card aqui, ao lado da
          ferramenta completa, para o professor bater o olho. Ocupa duas casas da grade e rola por dentro. Não é
@@ -652,6 +661,6 @@
   <script src="assets/fisk-pre-aula.js?v=7a59687eac"></script>
   <!-- o Face ID / a digital (29/11/2026): o MESMO arquivo do portal; ?v= = md5 do assets/passkey-cliente.js de lá (troque junto) -->
   <script src="https://portalfisk.com.br/assets/passkey-cliente.js?v=a498f3b13c"></script>
-  <script src="assets/index.js?v=a55b51801d"></script>
+  <script src="assets/index.js?v=ed961d16e6"></script>
 </body>
 </html>
