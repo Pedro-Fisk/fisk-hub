@@ -377,3 +377,21 @@ html.hub-sino .bd-min{ display:none; }
 .nt-card .tt-cab b:not([hidden]){ background:#16a34a; color:#fff; }
 body.theme-dark .nt-it:hover, body.theme-dark .nt-todos:hover{ background:#1f2a3c; }
 .bd-msg.nt-pisca{ box-shadow:0 0 0 3px #fde047; transition:box-shadow .3s ease; }
+
+/* ═══ OS TRÊS PORTAIS NUM CARD SÓ (Pedro, 04/12/2026) ═══ o card "Portal do Aluno"; passando o mouse (ou tocando), os
+   três botões cobrem o card: inglês no vermelho Fisk, espanhol no laranja e kids no verde, as cores dos cards antigos */
+.card-portais{ --accent:#d81f26; position:relative; overflow:hidden; cursor:pointer; }
+.portais-op{ position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; justify-content:center; gap:.55rem; padding:.9rem;
+  background:color-mix(in srgb, var(--white,#fff) 97%, transparent); border-radius:inherit; opacity:0; visibility:hidden; transform:scale(.97);
+  transition:opacity .16s ease, transform .16s cubic-bezier(.23,1,.32,1), visibility 0s linear .16s; }
+@media (hover: hover) and (pointer: fine){ .card-portais:hover .portais-op{ opacity:1; visibility:visible; transform:none; transition:opacity .16s ease, transform .16s cubic-bezier(.23,1,.32,1); } }
+.card-portais.abre .portais-op, .card-portais:focus-within .portais-op{ opacity:1; visibility:visible; transform:none; transition:opacity .16s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+.portal-bt{ display:flex; align-items:center; gap:.55rem; min-height:44px; padding:0 .95rem; border-radius:12px; color:#fff; text-decoration:none;
+  font:800 .98rem var(--font-heading,inherit); box-shadow:0 3px 10px rgba(15,31,78,.16); transition:transform .12s ease, filter .12s ease; }
+.portal-bt span[aria-hidden]{ font-size:1.15rem; }
+.portal-bt.pb-en{ background:#d81f26; } .portal-bt.pb-es{ background:#ea580c; } .portal-bt.pb-kids{ background:#0f766e; }
+.portal-bt:hover{ filter:brightness(1.08); transform:translateY(-1px); }
+.portal-bt:active{ transform:scale(.98); }
+.portal-bt:focus-visible{ outline:3px solid #fde047; outline-offset:2px; }
+body.theme-dark .portais-op{ background:color-mix(in srgb, #141c2b 97%, transparent); }
+@media (prefers-reduced-motion: reduce){ .portais-op, .portal-bt{ transition:none; } }
