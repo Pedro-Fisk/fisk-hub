@@ -1366,6 +1366,7 @@
     var cx = $$('avisos'), chat = $$('bdChat'), sino = $$('avSino'), sinoN = $$('avSinoN'), fundo = $$('avFundo');
     var ttCard = $$('ttCard'), ttLista = $$('ttLista'), ttN = $$('ttN');
     var anCard = $$('anCard'), anLista = $$('anLista'), anN = $$('anN'), aniv = [];
+    var ntCard = $$('ntCard'), ntLista = $$('ntLista'), ntN = $$('ntN');
     if (!cx || !chat || typeof FISK_HUB_EP === 'undefined') return;
     var CALMO = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -1376,6 +1377,7 @@
             oi3:'Cada recado tem uma caixinha: marque quando tiver lido. E os alunos seus que forem à tutoria aparecem logo aqui embaixo.',
             ola:'Oi, {n}.', novo1:'Tem 1 recado novo para você.', novoN:'Tem {q} recados novos para você.',
             nada:'Nenhuma novidade sem ler.',
+            ntSub:'os três mais recentes', ntTodos:'Ver todos os informes →', ntVazio:'Nenhum informe por enquanto.', ntNovo:'novo', sino:'Abrir a Central de Informes',
             antigos:'Ver os {q} já lidos', antigo1:'Ver o recado já lido', esconder:'Esconder os já lidos',
             ciente:'Li e estou ciente', urg:'Informe urgente', urgErro:'Não consegui registrar. Confira a internet e tente de novo.', tDir:'Direção', tSec:'Secretaria', tNov:'Novidade', tEsc:'Da escola', nome:'Central de Informes', tAniv:'Aniversário', anTit:'🎂 Aniversariantes da semana', anSub:'de segunda a domingo', anVazio:'Nenhum aluno seu faz aniversário nesta semana.', anRec:'🎂 Aniversariantes desta semana', anHoje:'é hoje!', anProx:'Semana que vem', anProxVazio:'Ninguém na semana que vem.',
             ttTit:'🙋 Quem veio ao Centro de Estudos', ttSub:'nas últimas 2 semanas', ttVazio:'Nenhum aluno seu por enquanto.',
@@ -1387,6 +1389,7 @@
             oi3:'Each notice has a box: tick it once you’ve read it. And your students who come to tutoring show up right below.',
             ola:'Hi, {n}.', novo1:'You have 1 new notice.', novoN:'You have {q} new notices.',
             nada:'Nothing new to read.',
+            ntSub:'the three most recent', ntTodos:'See all notices →', ntVazio:'No notices yet.', ntNovo:'new', sino:'Open the Notice Board',
             antigos:'See the {q} already read', antigo1:'See the notice already read', esconder:'Hide the ones already read',
             ciente:'Read and acknowledged', urg:'Urgent notice', urgErro:'Could not save. Check the connection and try again.', tDir:'Direction', tSec:'Office', tNov:'What’s new', tEsc:'From the school', nome:'Notice Center', tAniv:'Birthday', anTit:'🎂 Birthdays this week', anSub:'Monday to Sunday', anVazio:'None of your students has a birthday this week.', anRec:'🎂 Birthdays this week', anHoje:'today!', anProx:'Next week', anProxVazio:'No one next week.',
             ttTit:'🙋 Who came to Learning Center', ttSub:'in the last 2 weeks', ttVazio:'None of your students so far.',
@@ -1398,6 +1401,7 @@
             oi3:'Cada aviso tiene una casilla: márcala cuando lo hayas leído. Y tus alumnos que vayan a la tutoría aparecen aquí abajo.',
             ola:'Hola, {n}.', novo1:'Tienes 1 aviso nuevo.', novoN:'Tienes {q} avisos nuevos.',
             nada:'Ninguna novedad sin leer.',
+            ntSub:'los tres más recientes', ntTodos:'Ver todos los avisos →', ntVazio:'Ningún aviso por ahora.', ntNovo:'nuevo', sino:'Abrir la Central de Avisos',
             antigos:'Ver los {q} ya leídos', antigo1:'Ver el aviso ya leído', esconder:'Ocultar los ya leídos',
             ciente:'Leído y enterado', urg:'Aviso urgente', urgErro:'No pude registrar. Revisa la conexión e inténtalo de nuevo.', tDir:'Dirección', tSec:'Secretaría', tNov:'Novedad', tEsc:'De la escuela', nome:'Central de Informes', tAniv:'Cumpleaños', anTit:'🎂 Cumpleaños de la semana', anSub:'de lunes a domingo', anVazio:'Ningún alumno tuyo cumple años esta semana.', anRec:'🎂 Cumpleaños de esta semana', anHoje:'¡es hoy!', anProx:'La próxima semana', anProxVazio:'Nadie la próxima semana.',
             ttTit:'🙋 Quién fue al Centro de Estudios', ttSub:'en las últimas 2 semanas', ttVazio:'Ningún alumno tuyo por ahora.',
@@ -1581,6 +1585,7 @@
       if (!b) { b = document.createElement('span'); b.className = 'fu-n'; bt.insertBefore(b, bt.querySelector('.fu-seta')); }
       b.hidden = !naoLidos; b.textContent = naoLidos > 9 ? '9+' : String(naoLidos);
       var it = document.querySelector('.fu-buddy .fu-n2'); if (it) { it.hidden = !naoLidos; it.textContent = b.textContent; }
+      sinoTopo(naoLidos);
     }
     var abriuSozinho = false;
     /* MINIMIZAR (Pedro, 26/11/2026: o botão "_" no topo). Fica só a faixa roxa, com o número; vale para este aparelho.
@@ -1618,12 +1623,61 @@
          e não viu que ele existia. Uma vez por carregamento; quem tirou o mural da tela (✕) continua sem ele, e
          quem não tem nada por ler fica como deixou. */
       /* no computador o mural já está sempre aberto; no celular ele abre sozinho uma vez por entrada se há o que ler */
-      if (n && !abriuSozinho && !largoFixo()) { abriuSozinho = true; abre(true); }
+      /* no computador, sem a coluna (04/12/2026), quem avisa é o sino do banner e o cartão "Central de Informes" da
+         prateleira; o painel abrir sozinho a cada entrada cobriria a home. No celular continua abrindo uma vez. */
+      if (n && !abriuSozinho && !largoFixo() && !LARGO.matches) { abriuSozinho = true; abre(true); }
+      sinoTopo(n); ultimos();
       ttN.hidden = !tut.length; ttN.textContent = String(tut.length);
     }
     /* O MURAL (Pedro, 06/10/2026). A coluna deixou de ser o Buddy: é o radar de novidades da escola, uma circular.
        Sem saudação e sem pontinhos; o que ainda não foi lido fica em cima, do mais novo para o mais antigo, e o
        que já foi lido se recolhe embaixo. O urso ficou só para o auxiliar de IA (buddy.html). */
+    /* O SINO AO LADO DO NOME (Pedro, 04/12/2026): no banner, entre a busca e o menu do nome, com o número do que falta ler.
+       O menu nasce no login, então o sino espera por ele (conta() chama de novo a cada leitura). */
+    function sinoTopo(n){
+      var wrap = document.querySelector('.hero .fisk-user'); if (!wrap) return;
+      var b = wrap.querySelector('.fisk-sino-btn');
+      if (!b) {
+        b = document.createElement('button'); b.type = 'button'; b.className = 'fisk-sino-btn';
+        b.innerHTML = '<span aria-hidden="true">🔔</span><span class="fs-n" hidden></span>';
+        b.addEventListener('click', function(e){ e.stopPropagation(); abre(true); });
+        wrap.insertBefore(b, wrap.querySelector('.fisk-user-btn')); wrap.classList.add('com-sino');
+      }
+      b.setAttribute('aria-label', tx('sino') + (n ? ' (' + n + ')' : '')); b.title = tx('sino');
+      var c = b.querySelector('.fs-n'); c.hidden = !n; c.textContent = n > 9 ? '9+' : String(n);
+      b.classList.toggle('tem', !!n);
+    }
+    /* O CARTÃO DOS ÚLTIMOS INFORMES (Pedro, 04/12/2026): os três mais recentes, do mais novo para o mais antigo; tocar
+       num deles abre a Central já nele. */
+    function ultimos(){
+      if (!ntCard) return;
+      $$('ntTit').innerHTML = '🔔 ' + esc(tx('nome')) + '<small>' + esc(tx('ntSub')) + '</small>';
+      $$('ntTodos').textContent = tx('ntTodos');
+      ntCard.hidden = false;
+      var n = msgs.filter(function(m){ return !m.ciente; }).length;
+      ntN.hidden = !n; ntN.textContent = n > 9 ? '9+' : String(n);
+      var tres = msgs.slice().sort(function(a, b){ return (b.quando || 0) - (a.quando || 0); }).slice(0, 3);
+      if (!tres.length) { ntLista.innerHTML = '<p class="av-vazio">' + esc(tx('ntVazio')) + '</p>'; return; }
+      var IC = { dir: '🧑‍🏫', sec: '🎒', nov: '✨', aniv: '🎂' }, tmp = document.createElement('div');
+      ntLista.innerHTML = '';
+      tres.forEach(function(m){
+        tmp.innerHTML = m.titulo || m.html || ''; var txt = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+        var it = document.createElement('button'); it.type = 'button'; it.className = 'tt-it nt-it' + (m.ciente ? ' lido' : '');
+        it.innerHTML = '<i class="nt-ic" aria-hidden="true">' + (m.urgente ? '🚨' : (m.ic || IC[m.tag] || '📣')) + '</i><span><b>' + esc(txt) + '</b><small>' +
+          esc(m.tag === 'nov' && m.selo ? m.selo : tx(ROT[m.tag] || 'tEsc')) + ' · ' + ddmm(m.quando) + (m.ciente ? '' : ' · <em>' + esc(tx('ntNovo')) + '</em>') + '</small></span>';
+        it.addEventListener('click', function(){
+          abre(true);
+          setTimeout(function(){
+            var alvo = chat.querySelector('[data-id="' + String(m.id).replace(/"/g, '') + '"]'); if (!alvo) return;
+            var h = alvo.closest('.bd-hist'); if (h && h.hidden) { var bt = h.previousElementSibling; if (bt) bt.click(); }
+            alvo.scrollIntoView({ block: 'center', behavior: CALMO ? 'auto' : 'smooth' });
+            alvo.classList.add('nt-pisca'); setTimeout(function(){ alvo.classList.remove('nt-pisca'); }, 1600);
+          }, 260);
+        });
+        ntLista.appendChild(it);
+      });
+    }
+    if (ntCard) $$('ntTodos').addEventListener('click', function(){ abre(true); });
     function conversa(){
       ++vez; chat.innerHTML = '';
       var lidos = msgs.filter(function(m){ return m.ciente && !m.recado; }).reverse(), novos = msgs.filter(function(m){ return !m.ciente || m.recado; }).reverse();
@@ -1849,7 +1903,8 @@
        cabe ao lado), mas a bolinha 📣 fica sempre no canto e o painel abre sozinho na entrada quando há recado sem ler. */
     var LARGO = window.matchMedia ? window.matchMedia('(min-width: 1181px)') : { matches: true };
     /* na home nova (html.fk-novo, só a direção até janeiro) a Central é o sino flutuante em qualquer largura */
-    function largoFixo(){ return LARGO.matches && !document.documentElement.classList.contains('fk-novo'); }
+    /* desde 04/12/2026 (html.hub-sino, todos): a coluna saiu; a Central é sempre o painel, aberto pelo sino do banner */
+    function largoFixo(){ var h = document.documentElement.classList; return LARGO.matches && !h.contains('fk-novo') && !h.contains('hub-sino'); }
     try { localStorage.removeItem('fisk_buddy_recolhido'); localStorage.removeItem('fisk_buddy_fora'); } catch(e) {}
     document.body.classList.remove('bd-recolhido', 'bd-fora');
     function abre(sim){
