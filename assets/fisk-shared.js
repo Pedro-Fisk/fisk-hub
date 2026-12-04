@@ -2548,7 +2548,7 @@ var FISK_BUSCA_FERR = [
   ['🏠', 'Fisk Hub (início)', 'index.html', 'home inicio'], ['📒', 'Minha aula', 'turma-de-hoje.html', 'turma de hoje planner aula'],
   ['🎯', 'Radar da Turma', 'visao-geral.html', 'visao geral turma'], ['👤', 'Radar do Aluno', 'aluno.html', 'dossie aluno'],
   ['📚', 'Centro de Estudos', 'centro-de-estudos.html', 'learning center plantao tutoria'], ['🗓️', 'Centro de Estudos: frequência', 'tutoria.html', 'frequencia plantao learning center'],
-  ['🗓️', 'Minha semana', 'calendario.html', 'calendario agenda grade'], ['💬', 'Conversações', 'conversacao.html', 'atividade comunicativa ac conversa'],
+  ['💬', 'Conversações', 'conversacao.html', 'atividade comunicativa ac conversa'],
   ['🔑', 'Answer Keys', 'answer-keys.html', 'gabarito respostas'], ['📄', '2nd Chance', '2nd-chance.html', 'segunda chance prova'],
   ['⏰', 'Termo de Atraso', 'termo-atraso.html', 'atraso termo'], ['🧭', 'E-counseling', 'counseling.html', 'counseling aconselhamento'],
   ['🖨️', 'Central de Pedidos', 'imprimir.html', 'impressao imprimir pedidos'], ['🧪', 'Corretor do MET', 'corretor-met.html', 'met simulado corrigir'],
