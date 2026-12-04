@@ -395,3 +395,20 @@ body.theme-dark .nt-it:hover, body.theme-dark .nt-todos:hover{ background:#1f2a3
 .portal-bt:focus-visible{ outline:3px solid #fde047; outline-offset:2px; }
 body.theme-dark .portais-op{ background:color-mix(in srgb, #141c2b 97%, transparent); }
 @media (prefers-reduced-motion: reduce){ .portais-op, .portal-bt{ transition:none; } }
+
+/* ═══ A PRATELEIRA "EM AULA" EM DUAS LINHAS (Pedro, 04/12/2026, disposição 1) ═══ no computador, as ferramentas da
+   sala (Minha aula, Conversação, Conversation Maker, Portal do Aluno, Centro de Estudos) dividem a primeira linha
+   inteira e os três cartões compridos (Central de Informes, Quem veio, Aniversariantes) a segunda, um pouco mais altos.
+   Quem quebra a linha é o ::before (ordem 1, largura cheia). Professor que vê quatro ferramentas fica com quatro
+   maiores; cartão comprido escondido deixa os outros dois dividirem a linha. Abaixo de 900px segue a grade de antes. */
+@media (min-width: 900px){
+  html.hub-sino #prat-em-aula .prat-grid{ display:flex; flex-wrap:wrap; align-items:flex-start; gap:1.25rem; }
+  html.hub-sino #prat-em-aula .prat-grid::before{ content:''; flex-basis:100%; height:0; order:1; margin-top:-1.25rem; }
+  html.hub-sino #prat-em-aula .prat-grid > .card{ flex:1 1 0; min-width:0; order:0; aspect-ratio:1 / 1; overflow:hidden; }
+  /* cinco numa linha deixam o card mais estreito: o texto vai até três linhas e o ícone encolhe, para o card seguir quadrado */
+  html.hub-sino #prat-em-aula .prat-grid > .card .icon{ width:44px; height:44px; flex:none; }
+  html.hub-sino #prat-em-aula .prat-grid > .card .icon svg{ width:24px; height:24px; }
+  html.hub-sino #prat-em-aula .prat-grid > .card h2{ font-size:1.05rem; }
+  html.hub-sino #prat-em-aula .prat-grid > .card p{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+  html.hub-sino #prat-em-aula .prat-grid > .tt-card{ flex:1 1 0; min-width:0; order:2; height:300px; }
+}
