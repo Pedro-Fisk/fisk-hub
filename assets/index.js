@@ -667,7 +667,7 @@
       {
         /* MINHA SEMANA (26/10/2026): o calendário do professor */
         id: 'minha-semana-2026-10',
-        desde: '2026-10-27', ate: '2026-12-15',
+        desde: '2026-10-27', ate: '2026-12-02',   /* encerrado em 03/12/2026: a Minha semana saiu da home */
         link: { href: 'calendario.html' },
         pt: { selo:'Novidade',
               t:'Sua semana inteira num lugar só 📅',
@@ -2145,129 +2145,45 @@
 })();
 
 /* ═══ bloco 7 ═══ */
-/* MINHA SEMANA NA HOME (26/10/2026): abre e fecha; o calendário (calendario.html?embed=1) só carrega quando a seção
-   abre, e a escolha fica no aparelho. Nasce aberta na primeira vez. */
+/* A MINHA SEMANA SAIU DA HOME (Pedro, 03/12/2026: "para os professores, tire o Minha semana; pode tirar para todos").
+   Ela fazia mais do que mostrar a semana: ao abrir, gravava as turmas do professor no aparelho (cal:turmas:<NOME>), e
+   disso vivem a "Sua próxima aula", a Central de Informes, a escola pela aula e a busca. Sem a seção, a home faz essa
+   mesma leitura por trás (a de calendario.html, carregaTurmas), um pouco depois de abrir, e avisa a próxima aula. */
 (function () {
-  var sec = document.getElementById('semHome'), bt = document.getElementById('semHomeBtn'), corpo = document.getElementById('semHomeCorpo');
-  if (!sec) return;
   var s = null; try { s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); } catch (e) {}
-  if (!s || !s.token) return;
-  sec.hidden = false;
-  /* A CHAVE TEM DONO (auditoria de 30/10/2026, M7): `hub_semana_aberta` era de todo mundo que entrasse no aparelho,
-     então o professor que fechou a seção ontem a via aberta de novo se outro tivesse entrado. Fica por conta
-     (hub:semana:<conta>), e o prefixo hub: some no "Sair". */
-  var CH_SEMANA = 'hub:semana:' + String(s.name || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-  /* abrir e fechar DESLIZANDO (Pedro, 27/10/2026): a altura vai de 0 à do conteúdo (e volta), com um esmaecer. O
-     calendário tem altura fixa, então a altura final já é conhecida antes de ele carregar. Na abertura da página
-     não anima. Ao fechar, os cantos do botão só se arredondam quando a seção terminou de subir. */
-  var _anima = null;
-  function abre(sim, animar) {
-    try { localStorage.setItem(CH_SEMANA, sim ? '1' : '0'); localStorage.removeItem('hub_semana_aberta'); } catch (e) {}
-    if (sim && !corpo.querySelector('iframe')) {
-      var f = document.createElement('iframe');
-      f.src = 'calendario.html?embed=1'; f.title = 'Minha semana'; f.loading = jaViu ? 'lazy' : 'eager';   /* no dia do tour ele tem de carregar já */
-      /* a moldura acompanha a altura do calendário (26/11/2026), sem o cinza vazio embaixo; no máximo 90% da tela */
-      window.addEventListener('message', function (ev) {
-        if (ev.origin !== location.origin || !ev.data || !ev.data.fiskCalAltura || ev.source !== f.contentWindow) return;
-        f.style.height = Math.min(Math.max(420, ev.data.fiskCalAltura), Math.round(window.innerHeight * 0.9)) + 'px';
-      });
-      corpo.insertBefore(f, corpo.firstChild);
-    }
-    clearTimeout(_anima); corpo.classList.remove('anima'); corpo.style.height = ''; corpo.style.opacity = '';
-    if (!animar) { bt.setAttribute('aria-expanded', sim ? 'true' : 'false'); corpo.hidden = !sim; return; }
-    if (sim) {
-      bt.setAttribute('aria-expanded', 'true'); corpo.hidden = false;
-      var h = corpo.scrollHeight;
-      corpo.style.height = '0px'; corpo.style.opacity = '0'; void corpo.offsetHeight;
-      corpo.classList.add('anima'); corpo.style.height = h + 'px'; corpo.style.opacity = '1';
-      _anima = setTimeout(function () { corpo.classList.remove('anima'); corpo.style.height = ''; corpo.style.opacity = ''; }, 400);
-    } else {
-      corpo.style.height = corpo.offsetHeight + 'px'; void corpo.offsetHeight;
-      corpo.classList.add('anima'); corpo.style.height = '0px'; corpo.style.opacity = '0';
-      _anima = setTimeout(function () { corpo.hidden = true; corpo.classList.remove('anima'); corpo.style.height = ''; corpo.style.opacity = ''; bt.setAttribute('aria-expanded', 'false'); }, 400);
-    }
+  if (!s || !s.token || typeof fiskHorarioDaTurma !== 'function' || typeof FISK_HUB_EP === 'undefined') return;
+  function nP(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
+  function linha1(t) { return String(t || '').split('\n')[0].trim(); }
+  function como() { if (!s.master) return null; try { return JSON.parse(localStorage.getItem('fisk_actas') || 'null'); } catch (e) { return null; } }
+  var c = como(), nome = (c && c.name) || s.name || '', esc = (c && c.name) ? c.escolas : s.escolas;
+  var escolas = (Array.isArray(esc) ? esc : String(esc || '').split(/[,;]/)).map(function (x) { return String(x).trim(); }).filter(Boolean);
+  if (!nome || !escolas.length) return;
+  function get(p) {
+    p.token = s.token;
+    return fiskFetch(FISK_HUB_EP + '?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&'))
+      .then(function (j) { if (j && (j.erro || j.error)) throw new Error(j.erro || j.error); return j; });
   }
-  bt.addEventListener('click', function () { abre(corpo.hidden || corpo.style.height === '0px' ? true : false, true); });
-  var guardado = null; try { guardado = localStorage.getItem(CH_SEMANA); if (guardado === null) guardado = localStorage.getItem('hub_semana_aberta'); } catch (e) {}   /* a chave antiga vale até a primeira gravação */
-  /* O TOUR DA MINHA SEMANA (26/10/2026, Pedro: "na próxima vez que o professor entra, já carregue mostrando o Minha
-     Semana aberto, com aquele tour do portal do aluno"). Uma vez por aparelho (chave fisk_tour_hub_semana_v1): nessa
-     vez a seção abre mesmo que tenha sido fechada. O motor é o tour.js do PORTAL, lido de lá (dado e código de outro
-     repositório se leem, não se copiam). O tour espera a tela livre (a cortina de carregamento e a do My Avatar) e o
-     calendário carregado; os passos apontam para dentro do calendário por "sombras" posicionadas sobre ele, porque o
-     motor só enxerga a página de fora. */
-  var TOUR_KEY = 'hub_semana_v1', jaViu = false;
-  try { jaViu = localStorage.getItem('fisk_tour_' + TOUR_KEY) === '1'; } catch (e) {}
-  abre(!jaViu || guardado !== '0');
-  if (jaViu) return;
-  /* o ?v= é o md5 (10 primeiros caracteres) do assets/tour.js do portal-aluno-fisk, o mesmo que o index.html do portal
-     carrega; conferido em 31/10/2026 (md5 -q assets/tour.js). Mudou lá, muda aqui. */
-  var TOUR_JS = 'https://portalfisk.com.br/assets/tour.js?v=e563524203';
-  var T = {
-    pt: [['📅 Novidade: Minha semana', 'A sua semana agora fica aqui na página inicial: <b>aulas, plantões, aniversários e feriados</b>. Toque aqui para abrir ou fechar quando quiser.'],
-         ['👆 Toque na turma', 'Cada aula aparece no dia e no horário do card. Ao tocar, você vê <b>os alunos</b>, quem faz <b>aniversário</b> e o botão para abrir a <b>Minha aula</b> já na turma certa.'],
-         ['🧪 Aula experimental', 'Quando a secretaria marcar uma <b>aula experimental</b> numa turma sua, ela aparece aqui, na aula do dia, com o nome e a idade de quem vem.'],
-         ['↗ Em tela cheia', 'Quer ver maior? Abra a <b>Minha semana</b> em tela cheia por aqui.']],
-    en: [['📅 New: My week', 'Your week now lives here on the home page: <b>classes, tutoring shifts, birthdays and holidays</b>. Tap here to open or close it anytime.'],
-         ['👆 Tap a class', 'Each class shows up on the day and time from the card. Tap it to see <b>the students</b>, <b>birthdays</b> and the button that opens <b>My class</b> on the right group.'],
-         ['🧪 Trial class', 'When the front desk books a <b>trial class</b> in one of your groups, it shows up here, on that day’s class, with the visitor’s name and age.'],
-         ['↗ Full screen', 'Want it bigger? Open <b>My week</b> in full screen here.']],
-    es: [['📅 Novedad: Mi semana', 'Tu semana ahora está aquí en la página inicial: <b>clases, tutorías, cumpleaños y feriados</b>. Toca aquí para abrirla o cerrarla cuando quieras.'],
-         ['👆 Toca la clase', 'Cada clase aparece en el día y horario del card. Al tocarla ves <b>los alumnos</b>, los <b>cumpleaños</b> y el botón para abrir <b>Mi clase</b> en el grupo correcto.'],
-         ['🧪 Clase de prueba', 'Cuando la secretaría agende una <b>clase de prueba</b> en uno de tus grupos, aparece aquí, en la clase del día, con el nombre y la edad de quien viene.'],
-         ['↗ Pantalla completa', '¿Lo quieres más grande? Abre <b>Mi semana</b> en pantalla completa aquí.']]
-  };
-  function lingua() { var l = 'pt'; try { l = (typeof fiskIdioma === 'function' ? fiskIdioma() : localStorage.getItem('fisk_lang')) || 'pt'; } catch (e) {} return T[l] ? l : 'pt'; }
-  /* uma "sombra" na página de fora, por cima de um elemento de dentro do calendário */
-  function sombra(id, alvo) {
-    var f = corpo.querySelector('iframe'), velho = document.getElementById(id); if (velho) velho.remove();
-    if (!f || !alvo) return false;
-    var r = alvo.getBoundingClientRect(), fr = f.getBoundingClientRect();
-    if (!r.width || !r.height) return false;
-    var d = document.createElement('div'); d.id = id;
-    d.style.cssText = 'position:absolute;pointer-events:none;border-radius:10px;left:' + (fr.left + r.left + window.scrollX) + 'px;top:' + (fr.top + r.top + window.scrollY) +
-      'px;width:' + r.width + 'px;height:' + r.height + 'px';
-    document.body.appendChild(d); return true;
-  }
-  function telaLivre() {
-    var ov = document.getElementById('hubEntrando');
-    return (!ov || ov.hidden) && !document.getElementById('av-mask') && !document.querySelector('.ftour-card');
-  }
-  function calendarioPronto() {
-    var f = corpo.querySelector('iframe'), d = null; try { d = f && f.contentDocument; } catch (e) {}
-    if (!d || !d.body) return null;
-    var st = d.getElementById('st');
-    var temAula = d.querySelector('.grade .ev:not(.semaula), .dia-lista .cartao:not(.semaula)');
-    return (temAula || (st && !/Lendo|Reading|Leyendo/.test(st.textContent) && d.getElementById('painelCal') && !d.getElementById('painelCal').hidden)) ? d : null;
-  }
-  function carregaMotor(cb) {
-    if (window.FiskTour) return cb();
-    var sc = document.createElement('script'); sc.src = TOUR_JS; sc.onload = cb; sc.onerror = function () {}; document.head.appendChild(sc);
-  }
-  var t0 = Date.now();
-  (function espera() {
-    var d = calendarioPronto();
-    if (!(telaLivre() && (d || Date.now() - t0 > 25000))) { if (Date.now() - t0 < 60000) setTimeout(espera, 600); return; }
-    carregaMotor(function () {
-      if (!window.FiskTour || !telaLivre()) return;
-      var aula = d && d.querySelector('.grade .ev:not(.semaula), .dia-lista .cartao:not(.semaula)');
-      var exp = d && d.querySelector('.ev.exp, .cartao.exp');
-      if (!exp && d) { var sl = d.querySelector('.grade .selo.exp, .dia-lista .selo.exp'); exp = sl && sl.closest('.ev, .cartao'); }   /* a etiqueta 🧪 fica escondida no bloco baixo: destaca a aula inteira */
-      /* a aula escolhida precisa estar à vista DENTRO do calendário, que rola por dentro */
-      if (aula) { try { var w = d.defaultView, y = aula.getBoundingClientRect().top + w.scrollY - 140; w.scrollTo(0, Math.max(0, y)); } catch (e) {} }
-      corpo.scrollIntoView({ block: 'center' });
-      setTimeout(function () {
-        var temAula = sombra('semTourAula', aula), temExp = sombra('semTourExp', exp);
-        var x = T[lingua()];
-        window.FISK_LANG = lingua();
-        window.FiskTour.start([
-          { el: '#semHomeBtn', title: x[0][0], html: x[0][1] },
-          { el: temAula ? '#semTourAula' : '#semHomeCorpo', title: x[1][0], html: x[1][1] },
-          { el: temExp ? '#semTourExp' : '#semHomeCorpo', title: x[2][0], html: x[2][1] },
-          { el: '#semHomeCorpo .abrir', title: x[3][0], html: x[3][1] }
-        ], { key: TOUR_KEY, onDone: function () { ['semTourAula', 'semTourExp'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); }); } });
-      }, 700);
+  setTimeout(function () {
+    Promise.all(escolas.map(function (escola) {
+      return get({ action: 'card', fn: 'profs', escola: escola }).then(function (j) {
+        var profs = j.profs || [];
+        var aba = profs.find(function (p) { return nP(p) === nP(nome); }) || profs.find(function (p) { return nP(p).indexOf(nP(nome).split(' ')[0]) === 0; });
+        if (!aba) return [];
+        return get({ action: 'panoramaProf', escola: escola, prof: aba }).then(function (pj) {
+          var alunos = (pj.alunos || []).filter(function (a) { return a && a.nome && !a.saiu; });
+          return (pj.turmas || []).map(function (t) {
+            return { escola: escola, prof: aba, linha: t.linhaTitulo, titulo: linha1(t.turma), tituloInteiro: t.turma,
+                     alunos: alunos.filter(function (a) { return a.turma === t.turma; }), h: fiskHorarioDaTurma(t.turma) };
+          });
+        });
+      }).catch(function () { return null; });   /* falhou: fica o que já estava guardado */
+    })).then(function (ls) {
+      if (ls.some(function (l) { return l === null; })) return;
+      var todas = [].concat.apply([], ls), k = 'cal:turmas:' + nP(nome);
+      try { localStorage.setItem(k, JSON.stringify({ t: todas.filter(function (t) { return t.h; }), s: todas.filter(function (t) { return !t.h; }) })); } catch (e) { return; }
+      try { window.dispatchEvent(new StorageEvent('storage', { key: k })); } catch (e) {}   /* a "Sua próxima aula" redesenha */
     });
-  })();
+  }, 2500);
 })();
 
 /* ═══ bloco 8 ═══ */
