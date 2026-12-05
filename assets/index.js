@@ -2491,3 +2491,10 @@
   c.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); c.classList.add('abre'); var b = c.querySelector('.portal-bt'); if (b) b.focus(); } });
   document.addEventListener('click', function (e) { if (!c.contains(e.target)) c.classList.remove('abre'); });
 })();
+
+/* O CALENDÁRIO DO CARTÃO PEDE A TURMA (05/12/2026): o clique numa aula, dentro do iframe, abre a janela aqui na home */
+window.addEventListener('message', function (ev) {
+  var d = ev.data; if (ev.origin !== location.origin || !d || typeof d.fiskAbreAula !== 'string') return;
+  var f = document.querySelector('#calEqCorpo iframe'); if (!f || ev.source !== f.contentWindow) return;
+  if (/^calendario\.html\?aula=1&/.test(d.fiskAbreAula)) fiskAbreAulaModal(d.fiskAbreAula);
+});

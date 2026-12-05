@@ -2812,3 +2812,25 @@ function fiskRiscoAluno(a, d, hoje) {
   var sa = fiskSemAtendimento(d); if (sa && sa.aulas >= 3) mot.push('sem atendimento há ' + sa.aulas + ' aulas');
   return mot;
 }
+
+/* A TURMA NUMA JANELA NO MEIO DA TELA (Pedro, 05/12/2026: "quando o professor clicar numa aula no calendário, abrir aquela
+   página com anotações e o radar da turma, igual à Minha semana"). Abre a gaveta da Minha semana (calendario.html no modo
+   ?aula=1, que mostra só a turma) por cima de tudo; fecha no ×, no Esc, clicando fora ou quando a página avisa. */
+function fiskAbreAulaModal(url) {
+  var velho = document.getElementById('fkAulaModal'); if (velho) velho.remove();
+  if (!document.getElementById('fkAulaModalCss')) {
+    var st = document.createElement('style'); st.id = 'fkAulaModalCss';
+    st.textContent = '#fkAulaModal{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;background:rgba(12,14,20,.5);backdrop-filter:blur(1.5px);animation:fkAuIn .18s ease}' +
+      '#fkAulaModal iframe{width:min(680px,94vw);height:min(860px,90vh);border:0;border-radius:18px;background:#fff;box-shadow:0 24px 64px rgba(0,0,0,.35)}' +
+      '@keyframes fkAuIn{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){#fkAulaModal{animation:none}}';
+    document.head.appendChild(st);
+  }
+  var m = document.createElement('div'); m.id = 'fkAulaModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Turma');
+  var f = document.createElement('iframe'); f.src = url; f.title = 'Turma'; m.appendChild(f);
+  function fecha() { m.remove(); document.removeEventListener('keydown', esc); window.removeEventListener('message', msg); }
+  function esc(e) { if (e.key === 'Escape') fecha(); }
+  function msg(e) { if (e.origin === location.origin && e.source === f.contentWindow && e.data && e.data.fiskAulaFecha) fecha(); }
+  m.addEventListener('click', function (e) { if (e.target === m) fecha(); });
+  document.addEventListener('keydown', esc); window.addEventListener('message', msg);
+  document.body.appendChild(m); setTimeout(function () { try { f.focus(); } catch (e) {} }, 50);
+}
