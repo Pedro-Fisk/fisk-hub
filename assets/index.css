@@ -446,3 +446,50 @@ html.hub-sino :is(#prat-em-aula, #prat-documentos) .prat-grid > .card:not(.card-
   html.hub-sino #prat-documentos .prat-grid{ display:grid; gap:1.25rem; }
   html.hub-sino #prat-documentos .prat-grid::before{ display:none; }
 }
+
+
+/* ═══ ESTA SEMANA NA ESCOLA (Pedro, 05/12/2026) ═══ acima do calendário da equipe: segunda a sábado, uma coluna por dia */
+.esta-sem{margin:0 0 1rem;border:2px solid var(--surface-border-color,#a8bfd2);border-radius:var(--surface-radius,16px);background:var(--white,#fff);padding:1rem 1.1rem .85rem}
+body.theme-dark .esta-sem{background:#1b1919}
+.es-cab{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin-bottom:.75rem}
+.es-cab h2{font:800 1.05rem var(--font-heading,inherit);color:var(--ui-dark,#223e5a);margin:0;display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap}
+body.theme-dark .es-cab h2{color:#e5e7eb}
+.es-cab h2 small{font:600 .82rem var(--font-body,inherit);color:var(--gray,#64748b)}
+.es-esc{display:flex;gap:.35rem}
+.es-esc button{font:800 .76rem var(--font-body,inherit);border:1.5px solid #cbd5e1;border-radius:999px;padding:.28rem .75rem;background:transparent;color:#475569;cursor:pointer}
+.es-esc button[aria-pressed="true"]{background:#172033;border-color:#172033;color:#fff}
+body.theme-dark .es-esc button{color:#cbd5e1;border-color:#475569} body.theme-dark .es-esc button[aria-pressed="true"]{background:#e5e7eb;color:#111;border-color:#e5e7eb}
+.es-sem{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.6rem}
+.es-dia{display:flex;flex-direction:column;gap:.32rem;min-width:0;min-height:128px;padding:.55rem .55rem .6rem;border-radius:12px;background:#f1f5f9;border:1.5px solid transparent;text-decoration:none;color:inherit;transition:border-color .15s ease}
+.es-dia:hover{border-color:#93c5fd}
+body.theme-dark .es-dia{background:#242121}
+.es-dia.es-hoje{background:#fff;border-color:#1d4ed8;box-shadow:0 0 0 1px #1d4ed8 inset}
+body.theme-dark .es-dia.es-hoje{background:#1e293b}
+.es-dia.es-foi{opacity:.62}
+.es-dn{font:700 .74rem var(--font-body,inherit);color:#64748b;display:flex;align-items:baseline;gap:.3rem;text-transform:lowercase}
+.es-dn b{font:800 1.02rem var(--font-heading,inherit);color:#172033} body.theme-dark .es-dn b{color:#f1f5f9}
+.es-dn em{margin-left:auto;font:800 .64rem var(--font-body,inherit);font-style:normal;color:#fff;background:#1d4ed8;border-radius:999px;padding:.1rem .45rem;text-transform:uppercase;letter-spacing:.04em}
+.es-it{font:700 .74rem/1.3 var(--font-body,inherit);border-radius:7px;padding:.26rem .42rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.es-ev{background:#334155;color:#fff}
+.es-ev.es-pedagogico{background:#1d4ed8} .es-ev.es-gestao{background:#0f766e} .es-ev.es-secretaria{background:#7e22ce} .es-ev.es-comercial{background:#c2410c} .es-ev.es-ferias{background:#be123c}
+.es-pz{background:transparent;border:1.5px dashed #dc2626;color:#991b1b} body.theme-dark .es-pz{color:#fca5a5}
+.es-en{background:transparent;border:1.5px dashed #db2777;color:#9d174d} body.theme-dark .es-en{color:#f9a8d4}
+.es-en.es-ok{border-style:solid;opacity:.7}
+.es-sa{background:#e2e8f0;color:#475569} body.theme-dark .es-sa{background:#334155;color:#cbd5e1}
+.es-nada{color:#cbd5e1;font-weight:800;padding-left:.2rem}
+.es-msg{grid-column:1/-1;color:#64748b;font:600 .88rem var(--font-body,inherit);padding:.4rem 0}
+.es-pe{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin-top:.7rem}
+.es-leg{display:flex;gap:.8rem;flex-wrap:wrap;font:700 .72rem var(--font-body,inherit);color:#64748b}
+.es-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:.3rem;vertical-align:-1px}
+.es-leg i.pz{border:1.5px dashed #dc2626} .es-leg i.en{border:1.5px dashed #db2777}
+.es-abrir{font:800 .82rem var(--font-body,inherit);color:#1d4ed8;text-decoration:none}
+.es-abrir:hover{text-decoration:underline}
+body.theme-dark .es-abrir{color:#93c5fd}
+@media (max-width:760px){
+  .es-sem{grid-template-columns:1fr;gap:.4rem}
+  .es-dia{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}
+  .es-dn{flex:0 0 3.6rem} .es-dn em{margin-left:0}
+  .es-it{flex:1 1 auto}
+  .es-leg{display:none}
+}
+@media (prefers-reduced-motion: reduce){ .es-dia{transition:none} }

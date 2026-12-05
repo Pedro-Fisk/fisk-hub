@@ -95,6 +95,7 @@
         'card-portal-kids-h2':'Portal Kids',
         'card-portal-kids-p':'Áudios, vídeos e aplicativos dos livros infantis, do Magic Way ao Fun at School',
         'card-portais-h2':'Portal do Aluno', 'card-portais-p':'Inglês, espanhol e kids, com Teacher Mode para projetar na TV', 'portais-en':'Inglês', 'portais-es':'Espanhol', 'portais-kids':'Kids',
+        'es-tit':'Esta semana na escola', 'es-lendo':'Lendo o calendário…', 'es-abrir':'Abrir o calendário',
         'card-checking-h2': 'Checking Guide',
         'card-checking-p':  'Verifique o aproveitamento do aluno antes de avançar para a próxima lição',
         'card-ecounsel-h2': 'E-counseling',
@@ -194,6 +195,7 @@
         'card-portal-kids-h2':'Kids Portal',
         'card-portal-kids-p':'Audio, videos and apps of the kids books, from Magic Way to Fun at School',
         'card-portais-h2':'Student Portal', 'card-portais-p':'English, Spanish and kids, with Teacher Mode to project on the TV', 'portais-en':'English', 'portais-es':'Spanish', 'portais-kids':'Kids',
+        'es-tit':'This week at school', 'es-lendo':'Reading the calendar…', 'es-abrir':'Open the calendar',
         'card-checking-h2': 'Checking Guide',
         'card-checking-p':  'Verify student progress before moving on to the next lesson',
         'card-ecounsel-h2': 'E-counseling',
@@ -293,6 +295,7 @@
         'card-portal-kids-h2':'Portal Kids',
         'card-portal-kids-p':'Audios, videos y aplicaciones de los libros infantiles, de Magic Way a Fun at School',
         'card-portais-h2':'Portal del Alumno', 'card-portais-p':'Inglés, español y kids, con Modo Profesor para proyectar en la TV', 'portais-en':'Inglés', 'portais-es':'Español', 'portais-kids':'Kids',
+        'es-tit':'Esta semana en la escuela', 'es-lendo':'Leyendo el calendario…', 'es-abrir':'Abrir el calendario',
         'card-checking-h2': 'Checking Guide',
         'card-checking-p':  'Verifica el aprovechamiento del alumno antes de avanzar a la próxima lección',
         'card-ecounsel-h2': 'E-counseling',
@@ -2200,6 +2203,132 @@
   bt.addEventListener('click', function () { abre(corpo.hidden); });
   var g = null; try { g = localStorage.getItem(CH); } catch (e) {}
   if (g === '1') abre(true);
+})();
+
+/* ═══ bloco 6c ═══ */
+/* ESTA SEMANA NA ESCOLA (Pedro, 05/12/2026: proposta 4 do calendário, "mostra como ficaria" e depois "pode"). Segunda a
+   sábado da semana de hoje (no domingo, a que vem), com os eventos da planilha do calendário da equipe, os prazos e os
+   envios do portal, por escola. Quem vê é quem vê o calendário (o mesmo portão do bloco 6b; o servidor trava de novo).
+   Para o professor, como no calendário, só o Pedagógico, o Geral e os dias sem aula. O que foi lido fica no aparelho e
+   pinta na hora na próxima visita; a leitura nova vem um pouco depois de a home abrir. */
+(function () {
+  var sec = document.getElementById('estaSem'), box = document.getElementById('esSem');
+  if (!sec || !box) return;
+  var s = null; try { s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); } catch (e) {}
+  if (!s || !s.token) return;
+  function nC(v) { return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
+  var DIRECAO = ['PEDRO (DIREÇÃO)', 'DAVI', 'NATÁLIA (DIREÇÃO)', 'RITA (DIREÇÃO)', 'MATHEUS LUZ (DIREÇÃO)'];
+  var CALEQ_PROFS = ['LEONARDO'].concat(DIRECAO);   /* a mesma lista do bloco 6b */
+  var dir = !!(s.master || s.director || DIRECAO.some(function (n) { return nC(n) === nC(s.name); }));
+  if (!dir && !CALEQ_PROFS.some(function (n) { return nC(n) === nC(s.name); })) return;
+  var EP = typeof FISK_HUB_EP !== 'undefined' ? FISK_HUB_EP : '';
+  if (!EP) return;
+  var p2 = function (n) { return ('0' + n).slice(-2); };
+  var iso = function (d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var L = typeof fiskIdioma === 'function' ? fiskIdioma() : 'pt';
+  var TX = {
+    pt: { dias: ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], meses: ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'], hoje: 'hoje', nada: '·', semAula: 'Sem aula', erro: 'Não consegui ler o calendário agora.', ambas: 'As duas', a: 'a', de: 'de' },
+    en: { dias: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], meses: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], hoje: 'today', nada: '·', semAula: 'No classes', erro: 'Could not read the calendar right now.', ambas: 'Both', a: 'to', de: '' },
+    es: { dias: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], meses: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], hoje: 'hoy', nada: '·', semAula: 'Sin clases', erro: 'No pude leer el calendario ahora.', ambas: 'Las dos', a: 'a', de: 'de' }
+  }[L] || null;
+  if (!TX) TX = { dias: ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], meses: ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'], hoje: 'hoje', nada: '·', semAula: 'Sem aula', erro: 'Não consegui ler o calendário agora.', ambas: 'As duas', a: 'a', de: 'de' };
+
+  /* a semana: segunda a sábado; no domingo, a que começa amanhã */
+  var h = new Date(), seg = new Date(h.getFullYear(), h.getMonth(), h.getDate());
+  seg.setDate(seg.getDate() - ((seg.getDay() + 6) % 7)); if (h.getDay() === 0) seg.setDate(seg.getDate() + 7);
+  var dias = []; for (var i = 0; i < 6; i++) { var d = new Date(seg); d.setDate(seg.getDate() + i); dias.push(iso(d)); }
+  var meses = dias.map(function (x) { return x.slice(0, 7); }).filter(function (k, i, a) { return a.indexOf(k) === i; });
+  var fimS = new Date(dias[5] + 'T12:00:00'), iniS = new Date(dias[0] + 'T12:00:00');
+  document.getElementById('esDatas').textContent = iniS.getMonth() === fimS.getMonth()
+    ? iniS.getDate() + ' ' + TX.a + ' ' + fimS.getDate() + (TX.de ? ' ' + TX.de + ' ' : ' ') + TX.meses[fimS.getMonth()]
+    : iniS.getDate() + ' ' + TX.meses[iniS.getMonth()].slice(0, 3) + ' ' + TX.a + ' ' + fimS.getDate() + ' ' + TX.meses[fimS.getMonth()].slice(0, 3);
+
+  /* a escola: a direção escolhe (fica no aparelho); o professor vê a(s) dele */
+  var minhas = (Array.isArray(s.escolas) ? s.escolas : String(s.escolas || s.escola || '').split(/[,;]/)).map(function (x) { return String(x).trim(); }).filter(Boolean);
+  var KE = 'hub:estasem:escola';
+  var escola = '';
+  if (dir || minhas.length !== 1) {
+    try { escola = localStorage.getItem(KE) || ''; } catch (e) {}
+    var pe = document.getElementById('esEsc'); pe.hidden = false;
+    [['', TX.ambas], ['Caçapava', 'Caçapava'], ['Taubaté', 'Taubaté']].forEach(function (o) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = o[1]; b.dataset.v = o[0];
+      b.setAttribute('aria-pressed', o[0] === escola ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        escola = o[0]; try { localStorage.setItem(KE, escola); } catch (e) {}
+        [].forEach.call(pe.children, function (x) { x.setAttribute('aria-pressed', x.dataset.v === escola ? 'true' : 'false'); });
+        if (ultimo) pinta(ultimo);
+      });
+      pe.appendChild(b);
+    });
+  } else escola = minhas[0];
+
+  /* as mesmas regras do calendário (assets/calendario-equipe.js do portal): o que é prazo, o que é da secretaria, teatro */
+  var PRAZO = /^📝|relat[óo]rio|apontamento|folha de p|pedido de papelaria|\bentrega|\bprazo/i;
+  var DA_SECRETARIA = /relat[óo]rio|apontamento|folha de p|pedido de papelaria/i, DO_PEDAGOGICO = /teatro/i;
+  var EMOJI_INI = /^(?:[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]️?‍?)+\s*/u;
+  var SO_DIRECAO = { gestao: 1, secretaria: 1, comercial: 1, ferias: 1 };
+
+  function pinta(dados) {
+    var porDia = {}; dias.forEach(function (x) { porDia[x] = { sem: '', it: [] }; });
+    var daEscola = function (e) { return !escola || !e || e === escola; };
+    (dados.eventos || []).forEach(function (e) {
+      if (!e || !porDia[e.data] || !daEscola(e.escola)) return;
+      if (e.semAula) { if (!/recesso/i.test(e.texto || '')) porDia[e.data].sem = porDia[e.data].sem || e.texto || TX.semAula; return; }
+      var areas = (e.areas || ['geral']).slice();
+      if (DA_SECRETARIA.test(e.texto || '')) areas = ['secretaria']; else if (DO_PEDAGOGICO.test(e.texto || '')) areas = ['pedagogico'];
+      if (!dir && areas.every(function (a) { return SO_DIRECAO[a]; })) return;
+      if (e.sugestao) return;
+      porDia[e.data].it.push({ k: PRAZO.test(e.texto || '') ? 'pz' : 'ev', a: areas[0] || 'geral', t: String(e.texto || '').replace(EMOJI_INI, '') });
+    });
+    (dados.envios || []).forEach(function (e) {
+      if (!e || e.tipo === 'rede' || !porDia[e.data] || !daEscola(e.escola)) return;
+      porDia[e.data].it.push({ k: 'en', a: '', t: '✉ ' + (e.titulo || ''), ok: e.situacao === 'enviado' });
+    });
+    var hj = iso(new Date());
+    box.innerHTML = dias.map(function (di) {
+      var dd = new Date(di + 'T12:00:00'), P = porDia[di], ehHoje = di === hj;
+      var itens = P.it.map(function (x) {
+        return '<span class="es-it es-' + x.k + (x.k === 'ev' ? ' es-' + esc(x.a) : '') + (x.ok ? ' es-ok' : '') + '" title="' + esc(x.t) + '">' + esc(x.t) + '</span>';
+      }).join('');
+      if (P.sem) itens = '<span class="es-it es-sa">' + esc(P.sem) + '</span>' + itens;
+      return '<a class="es-dia' + (ehHoje ? ' es-hoje' : '') + (di < hj ? ' es-foi' : '') + (P.sem && !P.it.length ? ' es-vazio' : '') + '" href="calendario-equipe.html?vista=semana&mes=' + di.slice(0, 7) + '">' +
+        '<span class="es-dn">' + TX.dias[dd.getDay()] + ' <b>' + dd.getDate() + '</b>' + (ehHoje ? '<em>' + TX.hoje + '</em>' : '') + '</span>' +
+        (itens || '<span class="es-nada">' + TX.nada + '</span>') + '</a>';
+    }).join('');
+  }
+
+  var KC = 'hub:estasem:' + nC(s.name).replace(/[^A-Z0-9]/g, '') + ':' + dias[0];
+  var ultimo = null;
+  try { var g = JSON.parse(localStorage.getItem(KC) || 'null'); if (g && g.eventos) { ultimo = g; } } catch (e) {}
+  sec.hidden = false;
+  if (ultimo) pinta(ultimo);
+  function post(corpo) {
+    corpo.token = s.token;
+    return fetch(EP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corpo) }).then(function (r) { return r.json(); }).catch(function () { return null; });
+  }
+  setTimeout(function () {
+    var pedidos = [];
+    meses.forEach(function (k) {
+      pedidos.push(post({ action: 'calEquipe', ano: +k.slice(0, 4), mes: +k.slice(5) }));
+      pedidos.push(post({ action: 'enviosListar', ano: +k.slice(0, 4), mes: +k.slice(5) }));
+    });
+    Promise.all(pedidos).then(function (r) {
+      var ev = [], en = [], algum = false;
+      r.forEach(function (j, i) {
+        if (!j || !j.ok) return; algum = true;
+        if (i % 2 === 0) ev = ev.concat(j.eventos || []); else en = en.concat(j.envios || []);
+      });
+      if (!algum) { if (!ultimo) { box.innerHTML = '<p class="es-msg">' + esc(TX.erro) + '</p>'; } return; }
+      var dentro = function (e) { return e && dias.indexOf(e.data) >= 0; };
+      ultimo = { eventos: ev.filter(dentro), envios: en.filter(dentro) };
+      try {
+        Object.keys(localStorage).forEach(function (k) { if (k.indexOf('hub:estasem:' + nC(s.name).replace(/[^A-Z0-9]/g, '') + ':') === 0 && k !== KC) localStorage.removeItem(k); });
+        localStorage.setItem(KC, JSON.stringify(ultimo));
+      } catch (e) {}
+      pinta(ultimo);
+    });
+  }, 1500);
 })();
 
 /* ═══ bloco 7 ═══ */

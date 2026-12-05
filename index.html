@@ -23,7 +23,7 @@
 <script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>/* porteira do professor: decide antes da 1ª pintura se mostra o login ou o hub (sem flash) */try{document.body.classList.add(localStorage.getItem("fisk_prof")?"prof-in":"prof-out");}catch(e){document.body.classList.add("prof-out");}</script>
 
-  <link rel="stylesheet" href="assets/index.css?v=eb4d07448b">
+  <link rel="stylesheet" href="assets/index.css?v=d7a6362a0f">
   <link rel="stylesheet" href="assets/perfis-login.css?v=619a050111">
 
   <div id="profGate">
@@ -556,6 +556,20 @@
        A página calendario.html continua existindo; a home só lê as turmas por trás (assets/index.js, bloco 7). -->
   <!-- O CALENDÁRIO DA EQUIPE NA HOME (01/12/2026, Pedro: "para o professor será uma visão na home"). Logo abaixo da
        Minha semana, no mesmo molde: recolhido, e a página (calendario-equipe.html?embed=1) só carrega quando abre. -->
+  <!-- ESTA SEMANA NA ESCOLA (Pedro, 05/12/2026, proposta 4 do calendário): segunda a sábado com os eventos, prazos e
+       envios de cada dia, lidos do mesmo calendário da equipe. Mesmo portão do calendário (assets/index.js, bloco 6c). -->
+  <section class="esta-sem" id="estaSem" hidden aria-labelledby="esTit">
+    <div class="es-cab">
+      <h2 id="esTit"><span aria-hidden="true">🗓️</span> <span data-i18n="es-tit">Esta semana na escola</span> <small id="esDatas"></small></h2>
+      <div class="es-esc" id="esEsc" role="group" aria-label="Escola" hidden></div>
+    </div>
+    <div class="es-sem" id="esSem"><p class="es-msg" data-i18n="es-lendo">Lendo o calendário…</p></div>
+    <div class="es-pe">
+      <div class="es-leg" aria-hidden="true"><span><i style="background:#1d4ed8"></i>Pedagógico</span><span><i style="background:#0f766e"></i>Gestão</span><span><i style="background:#7e22ce"></i>Secretaria</span><span><i style="background:#c2410c"></i>Comercial</span><span><i class="pz"></i>Prazo</span><span><i class="en"></i>Envio</span></div>
+      <a class="es-abrir" href="calendario-equipe.html?vista=semana"><span data-i18n="es-abrir">Abrir o calendário</span> →</a>
+    </div>
+  </section>
+
   <section class="sem-home" id="calEqHome" hidden>
     <button type="button" class="sem-home-btn" id="calEqBtn" aria-expanded="false" aria-controls="calEqCorpo">
       <span aria-hidden="true">🗓️</span><span><span data-i18n="caleq-h2">Calendário da equipe</span><br><small data-i18n="caleq-p">Eventos da escola, atividades comunicativas da semana e o que enviar às famílias</small></span>
@@ -639,6 +653,6 @@
   <script src="assets/fisk-pre-aula.js?v=7a59687eac"></script>
   <!-- o Face ID / a digital (29/11/2026): o MESMO arquivo do portal; ?v= = md5 do assets/passkey-cliente.js de lá (troque junto) -->
   <script src="https://portalfisk.com.br/assets/passkey-cliente.js?v=a498f3b13c"></script>
-  <script src="assets/index.js?v=d4f53f0c04"></script>
+  <script src="assets/index.js?v=df574f0a0f"></script>
 </body>
 </html>
