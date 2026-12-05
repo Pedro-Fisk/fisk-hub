@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="assets/casa-tema.css?v=1e1bb28a31">
 <meta name="theme-color" content="#161414">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='21' font-weight='900' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
-<script src="assets/fisk-shared.js?v=2a7356c352"></script>
+<script src="assets/fisk-shared.js?v=5b9305738f"></script>
 <style>
   :root{ --hora: 34px; --cal-linha: var(--ui-line, #dfe6ef); --cal-fundo: var(--white, #fff); --cal-hoje: #fff7e6; --agora: #e11d48; }
   body.theme-dark{ --cal-linha: #2f3a48; --cal-hoje: #2a2412; --cal-fundo: var(--white); }   /* o --white escuro mora no body, não no :root */
@@ -109,6 +109,11 @@
      por linha, linhas com fôlego e "uma carinha mais elegante"). A classe .on liga a animação; o hidden só sai/entra
      nas pontas, para a gaveta poder deslizar de volta antes de sumir. */
   .gav{ position: fixed; inset: 0; z-index: 9000; }
+  /* só a turma (?aula=1): a gaveta é a janela inteira, sem a semana atrás */
+  html.so-aula body > *:not(.gav):not(script):not(style){ display: none !important; }
+  html.so-aula body{ background: var(--white); }
+  html.so-aula .gav .fundo{ display: none; }
+  html.so-aula .gav .caixa{ inset: 0; width: 100%; height: 100%; transform: none; box-shadow: none; border-radius: 0; transition: none; }
   .gav .fundo{ position: absolute; inset: 0; background: rgba(12,14,20,.45); opacity: 0; transition: opacity .3s ease; backdrop-filter: blur(1.5px); }
   .gav .caixa{ position: absolute; top: 0; right: 0; height: 100%; width: min(620px, 100vw); background: var(--white); box-shadow: -18px 0 48px rgba(0,0,0,.22);
                overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column;
@@ -417,6 +422,31 @@ var INI_H = 8, FIM_H = 22;   /* a grade vai das 8h às 22h: a primeira aula da s
 var DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'], DIAS_LC = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
 var dados = { turmas: [], semHorario: [], cal: [], lc: [], exps: [], anivs: [] };
 var segunda = inicioDaSemana(new Date()), diaSel = new Date();
+/* SÓ A TURMA (05/12/2026): o Calendário da equipe abre esta página com ?aula=1&dia=&ini=&escola=&t= numa janela no meio
+   da tela. A página carrega como sempre, vai para a semana daquele dia e abre a gaveta daquela aula; o resto fica
+   escondido e a gaveta vira a janela inteira. Fechar avisa quem abriu. */
+var AULA_SO = (function () {
+  if (!/[?&]aula=1(&|$)/.test(location.search)) return null;
+  var q = {}; location.search.slice(1).split('&').forEach(function (p) { var i = p.indexOf('='); if (i > 0) q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1).replace(/\+/g, ' ')); });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(q.dia || '')) return null;
+  document.documentElement.classList.add('so-aula');
+  var bt = document.createElement('base'); bt.target = '_top'; document.head.appendChild(bt);   /* "Abrir na Minha aula" sai da janela */
+  return { dia: q.dia, ini: +q.ini || 0, escola: q.escola || '', t: q.t || '', aberta: false, servidor: false };
+})();
+if (AULA_SO) segunda = inicioDaSemana(new Date(AULA_SO.dia + 'T12:00:00'));
+if (AULA_SO) setTimeout(function () { if (!AULA_SO.aberta) { $('gavCorpo').innerHTML = '<div class="miolo"><p class="aviso">Abrindo a turma…</p></div>'; gavAbre(); } }, 0);
+function abreAulaPedida() {
+  var A = AULA_SO; if (!A || A.aberta) return;
+  var k = -1;
+  EVS.forEach(function (x, i) {
+    var e = x.e; if (k >= 0 || !e.turma || iso(x.d) !== A.dia) return;
+    if (nP(linha1(e.turma.titulo)) === nP(A.t) && (!A.escola || e.turma.escola === A.escola) && (!A.ini || e.ini === A.ini)) k = i;
+  });
+  if (k < 0) { if (A.servidor) { $('gavCorpo').innerHTML = '<div class="miolo"><p class="aviso">Não achei esta aula nas suas turmas do card.</p></div>'; gavAbre(); A.aberta = true; } return; }
+  var tem = (EVS[k].e.turma.alunos || []).length;
+  if (!tem && !A.servidor) return;   /* a lista guardada no aparelho veio sem os alunos: espera o card */
+  A.aberta = true; abreGaveta(k);
+}
 function $(id) { return document.getElementById(id); }
 function esc(s) { return fiskEsc(String(s == null ? '' : s)); }
 /* O MODO SECRETARIA (27/10/2026): o Portal da Secretaria abre esta página numa janela (calendario.html?embed=1&sec=1)
@@ -607,7 +637,8 @@ function rotMeta(e, d) {
   return '';
 }
 var EVS = [];
-function desenhar() {
+function desenhar() { desenharMesmo(); abreAulaPedida(); }
+function desenharMesmo() {
   agGaranteSemana();
   $('rotSemana').textContent = rotSemana();
   var hoje = iso(new Date()), dias = [];
@@ -781,6 +812,7 @@ function gavAbre() {
   requestAnimationFrame(function () { requestAnimationFrame(function () { g.classList.add('on'); }); });
 }
 function gavFecha() {
+  if (AULA_SO) { try { if (window.parent !== window) window.parent.postMessage({ fiskAulaFecha: 1 }, location.origin); else history.back(); } catch (e) {} }
   var g = $('gav'); if (g.hidden) return;
   g.classList.remove('on');
   clearTimeout(_gavFecha); _gavFecha = setTimeout(function () { g.hidden = true; }, 380);
@@ -959,6 +991,7 @@ function carregar() {
   if (semTurmas) { dados.turmas = []; dados.semHorario = []; }
   Promise.all([semTurmas ? null : carregaTurmas(), carregaExtras()]).then(function () {
     parar(); if (meu !== _pedido) return;
+    if (AULA_SO) AULA_SO.servidor = true;
     $('st').textContent = dados.turmas.length || semTurmas ? '' : (SEC_MODO ? 'Não achei turmas deste professor no card.' : 'Não achei turmas suas no card.');
     desenhar();
   }).catch(function (e) {
@@ -1541,7 +1574,7 @@ function iniciar() {
     if (sessao().master || SEC_MODO) montaVerComo();
     if (SEC_MODO) $('btAgenda').hidden = true;   /* levar as aulas ao Google é do professor */
     carregar();
-    if (!EMBED) fiskRegistrarUso('Minha semana', 'calendario');   /* a janela da home abre em toda visita: não conta como uso */
+    if (!EMBED && !AULA_SO) fiskRegistrarUso('Minha semana', 'calendario');   /* a janela da home abre em toda visita: não conta como uso */
   }
 }
 /* ── A SECRETARIA (27/10/2026) ──
