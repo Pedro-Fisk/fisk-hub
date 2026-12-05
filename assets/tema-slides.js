@@ -559,7 +559,8 @@
         if (u) return '<div style="width:100%;height:' + alt + 'px;border-radius:14px;background:#fff url(&quot;' + esc(u) + '&quot;) center/cover no-repeat;flex:none"></div>';
         return '<img alt="" src="' + ico(base, x.icone || 'shortcake') + '" onerror="this.remove()" style="height:' + alt + 'px;flex:none">';
       }
-      function nomeFs(t, max) { var l = String(t).length; return l > 18 ? max - 8 : l > 12 ? max - 4 : max; }
+      function nomeFs(t, max) { var l = String(t).length; return l > 18 ? max - 6 : l > 12 ? max - 4 : max; }
+      function dois(t) { return String(t).length > 13; }   /* nome em duas linhas: a figura encolhe para o nome caber na carta */
       /* as linhas da chave (um SVG por baixo das cartas) */
       var lin = '', cor = p.sec;
       for (r = 0; r < R - 1; r++) for (k = 0; k < (n >> r) / 2; k++) {
@@ -583,12 +584,12 @@
           var ganhou = v === e, perdeu = v >= 0 && !ganhou;
           h += '<button type="button" class="ft-chave-c" data-r="' + r0 + '" data-j="' + j0 + '" style="' + caixa + 'border:5px solid ' + (ganhou ? p.dest : p.sec) + ';background:' + cartao + ';color:' + p.txt + ';padding:8px 8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;cursor:pointer;transition:opacity .25s,filter .25s,box-shadow .25s,transform .15s;' +
             (ganhou ? 'box-shadow:0 0 0 9px ' + alfa(p.dest, .32) + ';transform:scale(1.05);z-index:2;' : '') + (perdeu ? 'opacity:.35;filter:grayscale(.85);' : '') + '">' +
-            figura(it[e], 108) + '<div style="flex:1;display:flex;align-items:center;font:800 ' + nomeFs(it[e].nome, 30) + 'px/1.05 \'' + B + '\';text-align:center">' + esc(it[e].nome) + '</div></button>';
+            figura(it[e], dois(it[e].nome) ? 80 : 108) + '<div style="flex:1;display:flex;align-items:center;font:800 ' + nomeFs(it[e].nome, 30) + 'px/1.02 \'' + B + '\';text-align:center">' + esc(it[e].nome) + '</div></button>';
         }
         /* o meio: o troféu vazio, ou o campeão */
         var ch = w[R - 1][0];
         h += '<div style="position:absolute;left:850px;top:230px;width:220px;height:200px;border-radius:26px;' + (ch >= 0 ? 'background:' + cartao + ';border:6px solid ' + p.dest + ';box-shadow:0 0 0 10px ' + alfa(p.dest, .3) + ';' : 'border:4px dashed ' + alfa(p.sec, .55) + ';') + 'display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;gap:4px">' +
-          (ch >= 0 ? figura(it[ch], 112) + '<div style="font:800 ' + nomeFs(it[ch].nome, 30) + 'px/1.05 \'' + B + '\';text-align:center">' + esc(it[ch].nome) + '</div>'
+          (ch >= 0 ? figura(it[ch], dois(it[ch].nome) ? 86 : 112) + '<div style="font:800 ' + nomeFs(it[ch].nome, 30) + 'px/1.05 \'' + B + '\';text-align:center">' + esc(it[ch].nome) + '</div>'
             : '<img alt="" src="' + ico(base, 'trophy') + '" onerror="this.remove()" style="height:150px;opacity:.45">') + '</div>' +
           '<div style="position:absolute;left:920px;top:' + (fe.y + H / 2 - 40) + 'px;width:80px;height:80px;border-radius:50%;background:' + p.dest + ';color:' + sobreDest + ';display:flex;align-items:center;justify-content:center;font:900 34px \'' + T + '\'">VS</div>';
         if (algum && !wFixo) h += '<button type="button" class="ft-chave-zera" style="position:absolute;left:96px;bottom:46px;border:0;border-radius:999px;padding:10px 22px;background:' + alfa(p.sec, .85) + ';color:#fff;font:700 24px \'' + B + '\';cursor:pointer">↺ ' + (es ? 'Reiniciar' : 'Restart') + '</button>';
