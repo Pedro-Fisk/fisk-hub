@@ -79,7 +79,10 @@
       '.ft-s .ft-op.ft-certa{background:#31A889 !important;color:#fff !important;border-color:#31A889 !important;box-shadow:0 0 0 12px rgba(49,168,137,.25)}' +
       '.ft-s .ft-op.ft-errada{background:#fde8e8 !important;color:#b91c1c !important;border-color:#ef4444 !important;animation:ftTreme .4s}' +
       '@keyframes ftTreme{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}' +
-      '.ft-s .ft-msg{opacity:0;transition:opacity .3s}.ft-s .ft-msg.on{opacity:1}';
+      '.ft-s .ft-msg{opacity:0;transition:opacity .3s}.ft-s .ft-msg.on{opacity:1}' +
+      /* o vídeo em tela cheia (Pedro, 05/12/2026): o player cobre a tela; o ✕ devolve ao slide sem sair da apresentação */
+      '.ft-video:fullscreen{border-radius:0 !important;background:#000 !important}.ft-video .ft-vsai{display:none}.ft-video:fullscreen .ft-vsai{display:flex}' +
+      '.ft-vsai{position:absolute;left:24px;top:24px;z-index:3;align-items:center;gap:10px;border:0;border-radius:999px;padding:12px 22px;background:rgba(0,0,0,.65);color:#fff;font:700 20px system-ui;cursor:pointer}';
     document.head.appendChild(css);
   }
 
@@ -138,6 +141,17 @@
         html: grande ? faixa(capa ? 760 : 470) + (capa ? '' : '<img alt="" src="' + pele.img + 'urso.png" style="position:absolute;right:10px;bottom:0;height:640px;pointer-events:none">')
           : faixa(46) };
     }
+    /* OS PÔSTERES (Pedro, 05/12/2026: as atividades de trailer da direção, como no PowerPoint): L.posteres = { capa,
+       objetivos, introducao, video, avaliacao, fechamento, jogo } com a imagem (data:image/jpeg;base64 do arquivo, para o PDF
+       e a foto dos celulares não dependerem de link de fora). O pôster ocupa uma coluna em pé à direita, de cima a baixo,
+       e o conteúdo do slide vive nos 1280 px da esquerda; no Language Game ele fica pequeno no canto. Só no modelo tema
+       (sem pele); atividade sem pôster sai exatamente como antes. L.creditos: a fonte das imagens, no último slide. */
+    var PO = (!pele && !vida && !cp && L.posteres && typeof L.posteres === 'object') ? L.posteres : {};
+    function posterDe(tipo) {
+      var u0 = PO[tipo];
+      if (typeof u0 === 'string' && u0.charAt(0) === '#' && L.imagens) u0 = L.imagens[u0.slice(1)];   /* a mesma imagem em vários slides vai uma vez só */
+      return typeof u0 === 'string' && /^(data:image\/|https:\/\/)/.test(u0) ? u0 : '';
+    }
     function novo(tipo, corpo, capa, foto) {
       var el = document.createElement('div'); el.className = 'ft-s';
       if (vida) {
@@ -166,7 +180,12 @@
         return el;
       }
       el.style.cssText = fundoCss(r) + 'font-family:"' + B + '",sans-serif;color:' + p.txt;
-      el.innerHTML = enfeites(r, base, capa ? POS_CAPA : POS, desl++) + '<div style="position:absolute;left:0;top:0;right:0;height:24px;background:linear-gradient(90deg,' + p.prim + ',' + p.sec + ',' + p.dest + ')"></div>' + corpo;
+      var po = posterDe(tipo);
+      if (po && tipo === 'jogo') corpo += '<div style="position:absolute;right:34px;top:44px;width:200px;height:300px;border-radius:14px;background:#000 url(&quot;' + esc(po) + '&quot;) center/cover no-repeat;box-shadow:0 12px 30px rgba(0,0,0,.3)"></div>';
+      else if (po && tipo !== 'video') corpo = '<div style="position:absolute;left:0;top:0;bottom:0;width:1280px">' + corpo.replace(/left:250px;right:250px/g, 'left:110px;right:60px').replace(/left:250px;/g, 'left:110px;') + '</div>' +
+        '<div style="position:absolute;right:0;top:0;bottom:0;width:640px;background:#000 url(&quot;' + esc(po) + '&quot;) center/cover no-repeat;box-shadow:-14px 0 40px rgba(0,0,0,.25)"></div>';
+      el.innerHTML = (po && tipo !== 'jogo' && tipo !== 'video' ? '' : enfeites(r, base, capa ? POS_CAPA : POS, desl)) + '<div style="position:absolute;left:0;top:0;right:0;height:24px;background:linear-gradient(90deg,' + p.prim + ',' + p.sec + ',' + p.dest + ')"></div>' + corpo;
+      desl++;
       var etapas = 0; [].forEach.call(el.querySelectorAll('[data-e]'), function (x) { etapas = Math.max(etapas, +x.getAttribute('data-e')); });
       slides.push({ tipo: tipo, etapas: etapas, el: el });
       return el;
@@ -202,7 +221,7 @@
     else novo('capa', '<div style="position:absolute;left:200px;top:220px;width:900px">' + chip(es ? 'CONVERSACIÓN' : 'CONVERSATION', p.dest, sobreDest) +
       '<div style="font:800 132px/1.04 \'' + T + '\';margin:36px 0 34px;color:' + p.prim + '">' + esc(L.coverTitle || L.topic || '') + '</div>' +
       (L.coverLevel ? chip(String(L.coverLevel).toUpperCase(), p.prim, sobrePrim) : '') + (L.perfil ? chip(L.perfil, p.sec, legivel('#111827', p.sec, '#ffffff')) : '') + '</div>' +
-      '<img alt="" src="' + ico(base, r.heroi) + '" onerror="this.remove()" style="position:absolute;right:170px;top:290px;width:480px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.28))">' + balao, true);
+      (posterDe('capa') ? '' : '<img alt="" src="' + ico(base, r.heroi) + '" onerror="this.remove()" style="position:absolute;right:170px;top:290px;width:480px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.28))">') + balao, true);
     /* 2. objetivos, um por clique (na pele das Buddy Talks, antes deles o Material Needed, como no PowerPoint) */
     if (vida) {
       novo('material', '<div style="position:absolute;left:0;top:120px;width:1280px;height:130px;background:' + vida.c1 + ';display:flex;align-items:center;justify-content:center;font:800 76px \'' + B + '\'">MATERIAL NEEDED</div>' +
@@ -300,7 +319,19 @@
         novo('introducao', '<img alt="" src="' + pele.img + 'balao.png" style="position:absolute;left:110px;top:120px;width:1200px;height:763px;transform:scaleX(-1)">' +
           '<div style="position:absolute;left:210px;top:190px;width:1000px;height:470px;display:flex;align-items:center;justify-content:center;text-align:center;color:#12306b;font:700 ' + tam + 'px/1.35 \'' + B + '\'">' + esc(fala).replace(/\n/g, '<br>') + '</div>');
       });
-    } else if (L.introText && !cp) { divisor(rot.intro, 1); novo('introducao', h2(rot.intro) + '<div style="position:absolute;left:250px;right:250px;top:250px;font-size:' + (String(L.introText).length > 420 ? 48 : 58) + 'px;font-weight:700;line-height:1.35">' + esc(L.introText).replace(/\n\n/g, '<br><br>') + '</div>'); }
+    } else if (L.introText && !cp) { divisor(rot.intro, 1); novo('introducao', h2(rot.intro) + '<div style="position:absolute;left:250px;right:250px;top:250px;font-size:' + (posterDe('introducao') ? Math.max(34, Math.min(58, Math.floor(Math.sqrt(760 * 1110 / (String(L.introText).length * 0.72))))) : (String(L.introText).length > 420 ? 48 : 58)) + 'px;font-weight:700;line-height:1.35">' + esc(L.introText).replace(/\n\n/g, '<br><br>') + '</div>'); }
+    /* O TRAILER (Pedro, 05/12/2026): L.video = { drive, youtube, titulo, nome } no modelo tema, depois da introdução, como
+       nas atividades de trailer do PowerPoint. A cópia do Drive (sem anúncio) vem antes do YouTube; o pôster é o fundo. */
+    var VT = L.video;
+    if (!pele && !vida && !cp && VT && (VT.drive || VT.youtube)) {
+      divisor(VT.titulo || (es ? 'Mira el tráiler' : 'Watch the trailer'), 4);
+      var pv = posterDe('video') || posterDe('capa');
+      novo('video', '<div class="ft-video" data-drive="' + esc(VT.drive || '') + '" data-youtube="' + esc(VT.youtube || '') + '" style="position:absolute;left:180px;top:100px;width:1560px;height:878px;border-radius:26px;overflow:hidden;background:#000' + (pv ? ' url(&quot;' + esc(pv) + '&quot;) center/cover' : '') + ';box-shadow:0 20px 50px rgba(0,0,0,.45);cursor:pointer">' +
+        '<div class="ft-video-capa" style="position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;color:#fff">' +
+        '<div style="width:230px;height:230px;border-radius:50%;background:' + p.dest + ';color:' + sobreDest + ';font-size:120px;display:flex;align-items:center;justify-content:center;padding-left:18px;box-shadow:0 16px 40px rgba(0,0,0,.4)">▶</div>' +
+        '<div style="font:900 64px \'' + T + '\';text-shadow:0 4px 14px rgba(0,0,0,.6);text-align:center;padding:0 60px">' + esc(VT.nome || L.coverTitle || 'Watch the trailer') + '</div></div></div>');
+      slides[slides.length - 1].video = { drive: String(VT.drive || ''), youtube: String(VT.youtube || '') };
+    }
     /* 4b. O ÁUDIO DO LIVRO (Buddy Talks, 28/11/2026): um slide por faixa, "🎧 Let's practice!", com o botão grande e de
        onde vem a faixa. Quem toca é a conversacao.html (FiskTema.aoAudio): o áudio fica no Drive, nunca neste código. */
     (L.audios || []).forEach(function (a, ai) {
@@ -481,7 +512,8 @@
       '<img alt="FISK" src="' + base + 'assets/fisk-marca.png" style="height:96px;margin-top:60px;align-self:center">', 860, 'align-items:center') + cpPino(PA.capaLocal), true, PA.capa);
     else if (pele && false) novo('fechamento', '<div style="position:absolute;left:100px;top:0;bottom:0;width:1100px;display:flex;align-items:center;justify-content:center"><div style="font:800 130px/1.05 \'' + T + '\';color:#38bdf8;text-align:center">' + esc(rot.fim) + '</div></div>' +
       '<div style="position:absolute;left:70px;bottom:60px;background:#fff;border-radius:18px;padding:14px 22px"><img alt="FISK" src="' + base + 'assets/fisk-marca.png" style="height:90px;display:block"></div>');
-    else if (!pele) novo('fechamento', '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="font:800 150px/1.05 \'' + T + '\';color:' + p.prim + ';text-align:center;max-width:1300px">' + esc(rot.fim) + '</div></div>' + balao, true);
+    else if (!pele) novo('fechamento', '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="font:800 ' + (posterDe('fechamento') ? 112 : 150) + 'px/1.05 \'' + T + '\';color:' + p.prim + ';text-align:center;max-width:1300px">' + esc(rot.fim) + '</div></div>' + balao +
+      (L.creditos ? '<div style="position:absolute;right:60px;bottom:36px;max-width:1100px;text-align:right;font:600 22px/1.35 \'' + B + '\';opacity:.75">' + (es ? 'Imágenes: ' : 'Images: ') + esc(String(L.creditos).slice(0, 400)) + '</div>' : ''), true);
 
     slides.forEach(function (s) { s.es = es; ligar(s); });   /* es: o "Correct!" do jogo sai na língua da aula */
     return { slides: slides, receita: r };
@@ -647,9 +679,15 @@
         ev.stopPropagation(); if (v.querySelector('iframe')) return;
         var d = v.getAttribute('data-drive'), y = v.getAttribute('data-youtube'), f = document.createElement('iframe');
         f.src = d ? 'https://drive.google.com/file/d/' + encodeURIComponent(d) + '/preview' : 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(y) + '?autoplay=1&rel=0';
-        f.allow = 'autoplay; fullscreen; encrypted-media'; f.setAttribute('allowfullscreen', '');
+        f.allow = 'autoplay; fullscreen; encrypted-media'; f.setAttribute('allowfullscreen', ''); f.referrerPolicy = 'strict-origin-when-cross-origin';   /* o YouTube recusa (erro 153) player sem origem */
         f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#000';
         v.appendChild(f); var c = v.querySelector('.ft-video-capa'); if (c) c.remove();
+        /* TELA CHEIA (Pedro, 05/12/2026: "o vídeo não consegue ficar em tela cheia dentro do slide"): o toque no ▶ já abre o
+           player na tela toda; o ✕ volta ao slide (exitFullscreen sai só deste nível: a apresentação continua em tela cheia) */
+        var sai = document.createElement('button'); sai.type = 'button'; sai.className = 'ft-vsai'; sai.textContent = s.es ? '✕ Volver a la diapositiva' : '✕ Voltar ao slide';
+        sai.addEventListener('click', function (e2) { e2.stopPropagation(); if (document.fullscreenElement === v) document.exitFullscreen().catch(function () {}); });
+        v.appendChild(sai);
+        if (v.requestFullscreen) v.requestFullscreen().catch(function () {});
       });
     });
     var j = el.querySelector('[data-jogo]');
