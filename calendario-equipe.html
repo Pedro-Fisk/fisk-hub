@@ -16,11 +16,11 @@
        (fisk_prof). Professor só lê.
        ⚠️ Os dois ?v= são o md5 (10 primeiros caracteres) dos arquivos do portal-aluno-fisk, os mesmos que o
        calendario-equipe.html de lá carrega. Mudou lá, muda aqui (md5 -q assets/calendario-equipe.js). -->
-  <link rel="stylesheet" href="https://portalfisk.com.br/assets/calendario-equipe.css?v=cdbcc5cc8e">
+  <link rel="stylesheet" href="https://portalfisk.com.br/assets/calendario-equipe.css?v=2711b45eea">
 </head>
 <body>
   <div id="calEq"></div>
-  <script src="assets/fisk-shared.js?v=2a7356c352"></script>
+  <script src="assets/fisk-shared.js?v=5b9305738f"></script>
   <script>
   /* SÓ O LEONARDO ENTRE OS PROFESSORES (Pedro, 03/12/2026): quem não está liberado volta para a home do Hub. A mesma
      lista mora no assets/index.js e no servidor (CalendarioEquipe.js), que recusa a leitura de qualquer jeito. */
@@ -49,7 +49,7 @@
     function eu() { var c = como(); return (c && c.name) || sessao().name || ''; }
     function escolas() { var c = como(), e = (c && c.name) ? c.escolas : sessao().escolas; return (Array.isArray(e) ? e : String(e || '').split(/[,;]/)).map(function (x) { return String(x).trim(); }).filter(Boolean); }
     function get(p) { p.token = sessao().token || ''; return fiskFetch(FISK_HUB_EP + '?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&')); }
-    function paraCalendario(L) { return (L || []).filter(function (t) { return t.h && t.h.dias; }).map(function (t) { return { titulo: nomeCurto(t.titulo), escola: t.escola, dias: t.h.dias, ini: t.h.ini, fim: t.h.fim }; }); }
+    function paraCalendario(L) { return (L || []).filter(function (t) { return t.h && t.h.dias; }).map(function (t) { return { titulo: nomeCurto(t.titulo), escola: t.escola, dias: t.h.dias, ini: t.h.ini, fim: t.h.fim, ref: { escola: t.escola, linha: linha1(t.titulo) } }; }); }
     function aulas() {
       var s = sessao(), nome = eu(); if (!s.token || !nome) return Promise.resolve([]);
       try { var g = JSON.parse(localStorage.getItem('cal:turmas:' + nP(nome)) || 'null'); if (g && g.t && g.t.length) return Promise.resolve(paraCalendario(g.t)); } catch (e) {}
@@ -67,9 +67,16 @@
         return paraCalendario(com);
       });
     }
-    window.CAL_EQ = { base: 'https://portalfisk.com.br/', voltar: 'index.html', semSessao: 'Entre no Fisk Hub para ver o calendário da equipe.', aulas: aulas };
+    /* A AULA ABRE A TURMA (05/12/2026): a gaveta da Minha semana, no meio da tela. Dentro da home (iframe) quem abre a
+       janela é a home, para ela ocupar a tela toda e não só o cartão. */
+    function abreAula(ref, dia, ini) {
+      var url = 'calendario.html?aula=1&dia=' + encodeURIComponent(dia) + '&ini=' + (+ini || 0) + '&escola=' + encodeURIComponent(ref.escola || '') + '&t=' + encodeURIComponent(ref.linha || '');
+      if (window.parent !== window) { try { window.parent.postMessage({ fiskAbreAula: url }, location.origin); return; } catch (e) {} }
+      fiskAbreAulaModal(url);
+    }
+    window.CAL_EQ = { base: 'https://portalfisk.com.br/', voltar: 'index.html', semSessao: 'Entre no Fisk Hub para ver o calendário da equipe.', aulas: aulas, abreAula: abreAula };
   })();
   </script>
-  <script src="https://portalfisk.com.br/assets/calendario-equipe.js?v=4d444e6d77"></script>
+  <script src="https://portalfisk.com.br/assets/calendario-equipe.js?v=70edd53058"></script>
 </body>
 </html>
