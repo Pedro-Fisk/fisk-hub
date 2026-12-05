@@ -432,12 +432,15 @@
               (c.ator ? '<div style="font:600 26px/1.2 \'' + B + '\';margin-top:4px;opacity:.8">' + esc(c.ator) + '</div>' : '') + '</div>'; }).join('') + '</div>', false, false);
       })(lista.slice(gi0, gi0 + 12), gi0 / 12 + 1, Math.ceil(lista.length / 12));
     });
-    var VT = L.video;
+    /* DOIS VÍDEOS (Pedro, 05/12/2026: "Sim, dois vídeos", Super Bowl): L.videos = [{ drive, youtube, titulo, nome, parte }]
+       ganha de L.video; cada vídeo tem o próprio slide, na própria parte (ou depois da introdução, sem parte), e dois
+       podem cair na mesma parte, um depois do outro. L.video sozinho continua saindo igualzinho. */
+    var VS = (Array.isArray(L.videos) && L.videos.length ? L.videos : (L.video ? [L.video] : [])).filter(function (v) { return v && (v.drive || v.youtube); });
     /* O VÍDEO DENTRO DE UMA PARTE DA CONVERSA (Pedro, 05/12/2026: a música opcional do Valentine's ia logo depois da
        introdução, antes da dinâmica): L.video.parte = N (1, 2...) põe o vídeo logo depois do título da parte N de
        L.conversaPartes, sem o divisor "Watch the trailer" (o título da parte já anuncia). Sem "parte", fica onde sempre esteve. */
-    var VTparte = (VT && +VT.parte > 0 && Array.isArray(L.conversaPartes) && L.conversaPartes.length >= +VT.parte) ? +VT.parte : 0;
-    function fazVideoTema(comDivisor) {
+    function parteDe(VT) { return (+VT.parte > 0 && Array.isArray(L.conversaPartes) && L.conversaPartes.length >= +VT.parte) ? +VT.parte : 0; }
+    function fazVideoTema(VT, comDivisor) {
       if (comDivisor) divisor(VT.titulo || (es ? 'Mira el tráiler' : 'Watch the trailer'), 4);
       var pv = posterDe('video') || posterDe('capa');
       novo('video', '<div class="ft-video" data-drive="' + esc(VT.drive || '') + '" data-youtube="' + esc(VT.youtube || '') + '" style="position:absolute;left:180px;top:100px;width:1560px;height:878px;border-radius:26px;overflow:hidden;background:#000' + (pv ? ' url(&quot;' + esc(pv) + '&quot;) center/cover' : '') + ';box-shadow:0 20px 50px rgba(0,0,0,.45);cursor:pointer">' +
@@ -446,7 +449,7 @@
         '<div style="font:900 64px \'' + T + '\';text-shadow:0 4px 14px rgba(0,0,0,.6);text-align:center;padding:0 60px">' + esc(VT.nome || L.coverTitle || 'Watch the trailer') + '</div></div></div>');
       slides[slides.length - 1].video = { drive: String(VT.drive || ''), youtube: String(VT.youtube || '') };
     }
-    if (!pele && !vida && !cp && VT && (VT.drive || VT.youtube) && !VTparte) fazVideoTema(true);
+    if (!pele && !vida && !cp) VS.forEach(function (VT) { if (!parteDe(VT)) fazVideoTema(VT, true); });
     /* 4b. O ÁUDIO DO LIVRO (Buddy Talks, 28/11/2026): um slide por faixa, "🎧 Let's practice!", com o botão grande e de
        onde vem a faixa. Quem toca é a conversacao.html (FiskTema.aoAudio): o áudio fica no Drive, nunca neste código. */
     (L.audios || []).forEach(function (a, ai) {
@@ -630,7 +633,7 @@
         novo('parte', '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:0 220px;text-align:center">' +
           chip((es ? 'CONVERSACIÓN EN PAREJAS · PARTE ' : 'PAIR WORK · PART ') + (pi + 1), p.dest, sobreDest) +
           '<div style="font:800 ' + (String(pt.titulo || '').length > 34 ? 104 : 128) + 'px/1.08 \'' + T + '\';color:' + p.prim + '">' + esc(pt.titulo || '') + '</div></div>', false, false);
-        if (VTparte === pi + 1 && VT && (VT.drive || VT.youtube)) fazVideoTema(false);
+        VS.forEach(function (VT) { if (parteDe(VT) === pi + 1) fazVideoTema(VT, false); });
         if ((pt.perguntas || []).length) { fazConversa(pt.perguntas, null, nConv); nConv += pt.perguntas.length; }
         var EQ = pt.enquete;
         if (EQ && (EQ.opcoes || []).length >= 2) {
