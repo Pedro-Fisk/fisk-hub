@@ -76,7 +76,7 @@
      são horizontais, com veios (ruído do SVG) e frestas finas; a moldura é mais escura, com pregos nos cantos; duas
      cordas penduram a placa; os cipós ficam nos cantos de cima e descem pelas laterais, fora da área do conteúdo
      (250 a 1670 px). O fundo é o verde-escuro da floresta. */
-  var VEIO = 'url(&quot;data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"><filter id="v"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.11" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0 0.03  0 0 0 -1.6 1.15"/></filter><rect width="900" height="300" filter="url(#v)"/></svg>') + '&quot;)';   /* &quot;: o VEIO vai dentro de um style="..." */
+  var VEIO = 'url(&quot;data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="300"><filter id="v"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.11" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0 0.03  0 0 0 -1.6 1.15"/></filter><rect width="1800" height="300" filter="url(#v)"/></svg>') + '&quot;)';   /* &quot;: o VEIO vai dentro de um style="..." */
   function madeiraFundo() {
     return 'background-color:#163a1e;background-image:radial-gradient(ellipse 70% 60% at 50% 45%,#2f6436 0%,rgba(23,58,30,0) 70%),' +
       'radial-gradient(circle at 12% 88%,#1f4d27 0 160px,transparent 161px),radial-gradient(circle at 90% 92%,#1f4d27 0 200px,transparent 201px),linear-gradient(180deg,#1d4a26,#0f2a15);';
@@ -113,7 +113,7 @@
       '<div class="ft-placa" style="position:absolute;left:60px;right:60px;top:62px;bottom:48px;border-radius:30px;' +
       'background-color:#c9975e;background-image:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(255,236,200,.28),rgba(255,236,200,0) 70%),' +
       'repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 188px,rgba(70,36,10,.55) 188px 192px,rgba(255,232,190,.25) 192px 194px,rgba(0,0,0,0) 194px 242px),' + VEIO + ',linear-gradient(180deg,#cf9f66,#b7834c);' +
-      'background-size:auto,auto,900px 300px,auto;' +
+      'background-size:auto,auto,1800px 300px,auto;' +
       'box-shadow:inset 0 0 0 12px #6e4520,inset 0 0 0 16px #4b2c12,inset 0 0 0 20px rgba(255,220,170,.25),inset 0 0 60px rgba(60,28,6,.55),0 26px 50px rgba(0,0,0,.55)"></div>' +
       prego('left:92px', 'top:94px') + prego('right:92px', 'top:94px') + prego('left:92px', 'bottom:80px') + prego('right:92px', 'bottom:80px') + cipos();
   }
