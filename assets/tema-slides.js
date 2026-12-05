@@ -147,11 +147,11 @@
        e o conteúdo do slide vive nos 1280 px da esquerda; no Language Game ele fica pequeno no canto. Só no modelo tema
        (sem pele); atividade sem pôster sai exatamente como antes. L.creditos: a fonte das imagens, no último slide. */
     var PO = (!pele && !vida && !cp && L.posteres && typeof L.posteres === 'object') ? L.posteres : {};
-    function posterDe(tipo) {
-      var u0 = PO[tipo];
+    function imgDe(u0) {
       if (typeof u0 === 'string' && u0.charAt(0) === '#' && L.imagens) u0 = L.imagens[u0.slice(1)];   /* a mesma imagem em vários slides vai uma vez só */
       return typeof u0 === 'string' && /^(data:image\/|https:\/\/)/.test(u0) ? u0 : '';
     }
+    function posterDe(tipo) { return imgDe(PO[tipo]); }
     function novo(tipo, corpo, capa, foto) {
       var el = document.createElement('div'); el.className = 'ft-s';
       if (vida) {
@@ -180,7 +180,7 @@
         return el;
       }
       el.style.cssText = fundoCss(r) + 'font-family:"' + B + '",sans-serif;color:' + p.txt;
-      var po = posterDe(tipo);
+      var po = foto === false ? '' : (foto ? imgDe(foto) : posterDe(tipo));   /* foto: o pôster deste slide (vários slides de introdução, cada um com o seu); false = sem pôster */
       if (po && tipo === 'jogo') corpo += '<div style="position:absolute;right:34px;top:44px;width:200px;height:300px;border-radius:14px;background:#000 url(&quot;' + esc(po) + '&quot;) center/cover no-repeat;box-shadow:0 12px 30px rgba(0,0,0,.3)"></div>';
       else if (po && tipo !== 'video') corpo = '<div style="position:absolute;left:0;top:0;bottom:0;width:1280px">' + corpo.replace(/left:250px;right:250px/g, 'left:110px;right:60px').replace(/left:250px;/g, 'left:110px;') + '</div>' +
         '<div style="position:absolute;right:0;top:0;bottom:0;width:640px;background:#000 url(&quot;' + esc(po) + '&quot;) center/cover no-repeat;box-shadow:-14px 0 40px rgba(0,0,0,.25)"></div>';
@@ -319,9 +319,33 @@
         novo('introducao', '<img alt="" src="' + pele.img + 'balao.png" style="position:absolute;left:110px;top:120px;width:1200px;height:763px;transform:scaleX(-1)">' +
           '<div style="position:absolute;left:210px;top:190px;width:1000px;height:470px;display:flex;align-items:center;justify-content:center;text-align:center;color:#12306b;font:700 ' + tam + 'px/1.35 \'' + B + '\'">' + esc(fala).replace(/\n/g, '<br>') + '</div>');
       });
-    } else if (L.introText && !cp) { divisor(rot.intro, 1); novo('introducao', h2(rot.intro) + '<div style="position:absolute;left:250px;right:250px;top:250px;font-size:' + (posterDe('introducao') ? Math.max(34, Math.min(58, Math.floor(Math.sqrt(760 * 1110 / (String(L.introText).length * 0.72))))) : (String(L.introText).length > 420 ? 48 : 58)) + 'px;font-weight:700;line-height:1.35">' + esc(L.introText).replace(/\n\n/g, '<br><br>') + '</div>'); }
+    } else if (L.introText && !cp && !(Array.isArray(L.introSlides) && L.introSlides.length)) { divisor(rot.intro, 1); novo('introducao', h2(rot.intro) + '<div style="position:absolute;left:250px;right:250px;top:250px;font-size:' + (posterDe('introducao') ? Math.max(34, Math.min(58, Math.floor(Math.sqrt(760 * 1110 / (String(L.introText).length * 0.72))))) : (String(L.introText).length > 420 ? 48 : 58)) + 'px;font-weight:700;line-height:1.35">' + esc(L.introText).replace(/\n\n/g, '<br><br>') + '</div>'); }
     /* O TRAILER (Pedro, 05/12/2026): L.video = { drive, youtube, titulo, nome } no modelo tema, depois da introdução, como
        nas atividades de trailer do PowerPoint. A cópia do Drive (sem anúncio) vem antes do YouTube; o pôster é o fundo. */
+    /* INTRODUÇÃO EM VÁRIOS SLIDES (Pedro, 05/12/2026: filme que continua uma saga precisa de contexto): L.introSlides =
+       [{ texto, poster? }] (ou só textos). Cada um vira um slide "Introduction · 1/3", com o pôster próprio ou o da introdução. */
+    var IS = (!pele && !vida && !cp && Array.isArray(L.introSlides)) ? L.introSlides.map(function (x) { return typeof x === 'string' ? { texto: x } : (x || {}); }).filter(function (x) { return x.texto; }) : [];
+    if (IS.length) {
+      divisor(rot.intro, 1);
+      IS.forEach(function (x, xi) {
+        var temPo = x.poster ? imgDe(x.poster) : posterDe('introducao'), len = String(x.texto).length;
+        var fs = temPo ? Math.max(34, Math.min(60, Math.floor(Math.sqrt(720 * 1110 / (len * 0.72))))) : Math.max(38, Math.min(64, Math.floor(Math.sqrt(720 * 1420 / (len * 0.72)))));
+        novo('introducao', h2(rot.intro + (IS.length > 1 ? ' · ' + (xi + 1) + '/' + IS.length : '')) + '<div style="position:absolute;left:250px;right:250px;top:250px;font-size:' + fs + 'px;font-weight:700;line-height:1.35">' + esc(x.texto).replace(/\n\n/g, '<br><br>') + '</div>', false, x.poster || null);
+      });
+    }
+    /* OS PERSONAGENS (Pedro, 05/12/2026: "a carinha deles, redonda"): L.personagens = [{ titulo, cor?, lista: [{ nome, ator?,
+       img }] }]. Até 12 rostos por slide (6 por linha), cada um num círculo com o nome embaixo; grupo maior vira dois slides. */
+    if (!pele && !vida && !cp && Array.isArray(L.personagens)) L.personagens.forEach(function (gr) {
+      var lista = (gr && gr.lista || []).filter(function (c) { return c && c.nome; });
+      for (var gi0 = 0; gi0 < lista.length; gi0 += 12) (function (lote, pag, pags) {
+        var cols = lote.length <= 4 ? lote.length : lote.length <= 8 ? 4 : 6, d = lote.length <= 2 ? 440 : cols <= 4 ? 260 : 220, cor = gr.cor || p.dest;
+        novo('personagens', h2((gr.titulo || 'Characters') + (pags > 1 ? ' · ' + pag + '/' + pags : '')) + '<div style="position:absolute;left:120px;right:120px;top:' + (lote.length > cols ? 210 : 300) + 'px;bottom:40px;display:grid;grid-template-columns:repeat(' + cols + ',1fr);gap:26px 20px;align-content:start">' +
+          lote.map(function (c) { var u1 = imgDe(c.img);
+            return '<div style="text-align:center"><div style="width:' + d + 'px;height:' + d + 'px;margin:0 auto;border-radius:50%;border:9px solid ' + cor + ';background:' + p.fundo2 + (u1 ? ' url(&quot;' + esc(u1) + '&quot;) center 18%/cover no-repeat' : '') + ';box-shadow:0 12px 28px rgba(0,0,0,.25)"></div>' +
+              '<div style="font:800 ' + (d > 230 ? 44 : 38) + 'px/1.1 \'' + T + '\';margin-top:14px;color:' + p.prim + '">' + esc(c.nome) + '</div>' +
+              (c.ator ? '<div style="font:600 26px/1.2 \'' + B + '\';margin-top:4px;opacity:.8">' + esc(c.ator) + '</div>' : '') + '</div>'; }).join('') + '</div>', false, false);
+      })(lista.slice(gi0, gi0 + 12), gi0 / 12 + 1, Math.ceil(lista.length / 12));
+    });
     var VT = L.video;
     if (!pele && !vida && !cp && VT && (VT.drive || VT.youtube)) {
       divisor(VT.titulo || (es ? 'Mira el tráiler' : 'Watch the trailer'), 4);
@@ -380,11 +404,14 @@
     }
     /* 5. pair work: 3 perguntas por slide, uma por clique; o começo de resposta aparece com a pergunta.
        Sem o título "Pair Work" em cada slide (Pedro 27/11/2026): um divisor anuncia uma vez, e as perguntas ganham a tela, centradas */
-    function fazConversa(conv, titDiv) {
+    function fazConversa(conv, titDiv, ini) {
     if (conv.length) {
-      var porSlide = 3, n0 = 0;
+      var porSlide = 3, n0 = ini || 0;
       if (titDiv) divisor(titDiv, 3);
-      for (var k = 0; k < conv.length; k += porSlide) (function (grupo) {
+      /* numa parte da conversa (ini dado) os slides saem equilibrados: 4 perguntas = 2 + 2, nunca 3 + 1 (Doomsday, 05/12/2026) */
+      var cortes = [], nS = Math.ceil(conv.length / porSlide), k0 = 0;
+      for (var t = 0; t < nS; t++) { var tm = ini == null ? porSlide : Math.floor(conv.length / nS) + (t < conv.length % nS ? 1 : 0); cortes.push(conv.slice(k0, k0 + tm)); k0 += tm; }
+      cortes.forEach(function (grupo) {
         /* respostas-modelo uma por linha, com marcador (Pedro 27/11/2026), maiores que antes (40px); a carga do slide
            (linhas de pergunta + linhas de resposta) decide se cabe no tamanho cheio ou um degrau abaixo */
         var carga = 0; grupo.forEach(function (q) { carga += Math.ceil(String(q.question).length / 42) * 76 + (q.modelAnswers || []).reduce(function (s, r) { return s + Math.ceil(String(r).length / 58) * 60 + 6; }, 0) + 44; });
@@ -408,10 +435,43 @@
           return '<div data-e="' + (j + 1) + '" class="ft-off" style="display:flex;gap:28px;align-items:flex-start;margin-bottom:' + (cheio ? 20 : 30) + 'px;background:' + fundoCard + ';border-radius:32px;padding:' + (cheio ? 20 : 28) + 'px 36px;box-shadow:0 10px 30px rgba(0,0,0,.10)' + (r.escuro ? ';border:2px solid rgba(255,255,255,.10)' : '') + '"><span style="flex:none;width:96px;height:96px;border-radius:30px;background:' + p.dest + ';color:' + sobreDest + ';font:800 56px \'' + T + '\';display:flex;align-items:center;justify-content:center">' + num + '</span><div><div style="font-size:' + tamQ + 'px;font-weight:800;line-height:1.18">' + esc(q.question) + '</div>' +
             ((q.modelAnswers || []).length ? '<ul style="list-style:none;margin:10px 0 0;padding:0;font-size:' + tamR + 'px;font-weight:600;line-height:1.25">' + q.modelAnswers.map(function (r) { return '<li style="display:flex;gap:16px;margin-top:6px"><span style="color:' + p.dest + ';flex:none">•</span><span style="opacity:.85">' + esc(r) + '</span></li>'; }).join('') + '</ul>' : '') + '</div></div>'; }).join('') + '</div>');
         n0 += grupo.length;
-      })(conv.slice(k, k + porSlide));
+      });
     }
     }
-    if (!cp && !vida) fazConversa(L.conversation || [], rot.pw);
+    /* A CONVERSA EM PARTES (Pedro, 05/12/2026): L.conversaPartes = [{ titulo, perguntas: [{ question, modelAnswers }],
+       enquete?, dinamica? }]. Cada parte abre com o seu título; a numeração das perguntas continua de uma parte para a outra.
+       ENQUETE: { pergunta, opcoes: [{ texto, icone? (Fluent), img? }] }, a turma vota levantando a mão e o professor clica
+       no cartão para somar (shift ou botão direito tira um): pesquisa de opinião, sem certo nem errado.
+       DINÂMICA: { titulo, passos: [...], minutos? }, os passos aparecem um por clique; o tempo vai no ⏱ Cronômetro do Hub. */
+    var PT = (!pele && !cp && !vida && Array.isArray(L.conversaPartes)) ? L.conversaPartes.filter(function (x) { return x && ((x.perguntas || []).length || x.enquete || x.dinamica); }) : [];
+    if (PT.length) {
+      var nConv = 0;
+      PT.forEach(function (pt, pi) {
+        novo('parte', '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:0 220px;text-align:center">' +
+          chip((es ? 'CONVERSACIÓN EN PAREJAS · PARTE ' : 'PAIR WORK · PART ') + (pi + 1), p.dest, sobreDest) +
+          '<div style="font:800 ' + (String(pt.titulo || '').length > 34 ? 104 : 128) + 'px/1.08 \'' + T + '\';color:' + p.prim + '">' + esc(pt.titulo || '') + '</div></div>', false, false);
+        if ((pt.perguntas || []).length) { fazConversa(pt.perguntas, null, nConv); nConv += pt.perguntas.length; }
+        var EQ = pt.enquete;
+        if (EQ && (EQ.opcoes || []).length >= 2) {
+          var ops = EQ.opcoes.slice(0, 4), larg = ops.length === 4 ? 340 : 420;
+          novo('enquete', h2(es ? '¡Vota!' : 'Class vote!') + '<div style="position:absolute;left:250px;right:250px;top:200px;font:800 56px/1.2 \'' + T + '\'">' + esc(EQ.pergunta || '') + '</div>' +
+            '<div style="position:absolute;left:120px;right:120px;top:380px;bottom:70px;display:flex;gap:34px;justify-content:center;align-items:stretch">' +
+            ops.map(function (o) { var u2 = o.img ? imgDe(o.img) : '';
+              return '<button type="button" class="ft-op ft-voto" data-n="0" style="width:' + larg + 'px;border:5px solid ' + p.sec + ';border-radius:36px;background:' + cartao + ';color:' + p.txt + ';display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:30px 20px 26px;font-family:inherit">' +
+                (u2 ? '<div style="width:220px;height:220px;border-radius:50%;background:url(&quot;' + esc(u2) + '&quot;) center/cover"></div>' : '<img alt="" src="' + ico(base, o.icone || 'sparkles') + '" onerror="this.remove()" style="width:210px;height:210px">') +
+                '<div style="font:800 46px/1.15 \'' + B + '\';text-align:center">' + esc(o.texto || '') + '</div>' +
+                '<div style="width:100%;height:22px;border-radius:11px;background:rgba(127,127,127,.2);overflow:hidden"><div class="ft-voto-barra" style="height:100%;width:0;background:' + p.dest + ';transition:width .3s"></div></div>' +
+                '<div class="ft-voto-n" style="font:900 70px/1 \'' + T + '\';color:' + p.dest + '">0</div></button>'; }).join('') + '</div>', false, false);
+        }
+        var DN = pt.dinamica;
+        if (DN && (DN.passos || []).length) {
+          novo('dinamica', h2(DN.titulo || (es ? 'Dinámica' : 'Group challenge')) +
+            (DN.minutos ? '<div style="position:absolute;right:120px;top:70px">' + chip('⏱ ' + DN.minutos + (es ? ' min para prepararse' : ' min to prepare'), p.dest, sobreDest) + '</div>' : '') +
+            '<div style="position:absolute;left:250px;right:250px;top:250px">' + DN.passos.map(function (ps, k) {
+              return '<div data-e="' + (k + 1) + '" class="ft-off" style="display:flex;gap:28px;align-items:center;margin-bottom:36px"><span style="flex:none;width:86px;height:86px;border-radius:26px;background:' + p.dest + ';color:' + sobreDest + ';font:800 50px \'' + T + '\';display:flex;align-items:center;justify-content:center">' + (k + 1) + '</span><span style="font-size:' + (String(ps).length > 90 ? 50 : 58) + 'px;font-weight:800;line-height:1.2">' + esc(ps) + '</span></div>'; }).join('') + '</div>', false, false);
+        }
+      });
+    } else if (!cp && !vida) fazConversa(L.conversation || [], rot.pw);
     /* 6. o jogo: um item por slide, opções clicáveis (o professor toca e a tela diz); o clique seguinte revela a certa */
     function fazJogo(jogo, titJogo) {
     if (jogo.length) {
@@ -663,6 +723,17 @@
   /* o que é clicável dentro do slide: as cartas do vocabulário e as opções do jogo */
   function ligar(s) {
     var el = s.el;
+    /* a enquete: cada clique soma um voto (shift-clique ou botão direito tira um); as barras mostram a proporção */
+    var votos = el.querySelectorAll('.ft-voto');
+    function contaVotos() {
+      var tot = 0; [].forEach.call(votos, function (b) { tot += +b.getAttribute('data-n'); });
+      [].forEach.call(votos, function (b) { var n = +b.getAttribute('data-n'); b.querySelector('.ft-voto-n').textContent = n; b.querySelector('.ft-voto-barra').style.width = (tot ? Math.round(100 * n / tot) : 0) + '%'; });
+    }
+    [].forEach.call(votos, function (b) {
+      function muda(d, ev) { ev.preventDefault(); ev.stopPropagation(); b.setAttribute('data-n', Math.max(0, +b.getAttribute('data-n') + d)); contaVotos(); }
+      b.addEventListener('click', function (ev) { muda(ev.shiftKey ? -1 : 1, ev); });
+      b.addEventListener('contextmenu', function (ev) { muda(-1, ev); });
+    });
     [].forEach.call(el.querySelectorAll('[data-carta]'), function (c) {
       c.addEventListener('click', function (ev) { ev.stopPropagation(); var t = c.querySelector('.ft-trad'); if (t) t.classList.remove('ft-off'); });
     });
