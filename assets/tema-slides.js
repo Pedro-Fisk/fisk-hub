@@ -19,7 +19,12 @@
  * madeira de escoteiro, pendurada por cordas, com cipós nos cantos, sobre o verde da floresta; design.selo (ou L.selo) =
  * um logo (data:image, https, "#id" de L.imagens ou assets/...) no canto inferior direito de TODOS os slides; no jogo,
  * item.imagem (nome de ícone Fluent, "#id" ou data:image) mostra a figura grande ao lado da pergunta ("veja e diga o
- * nome"). Sem esses campos, nada muda.
+ * nome"). Sem esses campos, nada muda. Na madeira, a introdução, os objetivos, os passos da dinâmica e a avaliação vão
+ * num cartão de pergaminho (texto corrido direto no veio era difícil de ler).
+ * O CHAVEAMENTO (Pedro, 05/12/2026, a Páscoa de 2027): L.chaveamento = { titulo?, pergunta?, parte?, itens: [{ nome,
+ * img?, icone? }] (8 ou 4) } vira um slide 'chave' com o torneio inteiro; o professor toca no vencedor de cada duelo.
+ * deck.slides[i].chave = { aplica(), vazia() }: o placar mora fora do deck (o mesmo para a TV e para a foto do celular)
+ * e o PDF sai com a chave vazia. Ver fazChave, dentro de montar.
  * O MODELO CLÁSSICO (o template do Canva de hoje) continua sendo o .pptx do Conversation Maker; aqui ele é só a paleta
  * vermelha da FISK, até ganhar desenho próprio.
  */
@@ -172,6 +177,9 @@
     injetaCss(r, base);
     var MAD = r.moldura === 'madeira' && !(design && design.pele), SELO = seloDe(L, design, base);
     var cartao = MAD ? '#fbf1dc' : r.escuro ? 'rgba(255,255,255,.08)' : '#ffffff', sobreDest = legivel('#ffffff', p.dest, '#111827'), sobrePrim = legivel('#ffffff', p.prim, '#111827');
+    /* O PERGAMINHO (Pedro, 05/12/2026, as folhas do Camping): na placa de madeira, texto corrido direto no veio fica difícil
+       de ler; a introdução, os objetivos, os passos da dinâmica e a avaliação vão num cartão claro, como as perguntas. */
+    var PAP = MAD ? 'background:rgba(251,241,220,.96);border:4px solid ' + p.sec + ';border-radius:26px;box-shadow:0 8px 22px rgba(0,0,0,.22);' : '';
     var es = L.language === 'spanish';
     var rot = es ? { iw: 'Palabras Importantes', intro: 'Introducción', pw: 'Conversación en Parejas', jogo: 'Juego de Lengua', rev: '¿Te acuerdas?', av: 'Evaluación', fim: '¡Hasta la próxima clase!', mat: 'Material', obj: 'Objetivos', clique: 'clic para la traducción' }
       : { iw: 'Important Words', intro: 'Introduction', pw: 'Pair Work', jogo: 'Language Game', rev: 'Do You Remember?', av: 'Activity Evaluation', fim: 'See you next class!', mat: 'Material Needed', obj: 'Objectives', clique: 'clique para a tradução' };
@@ -259,7 +267,7 @@
       if (po && tipo === 'jogo') corpo += '<div style="position:absolute;right:34px;top:44px;width:200px;height:300px;border-radius:14px;background:#000 url(&quot;' + esc(po) + '&quot;) center/cover no-repeat;box-shadow:0 12px 30px rgba(0,0,0,.3)"></div>';
       else if (po && tipo !== 'video') corpo = '<div style="position:absolute;left:0;top:0;bottom:0;width:1280px">' + corpo.replace(/left:250px;right:250px/g, 'left:110px;right:60px').replace(/left:250px;/g, 'left:110px;') + '</div>' +
         '<div style="position:absolute;right:0;top:0;bottom:0;width:640px;background:#000 url(&quot;' + esc(po) + '&quot;) center/cover no-repeat;box-shadow:-14px 0 40px rgba(0,0,0,.25)"></div>';
-      el.innerHTML = (MAD ? madeiraPlaca() : '') + (po && tipo !== 'jogo' && tipo !== 'video' ? '' : enfeites(r, base, capa ? POS_CAPA : POS, desl, !!SELO || MAD)) +
+      el.innerHTML = (MAD ? madeiraPlaca() : '') + (tipo === 'chave' || (po && tipo !== 'jogo' && tipo !== 'video') ? '' : enfeites(r, base, capa ? POS_CAPA : POS, desl, !!SELO || MAD)) +
         (MAD ? '' : '<div style="position:absolute;left:0;top:0;right:0;height:24px;background:linear-gradient(90deg,' + p.prim + ',' + p.sec + ',' + p.dest + ')"></div>') + corpo;
       desl++;
       var etapas = 0; [].forEach.call(el.querySelectorAll('[data-e]'), function (x) { etapas = Math.max(etapas, +x.getAttribute('data-e')); });
@@ -312,7 +320,7 @@
       if ((L.objectives || []).length) novo('objetivos', h2('Objective of the activity') + '<div style="position:absolute;left:120px;right:820px;top:270px">' + L.objectives.map(function (o, i) {
         return '<div data-e="' + (i + 1) + '" class="ft-off" style="font:600 68px/1.25 \'' + B + '\';color:#fff;margin-bottom:34px">' + (i + 1) + '. ' + esc(o) + '</div>'; }).join('') + '</div>');
     } else if ((L.objectives || []).length) novo('objetivos', h2(rot.obj) + '<div style="position:absolute;left:250px;right:250px;top:270px">' + L.objectives.map(function (o, i) {
-      return '<div data-e="' + (i + 1) + '" class="ft-off" style="display:flex;gap:28px;align-items:center;margin-bottom:46px"><span style="flex:none;width:90px;height:90px;border-radius:28px;background:' + p.dest + ';color:' + sobreDest + ';font:800 54px \'' + T + '\';display:flex;align-items:center;justify-content:center">' + (i + 1) + '</span><span style="font-size:64px;font-weight:800;line-height:1.2">' + esc(o) + '</span></div>'; }).join('') + '</div>');
+      return '<div data-e="' + (i + 1) + '" class="ft-off" style="display:flex;gap:28px;align-items:center;margin-bottom:' + (MAD ? '30px;padding:14px 24px;' + PAP : '46px') + '"><span style="flex:none;width:90px;height:90px;border-radius:28px;background:' + p.dest + ';color:' + sobreDest + ';font:800 54px \'' + T + '\';display:flex;align-items:center;justify-content:center">' + (i + 1) + '</span><span style="font-size:64px;font-weight:800;line-height:1.2">' + esc(o) + '</span></div>'; }).join('') + '</div>');
     /* 3. abertura do capítulo e vocabulário (a tradução num clique separado, palavra por palavra) */
     var divisor = function (t, n, sub) {
       if (pele) return null;   /* o PowerPoint das Buddy Talks não tem slide de abertura de seção */
@@ -396,7 +404,7 @@
         novo('introducao', '<img alt="" src="' + pele.img + 'balao.png" style="position:absolute;left:110px;top:120px;width:1200px;height:763px;transform:scaleX(-1)">' +
           '<div style="position:absolute;left:210px;top:190px;width:1000px;height:470px;display:flex;align-items:center;justify-content:center;text-align:center;color:#12306b;font:700 ' + tam + 'px/1.35 \'' + B + '\'">' + esc(fala).replace(/\n/g, '<br>') + '</div>');
       });
-    } else if (L.introText && !cp && !(Array.isArray(L.introSlides) && L.introSlides.length)) { divisor(rot.intro, 1); novo('introducao', h2(rot.intro) + '<div style="position:absolute;left:250px;right:250px;top:250px;font-size:' + (posterDe('introducao') ? Math.max(34, Math.min(58, Math.floor(Math.sqrt(740 * 1110 / (String(L.introText).length * 0.7))))) : Math.max(40, Math.min(62, Math.floor(Math.sqrt(740 * 1420 / (String(L.introText).length * 0.7)))))) + 'px;font-weight:700;line-height:1.35;text-align:justify">' + esc(L.introText).replace(/\n\n/g, '<br><br>') + '</div>'); }
+    } else if (L.introText && !cp && !(Array.isArray(L.introSlides) && L.introSlides.length)) { divisor(rot.intro, 1); novo('introducao', h2(rot.intro) + '<div style="position:absolute;' + (MAD && !posterDe('introducao') ? 'left:200px;right:200px;top:225px;padding:28px 46px;' + PAP : 'left:250px;right:250px;top:250px;') + 'font-size:' + (posterDe('introducao') ? Math.max(34, Math.min(58, Math.floor(Math.sqrt(740 * 1110 / (String(L.introText).length * 0.7))))) : Math.max(40, Math.min(62, Math.floor(Math.sqrt((MAD ? 680 : 740) * 1420 / (String(L.introText).length * 0.7)))))) + 'px;font-weight:700;line-height:1.35;text-align:justify">' + esc(L.introText).replace(/\n\n/g, '<br><br>') + '</div>'); }
     /* O TRAILER (Pedro, 05/12/2026): L.video = { drive, youtube, titulo, nome } no modelo tema, depois da introdução, como
        nas atividades de trailer do PowerPoint. A cópia do Drive (sem anúncio) vem antes do YouTube; o pôster é o fundo. */
     /* INTRODUÇÃO EM VÁRIOS SLIDES (Pedro, 05/12/2026: filme que continua uma saga precisa de contexto): L.introSlides =
@@ -407,8 +415,8 @@
       IS.forEach(function (x, xi) {
         var temPo = x.poster ? imgDe(x.poster) : posterDe('introducao'), len = String(x.texto).length;
         /* letra maior e texto justificado (Pedro, 05/12/2026) */
-        var fs = temPo ? Math.max(34, Math.min(60, Math.floor(Math.sqrt(740 * 1110 / (len * 0.7))))) : Math.max(40, Math.min(66, Math.floor(Math.sqrt(740 * 1420 / (len * 0.7)))));
-        novo('introducao', h2(rot.intro + (IS.length > 1 ? ' · ' + (xi + 1) + '/' + IS.length : '')) + '<div style="position:absolute;left:250px;right:250px;top:250px;font-size:' + fs + 'px;font-weight:700;line-height:1.35;text-align:justify">' + esc(x.texto).replace(/\n\n/g, '<br><br>') + '</div>', false, x.poster || null);
+        var fs = temPo ? Math.max(34, Math.min(60, Math.floor(Math.sqrt(740 * 1110 / (len * 0.7))))) : Math.max(40, Math.min(66, Math.floor(Math.sqrt((MAD ? 680 : 740) * 1420 / (len * 0.7)))));
+        novo('introducao', h2(rot.intro + (IS.length > 1 ? ' · ' + (xi + 1) + '/' + IS.length : '')) + '<div style="position:absolute;' + (MAD && !temPo ? 'left:200px;right:200px;top:225px;padding:28px 46px;' + PAP : 'left:250px;right:250px;top:250px;') + 'font-size:' + fs + 'px;font-weight:700;line-height:1.35;text-align:justify">' + esc(x.texto).replace(/\n\n/g, '<br><br>') + '</div>', false, x.poster || null);
       });
     }
     /* OS PERSONAGENS (Pedro, 05/12/2026: "a carinha deles, redonda"): L.personagens = [{ titulo, cor?, lista: [{ nome, ator?,
@@ -521,6 +529,94 @@
       });
     }
     }
+    /* O CHAVEAMENTO (Pedro, 05/12/2026, a Páscoa de 2027: um torneio, doce contra doce, até sobrar um campeão).
+       L.chaveamento = { titulo?, pergunta?, itens: [{ nome, img? (#id, data:image, https), icone? (Fluent) }] (8 ou 4),
+       parte?: N }. Um slide com a chave inteira (quartas, semifinais, final): a turma discute, o professor toca no
+       vencedor de cada duelo e ele avança; tocar de novo no vencedor desfaz (e o que dependia dele volta a ficar vazio).
+       O campeão abre a tela de campeão (um toque fecha). O placar vive fora do slide (CHAVES, pelo nome dos itens): fica
+       ao ir e voltar nos slides, ao montar o deck de novo, e chega à foto do celular; o PDF sai com a chave vazia.
+       parte = o slide entra depois da parte N da conversa; sem ela, entra antes do jogo. */
+    function fazChave(CH) {
+      var it = (CH.itens || []).filter(function (x) { return x && x.nome; });
+      var n = it.length >= 8 ? 8 : it.length >= 4 ? 4 : 0; if (!n) return;
+      it = it.slice(0, n);
+      var R = n === 8 ? 3 : 2, W = 220, H = 170, cols = n === 8 ? [190, 450, 710] : [450, 710], cy = [[]], r, j, k;
+      for (j = 0; j < n / 2; j++) cy[0].push(n === 8 ? 295 + 200 * j : 395 + 400 * j);
+      for (r = 1; r < R; r++) { cy[r] = []; for (j = 0; j < cy[r - 1].length / 2; j++) cy[r].push((cy[r - 1][2 * j] + cy[r - 1][2 * j + 1]) / 2); }
+      var id = 'ch:' + it.map(function (x) { return x.nome; }).join('|');
+      function vazio() { var w = []; for (var r0 = 0; r0 < R; r0++) { w.push([]); for (var k0 = 0; k0 < n >> (r0 + 1); k0++) w[r0].push(-1); } return w; }
+      function estado() { return CHAVES[id] || (CHAVES[id] = vazio()); }
+      function vagas(w) { var s = [it.map(function (x, i) { return i; })]; for (var r0 = 1; r0 < R; r0++) s.push(w[r0 - 1].slice()); return s; }
+      function cascata(w) {
+        for (var r0 = 1; r0 < R; r0++) { var s = w[r0 - 1]; for (var k0 = 0; k0 < w[r0].length; k0++) if (w[r0][k0] >= 0 && w[r0][k0] !== s[2 * k0] && w[r0][k0] !== s[2 * k0 + 1]) w[r0][k0] = -1; }
+      }
+      function pos(r0, j0) {
+        var s = n >> r0, metade = s / 2, esq = j0 < metade, jj = j0 % metade;
+        return { x: esq ? cols[r0] : 1920 - cols[r0] - W, y: cy[r0][jj] - H / 2, esq: esq };
+      }
+      function figura(x, alt) {
+        var u = imgDe(x.img);
+        if (u) return '<div style="width:100%;height:' + alt + 'px;border-radius:14px;background:#fff url(&quot;' + esc(u) + '&quot;) center/cover no-repeat;flex:none"></div>';
+        return '<img alt="" src="' + ico(base, x.icone || 'shortcake') + '" onerror="this.remove()" style="height:' + alt + 'px;flex:none">';
+      }
+      function nomeFs(t, max) { var l = String(t).length; return l > 18 ? max - 8 : l > 12 ? max - 4 : max; }
+      /* as linhas da chave (um SVG por baixo das cartas) */
+      var lin = '', cor = p.sec;
+      for (r = 0; r < R - 1; r++) for (k = 0; k < (n >> r) / 2; k++) {
+        var a = pos(r, 2 * k), b = pos(r, 2 * k + 1), c = pos(r + 1, k);
+        var x1 = a.esq ? a.x + W : a.x, x2 = c.esq ? c.x : c.x + W, xm = (x1 + x2) / 2;
+        lin += '<path d="M' + x1 + ' ' + (a.y + H / 2) + 'H' + xm + 'V' + (b.y + H / 2) + 'H' + x1 + 'M' + xm + ' ' + (c.y + H / 2) + 'H' + x2 + '"/>';
+      }
+      var fe = pos(R - 1, 0), fd = pos(R - 1, 1);
+      lin += '<path d="M' + (fe.x + W) + ' ' + (fe.y + H / 2) + 'H' + fd.x + 'M960 ' + (fe.y + H / 2 - 40) + 'V430"/>';
+      var svg = '<svg width="1920" height="1080" style="position:absolute;inset:0;pointer-events:none" fill="none" stroke="' + cor + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">' + lin + '</svg>';
+      var topo = '<div style="position:absolute;left:300px;right:300px;top:66px;text-align:center;font:800 ' + (String(CH.titulo || '').length > 28 ? 60 : 72) + 'px/1.05 \'' + T + '\';color:' + p.prim + '">' + esc(CH.titulo || (es ? 'El torneo' : 'The tournament')) + '</div>' +
+        (CH.pergunta ? '<div style="position:absolute;left:300px;right:300px;top:150px;text-align:center;font:700 34px/1.15 \'' + B + '\';opacity:.85">' + esc(CH.pergunta) + '</div>' : '');
+      var el = novo('chave', topo + svg + '<div class="ft-chave"></div>', false, false);
+      var aberto = false;
+      function desenha(wFixo) {
+        var w = wFixo || estado(), vs = vagas(w), h = '', algum = false;
+        for (var r0 = 0; r0 < R; r0++) for (var j0 = 0; j0 < vs[r0].length; j0++) {
+          var q = pos(r0, j0), e = vs[r0][j0], v = w[r0][j0 >> 1], caixa = 'position:absolute;left:' + q.x + 'px;top:' + q.y + 'px;width:' + W + 'px;height:' + H + 'px;border-radius:22px;';
+          if (v >= 0) algum = true;
+          if (e < 0) { h += '<div style="' + caixa + 'border:4px dashed ' + alfa(p.sec, .55) + ';background:' + alfa('#ffffff', .25) + ';display:flex;align-items:center;justify-content:center;font:800 70px \'' + T + '\';color:' + alfa(p.sec, .6) + '">?</div>'; continue; }
+          var ganhou = v === e, perdeu = v >= 0 && !ganhou;
+          h += '<button type="button" class="ft-chave-c" data-r="' + r0 + '" data-j="' + j0 + '" style="' + caixa + 'border:5px solid ' + (ganhou ? p.dest : p.sec) + ';background:' + cartao + ';color:' + p.txt + ';padding:8px 8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;cursor:pointer;transition:opacity .25s,filter .25s,box-shadow .25s,transform .15s;' +
+            (ganhou ? 'box-shadow:0 0 0 9px ' + alfa(p.dest, .32) + ';transform:scale(1.05);z-index:2;' : '') + (perdeu ? 'opacity:.35;filter:grayscale(.85);' : '') + '">' +
+            figura(it[e], 108) + '<div style="flex:1;display:flex;align-items:center;font:800 ' + nomeFs(it[e].nome, 30) + 'px/1.05 \'' + B + '\';text-align:center">' + esc(it[e].nome) + '</div></button>';
+        }
+        /* o meio: o troféu vazio, ou o campeão */
+        var ch = w[R - 1][0];
+        h += '<div style="position:absolute;left:850px;top:230px;width:220px;height:200px;border-radius:26px;' + (ch >= 0 ? 'background:' + cartao + ';border:6px solid ' + p.dest + ';box-shadow:0 0 0 10px ' + alfa(p.dest, .3) + ';' : 'border:4px dashed ' + alfa(p.sec, .55) + ';') + 'display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;gap:4px">' +
+          (ch >= 0 ? figura(it[ch], 112) + '<div style="font:800 ' + nomeFs(it[ch].nome, 30) + 'px/1.05 \'' + B + '\';text-align:center">' + esc(it[ch].nome) + '</div>'
+            : '<img alt="" src="' + ico(base, 'trophy') + '" onerror="this.remove()" style="height:150px;opacity:.45">') + '</div>' +
+          '<div style="position:absolute;left:920px;top:' + (fe.y + H / 2 - 40) + 'px;width:80px;height:80px;border-radius:50%;background:' + p.dest + ';color:' + sobreDest + ';display:flex;align-items:center;justify-content:center;font:900 34px \'' + T + '\'">VS</div>';
+        if (algum && !wFixo) h += '<button type="button" class="ft-chave-zera" style="position:absolute;left:96px;bottom:46px;border:0;border-radius:999px;padding:10px 22px;background:' + alfa(p.sec, .85) + ';color:#fff;font:700 24px \'' + B + '\';cursor:pointer">↺ ' + (es ? 'Reiniciar' : 'Restart') + '</button>';
+        if (ch >= 0 && aberto && !wFixo) h += '<div class="ft-chave-tela" style="position:absolute;inset:0;z-index:15;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;cursor:pointer">' +
+          '<div style="width:880px;padding:44px 50px;border-radius:44px;background:' + cartao + ';color:' + p.txt + ';border:10px solid ' + p.dest + ';display:flex;flex-direction:column;align-items:center;gap:22px;box-shadow:0 30px 80px rgba(0,0,0,.45)">' +
+          '<div style="display:flex;align-items:center;gap:20px"><img alt="" src="' + ico(base, 'crown') + '" onerror="this.remove()" style="height:90px"><span style="font:900 88px/1 \'' + T + '\';color:' + p.dest + '">' + (es ? '¡CAMPEÓN!' : 'CHAMPION!') + '</span><img alt="" src="' + ico(base, 'crown') + '" onerror="this.remove()" style="height:90px"></div>' +
+          '<div style="width:560px">' + figura(it[ch], 380) + '</div>' +
+          '<div style="font:800 ' + (String(it[ch].nome).length > 18 ? 70 : 90) + 'px/1.05 \'' + T + '\';color:' + p.prim + ';text-align:center">' + esc(it[ch].nome) + '</div></div></div>';
+        el.querySelector('.ft-chave').innerHTML = h;
+      }
+      el.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('.ft-chave-c,.ft-chave-tela,.ft-chave-zera') : null;
+        if (!b) return;
+        ev.stopPropagation();
+        if (b.classList.contains('ft-chave-tela')) { aberto = false; desenha(); return; }
+        if (b.classList.contains('ft-chave-zera')) { CHAVES[id] = vazio(); aberto = false; desenha(); return; }
+        var r0 = +b.getAttribute('data-r'), j0 = +b.getAttribute('data-j'), w = estado(), e = vagas(w)[r0][j0], k0 = j0 >> 1;
+        if (!(e >= 0)) return;
+        w[r0][k0] = w[r0][k0] === e ? -1 : e;
+        cascata(w);
+        var campeao = r0 === R - 1 && w[R - 1][0] >= 0;
+        aberto = campeao; desenha();
+        if (campeao) festa(el);
+      });
+      slides[slides.length - 1].chave = { aplica: function () { desenha(); }, vazia: function () { desenha(vazio()); } };
+      desenha();
+    }
+    var CHV = (!cp && !vida && L.chaveamento && (L.chaveamento.itens || []).length >= 4) ? L.chaveamento : null, chvFeito = false;
     /* A CONVERSA EM PARTES (Pedro, 05/12/2026): L.conversaPartes = [{ titulo, perguntas: [{ question, modelAnswers }],
        enquete?, dinamica? }]. Cada parte abre com o seu título; a numeração das perguntas continua de uma parte para a outra.
        ENQUETE: { pergunta, opcoes: [{ texto, icone? (Fluent), img? }] }, a turma vota levantando a mão e o professor clica
@@ -551,9 +647,11 @@
         if (DN && (DN.passos || []).length) {
           novo('dinamica', h2(DN.titulo || (es ? 'Dinámica' : 'Group challenge')) +
             (DN.minutos ? '<div style="position:absolute;right:120px;top:70px">' + chip('⏱ ' + DN.minutos + (es ? ' min para prepararse' : ' min to prepare'), p.dest, sobreDest) + '</div>' : '') +
-            '<div style="position:absolute;left:250px;right:250px;top:250px">' + DN.passos.map(function (ps, k) {
-              return '<div data-e="' + (k + 1) + '" class="ft-off" style="display:flex;gap:28px;align-items:center;margin-bottom:36px"><span style="flex:none;width:86px;height:86px;border-radius:26px;background:' + p.dest + ';color:' + sobreDest + ';font:800 50px \'' + T + '\';display:flex;align-items:center;justify-content:center">' + (k + 1) + '</span><span style="font-size:' + (String(ps).length > 90 ? 50 : 58) + 'px;font-weight:800;line-height:1.2">' + esc(ps) + '</span></div>'; }).join('') + '</div>', false, false);
+            '<div style="position:absolute;' + (MAD ? 'left:200px;right:200px;top:225px' : 'left:250px;right:250px;top:250px') + '">' + DN.passos.map(function (ps, k) {
+              var tq = MAD ? 72 : 86;   /* no pergaminho cada passo ganha borda e respiro: letra um pouco menor para os 5 passos caberem */
+              return '<div data-e="' + (k + 1) + '" class="ft-off" style="display:flex;gap:24px;align-items:center;margin-bottom:' + (MAD ? '16px;padding:10px 22px;' + PAP : '36px') + '"><span style="flex:none;width:' + tq + 'px;height:' + tq + 'px;border-radius:24px;background:' + p.dest + ';color:' + sobreDest + ';font:800 ' + (MAD ? 42 : 50) + 'px \'' + T + '\';display:flex;align-items:center;justify-content:center">' + (k + 1) + '</span><span style="font-size:' + (MAD ? (String(ps).length > 90 ? 44 : 50) : String(ps).length > 90 ? 50 : 58) + 'px;font-weight:800;line-height:1.2">' + esc(ps) + '</span></div>'; }).join('') + '</div>', false, false);
         }
+        if (CHV && +CHV.parte === pi + 1) { fazChave(CHV); chvFeito = true; }
       });
     } else if (!cp && !vida) fazConversa(L.conversation || [], rot.pw);
     /* 6. o jogo: um item por slide, opções clicáveis (o professor toca e a tela diz); o clique seguinte revela a certa */
@@ -590,6 +688,7 @@
       });
     }
     }
+    if (CHV && !chvFeito) fazChave(CHV);
     if (!cp && !vida) fazJogo(L.languageGame || [], rot.jogo);
     /* o Everyday Life: o jogo vem antes da conversa, como no PowerPoint */
     if (vida) { fazJogo(L.languageGame || [], rot.jogo); fazConversa(L.conversation || [], rot.pw); }
@@ -682,7 +781,7 @@
     }
     /* 8. avaliação e fechamento (com o balão da FISK) */
     if ((L.evaluation || []).length) novo('avaliacao', h2(rot.av) + '<div style="position:absolute;left:' + (pele ? 120 : 250) + 'px;right:' + (pele ? 820 : 250) + 'px;top:260px">' + L.evaluation.map(function (q, j) {
-      return '<div data-e="' + (j + 1) + '" class="ft-off" style="font-size:64px;font-weight:800;line-height:1.2;margin-bottom:50px">' + esc(q.question) + '</div>'; }).join('') + '</div>');
+      return '<div data-e="' + (j + 1) + '" class="ft-off" style="font-size:64px;font-weight:800;line-height:1.2;margin-bottom:' + (MAD ? '34px;padding:16px 30px;' + PAP : '50px') + '">' + esc(q.question) + '</div>'; }).join('') + '</div>');
     /* a avaliação no celular dos alunos (27/11/2026): as perguntas cruas, a nota e o comentário saem de lá */
     if ((L.evaluation || []).length) slides[slides.length - 1].aval = L.evaluation.map(function (q) { return String(q.question || ''); });
     if (vida) novo('fechamento', vCapa(), true);
@@ -897,6 +996,7 @@
   /* O ACERTO COMEMORA (Pedro, 27/11/2026: "tocar um sino de conquista e estourar confetes"): um sino curto feito na hora
      pelo próprio navegador (sem arquivo de som) e confete por cima do slide. FiskTema.som = false desliga o sino
      (testes, reunião); quem prefere menos movimento no sistema não recebe o confete. */
+  var CHAVES = {};   /* o placar de cada chaveamento (fazChave), fora do deck: a TV e a foto do celular leem o mesmo */
   var ctxSom = null;
   function sino() {
     if (raiz.FiskTema && raiz.FiskTema.som === false) return;
@@ -930,6 +1030,7 @@
      comemora é o acerto clicado, não a resposta revelada) */
   function mostrar(deck, i, etapa) {
     var s = deck.slides[i]; if (!s) return;
+    if (s.chave) s.chave.aplica();
     [].forEach.call(s.el.querySelectorAll('[data-e]'), function (x) { x.classList.toggle('ft-off', +x.getAttribute('data-e') > etapa); });
     var j = s.el.querySelector('[data-jogo]');
     if (j && etapa >= 1) { var b = j.querySelector('[data-op="' + j.getAttribute('data-jogo') + '"]'); if (b) b.dispatchEvent(Object.assign(new MouseEvent('click', { bubbles: true }), { ftRevela: true })); }
@@ -971,11 +1072,13 @@
             el.style.transform = 'none'; el.style.left = '0px'; el.style.top = '0px';
             [].forEach.call(el.querySelectorAll('.ft-op'), function (b) { b.classList.remove('ft-certa', 'ft-errada'); });
             var msg = el.querySelector('.ft-msg'); if (msg) msg.classList.remove('on');
+            [].forEach.call(el.querySelectorAll('canvas'), function (c) { c.remove(); });   /* confete ainda caindo não vai para o PDF */
             el.querySelectorAll('[data-e]').forEach(function (x) { x.style.transition = 'none'; });
             mostrar(deck, pg.i, pg.etapa);
+            if (s.chave) s.chave.vazia();   /* o PDF leva a chave vazia, para a turma preencher de novo */
             return new Promise(function (r) { setTimeout(r, 80); })
               .then(function () { return window.htmlToImage.toJpeg(el, { width: 1920, height: 1080, pixelRatio: 1, quality: 0.85, cacheBust: false }); })
-              .then(function (url) { imgs.push(url); el.style.cssText = antes; el.querySelectorAll('[data-e]').forEach(function (x) { x.style.transition = ''; }); if (aoAndar) aoAndar(k + 1, pags.length); });
+              .then(function (url) { imgs.push(url); if (s.chave) s.chave.aplica(); el.style.cssText = antes; el.querySelectorAll('[data-e]').forEach(function (x) { x.style.transition = ''; }); if (aoAndar) aoAndar(k + 1, pags.length); });
           });
         });
         return cadeia.then(function () {
@@ -1005,6 +1108,7 @@
       el.querySelectorAll('[data-e]').forEach(function (x) { x.style.transition = 'none'; });
       [].forEach.call(el.querySelectorAll('.ft-op'), function (b) { b.classList.remove('ft-certa', 'ft-errada'); });
       var msg = el.querySelector('.ft-msg'); if (msg) msg.classList.remove('on');
+      [].forEach.call(el.querySelectorAll('canvas'), function (c) { c.remove(); });
       var som = raiz.FiskTema.som; raiz.FiskTema.som = false; mostrar(deck, i, etapa); raiz.FiskTema.som = som;
       return new Promise(function (ok) { setTimeout(ok, 60); })
         .then(function () {
