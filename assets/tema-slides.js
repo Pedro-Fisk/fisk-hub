@@ -292,18 +292,19 @@
       if (!L.semVoz) slides[slides.length - 1].vocab = voc.map(function (v) { return String(v.word || '').trim(); }).filter(Boolean);
     } else if (voc.length) {
       divisor(cp ? (L.vocabTitulo || rot.iw) : rot.iw, cp ? 2 : 0, cp ? (L.vocabSub || '') : '');
-      var longa = voc.some(function (v) { return String(v.word).length > 14 || Math.max.apply(null, String(v.word).split(/\s+/).map(function (x) { return x.length; })) > 8; }), cols = longa ? 3 : 4;
-      /* duas fileiras por slide (8 cartões em 4 colunas, 6 em 3): a 9ª palavra passava da borda (Jamaica, 28/11/2026) */
-      var porV = cols * 2; porV = Math.ceil(voc.length / Math.ceil(voc.length / porV));   /* dividido por igual: 9 viram 5 + 4 */
+      var longa = voc.some(function (v) { return String(v.word).length > 14 || Math.max.apply(null, String(v.word).split(/\s+/).map(function (x) { return x.length; })) > 8; }), cols = 3;
+      /* UM SLIDE SÓ, QUADRADO DE 9 (Pedro, 05/12/2026: "dois slides com quatro blocos não; cabe tudo num slide, um quadrado
+         dividido em nove"): 3 colunas x 3 fileiras. Passou de 9 palavras, divide por igual (12 viram 6 + 6). */
+      var porV = 9; porV = Math.ceil(voc.length / Math.ceil(voc.length / porV));
       for (var vb = 0; vb < voc.length; vb += porV) (function (lote) {
       novo('vocabulario', h2(rot.iw) + '<div style="position:absolute;left:250px;right:250px;top:240px;display:grid;grid-template-columns:repeat(' + cols + ',minmax(0,1fr));gap:24px">' + lote.map(function (v, i) {
         var maior = Math.max.apply(null, String(v.word).split(/\s+/).map(function (x) { return x.length; }));
         /* PRONÚNCIA (27/11/2026): o 🔊 do canto toca a palavra em voz neural (FiskTema.aoOuvir, como no ouça e escolha) */
-        return '<div data-carta="' + (i + 1) + '" style="position:relative;background:' + cartao + ';border-radius:26px;padding:24px 28px;border:4px solid ' + p.sec + ';cursor:pointer;min-height:' + (voc.length > 8 ? 150 : 190) + 'px">' +
+        return '<div data-carta="' + (i + 1) + '" style="position:relative;background:' + cartao + ';border-radius:26px;padding:24px 28px;border:4px solid ' + p.sec + ';cursor:pointer;min-height:' + (porV > 6 ? 200 : 230) + 'px">' +
           '<button type="button" class="ft-ouvir" data-ouvir="' + esc(v.word) + '" title="Ouvir" style="position:absolute;right:14px;top:14px;width:62px;height:62px;border-radius:50%;border:0;cursor:pointer;background:' + p.dest + ';color:' + sobreDest + ';font-size:30px;line-height:1">🔊</button>' +
           /* a largura útil do cartão (coluna menos o respiro e o 🔊) sobre a largura média da letra grossa (0,72 em): com 0,6 e
              270 px a Montserrat real passava da borda (o PDF de 28/11/2026 mostrou) */
-          '<div style="padding-right:66px;overflow-wrap:anywhere;font:800 ' + Math.max(30, Math.min(58, Math.floor((longa ? 335 : 215) / (0.72 * maior)))) + 'px/1.1 \'' + T + '\';color:' + p.prim + '">' + esc(v.word) + '</div>' +   /* 66 px: o 🔊 do canto não cobre a palavra */
+          '<div style="padding-right:66px;overflow-wrap:anywhere;font:800 ' + Math.max(30, Math.min(58, Math.floor(335 / (0.72 * maior)))) + 'px/1.1 \'' + T + '\';color:' + p.prim + '">' + esc(v.word) + '</div>' +   /* 66 px: o 🔊 do canto não cobre a palavra */
           /* sem tradução (as listas de pronúncia das Buddy Talks), sem o clique de revelar: seria um clique para nada */
           (String(v.translation || '').trim() ? '<div data-e="' + (i + 1) + '" class="ft-trad ft-off" style="font-size:42px;font-weight:700;margin-top:10px;color:' + legivel(p.dest, r.escuro ? p.fundo : '#ffffff') + '">' + esc(v.translation) + '</div>' : '') + '</div>'; }).join('') + '</div>');
       })(voc.slice(vb, vb + porV));
@@ -319,7 +320,7 @@
         novo('introducao', '<img alt="" src="' + pele.img + 'balao.png" style="position:absolute;left:110px;top:120px;width:1200px;height:763px;transform:scaleX(-1)">' +
           '<div style="position:absolute;left:210px;top:190px;width:1000px;height:470px;display:flex;align-items:center;justify-content:center;text-align:center;color:#12306b;font:700 ' + tam + 'px/1.35 \'' + B + '\'">' + esc(fala).replace(/\n/g, '<br>') + '</div>');
       });
-    } else if (L.introText && !cp && !(Array.isArray(L.introSlides) && L.introSlides.length)) { divisor(rot.intro, 1); novo('introducao', h2(rot.intro) + '<div style="position:absolute;left:250px;right:250px;top:250px;font-size:' + (posterDe('introducao') ? Math.max(34, Math.min(58, Math.floor(Math.sqrt(760 * 1110 / (String(L.introText).length * 0.72))))) : (String(L.introText).length > 420 ? 48 : 58)) + 'px;font-weight:700;line-height:1.35">' + esc(L.introText).replace(/\n\n/g, '<br><br>') + '</div>'); }
+    } else if (L.introText && !cp && !(Array.isArray(L.introSlides) && L.introSlides.length)) { divisor(rot.intro, 1); novo('introducao', h2(rot.intro) + '<div style="position:absolute;left:250px;right:250px;top:250px;font-size:' + (posterDe('introducao') ? Math.max(34, Math.min(58, Math.floor(Math.sqrt(740 * 1110 / (String(L.introText).length * 0.7))))) : Math.max(40, Math.min(62, Math.floor(Math.sqrt(740 * 1420 / (String(L.introText).length * 0.7)))))) + 'px;font-weight:700;line-height:1.35;text-align:justify">' + esc(L.introText).replace(/\n\n/g, '<br><br>') + '</div>'); }
     /* O TRAILER (Pedro, 05/12/2026): L.video = { drive, youtube, titulo, nome } no modelo tema, depois da introdução, como
        nas atividades de trailer do PowerPoint. A cópia do Drive (sem anúncio) vem antes do YouTube; o pôster é o fundo. */
     /* INTRODUÇÃO EM VÁRIOS SLIDES (Pedro, 05/12/2026: filme que continua uma saga precisa de contexto): L.introSlides =
@@ -329,8 +330,9 @@
       divisor(rot.intro, 1);
       IS.forEach(function (x, xi) {
         var temPo = x.poster ? imgDe(x.poster) : posterDe('introducao'), len = String(x.texto).length;
-        var fs = temPo ? Math.max(34, Math.min(60, Math.floor(Math.sqrt(720 * 1110 / (len * 0.72))))) : Math.max(38, Math.min(64, Math.floor(Math.sqrt(720 * 1420 / (len * 0.72)))));
-        novo('introducao', h2(rot.intro + (IS.length > 1 ? ' · ' + (xi + 1) + '/' + IS.length : '')) + '<div style="position:absolute;left:250px;right:250px;top:250px;font-size:' + fs + 'px;font-weight:700;line-height:1.35">' + esc(x.texto).replace(/\n\n/g, '<br><br>') + '</div>', false, x.poster || null);
+        /* letra maior e texto justificado (Pedro, 05/12/2026) */
+        var fs = temPo ? Math.max(34, Math.min(60, Math.floor(Math.sqrt(740 * 1110 / (len * 0.7))))) : Math.max(40, Math.min(66, Math.floor(Math.sqrt(740 * 1420 / (len * 0.7)))));
+        novo('introducao', h2(rot.intro + (IS.length > 1 ? ' · ' + (xi + 1) + '/' + IS.length : '')) + '<div style="position:absolute;left:250px;right:250px;top:250px;font-size:' + fs + 'px;font-weight:700;line-height:1.35;text-align:justify">' + esc(x.texto).replace(/\n\n/g, '<br><br>') + '</div>', false, x.poster || null);
       });
     }
     /* OS PERSONAGENS (Pedro, 05/12/2026: "a carinha deles, redonda"): L.personagens = [{ titulo, cor?, lista: [{ nome, ator?,
@@ -347,8 +349,12 @@
       })(lista.slice(gi0, gi0 + 12), gi0 / 12 + 1, Math.ceil(lista.length / 12));
     });
     var VT = L.video;
-    if (!pele && !vida && !cp && VT && (VT.drive || VT.youtube)) {
-      divisor(VT.titulo || (es ? 'Mira el tráiler' : 'Watch the trailer'), 4);
+    /* O VÍDEO DENTRO DE UMA PARTE DA CONVERSA (Pedro, 05/12/2026: a música opcional do Valentine's ia logo depois da
+       introdução, antes da dinâmica): L.video.parte = N (1, 2...) põe o vídeo logo depois do título da parte N de
+       L.conversaPartes, sem o divisor "Watch the trailer" (o título da parte já anuncia). Sem "parte", fica onde sempre esteve. */
+    var VTparte = (VT && +VT.parte > 0 && Array.isArray(L.conversaPartes) && L.conversaPartes.length >= +VT.parte) ? +VT.parte : 0;
+    function fazVideoTema(comDivisor) {
+      if (comDivisor) divisor(VT.titulo || (es ? 'Mira el tráiler' : 'Watch the trailer'), 4);
       var pv = posterDe('video') || posterDe('capa');
       novo('video', '<div class="ft-video" data-drive="' + esc(VT.drive || '') + '" data-youtube="' + esc(VT.youtube || '') + '" style="position:absolute;left:180px;top:100px;width:1560px;height:878px;border-radius:26px;overflow:hidden;background:#000' + (pv ? ' url(&quot;' + esc(pv) + '&quot;) center/cover' : '') + ';box-shadow:0 20px 50px rgba(0,0,0,.45);cursor:pointer">' +
         '<div class="ft-video-capa" style="position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;color:#fff">' +
@@ -356,6 +362,7 @@
         '<div style="font:900 64px \'' + T + '\';text-shadow:0 4px 14px rgba(0,0,0,.6);text-align:center;padding:0 60px">' + esc(VT.nome || L.coverTitle || 'Watch the trailer') + '</div></div></div>');
       slides[slides.length - 1].video = { drive: String(VT.drive || ''), youtube: String(VT.youtube || '') };
     }
+    if (!pele && !vida && !cp && VT && (VT.drive || VT.youtube) && !VTparte) fazVideoTema(true);
     /* 4b. O ÁUDIO DO LIVRO (Buddy Talks, 28/11/2026): um slide por faixa, "🎧 Let's practice!", com o botão grande e de
        onde vem a faixa. Quem toca é a conversacao.html (FiskTema.aoAudio): o áudio fica no Drive, nunca neste código. */
     (L.audios || []).forEach(function (a, ai) {
@@ -450,6 +457,7 @@
         novo('parte', '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:0 220px;text-align:center">' +
           chip((es ? 'CONVERSACIÓN EN PAREJAS · PARTE ' : 'PAIR WORK · PART ') + (pi + 1), p.dest, sobreDest) +
           '<div style="font:800 ' + (String(pt.titulo || '').length > 34 ? 104 : 128) + 'px/1.08 \'' + T + '\';color:' + p.prim + '">' + esc(pt.titulo || '') + '</div></div>', false, false);
+        if (VTparte === pi + 1 && VT && (VT.drive || VT.youtube)) fazVideoTema(false);
         if ((pt.perguntas || []).length) { fazConversa(pt.perguntas, null, nConv); nConv += pt.perguntas.length; }
         var EQ = pt.enquete;
         if (EQ && (EQ.opcoes || []).length >= 2) {
