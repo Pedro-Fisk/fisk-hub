@@ -52,6 +52,8 @@
 
   function receita(d) {
     d = d || {};
+    var vis = visualDe(d);
+    if (vis) { var VV = visualCom(vis, d.cores); return { escuro: !!VV.escuro, paleta: Object.assign({}, VV.p), fontes: { titulo: VV.t, corpo: VV.b }, fundo: 'bolhas', heroi: d.heroi || 'speech-balloon', icones: CLASSICO.icones.slice(), moldura: '', visual: vis }; }
     if (d.modelo === 'classico') return JSON.parse(JSON.stringify(CLASSICO));
     var p = Object.assign({}, CLASSICO.paleta, d.paleta || {});
     var f = d.fontes || {};
@@ -130,21 +132,40 @@
     if (/^(data:image\/|https:\/\/)/.test(u)) return u;
     return /^assets\/[\w\/.-]+\.(png|jpe?g|svg|webp)$/i.test(u) ? (base || '') + u : '';
   }
-  function poeSelo(slides, url) {
+  /* desde que o logo da FISK vai em todo slide (abaixo), o selo do evento fica ao lado dele, à esquerda */
+  function poeSelo(slides, url, vis) {
     if (!url) return;
     slides.forEach(function (s) {
       var im = document.createElement('img'); im.className = 'ft-selo'; im.alt = ''; im.src = url;
-      im.style.cssText = 'position:absolute;right:30px;bottom:22px;height:150px;max-width:300px;object-fit:contain;z-index:6;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))';
+      im.style.cssText = 'position:absolute;right:' + (vis ? 256 : 222) + 'px;bottom:22px;height:110px;max-width:260px;object-fit:contain;z-index:6;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))';
+      s.el.appendChild(im);
+    });
+  }
+  /* O LOGO OFICIAL EM TODO SLIDE (Pedro, 05/12/2026): o balão da FISK (assets/fisk-logo-balao-360.png) no canto inferior
+     direito de todos os slides de todas as atividades, as antigas também (o deck é montado na hora de abrir). Nos seis
+     visuais, 200 px a 36/28 da borda, com o canto reservado; no modelo tema e nas peles, 180 px a 24/18, e o conteúdo
+     que chegava ao canto (os 4 cartões da conversa, o vídeo, o chaveamento, os enfeites) foi recuado. s.logo troca a
+     posição de um slide (as peles com o urso ou a foto no canto). */
+  var LOGO_VIS = 'right:36px;bottom:28px;width:200px', LOGO_TEMA = 'right:24px;bottom:18px;width:180px';
+  function poeLogo(slides, base, padrao) {
+    slides.forEach(function (s) {
+      if (s.semLogo || s.el.querySelector('.ft-logo')) return;
+      var im = document.createElement('img'); im.className = 'ft-logo'; im.alt = 'FISK'; im.src = base + 'assets/fisk-logo-balao-360.png';
+      var pos = s.logo || padrao;
+      if (s.tipo === 'capa') pos = pos.replace(/width:(\d+)px/, function (m, w) { return 'width:' + (2 * w) + 'px'; });   /* na capa, o balão em dobro (Pedro, 05/12/2026) */
+      im.style.cssText = 'position:absolute;' + pos + ';height:auto;z-index:8;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.28))';
       s.el.appendChild(im);
     });
   }
 
   var css = null;
   function injetaCss(r, base) {
-    var id = 'ft-css-' + (r.fontes.titulo + r.fontes.corpo).replace(/\W/g, '');
+    var id = 'ft-css-' + (r.visual ? 'vis-' + r.visual : (r.fontes.titulo + r.fontes.corpo).replace(/\W/g, ''));
     if (document.getElementById(id)) return;
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.id = id; l.crossOrigin = 'anonymous';   /* o PDF de backup precisa ler as regras da fonte para embuti-la */
-    l.href = 'https://fonts.googleapis.com/css2?family=' + [r.fontes.titulo, r.fontes.corpo].filter(function (x, i, a) { return a.indexOf(x) === i; }).map(function (f) { return f.replace(/ /g, '+') + ':wght@500;600;700;800;900'; }).join('&family=') + '&display=swap';
+    /* nos visuais, os pesos e itálicos que cada família tem de verdade (a Lato não tem 500/600/800: pedir assim derruba o link) */
+    if (r.visual) l.href = 'https://fonts.googleapis.com/css2?family=' + VISUAIS[r.visual].gf.map(function (x) { return x.replace(/ /g, '+'); }).join('&family=') + '&display=swap';
+    else l.href = 'https://fonts.googleapis.com/css2?family=' + [r.fontes.titulo, r.fontes.corpo].filter(function (x, i, a) { return a.indexOf(x) === i; }).map(function (f) { return f.replace(/ /g, '+') + ':wght@500;600;700;800;900'; }).join('&family=') + '&display=swap';
     document.head.appendChild(l);
     if (css) return;
     css = document.createElement('style');
@@ -156,6 +177,7 @@
       '.ft-s .ft-op.ft-errada{background:#fde8e8 !important;color:#b91c1c !important;border-color:#ef4444 !important;animation:ftTreme .4s}' +
       '@keyframes ftTreme{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}' +
       '.ft-s .ft-msg{opacity:0;transition:opacity .3s}.ft-s .ft-msg.on{opacity:1}' +
+      '.ft-vis .ft-op.ft-certa span,.ft-vis .ft-op.ft-errada span{color:inherit !important}' +
       '.ft-mad h2{text-shadow:0 2px 0 rgba(255,236,200,.55)}.ft-mad .ft-msg{text-shadow:0 0 6px #fbf1dc,0 0 14px #fbf1dc,0 0 22px #fbf1dc}' +
       /* o vídeo em tela cheia (Pedro, 05/12/2026): o player cobre a tela; o ✕ devolve ao slide sem sair da apresentação */
       '.ft-video:fullscreen{border-radius:0 !important;background:#000 !important}.ft-video .ft-vsai{display:none}.ft-video:fullscreen .ft-vsai{display:flex}' +
@@ -171,12 +193,424 @@
     return pos.map(function (q, i) { if (semCanto && q[0] > 1600 && q[1] > 700) return ''; var n = r.icones[(i + desl) % r.icones.length]; return '<img class="ft-ico" alt="" src="' + ico(base, n) + '" onerror="this.remove()" style="left:' + q[0] + 'px;top:' + q[1] + 'px;width:' + q[2] + 'px;transform:rotate(' + q[3] + 'deg)">'; }).join('');
   }
 
+  /* ══ OS SEIS VISUAIS (Pedro, 05/12/2026: "sem tantos emojis, com outra fonte, outra disposição dos itens e, quando tiver
+     imagens e ícones, outra estética"; os seis aprovados no mesmo dia, para rodar entre as atividades NOVAS).
+     design.visual = 'revista' | 'suico' | 'pop' | 'cinema' | 'caderno' | 'suave' (e os três TED, mais abaixo: 'ted-palco' | 'ted-faixa' | 'ted-citacao') troca a cara do deck inteiro: paleta e
+     fontes do visual (as da receita ficam de lado), ícones de traço fino em SVG embutido (nada de emoji colorido nem de
+     Fluent de enfeite), as fotos no tratamento do visual e o logo oficial da FISK (o balão) no canto inferior direito de
+     TODO slide, com o canto reservado: o conteúdo para antes de y 930 (ou de x 1640). As fotos saem de L.posteres (o
+     pôster do tipo do slide) ou, sem pôster, das imagens da própria aula (L.imagens), na ordem. Sem design.visual (ou
+     com design.pele), nada muda. Os mockups aprovados: conversacao-direcao/_visuais/ (gerar.py, folha-geral.jpg).
+     Quem monta é montaV, dentro de montar; aqui moram só as peças de cada visual. ══════════════════════════════════ */
+  var ICV = {   /* ícones de traço (24×24, a cor vem do stroke) */
+    fala: '<path d="M4 5h16v10H9l-5 4z"/>',
+    livro: '<path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/>',
+    estrela: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    coracao: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    xicara: '<path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M8 3v3M12 3v3"/>',
+    som: '<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    lapis: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+    lampada: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.8 10.6c.6.6.8 1.4.8 2.4h6c0-1 .2-1.8.8-2.4A6 6 0 0 0 12 3z"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    trofeu: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5v4h-5z"/>',
+    coroa: '<path d="M4 18h16M4.5 18L3 8l5 4 4-7 4 7 5-4-1.5 10"/>',
+    fone: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+    alvo: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+    grupo: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>'
+  };
+  function svgI(n, tam, cor, esp) {
+    return '<svg width="' + tam + '" height="' + tam + '" viewBox="0 0 24 24" fill="none" stroke="' + (cor || 'currentColor') + '" stroke-width="' + (esp || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex:none">' + (ICV[n] || '') + '</svg>';
+  }
+  function imV(u, css) { return '<img alt="" src="' + esc(u) + '" style="position:absolute;display:block;object-fit:cover;' + css + '">'; }
+  function caixaV(x, y, w, h) { return 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;'; }
+  /* o tamanho de um título: a palavra mais comprida cabe na largura (k = largura média da letra, em em) */
+  function tamT(t, max, larg, k) {
+    t = String(t || '');
+    var w = Math.max.apply(null, t.split(/\s+/).map(function (x) { return x.length; }).concat([1])), s = Math.min(max, Math.floor(larg / (k * w)));
+    var linhas = function (s0) { return Math.ceil(t.length * 1.1 * k * s0 / larg); };
+    while (s > 40 && linhas(s) > 3) s -= 4;
+    return s;
+  }
+  /* o maior tamanho (de max a min) em que o texto corrido cabe na caixa W × H */
+  function caber(txt, W, H, max, min, k, lh) {
+    var par = String(txt || '').split(/\n+/);
+    for (var s = max; s > min; s -= 2) {
+      var l = par.reduce(function (a, x) { return a + Math.max(1, Math.ceil(x.length * 1.08 * k * s / W)); }, 0);
+      if (l * s * lh + (par.length - 1) * s * .6 <= H) return s;
+    }
+    return min;
+  }
+  var VISUAIS = {}, FAB = {};   /* FAB: a fábrica de cada visual; FAB.x(design.cores) refaz o visual com as cores da atividade */
+  /* 1. REVISTA: editorial; papel creme, Playfair Display + Lato, filetes finos, foto sangrando na lateral, números grandes */
+  FAB.revista = function (cs) {
+    var P = '#F5EFE6', K = '#1F1B17', A = (cs && cs.c1) || '#B9472A', M = '#6B5F53', S = "'Playfair Display'", L0 = 'Lato';
+    var V = { t: 'Playfair Display', b: 'Lato', kt: .56, kb: .5, qPeso: 700, rPeso: 'italic 400', rPre: '',
+      gf: ['Playfair Display:ital,wght@0,600;0,700;0,800;1,600', 'Lato:ital,wght@0,400;0,700;0,900;1,400'],
+      fotoIntro: [0, 0, 760, 1080],
+      p: { fundo: P, fundo2: '#FFFDF8', prim: K, sec: K, dest: A, txt: K }, c: { txt: K, acc: A, accT: A, mut: M, card: '#FFFDF8' },
+      fundo: function () { return { css: 'background:' + P + ';', html: '' }; },
+      kick: function (t) { return '<div style="font:700 28px/1.25 ' + L0 + ';letter-spacing:.3em;text-transform:uppercase;color:' + A + '">' + esc(t) + '</div>'; },
+      tit: function (t, s) { return '<div style="font:800 ' + s + 'px/1.04 ' + S + ';color:' + K + '">' + esc(t) + '</div>'; },
+      foto: function (u, x, y, w, h) { return imV(u, caixaV(x, y, w, h)) + '<div style="' + caixaV(x <= 0 ? x + w : x - 14, y, 14, h) + 'background:' + A + '"></div>'; },
+      num: function (n, i, s) { return '<span style="flex:none;width:' + Math.round(s * 1.35) + 'px;font:800 ' + s + 'px/1 ' + S + ';color:' + A + '">' + (n < 10 ? '0' : '') + n + '</span>'; },
+      cel: function () { return { css: 'border-top:3px solid ' + K + ';padding:16px 4px 10px;', cor: K, tc: M, ti: 'italic ' }; }, gap: '14px 48px',
+      op: function () { return 'background:#FFFDF8;border:2px solid ' + K + ';border-radius:4px;'; },
+      quadro: 'background:#FFFDF8;border:2px solid ' + K + ';',
+      modo: 'col', qPad: 40, qW: 150, qGap: 0,
+      qItem: function (n, j, txt) { return '<div style="display:flex;gap:34px;padding:18px 0 20px;border-top:2px solid ' + K + '">' + V.num(n, j, 70) + '<div style="min-width:0">' + txt + '</div></div>'; },
+      qFim: '<div style="border-top:2px solid ' + K + '"></div>',
+      capa: function (o) {
+        var larg = o.foto ? 880 : 1180;
+        return '<div style="position:absolute;left:120px;top:0;bottom:0;width:' + larg + 'px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) +
+          '<div style="height:3px;width:120px;background:' + K + ';margin:40px 0 36px"></div>' + V.tit(o.tit, tamT(o.tit, 150, larg, .56)) +
+          (o.sub ? '<div style="font:italic 400 44px/1.35 ' + L0 + ';color:' + M + ';margin-top:36px">' + esc(o.sub) + '</div>' : '') + '</div>' +
+          (o.foto ? V.foto(o.foto, 1160, 0, 760, 1080) : '<div style="' + caixaV(1380, 0, 540, 1080) + 'background:#EADFCF"></div><div style="position:absolute;left:1420px;top:110px;font:800 520px/1 ' + S + ';color:' + A + '">&ldquo;</div>');
+      },
+      divisor: function (o) {
+        if (o.foto) return V.foto(o.foto, 0, 0, 820, 1080) + '<div style="position:absolute;left:920px;right:120px;top:0;bottom:120px;display:flex;flex-direction:column;justify-content:center">' +
+          V.kick(o.kick) + '<div style="height:3px;width:120px;background:' + K + ';margin:34px 0"></div>' + V.tit(o.tit, tamT(o.tit, 124, 880, .56)) + '</div>';
+        return '<div style="position:absolute;left:200px;right:200px;top:0;bottom:80px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) +
+          '<div style="height:3px;width:120px;background:' + K + ';margin:34px 0"></div>' + V.tit(o.tit, tamT(o.tit, 150, 1500, .56)) + '</div>';
+      }
+    };
+    return V;
+  };
+  VISUAIS.revista = FAB.revista();
+  /* 2. SUÍÇO: minimalista; branco, preto e um amarelo, Montserrat + Work Sans, grade com linhas, fotos em preto e branco */
+  FAB.suico = function (cs) {
+    var K = '#111111', A = (cs && cs.c1) || '#FFD23F', M = '#4A4A4A', MO = 'Montserrat', WS = "'Work Sans'";
+    var V = { t: 'Montserrat', b: 'Work Sans', kt: .66, kb: .53, qPeso: 600, rPeso: 400, rPre: '',
+      gf: ['Montserrat:wght@500;700;800;900', 'Work Sans:wght@400;500;600;700'],
+      fotoIntro: [110, 120, 700, 800],
+      p: { fundo: '#ffffff', fundo2: '#ffffff', prim: K, sec: K, dest: A, txt: K }, c: { txt: K, acc: A, accT: K, mut: M, card: '#ffffff' },
+      fundo: function () { return { css: 'background:#ffffff;', html: '<div style="' + caixaV(0, 0, 1920, 16) + 'background:' + K + '"></div>' }; },
+      kick: function (t) { return '<div style="font:600 30px/1.2 ' + WS + ';color:' + K + '">' + esc(t) + '</div>'; },
+      tit: function (t, s) { return '<div style="font:900 ' + s + 'px/.98 ' + MO + ';letter-spacing:-.02em;color:' + K + '">' + esc(t) + '</div>'; },
+      foto: function (u, x, y, w, h) { return '<div style="' + caixaV(x + 40, y + 40, w - 40, h - 40) + 'background:' + A + '"></div>' + imV(u, caixaV(x, y, w - 40, h - 40) + 'filter:grayscale(1) contrast(1.1)'); },
+      num: function (n, i, s) { return '<span style="flex:none;width:' + Math.round(s * 1.05) + 'px;font:900 ' + s + 'px/1 ' + MO + ';color:' + K + '">' + n + '</span>'; },
+      cel: function (i) { return { css: 'border:2px solid ' + K + ';margin:-1px 0 0 -1px;padding:22px 26px;' + (i === 0 ? 'background:' + A + ';' : 'background:#fff;'), cor: K, tc: M, ti: '' }; }, gap: '0',
+      op: function () { return 'background:#fff;border:3px solid ' + K + ';border-radius:0;'; },
+      quadro: 'background:#fff;border:3px solid ' + K + ';',
+      modo: 'grade', qPad: 70, qW: 100, qGap: 0, qTop: 100,
+      qItem: function (n, j, txt, grade) {
+        if (grade) return '<div style="height:100%;border:2px solid ' + K + ';margin:-1px 0 0 -1px;padding:30px 40px">' + '<div style="font:900 86px/.85 ' + MO + ';color:' + K + '">' + n + '</div><div style="margin-top:22px">' + txt + '</div></div>';
+        return '<div style="display:flex;gap:30px;border:2px solid ' + K + ';margin-top:-2px;padding:22px 34px">' + V.num(n, j, 70) + '<div style="min-width:0">' + txt + '</div></div>';
+      },
+      resp: function (t, s) { return '<div style="font:400 ' + s + 'px/1.3 ' + WS + ';color:' + M + ';margin-top:10px;padding-left:20px;border-left:8px solid ' + A + '">' + esc(t) + '</div>'; },
+      capa: function (o) {
+        return '<div style="position:absolute;left:110px;top:150px;width:940px">' + V.kick(o.conv) + '<div style="margin-top:40px">' + V.tit(o.tit + (/[.!?]$/.test(o.tit) ? '' : '.'), tamT(o.tit + '.', 160, 940, .66)) + '</div>' +
+          (o.sub ? '<div style="font:500 40px/1.3 ' + WS + ';color:' + M + ';margin-top:40px">' + esc(o.sub) + '</div>' : '') + '</div>' +
+          '<div style="position:absolute;left:110px;bottom:110px;font:500 34px ' + WS + '">' + esc(o.nivelPerfil) + '</div>' +
+          (o.foto ? V.foto(o.foto, 1110, 130, 690, 790) : '<div style="' + caixaV(1150, 170, 650, 750) + 'background:' + A + ';display:flex;align-items:center;justify-content:center">' + svgI('fala', 320, K, 1.2) + '</div>');
+      },
+      divisor: function (o) {
+        var larg = o.foto ? 920 : 1500;
+        return '<div style="position:absolute;left:110px;top:0;bottom:100px;width:' + larg + 'px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) +
+          '<div style="width:100px;height:14px;background:' + A + ';margin:34px 0 40px"></div>' + V.tit(o.tit, tamT(o.tit, 140, larg, .66)) + '</div>' +
+          (o.foto ? V.foto(o.foto, 1110, 130, 690, 790) : '');
+      }
+    };
+    return V;
+  };
+  VISUAIS.suico = FAB.suico();
+  /* 3. POP: blocos de cor chapada; Oswald + Poppins, fotos recortadas em círculo com sombra colorida, formas geométricas */
+  FAB.pop = function (cs) {
+    var C1 = (cs && cs.c1) || '#E8553A', C2 = (cs && cs.c2) || '#1A8C8C', C3 = (cs && cs.c3) || '#FFC145', BG = (cs && cs.fundo) || '#FFF4E6', K = (cs && cs.c4) || '#1D2B4C', M = '#56607A', OS = 'Oswald', PO = 'Poppins';
+    var CORES = [C1, C2, C3, K], sobre = function (c) { return lum(c) > .45 ? (lum(K) < .3 ? K : '#1D2B4C') : '#ffffff'; };
+    var V = { t: 'Oswald', b: 'Poppins', kt: .5, kb: .55, maiusc: true, qPeso: 600, rPeso: 400, rPre: '',
+      gf: ['Oswald:wght@500;600;700', 'Poppins:wght@400;500;600;700'],
+      fotoIntro: [100, 180, 680, 680],
+      p: { fundo: BG, fundo2: '#ffffff', prim: K, sec: K, dest: C1, txt: K }, c: { txt: K, acc: C1, accT: cs && cs.c1 ? legivel(C1, '#ffffff', K) : '#C73E22', mut: M, card: '#ffffff' },
+      fundo: function () { return { css: 'background:' + BG + ';', html: '' }; },
+      kick: function (t) { return '<div><span style="display:inline-block;background:' + C1 + ';color:#fff;padding:8px 24px;font:600 30px/1.2 ' + PO + '">' + esc(t) + '</span></div>'; },
+      tit: function (t, s, cor) { return '<div style="font:700 ' + s + 'px/1 ' + OS + ';text-transform:uppercase;color:' + (cor || K) + '">' + esc(t) + '</div>'; },
+      foto: function (u, x, y, w, h, k) {
+        var d = Math.min(w, h) - 30, cx = x + (w - 30 - d) / 2, cy = y + (h - 30 - d) / 2;
+        return '<div style="' + caixaV(cx + 28, cy + 28, d, d) + 'border-radius:50%;background:' + [C1, C3, C2][(k || 0) % 3] + '"></div>' + imV(u, caixaV(cx, cy, d, d) + 'border-radius:50%;border:10px solid ' + BG);
+      },
+      num: function (n, i, s) { var c = CORES[i % 4]; return '<span style="flex:none;width:' + Math.round(s * 1.5) + 'px;height:' + Math.round(s * 1.5) + 'px;background:' + c + ';color:' + sobre(c) + ';font:700 ' + s + 'px/1 ' + OS + ';display:flex;align-items:center;justify-content:center">' + n + '</span>'; },
+      cel: function (i) { var c = CORES[i % 4]; return { css: 'background:' + c + ';padding:22px 26px;', cor: sobre(c), tc: sobre(c), ti: '', op: .88 }; }, gap: '22px',
+      op: function (i) { return 'background:#fff;border:0;border-left:18px solid ' + CORES[i % 4] + ';border-radius:0;box-shadow:0 6px 0 rgba(29,43,76,.12);'; },
+      quadro: 'background:#fff;border-radius:50%;box-shadow:24px 24px 0 ' + C3 + ';',
+      modo: 'col', qPad: 44, qW: 210, qGap: 22,
+      qItem: function (n, j, txt) { var c = CORES[j % 4]; return '<div style="display:flex;align-items:stretch"><div style="flex:none;width:130px;background:' + c + ';color:' + sobre(c) + ';font:700 66px ' + OS + ';display:flex;align-items:center;justify-content:center">' + n + '</div>' +
+        '<div style="flex:1;min-width:0;background:#fff;padding:20px 36px">' + txt + '</div></div>'; },
+      capa: function (o) {
+        return '<div style="' + caixaV(0, 0, 1040, 1080) + 'background:' + C2 + '"></div><div style="' + caixaV(-160, 820, 420, 420) + 'border-radius:50%;background:' + C3 + '"></div>' +
+          '<div style="position:absolute;left:110px;top:0;bottom:120px;width:860px;display:flex;flex-direction:column;justify-content:center;color:#fff">' + V.kick(o.nivelPerfil) +
+          '<div style="margin-top:36px">' + V.tit(o.tit, tamT(o.tit, 170, 860, .5), '#ffffff') + '</div>' +
+          (o.sub ? '<div style="font:400 40px/1.35 ' + PO + ';margin-top:28px">' + esc(o.sub) + '</div>' : '') + '</div>' +
+          (o.foto ? V.foto(o.foto, 1140, 140, 680, 680, 0) : '<div style="' + caixaV(1180, 170, 560, 560) + 'border-radius:50%;background:' + C1 + ';display:flex;align-items:center;justify-content:center">' + svgI('fala', 260, '#ffffff', 1.4) + '</div><div style="' + caixaV(1600, 620, 200, 200) + 'border-radius:50%;background:' + C3 + '"></div>');
+      },
+      divisor: function (o) {
+        var c = [C2, C1, K][(o.k || 0) % 3];
+        return '<div style="' + caixaV(0, 0, 1040, 1080) + 'background:' + c + '"></div><div style="' + caixaV(830, -120, 340, 340) + 'border-radius:50%;background:' + C3 + '"></div>' +
+          '<div style="position:absolute;left:110px;top:0;bottom:80px;width:860px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) +
+          '<div style="margin-top:34px">' + V.tit(o.tit, tamT(o.tit, 150, 860, .5), '#ffffff') + '</div></div>' +
+          (o.foto ? V.foto(o.foto, 1160, 200, 620, 620, o.k) : '<div style="' + caixaV(1220, 240, 480, 480) + 'border-radius:50%;border:40px solid ' + C1 + '"></div>');
+      }
+    };
+    return V;
+  };
+  VISUAIS.pop = FAB.pop();
+  /* 4. CINEMA: escuro; Barlow Condensed + Barlow, um dourado, fotos que se apagam no escuro, cartões só de contorno */
+  FAB.cinema = function (cs) {
+    var BG = '#111114', A = (cs && cs.c1) || '#F2B53A', K = '#F4F1EA', M = '#ABA597', LN = '#2C2C33', BC = "'Barlow Condensed'", BA = 'Barlow';
+    var V = { t: 'Barlow Condensed', b: 'Barlow', kt: .46, kb: .5, maiusc: true, escuro: true, qPeso: 600, rPeso: 400, rPre: '› ',
+      gf: ['Barlow Condensed:wght@500;600;700', 'Barlow:wght@400;500;600;700'],
+      fotoIntro: [0, 0, 820, 1080],
+      p: { fundo: BG, fundo2: '#1B1B21', prim: K, sec: A, dest: A, txt: K }, c: { txt: K, acc: A, accT: A, mut: M, card: '#1B1B21' },
+      fundo: function () { return { css: 'background:' + BG + ';', html: '' }; },
+      kick: function (t) { return '<div style="font:500 32px/1.2 ' + BC + ';letter-spacing:.42em;text-transform:uppercase;color:' + A + '">' + esc(t) + '</div>'; },
+      tit: function (t, s) { return '<div style="font:700 ' + s + 'px/.94 ' + BC + ';text-transform:uppercase;color:' + K + '">' + esc(t) + '</div>'; },
+      foto: function (u, x, y, w, h) {
+        var lado = x <= 0 ? 'right' : 'left';
+        return imV(u, caixaV(x, y, w, h)) + '<div style="' + caixaV(x, y, w, h) + 'background:linear-gradient(to ' + lado + ',rgba(17,17,20,0) 0%,rgba(17,17,20,.15) 45%,' + BG + ' 96%)"></div>';
+      },
+      num: function (n, i, s) { return '<span style="flex:none;width:' + Math.round(s * 1.05) + 'px;font:700 ' + s + 'px/1 ' + BC + ';color:' + A + '">' + n + '</span>'; },
+      cel: function () { return { css: 'background:#1B1B21;border:2px solid ' + LN + ';border-left:8px solid ' + A + ';padding:20px 24px;', cor: K, tc: M, ti: '' }; }, gap: '24px 34px',
+      op: function () { return 'background:#1B1B21;border:2px solid #3A3A44;border-left:10px solid ' + A + ';border-radius:4px;'; },
+      quadro: 'background:#1B1B21;border:2px solid ' + LN + ';',
+      modo: 'col', qPad: 46, qW: 130, qGap: 0,
+      qItem: function (n, j, txt) { return '<div style="display:flex;gap:34px;padding:20px 0 22px;border-bottom:1px solid ' + LN + '">' + V.num(n, j, 74) + '<div style="min-width:0">' + txt + '</div></div>'; },
+      capa: function (o) {
+        var tags = o.tags.map(function (x) { return '<span style="border:2px solid ' + A + ';color:' + A + ';padding:6px 20px;font:700 30px ' + BC + ';letter-spacing:.15em;text-transform:uppercase">' + esc(x) + '</span>'; }).join('');
+        return (o.foto ? imV(o.foto, caixaV(0, 0, 1920, 1080) + 'opacity:.75') + '<div style="' + caixaV(0, 0, 1920, 1080) + 'background:linear-gradient(to right,rgba(17,17,20,0) 0%,' + BG + ' 74%)"></div><div style="' + caixaV(0, 0, 1920, 1080) + 'background:linear-gradient(to top,' + BG + ' 0%,rgba(17,17,20,0) 45%)"></div>'
+            : '<div style="' + caixaV(70, 70, 1780, 940) + 'border:2px solid rgba(242,181,58,.35)"></div>') +
+          '<div style="position:absolute;' + (o.foto ? 'right:120px;width:820px' : 'left:200px;width:1300px') + ';top:0;bottom:60px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.conv) +
+          '<div style="margin-top:22px">' + V.tit(o.tit, tamT(o.tit, 176, o.foto ? 820 : 1300, .46)) + '</div>' +
+          (o.sub ? '<div style="font:400 40px/1.35 ' + BA + ';color:' + M + ';margin-top:26px">' + esc(o.sub) + '</div>' : '') +
+          '<div style="margin-top:44px;display:flex;gap:16px">' + tags + '</div></div>';
+      },
+      divisor: function (o) {
+        if (o.foto) return V.foto(o.foto, 0, 0, 1100, 1080) + '<div style="position:absolute;left:900px;right:120px;top:0;bottom:100px;display:flex;flex-direction:column;justify-content:center">' +
+          V.kick(o.kick) + '<div style="margin-top:24px">' + V.tit(o.tit, tamT(o.tit, 150, 900, .46)) + '</div></div>';
+        return '<div style="position:absolute;left:200px;right:200px;top:0;bottom:80px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + V.kick(o.kick) +
+          '<div style="width:140px;height:3px;background:' + A + ';margin:34px 0"></div>' + V.tit(o.tit, tamT(o.tit, 170, 1500, .46)) + '</div>';
+      }
+    };
+    return V;
+  };
+  VISUAIS.cinema = FAB.cinema();
+  /* 5. CADERNO: feito à mão; folha pautada, Josefin Sans + Rubik, marca-texto no título, polaroides com fita, post-its */
+  FAB.caderno = function (cs) {
+    var BG = '#FBF8F1', K = '#2B2A33', A = (cs && cs.c1) || '#D9481F', HL = '#FFE45C', M = '#55535E', JO = "'Josefin Sans'", RU = 'Rubik';
+    var NOTAS = ['#FFF3B0', '#D7F2E3', '#FFE0E0', '#DDE9FF'], ROT = [-1.2, 1, .8, -1, 1.4, -.8, 1.1, -1.3, .9];
+    var pauta = 'background:' + BG + ' repeating-linear-gradient(0deg,transparent 0 59px,#DCE6F2 59px 61px);';
+    var V = { t: 'Josefin Sans', b: 'Rubik', kt: .56, kb: .53, qPeso: 500, rPeso: 400, rPre: '',
+      gf: ['Josefin Sans:wght@600;700', 'Rubik:wght@400;500;600;700'],
+      fotoIntro: [130, 170, 600, 660],
+      p: { fundo: BG, fundo2: '#FFFDF6', prim: K, sec: K, dest: A, txt: K }, c: { txt: K, acc: A, accT: A, mut: M, card: '#FFFDF6' },
+      fundo: function (tipo) { return { css: pauta, html: /^(capa|divisor|parte|fechamento)$/.test(tipo) ? '<div style="' + caixaV(0, 0, 150, 1080) + 'border-right:3px solid #F2A7A7"></div>' : '' }; },
+      kick: function (t) { return '<div style="display:flex;align-items:center;gap:16px;font:500 34px/1.2 ' + RU + ';color:' + A + '">' + svgI('fala', 40, A, 2) + '<span>' + esc(t) + '</span></div>'; },
+      tit: function (t, s) { return '<div style="font:700 ' + s + 'px/1.22 ' + JO + ';color:' + K + '"><span style="background:linear-gradient(transparent 55%,' + HL + ' 55% 88%,transparent 88%);padding:0 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone">' + esc(t) + '</span></div>'; },
+      foto: function (u, x, y, w, h, k) {
+        var rot = [3, -4, 2.5, -3][(k || 0) % 4];
+        return '<div style="' + caixaV(x, y, w, h) + 'transform:rotate(' + rot + 'deg);background:#fff;padding:22px 22px 80px;box-shadow:0 12px 30px rgba(0,0,0,.18)">' + imV(u, caixaV(22, 22, w - 44, h - 102)) +
+          '<div style="position:absolute;left:50%;top:-24px;margin-left:-80px;width:160px;height:48px;background:rgba(255,228,92,.78);transform:rotate(' + (-rot * 1.5) + 'deg)"></div></div>';
+      },
+      num: function (n, i, s) { return '<span style="flex:none;width:' + Math.round(s * 1.6) + 'px;font:700 ' + s + 'px/1 ' + JO + ';color:' + A + '">#' + n + '</span>'; },
+      cel: function (i) { return { css: 'background:' + NOTAS[i % 4] + ';padding:20px 24px;transform:rotate(' + ROT[i % ROT.length] + 'deg);box-shadow:0 8px 18px rgba(0,0,0,.10);', cor: K, tc: M, ti: '' }; }, gap: '34px 36px',
+      op: function (i) { return 'background:' + NOTAS[i % 4] + ';border:0;border-radius:6px;box-shadow:0 8px 18px rgba(0,0,0,.12);'; },
+      quadro: 'background:#fff;padding:22px;box-shadow:0 12px 30px rgba(0,0,0,.18);transform:rotate(-2deg);',
+      modo: 'grade', qPad: 70, qW: 80, qGap: 46, qTop: 56,
+      qItem: function (n, j, txt, grade) {
+        var c = 'background:' + NOTAS[j % 4] + ';box-shadow:0 8px 18px rgba(0,0,0,.10);transform:rotate(' + ROT[j % ROT.length] + 'deg);';
+        if (grade) return '<div style="height:100%;' + c + 'padding:28px 34px"><div style="font:700 44px/1 ' + JO + ';color:' + A + '">#' + n + '</div><div style="margin-top:10px">' + txt + '</div></div>';
+        return '<div style="display:flex;gap:26px;' + c + 'padding:20px 32px">' + V.num(n, j, 46) + '<div style="min-width:0">' + txt + '</div></div>';
+      },
+      capa: function (o) {
+        var f2 = o.foto2 && o.foto2 !== o.foto ? o.foto2 : '';
+        return '<div style="position:absolute;left:230px;top:0;bottom:120px;width:' + (o.foto ? 820 : 1300) + 'px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) +
+          '<div style="margin-top:40px">' + V.tit(o.tit, tamT(o.tit, 140, o.foto ? 820 : 1300, .56)) + '</div>' +
+          (o.sub ? '<div style="font:400 42px/1.35 ' + RU + ';margin-top:36px">' + esc(o.sub) + '</div>' : '') + '</div>' +
+          (o.foto ? (f2 ? V.foto(o.foto, 1180, 120, 560, 520, 0) + V.foto(f2, 1070, 560, 420, 360, 1) : V.foto(o.foto, 1150, 160, 600, 700, 0))
+            : '<div style="' + caixaV(1230, 260, 460, 420) + 'background:' + NOTAS[0] + ';transform:rotate(4deg);box-shadow:0 12px 26px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center">' + svgI('fala', 220, A, 1.4) + '</div>');
+      },
+      divisor: function (o) {
+        var larg = o.foto ? 860 : 1400;
+        return '<div style="position:absolute;left:230px;top:0;bottom:100px;width:' + larg + 'px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) +
+          '<div style="margin-top:34px">' + V.tit(o.tit, tamT(o.tit, 130, larg, .56)) + '</div></div>' + (o.foto ? V.foto(o.foto, 1180, 170, 560, 640, o.k) : '');
+      }
+    };
+    return V;
+  };
+  VISUAIS.caderno = FAB.caderno();
+  /* 6. SUAVE: degradê pastel e vidro fosco; Raleway + Source Sans 3, fotos em arco, ícones finos em círculos brancos */
+  FAB.suave = function (cs) {
+    var K = '#2E2A4A', A = (cs && cs.c1) || '#6A4BEF', M = '#5F5A7C', RA = 'Raleway', SS = "'Source Sans 3'";
+    var vidro = 'background:rgba(255,255,255,.66);border:2px solid rgba(255,255,255,.92);box-shadow:0 20px 50px rgba(80,60,160,.12);';
+    var V = { t: 'Raleway', b: 'Source Sans 3', kt: .6, kb: .48, qPeso: 600, rPeso: 400, rPre: '',
+      gf: ['Raleway:wght@600;700;800', 'Source Sans 3:wght@400;600;700'],
+      fotoIntro: [140, 150, 580, 760],
+      p: { fundo: '#F7F4FF', fundo2: '#ffffff', prim: K, sec: A, dest: A, txt: K }, c: { txt: K, acc: A, accT: A, mut: M, card: '#ffffff' },
+      fundo: function () { return { css: 'background:radial-gradient(900px 700px at 10% 15%,#FFD9C9 0%,transparent 60%),radial-gradient(900px 800px at 90% 20%,#D8CCFF 0%,transparent 60%),radial-gradient(1000px 800px at 60% 100%,#C9F2E4 0%,transparent 60%),#F7F4FF;', html: '' }; },
+      kick: function (t) { return '<div style="display:flex;gap:14px;flex-wrap:wrap">' + String(t).split(' · ').map(function (x) { return '<span style="' + vidro + 'border-radius:999px;padding:8px 26px;font:600 30px/1.2 ' + SS + ';color:' + A + '">' + esc(x) + '</span>'; }).join('') + '</div>'; },
+      tit: function (t, s) { return '<div style="font:800 ' + s + 'px/1.04 ' + RA + ';color:' + K + '">' + esc(t) + '</div>'; },
+      foto: function (u, x, y, w, h) { return imV(u, caixaV(x, y, w, h) + 'border-radius:' + Math.round(w / 2) + 'px ' + Math.round(w / 2) + 'px 36px 36px;box-shadow:0 30px 60px rgba(80,60,160,.25)'); },
+      circ: function (n, s) { return '<span style="display:inline-flex;flex:none;width:' + s * 2 + 'px;height:' + s * 2 + 'px;border-radius:50%;background:#fff;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(80,60,160,.15)">' + svgI(n, s, A, 1.6) + '</span>'; },
+      num: function (n, i, s) { var d = Math.round(s * 1.7); return '<span style="flex:none;width:' + d + 'px;height:' + d + 'px;border-radius:50%;background:' + A + ';color:#fff;font:800 ' + s + 'px/1 ' + RA + ';display:flex;align-items:center;justify-content:center">' + n + '</span>'; },
+      cel: function () { return { css: vidro + 'border-radius:30px;padding:22px 26px;', cor: K, tc: M, ti: '' }; }, gap: '26px',
+      op: function () { return vidro + 'border-radius:40px;'; },
+      quadro: vidro + 'border-radius:48px;',
+      modo: 'col', qPad: 60, qW: 170, qGap: 22,
+      qItem: function (n, j, txt) { return '<div style="' + vidro + 'border-radius:34px;padding:22px 40px;display:flex;gap:30px;align-items:flex-start">' + V.num(n, j, 44) + '<div style="min-width:0">' + txt + '</div></div>'; },
+      capa: function (o) {
+        return '<div style="position:absolute;left:130px;top:0;bottom:100px;width:' + (o.foto ? 940 : 1300) + 'px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) +
+          '<div style="margin-top:44px">' + V.tit(o.tit, tamT(o.tit, 150, o.foto ? 940 : 1300, .6)) + '</div>' +
+          (o.sub ? '<div style="font:400 44px/1.35 ' + SS + ';color:' + M + ';margin-top:30px">' + esc(o.sub) + '</div>' : '') + '</div>' +
+          (o.foto ? V.foto(o.foto, 1180, 130, 580, 780) : '<div style="' + caixaV(1200, 220, 520, 520) + vidro + 'border-radius:50%;display:flex;align-items:center;justify-content:center">' + svgI('fala', 230, A, 1.2) + '</div>');
+      },
+      divisor: function (o) {
+        if (o.foto) return V.foto(o.foto, 150, 140, 560, 760) + '<div style="position:absolute;left:840px;right:150px;top:0;bottom:100px;display:flex;flex-direction:column;justify-content:center">' +
+          '<div style="' + vidro + 'border-radius:44px;padding:54px 60px">' + V.kick(o.kick) + '<div style="margin-top:30px">' + V.tit(o.tit, tamT(o.tit, 120, 800, .6)) + '</div></div></div>';
+        return '<div style="position:absolute;left:200px;right:200px;top:0;bottom:80px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:34px">' + V.circ(o.ico || 'fala', 70) +
+          V.kick(o.kick) + V.tit(o.tit, tamT(o.tit, 140, 1500, .6)) + '</div>';
+      }
+    };
+    return V;
+  };
+  VISUAIS.suave = FAB.suave();
+  /* ══ OS TRÊS VISUAIS TED (Pedro, 05/12/2026): preto, vermelho #E62B1E e branco, aprovados A, B e C dos mockups em
+     conversacao-direcao/_visuais/ (gerar-ted.py, ted-A/B/C.jpg). Nada do logo do TED (é marca registrada): só as cores,
+     as fontes e a disposição. O balão da FISK fica no canto como nos outros visuais. ══════════════════════════════ */
+  var TED = { BG: '#0B0B0B', R: '#E62B1E', K: '#FFFFFF', M: '#B4B4B4', C1: '#181818', LN: '#2E2E2E',
+    /* toda foto (e quadro do vídeo da palestra) de canto arredondado (Pedro, 05/12/2026): 28 a 36 px, menor nas fotos pequenas */
+    raio: function (w, h) { return Math.max(14, Math.min(34, Math.round(Math.min(w, h) * .05))); } };
+  /* 7. TED PALCO (A): Montserrat + Work Sans; o tapete vermelho redondo do palco (o brilho embaixo), números em círculos
+     vermelhos, alternativas em pílula */
+  FAB['ted-palco'] = function (cs) {
+    var BG = TED.BG, R = (cs && cs.c1) || TED.R, K = TED.K, M = TED.M, MO = 'Montserrat', WS = "'Work Sans'";
+    var palco = function (cx, cy, w, h) { return '<div style="' + caixaV(cx - w / 2, cy - h / 2, w, h) + 'border-radius:50%;background:radial-gradient(closest-side,#E8362A 0%,#C21F14 55%,rgba(150,20,12,.55) 80%,rgba(11,11,11,0) 100%);box-shadow:0 0 140px 30px rgba(230,43,30,.30)"></div>'; };
+    var V = { t: 'Montserrat', b: 'Work Sans', kt: .66, kb: .53, escuro: true, qPeso: 600, rPeso: 400, rPre: '', raio: '50%', raioVid: 34,
+      gf: ['Montserrat:wght@500;700;800;900', 'Work Sans:wght@400;500;600;700'],
+      fotoIntro: [130, 150, 620, 760],
+      p: { fundo: BG, fundo2: TED.C1, prim: K, sec: R, dest: R, txt: K }, c: { txt: K, acc: R, accT: R, mut: M, card: TED.C1 },
+      fundo: function (tipo) { return { css: 'background:' + BG + ';', html: /^(conversa|simulacao|dinamica)$/.test(tipo) ? '<div style="' + caixaV(1240, 900, 900, 360) + 'border-radius:50%;background:radial-gradient(closest-side,rgba(230,43,30,.38),rgba(11,11,11,0))"></div>' : '' }; },
+      kick: function (t) { return '<div style="font:800 28px/1.2 ' + MO + ';letter-spacing:.2em;text-transform:uppercase;color:' + R + '">' + esc(t) + '</div>'; },
+      etiqueta: function (t) { return '<span style="display:inline-block;background:' + R + ';color:#fff;padding:8px 22px;font:800 30px/1.2 ' + MO + ';letter-spacing:.18em;text-transform:uppercase">' + esc(t) + '</span>'; },
+      tit: function (t, s) { return '<div style="font:900 ' + s + 'px/1.04 ' + MO + ';color:' + K + '">' + esc(t) + '<span style="color:' + R + '">' + (/[A-Za-zÀ-ÿ]$/.test(String(t)) ? '.' : '') + '</span></div>'; },
+      foto: function (u, x, y, w, h) { return imV(u, caixaV(x, y, w, h) + 'border-radius:' + TED.raio(w, h) + 'px;box-shadow:0 0 0 3px rgba(230,43,30,.85),0 30px 90px rgba(230,43,30,.35)'); },
+      num: function (n, i, s) { var d = Math.round(s * 1.5); return '<span style="flex:none;width:' + d + 'px;height:' + d + 'px;border-radius:50%;background:' + R + ';color:#fff;font:900 ' + s + 'px/1 ' + MO + ';display:flex;align-items:center;justify-content:center">' + n + '</span>'; },
+      cel: function () { return { css: 'background:' + TED.C1 + ';border:2px solid ' + TED.LN + ';border-radius:26px;padding:22px 28px;', cor: K, tc: M, ti: '' }; }, gap: '26px',
+      op: function () { return 'background:transparent;border:2px solid #4A4A4A;border-radius:999px;'; },
+      quadro: 'background:' + TED.C1 + ';border-radius:34px;box-shadow:0 0 0 3px ' + R + ';',
+      modo: 'col', qPad: 34, qW: 150, qGap: 10,
+      qItem: function (n, j, txt) { return '<div style="display:flex;gap:34px;align-items:flex-start;padding:12px 0">' + V.num(n, j, 46) + '<div style="min-width:0">' + txt + '</div></div>'; },
+      capa: function (o) {
+        if (o.foto) return palco(560, 1000, 1000, 260) + '<div style="' + caixaV(960, 110, 820, 700) + 'border-radius:36px;box-shadow:0 0 0 4px ' + R + ',0 40px 120px rgba(230,43,30,.45)"></div>' + imV(o.foto, caixaV(960, 110, 820, 700) + 'border-radius:36px') +
+          '<div style="position:absolute;left:150px;width:740px;top:0;bottom:260px;display:flex;flex-direction:column;justify-content:center">' + (o.ted ? '<img alt="TED" src="' + esc(o.ted) + '" style="display:block;width:440px;height:auto;margin-bottom:34px">' : '') + '<div>' + V.etiqueta(o.conv) + '</div>' +
+          '<div style="font:900 ' + tamT(o.tit, o.ted ? 96 : 112, 740, .66) + 'px/1.04 ' + MO + ';color:' + K + ';margin-top:36px">' + esc(o.tit) + '</div>' +
+          (o.sub ? '<div style="font:500 40px/1.3 ' + WS + ';color:' + M + ';margin-top:26px">' + esc(o.sub) + '</div>' : '') +
+          (o.nivelPerfil ? '<div style="font:600 36px/1.3 ' + WS + ';color:' + M + ';margin-top:' + (o.sub ? 12 : 30) + 'px">' + esc(o.nivelPerfil) + '</div>' : '') + '</div>';
+        var larg = 1500;
+        return palco(960, 1000, 1100, 300) +
+          '<div style="position:absolute;left:210px;right:210px;top:0;bottom:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + (o.ted ? '<img alt="TED" src="' + esc(o.ted) + '" style="display:block;width:480px;height:auto;margin-bottom:34px">' : '') + V.etiqueta(o.conv) +
+          '<div style="font:900 ' + tamT(o.tit, o.ted ? 120 : 150, larg, .66) + 'px/1.04 ' + MO + ';color:' + K + ';margin-top:40px">' + esc(o.tit) + '</div>' +
+          (o.sub ? '<div style="font:500 44px/1.3 ' + WS + ';color:' + M + ';margin-top:30px">' + esc(o.sub) + '</div>' : '') +
+          (o.nivelPerfil ? '<div style="font:600 38px/1.3 ' + WS + ';color:' + M + ';margin-top:' + (o.sub ? 14 : 34) + 'px">' + esc(o.nivelPerfil) + '</div>' : '') + '</div>';
+      },
+      divisor: function (o) {
+        if (o.foto) return palco(480, 1010, 900, 220) + V.foto(o.foto, 140, 130, 640, 760) + '<div style="position:absolute;left:900px;right:150px;top:0;bottom:100px;display:flex;flex-direction:column;justify-content:center">' +
+          V.kick(o.kick) + '<div style="margin-top:30px">' + V.tit(o.tit, tamT(o.tit, 130, 870, .66)) + '</div></div>';
+        return palco(960, 1000, 1100, 300) + '<div style="position:absolute;left:200px;right:200px;top:0;bottom:280px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + V.etiqueta(o.kick) +
+          '<div style="margin-top:40px">' + V.tit(o.tit, tamT(o.tit, 150, 1500, .66)) + '</div></div>';
+      }
+    };
+    return V;
+  };
+  VISUAIS['ted-palco'] = FAB['ted-palco']();
+  /* 8. TED FAIXA (B): Oswald + Poppins; a barra vermelha na lateral de todo slide, títulos altos em maiúsculas, blocos
+     vermelhos com o número sobre cartões escuros */
+  FAB['ted-faixa'] = function (cs) {
+    var BG = TED.BG, R = (cs && cs.c1) || TED.R, K = TED.K, M = TED.M, OS = 'Oswald', PO = 'Poppins', C1 = TED.C1;
+    var V = { t: 'Oswald', b: 'Poppins', kt: .5, kb: .55, maiusc: true, escuro: true, qPeso: 600, rPeso: 400, rPre: '', raioVid: 34,
+      gf: ['Oswald:wght@500;600;700', 'Poppins:wght@400;500;600;700'],
+      fotoIntro: [140, 150, 640, 760],
+      p: { fundo: BG, fundo2: C1, prim: K, sec: R, dest: R, txt: K }, c: { txt: K, acc: R, accT: R, mut: M, card: C1 },
+      fundo: function () { return { css: 'background:' + BG + ';', html: '<div style="' + caixaV(0, 0, 40, 1080) + 'background:' + R + '"></div>' }; },
+      kick: function (t) { return '<div style="font:600 30px/1.2 ' + OS + ';letter-spacing:.24em;text-transform:uppercase;color:' + R + '">' + esc(t) + '</div>'; },
+      tit: function (t, s) { return '<div style="font:700 ' + s + 'px/1.02 ' + OS + ';text-transform:uppercase;color:' + K + '">' + esc(t) + '</div>'; },
+      foto: function (u, x, y, w, h) { var rr = TED.raio(w, h); return imV(u, caixaV(x, y, w, h) + 'border-radius:' + rr + 'px;border-top:12px solid ' + R + ';box-sizing:border-box'); },
+      num: function (n, i, s) { var d = Math.round(s * 1.45); return '<span style="flex:none;width:' + d + 'px;height:' + d + 'px;background:' + R + ';color:#fff;font:700 ' + s + 'px/1 ' + OS + ';display:flex;align-items:center;justify-content:center">' + n + '</span>'; },
+      cel: function () { return { css: 'background:' + C1 + ';border-left:12px solid ' + R + ';padding:22px 26px;', cor: K, tc: M, ti: '' }; }, gap: '24px',
+      op: function () { return 'background:' + C1 + ';border:0;border-left:14px solid ' + R + ';border-radius:0;'; },
+      quadro: 'background:' + C1 + ';border-top:12px solid ' + R + ';border-radius:34px;',
+      modo: 'col', qPad: 40, qW: 160, qGap: 16,
+      qItem: function (n, j, txt) { return '<div style="display:flex;align-items:stretch;background:' + C1 + '"><div style="flex:none;width:110px;background:' + R + ';color:#fff;font:700 64px ' + OS + ';display:flex;align-items:center;justify-content:center">' + n + '</div>' +
+        '<div style="flex:1;min-width:0;padding:18px 32px">' + txt + '</div></div>'; },
+      capa: function (o) {
+        var larg = o.foto ? 980 : 1400;
+        var tags = o.tags.map(function (x) { return '<span style="background:#fff;color:' + BG + ';padding:6px 18px;font:600 32px/1.2 ' + OS + ';text-transform:uppercase">' + esc(x) + '</span>'; }).join('');
+        return '<div style="position:absolute;left:150px;top:0;bottom:120px;width:' + larg + 'px;display:flex;flex-direction:column;justify-content:center">' + (o.ted ? '<img alt="TED" src="' + esc(o.ted) + '" style="display:block;width:440px;height:auto;margin-bottom:34px">' : '') + V.kick(o.lema) +
+          '<div style="margin-top:30px">' + V.tit(o.tit, tamT(o.tit, o.ted ? 116 : 136, larg - 80, .5)) + '</div>' +
+          (o.sub ? '<div style="font:400 40px/1.35 ' + PO + ';color:' + M + ';margin-top:26px">' + esc(o.sub) + '</div>' : '') +
+          (tags ? '<div style="margin-top:40px;display:flex;gap:16px;flex-wrap:wrap">' + tags + '</div>' : '') + '</div>' +
+          (o.foto ? V.foto(o.foto, 1200, 140, 600, 760) : '');
+      },
+      divisor: function (o) {
+        var larg = o.foto ? 920 : 1450;
+        return '<div style="position:absolute;left:150px;top:0;bottom:100px;width:' + larg + 'px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) +
+          '<div style="margin-top:28px">' + V.tit(o.tit, tamT(o.tit, 136, larg - 80, .5)) + '</div><div style="width:160px;height:12px;background:' + R + ';margin-top:40px"></div></div>' +
+          (o.foto ? V.foto(o.foto, 1180, 150, 600, 740) : '');
+      }
+    };
+    return V;
+  };
+  VISUAIS['ted-faixa'] = FAB['ted-faixa']();
+  /* 9. TED CITAÇÃO (C): Barlow Condensed + Barlow; grandes blocos vermelhos chapados, aspas gigantes, filetes vermelhos
+     sobre as perguntas; no jogo, a pergunta mora numa faixa vermelha */
+  FAB['ted-citacao'] = function (cs) {
+    var BG = TED.BG, R = (cs && cs.c1) || TED.R, K = TED.K, M = TED.M, BC = "'Barlow Condensed'", BA = 'Barlow';
+    var aspas = function (x, y, s, cor) { return '<div style="position:absolute;left:' + x + 'px;top:' + y + 'px;font:800 ' + s + 'px/1 ' + BC + ';color:' + cor + ';font-style:italic">&ldquo;</div>'; };
+    var V = { t: 'Barlow Condensed', b: 'Barlow', kt: .46, kb: .5, maiusc: true, escuro: true, qPeso: 600, rPeso: 400, rPre: '', faixaJogo: R, raioVid: 34,
+      gf: ['Barlow Condensed:wght@500;600;700;800', 'Barlow:wght@400;500;600;700'],
+      fotoIntro: [0, 0, 760, 1080],
+      p: { fundo: BG, fundo2: TED.C1, prim: K, sec: R, dest: R, txt: K }, c: { txt: K, acc: R, accT: R, mut: M, card: TED.C1 },
+      fundo: function () { return { css: 'background:' + BG + ';', html: '' }; },
+      kick: function (t, cor) { return '<div style="font:700 30px/1.2 ' + BC + ';letter-spacing:.38em;text-transform:uppercase;color:' + (cor || R) + '">' + esc(t) + '</div>'; },
+      tit: function (t, s, cor) { return '<div style="font:800 ' + s + 'px/.96 ' + BC + ';text-transform:uppercase;color:' + (cor || K) + '">' + esc(t) + '</div>'; },
+      foto: function (u, x, y, w, h) { var rr = TED.raio(w, h); return '<div style="' + caixaV(x + 36, y + 36, w - 36, h - 36) + 'background:' + R + ';border-radius:' + rr + 'px"></div>' + imV(u, caixaV(x, y, w - 36, h - 36) + 'border-radius:' + rr + 'px'); },
+      num: function (n, i, s) { return '<span style="flex:none;width:' + Math.round(s * 1.3) + 'px;font:800 ' + s + 'px/1 ' + BC + ';color:' + R + '">' + (n < 10 ? '0' : '') + n + '</span>'; },
+      cel: function (i) { return i === 0 ? { css: 'background:' + R + ';padding:22px 26px;', cor: '#ffffff', tc: '#ffffff', ti: '', op: .9 } : { css: 'border-top:5px solid ' + R + ';background:' + TED.C1 + ';padding:20px 26px;', cor: K, tc: M, ti: '' }; }, gap: '26px 34px',
+      op: function () { return 'background:transparent;border:3px solid #ffffff;border-radius:0;'; },
+      quadro: 'background:' + TED.C1 + ';box-shadow:30px 30px 0 ' + R + ';border-radius:34px;',
+      modo: 'grade', qPad: 70, qW: 60, qGap: 50, qTop: 40,
+      qItem: function (n, j, txt, grade) {
+        var num = '<div style="font:800 50px/1 ' + BC + ';color:' + R + '">' + (n < 10 ? '0' : '') + n + '</div>';
+        if (grade) return '<div style="height:100%;border-top:5px solid ' + R + ';padding:26px 6px 0">' + num + '<div style="margin-top:14px">' + txt + '</div></div>';
+        return '<div style="display:flex;gap:30px;border-top:5px solid ' + R + ';padding:22px 6px 18px">' + V.num(n, j, 56) + '<div style="min-width:0">' + txt + '</div></div>';
+      },
+      capa: function (o) {
+        return '<div style="' + caixaV(0, 0, 1100, 1080) + 'background:' + R + '"></div>' + (o.ted ? '<div style="position:absolute;left:110px;top:80px;background:' + BG + ';padding:24px 32px;border-radius:20px"><img alt="TED" src="' + esc(o.ted) + '" style="display:block;width:440px;height:auto"></div>' : aspas(110, 90, 300, 'rgba(0,0,0,.28)')) +
+          '<div style="position:absolute;left:120px;top:' + (o.ted ? 330 : 250) + 'px;bottom:120px;width:880px;display:flex;flex-direction:column;justify-content:center">' + V.tit(o.tit, tamT(o.tit, o.ted ? 140 : 170, 880, .46), '#ffffff') +
+          (o.sub ? '<div style="font:500 42px/1.3 ' + BA + ';color:#fff;margin-top:30px">' + esc(o.sub) + '</div>' : '') + '</div>' +
+          (o.foto ? V.foto(o.foto, 1170, 90, 690, 620) : '') +
+          '<div style="position:absolute;left:1190px;right:130px;' + (o.foto ? 'top:720px' : 'top:0;bottom:120px;display:flex;flex-direction:column;justify-content:center') + '">' + V.kick(o.conv) +
+          (o.nivelPerfil ? '<div style="font:700 40px/1.2 ' + BC + ';letter-spacing:.06em;text-transform:uppercase;color:#fff;margin-top:26px">' + esc(o.nivelPerfil) + '</div>' : '') + '</div>';
+      },
+      divisor: function (o) {
+        if (o.foto) return '<div style="' + caixaV(0, 0, 1040, 1080) + 'background:' + R + '"></div>' + aspas(110, 80, 260, 'rgba(0,0,0,.28)') +
+          '<div style="position:absolute;left:120px;top:250px;bottom:120px;width:820px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick, '#ffffff') +
+          '<div style="margin-top:26px">' + V.tit(o.tit, tamT(o.tit, 150, 820, .46), '#ffffff') + '</div></div>' + V.foto(o.foto, 1140, 150, 640, 720);
+        return aspas(150, 40, 420, R) + '<div style="position:absolute;left:200px;right:200px;top:0;bottom:80px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) +
+          '<div style="width:140px;height:6px;background:' + R + ';margin:30px 0"></div>' + V.tit(o.tit, tamT(o.tit, 170, 1500, .46)) + '</div>';
+      }
+    };
+    return V;
+  };
+  VISUAIS['ted-citacao'] = FAB['ted-citacao']();
+  function visualCom(vis, cores) { return cores && typeof cores === 'object' && !Array.isArray(cores) ? FAB[vis](cores) : VISUAIS[vis]; }
+  function visualDe(d) { return d && !d.pele && typeof d.visual === 'string' && VISUAIS.hasOwnProperty(d.visual) ? d.visual : ''; }
+
   function montar(lesson, design, opts) {
     opts = opts || {};
     var base = opts.base || '', L = lesson || {}, r = receita(design), p = r.paleta, T = r.fontes.titulo, B = r.fontes.corpo;
     injetaCss(r, base);
-    var MAD = r.moldura === 'madeira' && !(design && design.pele), SELO = seloDe(L, design, base);
-    var cartao = MAD ? '#fbf1dc' : r.escuro ? 'rgba(255,255,255,.08)' : '#ffffff', sobreDest = legivel('#ffffff', p.dest, '#111827'), sobrePrim = legivel('#ffffff', p.prim, '#111827');
+    var MAD = r.moldura === 'madeira' && !(design && design.pele), SELO = seloDe(L, design, base), V = r.visual ? visualCom(r.visual, design && design.cores) : null;
+    var cartao = V ? V.p.fundo2 : MAD ? '#fbf1dc' : r.escuro ? 'rgba(255,255,255,.08)' : '#ffffff', sobreDest = legivel('#ffffff', p.dest, '#111827'), sobrePrim = legivel('#ffffff', p.prim, '#111827');
     /* O PERGAMINHO (Pedro, 05/12/2026, as folhas do Camping): na placa de madeira, texto corrido direto no veio fica difícil
        de ler; a introdução, os objetivos, os passos da dinâmica e a avaliação vão num cartão claro, como as perguntas. */
     var PAP = MAD ? 'background:rgba(251,241,220,.96);border:4px solid ' + p.sec + ';border-radius:26px;box-shadow:0 8px 22px rgba(0,0,0,.22);' : '';
@@ -188,6 +622,7 @@
       var sy = montaYt(L, design, base, T, B);
       sy.forEach(function (s0) { s0.es = false; ligar(s0); });
       poeSelo(sy, SELO);
+      poeLogo(sy, base, LOGO_TEMA);
       return { slides: sy, receita: r };
     }
     /* A PELE DAS BUDDY TALKS (Pedro, 28/11/2026: "mais parecido com a arte original, com a imagem original do urso"):
@@ -211,7 +646,7 @@
     var CP_AZUL = '#16365c', cpFotos = cp ? (L.fotos || []).filter(function (f) { return f.img; }) : [];
     function cpUrl(n) { return /^https?:|^\//.test(String(n)) ? String(n) : cp.img + n; }
     function cpFotoDe(i) { return cpFotos.length ? cpFotos[i % cpFotos.length] : (L.pais && L.pais.capa ? { img: L.pais.capa, local: L.pais.capaLocal || '' } : null); }
-    function cpPino(t) { return t ? '<div style="position:absolute;right:46px;bottom:46px;background:#fff;color:' + CP_AZUL + ';border-radius:16px;padding:12px 26px;font:800 38px \'' + B + '\';box-shadow:0 8px 24px rgba(0,0,0,.3)">📍 ' + esc(t) + '</div>' : ''; }
+    function cpPino(t) { return t ? '<div style="position:absolute;right:46px;bottom:130px;background:#fff;color:' + CP_AZUL + ';border-radius:16px;padding:12px 26px;font:800 38px \'' + B + '\';box-shadow:0 8px 24px rgba(0,0,0,.3)">📍 ' + esc(t) + '</div>' : ''; }
     function cpPainel(html, larg, extra) { return '<div style="position:absolute;left:0;top:0;bottom:0;width:' + (larg || 860) + 'px;background:rgba(255,255,255,.96);color:' + CP_AZUL + ';display:flex;flex-direction:column;justify-content:center;padding:0 80px;' + (extra || '') + '">' + html + '</div>'; }
     function buddyFundo(tipo, capa) {
       /* fiel ao PowerPoint (Pedro, 28/11/2026: "não queria a estética descaracterizada"): os slides grandes são pretos com
@@ -235,6 +670,7 @@
     }
     function posterDe(tipo) { return imgDe(PO[tipo]); }
     function novo(tipo, corpo, capa, foto) {
+      if (V) return novoV(tipo, corpo);   /* nos visuais, o fundo e o logo são do visual (aqui só chega o chaveamento) */
       var el = document.createElement('div'); el.className = 'ft-s';
       if (vida) {
         el.style.cssText = 'background:' + (tipo === 'capa' || tipo === 'fechamento' ? '#ffffff;color:#002060' : '#000000;color:#ffffff') + ';font-family:"' + B + '",sans-serif';
@@ -267,7 +703,7 @@
       if (po && tipo === 'jogo') corpo += '<div style="position:absolute;right:34px;top:44px;width:200px;height:300px;border-radius:14px;background:#000 url(&quot;' + esc(po) + '&quot;) center/cover no-repeat;box-shadow:0 12px 30px rgba(0,0,0,.3)"></div>';
       else if (po && tipo !== 'video') corpo = '<div style="position:absolute;left:0;top:0;bottom:0;width:1280px">' + corpo.replace(/left:250px;right:250px/g, 'left:110px;right:60px').replace(/left:250px;/g, 'left:110px;') + '</div>' +
         '<div style="position:absolute;right:0;top:0;bottom:0;width:640px;background:#000 url(&quot;' + esc(po) + '&quot;) center/cover no-repeat;box-shadow:-14px 0 40px rgba(0,0,0,.25)"></div>';
-      el.innerHTML = (MAD ? madeiraPlaca() : '') + (tipo === 'chave' || (po && tipo !== 'jogo' && tipo !== 'video') ? '' : enfeites(r, base, capa ? POS_CAPA : POS, desl, !!SELO || MAD)) +
+      el.innerHTML = (MAD ? madeiraPlaca() : '') + (tipo === 'chave' || (po && tipo !== 'jogo' && tipo !== 'video') ? '' : enfeites(r, base, capa ? POS_CAPA : POS, desl, true)) +
         (MAD ? '' : '<div style="position:absolute;left:0;top:0;right:0;height:24px;background:linear-gradient(90deg,' + p.prim + ',' + p.sec + ',' + p.dest + ')"></div>') + corpo;
       desl++;
       var etapas = 0; [].forEach.call(el.querySelectorAll('[data-e]'), function (x) { etapas = Math.max(etapas, +x.getAttribute('data-e')); });
@@ -277,6 +713,333 @@
     var h2 = function (t) { return '<h2 style="position:absolute;left:' + (pele ? 120 : 250) + 'px;top:60px;margin:0;font:800 ' + (pele ? '86px' : '100px') + '/1.1 \'' + T + '\';color:' + p.prim + (pele ? ';text-transform:uppercase' : '') + '">' + esc(t) + '</h2>'; };
     var balao = '<div style="position:absolute;left:70px;bottom:60px;background:#fff;border:6px solid #111;border-radius:40px;padding:26px 40px;transform:rotate(-4deg);box-shadow:8px 8px 0 rgba(0,0,0,.15)"><img alt="FISK" src="' + base + 'assets/fisk-marca.png" style="height:110px;display:block"></div>';
     var chip = function (t, bg, cor) { return '<span style="display:inline-block;font-weight:800;font-size:34px;padding:10px 26px;border-radius:99px;letter-spacing:.06em;background:' + bg + ';color:' + cor + ';margin-right:12px">' + esc(t) + '</span>'; };
+    /* A SIMULAÇÃO (role-play; Pedro, 05/12/2026, a trilha Work Talks dos adultos): conversaPartes[i].simulacao = { titulo,
+       minutos?, cartoes: [{ rotulo: 'A', papel, objetivo, frases: [4 a 6] }, { rotulo: 'B', ... }] }. Um slide com os dois
+       cartões lado a lado (quem você é, o objetivo e as frases úteis), depois das perguntas e da enquete da parte e antes
+       da dinâmica. Sai no modelo tema de sempre e nos seis visuais. */
+    function fazSimulacao(SM) {
+      var cs = (SM && SM.cartoes || []).filter(function (c) { return c && (c.papel || c.objetivo || (c.frases || []).length); }).slice(0, 2);
+      if (!cs.length) return;
+      var tit = SM.titulo || (es ? 'Juego de roles' : 'Role-play'), lb = es ? { obj: 'Tu objetivo', fr: 'Frases útiles' } : { obj: 'Your goal', fr: 'Useful phrases' };
+      var W = cs.length > 1 ? 730 : 1400, kb = V ? V.kb : .52, TOP = 240, ALT = 930 - TOP - 44;
+      var lin = function (t, s, w) { return Math.max(1, Math.ceil(String(t).length * .95 * kb * s / w)); };
+      /* a letra mínima para a TV de 55" (05/12/2026): papel 40, objetivo 38, frases 34. Não coube: as frases em duas
+         colunas dentro do cartão; nem assim: menos frases no slide */
+      var DG = [[50, 44, 44], [48, 42, 42], [46, 40, 40], [44, 40, 38], [42, 38, 36], [40, 38, 34]], d = null, duas = false, nF = 6;
+      var altC = function (c, g, col, n) {
+        var wf = col ? (W - 30) / 2 - 40 : W - 40, fr = (c.frases || []).slice(0, n), alt = 0;
+        if (col) { for (var q = 0; q < fr.length; q += 2) alt += Math.max(lin(fr[q], g[2], wf), fr[q + 1] ? lin(fr[q + 1], g[2], wf) : 0) * g[2] * 1.28 + 8; }
+        else alt = fr.reduce(function (a, f) { return a + lin(f, g[2], wf) * g[2] * 1.28 + 8; }, 0);
+        return Math.max(100, lin(c.papel || '', g[0], W - 126) * g[0] * 1.2) + 26 + 34 + lin(c.objetivo || '', g[1], W) * g[1] * 1.25 + 30 + 34 + alt;
+      };
+      var tenta = function (col, n) { for (var k = 0; k < DG.length; k++) if (cs.every(function (c) { return altC(c, DG[k], col, n) <= ALT; })) return DG[k]; return null; };
+      d = tenta(false, 6);
+      if (!d) { d = tenta(true, 6); duas = !!d; }
+      for (var n2 = 5; !d && n2 >= 3; n2--) { d = tenta(true, n2); if (d) { duas = true; nF = n2; } }
+      if (!d) { d = DG[DG.length - 1]; duas = true; nF = 3; }
+      var corT = V ? V.c.txt : p.txt, corM = V ? V.c.mut : p.txt, corA = V ? V.c.accT : p.dest, corF = V ? V.c.acc : p.dest, fT = V ? TTv : "'" + T + "'", fB = V ? BBv : "'" + B + "'";
+      var rotulo = function (t, cor) { return '<div style="font:700 26px/1.2 ' + fB + ';letter-spacing:.14em;text-transform:uppercase;color:' + cor + ';margin:26px 0 8px">' + esc(t) + '</div>'; };
+      var cartoes = cs.map(function (c, i) {
+        var cl = V ? V.cel(i) : null, cor = cl ? cl.cor : corT, sub = cl ? (cl.tc || corM) : corM;
+        var badgeBg = cl && cl.cor !== corT ? 'rgba(255,255,255,.22)' : corF, badgeCor = cl && cl.cor !== corT ? cl.cor : legivel('#ffffff', corF, '#111111');
+        var raio = V ? (V.raio || (r.visual === 'suave' ? '50%' : r.visual === 'caderno' ? '10px' : '0')) : '26px';
+        var caixa = V ? cl.css + 'margin:0;transform:none;padding:30px 34px;' : 'background:' + cartao + ';border:5px solid ' + p.sec + ';border-radius:32px;padding:30px 34px;box-shadow:0 10px 30px rgba(0,0,0,.10);';
+        return '<div style="flex:1;min-width:0;' + caixa + 'color:' + cor + '">' +
+          '<div style="display:flex;gap:26px;align-items:center"><span style="flex:none;width:100px;height:100px;border-radius:' + raio + ';background:' + badgeBg + ';color:' + badgeCor + ';font:800 64px/1 ' + fT + ';display:flex;align-items:center;justify-content:center">' + esc(c.rotulo || 'AB'.charAt(i)) + '</span>' +
+          '<div style="font:800 ' + d[0] + 'px/1.2 ' + fB + '">' + esc(c.papel || '') + '</div></div>' +
+          (c.objetivo ? rotulo(lb.obj, cl && cl.cor !== corT ? cor : corA) + '<div style="font:600 ' + d[1] + 'px/1.25 ' + fB + '">' + esc(c.objetivo) + '</div>' : '') +
+          ((c.frases || []).length ? rotulo(lb.fr, cl && cl.cor !== corT ? cor : corA) + '<ul style="list-style:none;margin:0;padding:0' + (duas ? ';display:grid;grid-template-columns:1fr 1fr;column-gap:30px' : '') + '">' + c.frases.slice(0, nF).map(function (f) {
+            return '<li style="display:flex;gap:14px;margin-top:8px;font:500 ' + d[2] + 'px/1.28 ' + fB + '"><span style="flex:none;color:' + (cl && cl.cor !== corT ? cor : corA) + '">›</span><span style="color:' + sub + '">' + esc(f) + '</span></li>'; }).join('') + '</ul>' : '') + '</div>';
+      }).join('');
+      var mins = SM.minutos ? (es ? SM.minutos + ' min' : SM.minutos + ' min') : '';
+      var topo = V ? '<div style="position:absolute;left:140px;right:140px;top:' + (mins ? 56 : 70) + 'px">' + (mins ? V.kick(es ? mins + ' de práctica' : mins + ' to practice') + '<div style="height:12px"></div>' : '') + V.tit(tit, tamT(tit, 84, 1400, V.kt)) + '</div>'
+        : h2(tit) + (mins ? '<div style="position:absolute;right:120px;top:70px">' + chip('⏱ ' + mins, p.dest, sobreDest) + '</div>' : '');
+      (V ? novoV : novo)('simulacao', topo + '<div style="position:absolute;left:' + (V ? 140 : 200) + 'px;right:' + (V ? 140 : 200) + 'px;top:' + TOP + 'px;bottom:' + (1080 - 930) + 'px;display:flex;gap:40px;align-items:stretch">' + cartoes + '</div>', false, false);
+    }
+    /* ══ O DECK NUM DOS SEIS VISUAIS (design.visual; as peças moram em VISUAIS, lá em cima) ══════════════════════════ */
+    function novoV(tipo, corpo) {
+      var el = document.createElement('div'); el.className = 'ft-s ft-vis';
+      var f = V.fundo(tipo);
+      el.style.cssText = f.css + 'font-family:' + BBv + ',sans-serif;color:' + V.c.txt;
+      el.innerHTML = f.html + corpo;
+      var et = 0; [].forEach.call(el.querySelectorAll('[data-e]'), function (x) { et = Math.max(et, +x.getAttribute('data-e')); });
+      slides.push({ tipo: tipo, etapas: et, el: el, vis: true });
+      return el;
+    }
+    var TTv = "'" + T + "'", BBv = "'" + B + "'";
+    function montaV() {
+      var C = V.c, X0 = 140, X1 = 1780, Y1 = 930;   /* a área do conteúdo; abaixo de 930 (à direita de 1640) é do logo */
+      if (L.jogoTitulo) rot = Object.assign({}, rot, { jogo: String(L.jogoTitulo) });   /* o nome do jogo da aula (ex.: Comprehension Check), como no deck sem visual */
+      var pool = [], visto = {};
+      Object.keys(L.imagens || {}).forEach(function (k) { var u = imgDe('#' + k); if (u && !visto[u]) { visto[u] = 1; pool.push(u); } });
+      var nF = 0, fotoAula = function () { return pool.length ? pool[nF++ % pool.length] : ''; };
+      var maiusc = function (t) { return V.maiusc ? String(t).toUpperCase() : String(t); };
+      var nomeAula = String(L.coverTitle || L.topic || '');
+      var nivelPerfil = [L.coverLevel, L.perfil].filter(Boolean).join(' · ');
+      var conv = es ? 'Conversación' : 'Conversation';
+      /* o logo do TED nos três visuais TED (Pedro, 05/12/2026, ciente da política de marca do TED): grande na capa, pequeno
+         no canto de cima à direita dos outros slides (nunca no canto do balão da FISK) */
+      var tedLogo = /^ted-/.test(r.visual) ? base + 'assets/marcas/ted-logo.svg' : '';
+      /* o cabeçalho dos slides de conteúdo (o h2 dos visuais): o rótulo pequeno em cima e o título */
+      function cab(t, kick) { return '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + (kick ? 56 : 70) + 'px">' + (kick ? V.kick(kick) + '<div style="height:12px"></div>' : '') + V.tit(t, tamT(t, 84, 1400, V.kt)) + '</div>'; }
+      var TOPO = 250;   /* onde o conteúdo começa, abaixo do cabeçalho */
+      function divisorV(t, kick, foto, k, ico0) { return novoV('divisor', V.divisor({ tit: t, kick: kick, foto: foto, k: k, ico: ico0 })); }
+      function botaoOuvir(w, cor) { return '<button type="button" class="ft-ouvir" data-ouvir="' + esc(w) + '" title="Ouvir" style="position:absolute;right:12px;top:12px;width:60px;height:60px;border-radius:50%;border:2px solid ' + cor + ';background:transparent;color:' + cor + ';cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">' + svgI('som', 32, cor, 1.8) + '</button>'; }
+      function lista(itens, tam, comCard) {   /* objetivos, avaliação, passos da dinâmica: número do visual + texto, um por clique */
+        return itens.map(function (t, i) {
+          var cl = comCard ? V.cel(i) : null;
+          return '<div data-e="' + (i + 1) + '" class="ft-off" style="display:flex;gap:30px;align-items:center;margin-bottom:' + (comCard ? 26 : 34) + 'px;' + (cl ? cl.css + 'color:' + cl.cor + ';' : '') + '">' + V.num(i + 1, i, Math.round(tam * .9)) +
+            '<span style="font:' + (V.qPeso || 600) + ' ' + tam + 'px/1.22 ' + BBv + '">' + esc(t) + '</span></div>'; }).join('');
+      }
+      function tamLista(itens, larg, alt, max) {
+        for (var s = max; s > 36; s -= 2) { var h = itens.reduce(function (a, t) { return a + Math.max(1, Math.ceil(String(t).length * 1.08 * V.kb * s / larg)) * s * 1.22 + 40; }, 0); if (h <= alt) return s; }
+        return 36;
+      }
+
+      /* 1. capa */
+      var fCapa = posterDe('capa') || fotoAula();
+      novoV('capa', V.capa({ tit: nomeAula, sub: L.coverTitle && L.topic && L.topic !== L.coverTitle && String(L.topic).length < 70 ? L.topic : '', conv: conv, nivelPerfil: nivelPerfil, ted: tedLogo,
+        kick: [es ? 'Conversación' : 'Conversation'].concat(nivelPerfil ? [nivelPerfil] : []).join(' · '), tags: [L.coverLevel, L.perfil].filter(Boolean), lema: es ? 'Ideas que dan que hablar' : 'Ideas worth talking about', foto: fCapa, foto2: pool.length > 1 ? pool[1 % pool.length] : '' }));
+      /* 2. objetivos */
+      if ((L.objectives || []).length) {
+        var poO = posterDe('objetivos'), lgO = poO ? 1000 : 1500, tO = tamLista(L.objectives, lgO - 140, Y1 - TOPO - 20, 60);
+        novoV('objetivos', cab(rot.obj) + (poO ? V.foto(poO, 1240, 0, 680, 1080, 1) : '') + '<div style="position:absolute;left:' + X0 + 'px;width:' + lgO + 'px;top:' + TOPO + 'px">' + lista(L.objectives, tO) + '</div>');
+      }
+      /* 3. vocabulário: o quadrado de 9 (a tradução num clique, carta por carta) */
+      var voc = L.vocabulary || [];
+      if (voc.length) {
+        divisorV(rot.iw, nomeAula, fotoAula(), 0, 'livro');
+        var porV = 9; porV = Math.ceil(voc.length / Math.ceil(voc.length / porV));
+        for (var vb = 0; vb < voc.length; vb += porV) (function (lote) {
+          var cols = lote.length <= 4 ? 2 : 3, fil = Math.ceil(lote.length / cols), larg = (X1 - X0 - 40 * (cols - 1)) / cols - 120, alt = Math.floor((Y1 - TOPO - (fil - 1) * 30) / fil);
+          novoV('vocabulario', cab(rot.iw) + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + TOPO + 'px;display:grid;grid-template-columns:repeat(' + cols + ',minmax(0,1fr));grid-auto-rows:' + alt + 'px;gap:' + V.gap + '">' + lote.map(function (v, i) {
+            var cl = V.cel(i), maior = Math.max.apply(null, String(v.word).split(/\s+/).map(function (x) { return x.length; }));
+            var kV = V.kt * (V.maiusc ? 1.22 : 1), w0 = String(v.word), um = Math.floor((larg + 20) / (kV * w0.length));   /* cabe numa linha? senão, duas linhas pela palavra maior */
+            var fs = um >= 44 ? Math.min(64, um) : Math.min(50, Math.floor((larg + 20) / (kV * maior)));   /* a palavra maior nunca quebra no meio (AYUNTAMIENTO, 05/12/2026) */
+            return '<div data-carta="' + (i + 1) + '" style="position:relative;cursor:pointer;' + cl.css + 'color:' + cl.cor + '">' + botaoOuvir(v.word, cl.cor) +
+              '<div style="padding-right:70px;overflow-wrap:anywhere;font:' + (V.t === 'Playfair Display' ? 800 : 700) + ' ' + fs + 'px/1.08 ' + TTv + ';' + (V.maiusc ? 'text-transform:uppercase;' : '') + '">' + esc(v.word) + '</div>' +
+              (String(v.translation || '').trim() ? '<div data-e="' + (i + 1) + '" class="ft-trad ft-off" style="font:' + cl.ti + '500 40px/1.2 ' + BBv + ';margin-top:12px;color:' + cl.tc + (cl.op ? ';opacity:' + cl.op : '') + '">' + esc(v.translation) + '</div>' : '') + '</div>'; }).join('') + '</div>');
+        })(voc.slice(vb, vb + porV));
+        slides[slides.length - 1].vocab = voc.map(function (v) { return String(v.word || '').trim(); }).filter(Boolean);
+      }
+      function maiuscTam(s) { return V.maiusc ? Math.round(s * 1.04) : s; }
+      /* 4. introdução (um slide, ou vários com L.introSlides): a foto no tratamento do visual e o texto ao lado */
+      var IS = Array.isArray(L.introSlides) && L.introSlides.length ? L.introSlides.map(function (x) { return typeof x === 'string' ? { texto: x } : (x || {}); }).filter(function (x) { return x.texto; })
+        : (L.introText ? [{ texto: L.introText }] : []);
+      if (IS.length) {
+        divisorV(rot.intro, nomeAula, '', 1, 'estrela');
+        IS.forEach(function (x, xi) {
+          var fo = (x.poster && imgDe(x.poster)) || posterDe('introducao') || fotoAula(), t = rot.intro + (IS.length > 1 ? ' · ' + (xi + 1) + '/' + IS.length : '');
+          var txt = String(x.texto), W = fo ? 900 : 1500, H = Y1 - 250, fs = caber(txt, W, H, 58, 34, V.kb * .94, 1.42);
+          var corpo = '<div style="font:500 ' + fs + 'px/1.42 ' + BBv + ';text-align:left">' + esc(txt).replace(/\n\n/g, '<br><br>') + '</div>';
+          if (fo) novoV('introducao', V.foto(fo, V.fotoIntro[0], V.fotoIntro[1], V.fotoIntro[2], V.fotoIntro[3], 2) +
+            '<div style="position:absolute;left:860px;right:120px;top:70px">' + V.kick(t) + '</div><div style="position:absolute;left:860px;right:' + (1920 - 860 - W) + 'px;top:170px;bottom:' + (1080 - Y1) + 'px;display:flex;align-items:center">' + corpo + '</div>');
+          else novoV('introducao', cab(t) + '<div style="position:absolute;left:' + (X0 + 70) + 'px;width:' + W + 'px;top:' + TOPO + 'px;bottom:' + (1080 - Y1) + 'px;display:flex;align-items:center">' + corpo + '</div>');
+        });
+      }
+      /* 5. personagens: os rostos em círculo, no visual */
+      if (Array.isArray(L.personagens)) L.personagens.forEach(function (gr) {
+        var lst = (gr && gr.lista || []).filter(function (c) { return c && c.nome; });
+        for (var g0 = 0; g0 < lst.length; g0 += 12) (function (lote, pag, pags) {
+          var cols = lote.length <= 4 ? lote.length : lote.length <= 8 ? 4 : 6, d = lote.length <= 2 ? 400 : cols <= 4 ? 250 : 210;
+          novoV('personagens', cab((gr.titulo || 'Characters') + (pags > 1 ? ' · ' + pag + '/' + pags : '')) + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + (lote.length > cols ? 220 : 300) + 'px;display:grid;grid-template-columns:repeat(' + cols + ',1fr);gap:24px 20px">' +
+            lote.map(function (c) { var u1 = imgDe(c.img);
+              return '<div style="text-align:center"><div style="position:relative;width:' + d + 'px;height:' + d + 'px;margin:0 auto;border-radius:50%;overflow:hidden;border:6px solid ' + C.acc + ';background:' + C.card + '">' + (u1 ? imV(u1, 'inset:0;width:100%;height:100%;object-position:center 18%') : '') + '</div>' +
+                '<div style="font:700 ' + (d > 230 ? 42 : 36) + 'px/1.1 ' + TTv + ';margin-top:12px;' + (V.maiusc ? 'text-transform:uppercase;' : '') + '">' + esc(c.nome) + '</div>' +
+                (c.ator ? '<div style="font:400 26px/1.2 ' + BBv + ';margin-top:4px;color:' + C.mut + '">' + esc(c.ator) + '</div>' : '') + '</div>'; }).join('') + '</div>');
+        })(lst.slice(g0, g0 + 12), g0 / 12 + 1, Math.ceil(lst.length / 12));
+      });
+      /* 6. vídeos (a capa do player com o pôster; o ▶ em traço) */
+      var VSv = (Array.isArray(L.videos) && L.videos.length ? L.videos : (L.video ? [L.video] : [])).filter(function (v) { return v && (v.drive || v.youtube); });
+      var parteV = function (VT) { return (+VT.parte > 0 && Array.isArray(L.conversaPartes) && L.conversaPartes.length >= +VT.parte) ? +VT.parte : 0; };
+      function videoV(VT, comDivisor) {
+        if (comDivisor) divisorV(VT.titulo || (es ? 'Mira el tráiler' : 'Watch the trailer'), nomeAula, '', 4, 'play');
+        var pv = posterDe('video') || posterDe('capa');
+        novoV('video', '<div style="position:absolute;left:' + X0 + 'px;top:60px">' + V.kick(VT.titulo || (es ? 'Vídeo' : 'Video')) + '</div>' +
+          '<div class="ft-video" data-drive="' + esc(VT.drive || '') + '" data-youtube="' + esc(VT.youtube || '') + '" style="position:absolute;left:220px;top:140px;width:1480px;height:780px;overflow:hidden;background:#000;cursor:pointer;border-radius:' + (V.raioVid || (r.visual === 'suave' ? 40 : r.visual === 'caderno' ? 8 : 0)) + 'px;box-shadow:0 20px 50px rgba(0,0,0,.35)">' +
+          (pv ? imV(pv, 'inset:0;width:100%;height:100%') : '') +
+          '<div class="ft-video-capa" style="position:absolute;inset:0;background:rgba(0,0,0,.42);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;color:#fff">' +
+          '<div style="width:210px;height:210px;border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center;padding-left:14px">' + svgI('play', 110, '#ffffff', 1.4) + '</div>' +
+          '<div style="font:700 60px ' + TTv + ';text-align:center;padding:0 60px;' + (V.maiusc ? 'text-transform:uppercase;' : '') + '">' + esc(VT.nome || L.coverTitle || 'Watch the trailer') + '</div></div></div>');
+        slides[slides.length - 1].video = { drive: String(VT.drive || ''), youtube: String(VT.youtube || '') };
+      }
+      VSv.forEach(function (VT) { if (!parteV(VT)) videoV(VT, true); });
+      /* 6b. o áudio do livro (raro fora das Buddy Talks): o ▶ grande e a referência */
+      (L.audios || []).forEach(function (a, ai) {
+        novoV('audio', cab((es ? '¡A practicar!' : "Let's practice!") + (L.audios.length > 1 ? ' (' + (ai + 1) + ')' : '')) +
+          '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:300px;display:flex;align-items:center;gap:60px">' +
+          '<button type="button" class="ft-audio" data-audio="' + ai + '" style="flex:none;width:260px;height:260px;border-radius:50%;border:0;cursor:pointer;background:' + C.acc + ';display:flex;align-items:center;justify-content:center;padding-left:16px">' + svgI('play', 130, legivel('#ffffff', C.acc, '#111111'), 1.6) + '</button>' +
+          '<div><div style="font:700 80px/1.1 ' + TTv + '">' + esc(a.nome || '') + '</div>' + (a.ref ? '<div style="margin-top:24px;font:600 46px ' + BBv + ';color:' + C.mut + '">' + esc(a.ref) + '</div>' : '') +
+          '<div class="ft-leia-audio" style="margin-top:24px;font:600 40px/1.25 ' + BBv + ';color:' + C.accT + '"></div></div></div>');
+        slides[slides.length - 1].audio = { i: ai, nome: String(a.nome || ''), ref: String(a.ref || ''), id: String(a.id || '') };
+      });
+      /* 7. a conversa: 4 por slide quando cabe (3 quando não), no desenho de lista do visual; a letra vem da conta da carga */
+      var DEGRAUS = [[60, 46], [56, 42], [52, 40], [48, 37], [44, 34], [40, 32]];
+      function linhasDe(t, s, W) { return Math.max(1, Math.ceil(String(t).length * 1.08 * V.kb * s / W)); }
+      function altQ(q, d, W) { return linhasDe(q.question, d[0], W) * d[0] * 1.2 + (q.modelAnswers || []).reduce(function (a, r0) { return a + linhasDe(V.rPre + r0, d[1], W - (V.resp ? 30 : 0)) * d[1] * 1.3 + 8; }, 0) + V.qPad; }
+      function grade(g) { return V.modo === 'grade' && g.length === 4; }
+      var CX1 = 1640, CH = 1000;   /* a conversa usa a altura toda e para em x 1640 (o logo fica embaixo, à direita dela) */
+      function cabe(g, d) {
+        var H = CH;
+        if (grade(g)) { var Wg = (CX1 - X0 - V.qGap) / 2 - V.qW; return Math.max(altQ(g[0], d, Wg), altQ(g[1], d, Wg)) + Math.max(altQ(g[2], d, Wg), altQ(g[3], d, Wg)) + 2 * (V.qTop || 0) + V.qGap <= H; }
+        var W = CX1 - X0 - V.qW; return g.reduce(function (a, q) { return a + altQ(q, d, W); }, 0) + (g.length - 1) * V.qGap <= H;
+      }
+      function degrau(g) { for (var k = g.length > 3 ? 1 : 0; k < DEGRAUS.length; k++) if (cabe(g, DEGRAUS[k])) return k; return DEGRAUS.length - 1; }
+      function cortar(conv0, tam) { var c = [], nS = Math.ceil(conv0.length / tam), k0 = 0; for (var t = 0; t < nS; t++) { var tm = Math.floor(conv0.length / nS) + (t < conv0.length % nS ? 1 : 0); c.push(conv0.slice(k0, k0 + tm)); k0 += tm; } return c; }
+      function conversaV(conv0, n0) {
+        if (!conv0.length) return n0;
+        var cortes = cortar(conv0, 4), de3 = cortar(conv0, 3);
+        if (cortes.some(function (g) { return g.length > 3 && degrau(g) > 3; }) && !de3.some(function (g) { return g.length < 3; })) cortes = de3;
+        cortes.forEach(function (g) {
+          var d = DEGRAUS[degrau(g)], gr = grade(g);
+          var itens = g.map(function (q, j) {
+            var txt = '<div style="font:' + V.qPeso + ' ' + d[0] + 'px/1.2 ' + BBv + '">' + esc(q.question) + '</div>' + (q.modelAnswers || []).map(function (r0) {
+              return V.resp ? V.resp(r0, d[1]) : '<div style="font:' + V.rPeso + ' ' + d[1] + 'px/1.3 ' + BBv + ';color:' + C.mut + ';margin-top:8px">' + esc(V.rPre + r0) + '</div>'; }).join('');
+            return '<div data-e="' + (j + 1) + '" class="ft-off" style="min-width:0' + (gr ? '' : ';margin-bottom:' + V.qGap + 'px') + '">' + V.qItem(n0 + j + 1, j, txt, gr) + '</div>';
+          }).join('');
+          novoV('conversa', gr ? '<div style="position:absolute;left:' + X0 + 'px;right:' + (1920 - CX1) + 'px;top:40px;bottom:40px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:' + V.qGap + 'px">' + itens + '</div>'
+            : '<div style="position:absolute;left:' + X0 + 'px;right:' + (1920 - CX1) + 'px;top:40px;bottom:40px;display:flex;flex-direction:column;justify-content:safe center">' + itens + (V.qFim || '') + '</div>');
+          n0 += g.length;
+        });
+        return n0;
+      }
+      function enqueteV(EQ) {
+        var ops = EQ.opcoes.slice(0, 4), larg = ops.length === 4 ? 340 : 420;
+        novoV('enquete', cab(es ? '¡Vota!' : 'Class vote!') + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + (TOPO - 20) + 'px;font:' + V.qPeso + ' 52px/1.2 ' + BBv + '">' + esc(EQ.pergunta || '') + '</div>' +
+          '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:370px;bottom:' + (1080 - Y1) + 'px;display:flex;gap:34px;justify-content:center;align-items:stretch">' +
+          ops.map(function (o, i) { var u2 = o.img ? imgDe(o.img) : '', cl = V.cel(i);
+            return '<button type="button" class="ft-op ft-voto" data-n="0" style="width:' + larg + 'px;border:0;background:transparent;border-radius:0;' + cl.css + 'margin:0;color:' + cl.cor + ';display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;font-family:inherit;cursor:pointer">' +
+              (u2 ? '<div style="position:relative;width:200px;height:200px;border-radius:50%;overflow:hidden;flex:none">' + imV(u2, 'inset:0;width:100%;height:100%') + '</div>' : '<div style="font:700 130px/1 ' + TTv + ';color:' + cl.cor + ';opacity:.85">' + 'ABCD'.charAt(i) + '</div>') +
+              '<div style="font:600 42px/1.15 ' + BBv + ';text-align:center">' + esc(o.texto || '') + '</div>' +
+              '<div style="width:100%;height:18px;background:rgba(127,127,127,.22);overflow:hidden;border-radius:9px"><div class="ft-voto-barra" style="height:100%;width:0;background:' + (cl.cor === C.txt ? C.acc : cl.cor) + ';transition:width .3s"></div></div>' +
+              '<div class="ft-voto-n" style="font:700 64px/1 ' + TTv + '">0</div></button>'; }).join('') + '</div>');
+      }
+      function dinamicaV(DN) {
+        var tD = tamLista(DN.passos, 1500 - 140, Y1 - TOPO - 20, 56);
+        novoV('dinamica', cab(DN.titulo || (es ? 'Dinámica' : 'Group challenge'), DN.minutos ? DN.minutos + (es ? ' min para prepararse' : ' min to prepare') : '') +
+          '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + TOPO + 'px">' + lista(DN.passos, tD) + '</div>');
+      }
+      var CHVv = (L.chaveamento && (L.chaveamento.itens || []).length >= 4) ? L.chaveamento : null, chvF = false;
+      var PTv = Array.isArray(L.conversaPartes) ? L.conversaPartes.filter(function (x) { return x && ((x.perguntas || []).length || x.enquete || x.dinamica || x.simulacao); }) : [];
+      if (PTv.length) {
+        var nC = 0;
+        PTv.forEach(function (pt, pi) {
+          divisorV(pt.titulo || '', (es ? 'Conversación en parejas · Parte ' : 'Pair work · Part ') + (pi + 1), fotoAula(), pi, 'fala');
+          slides[slides.length - 1].tipo = 'parte';
+          VSv.forEach(function (VT) { if (parteV(VT) === pi + 1) videoV(VT, false); });
+          nC = conversaV(pt.perguntas || [], nC);
+          if (pt.enquete && (pt.enquete.opcoes || []).length >= 2) enqueteV(pt.enquete);
+          if (pt.simulacao) fazSimulacao(pt.simulacao);
+          if (pt.dinamica && (pt.dinamica.passos || []).length) dinamicaV(pt.dinamica);
+          if (CHVv && +CHVv.parte === pi + 1) { fazChave(CHVv); chvF = true; }
+        });
+      } else if ((L.conversation || []).length) { divisorV(rot.pw, nomeAula, fotoAula(), 0, 'fala'); conversaV(L.conversation, 0); }
+      if (CHVv && !chvF) fazChave(CHVv);
+      /* 8. o Language Game: os mesmos tipos e os mesmos dados do jogo (o celular dos alunos não muda), na roupa do visual */
+      var jogo = L.languageGame || [];
+      if (jogo.length) {
+        divisorV(rot.jogo, nomeAula, '', 2, 'estrela');
+        var verde = 'background:#2E9C7F;color:#fff;box-shadow:0 0 0 10px rgba(46,156,127,.2)';
+        var fonte = function (g) { return g.source ? '<div style="position:absolute;left:' + X0 + 'px;bottom:40px;font:600 24px ' + BBv + ';color:' + C.mut + '">' + esc(g.source) + '</div>' : ''; };
+        var explica = function (g, esq) { return g.explanation ? '<div data-e="1" class="ft-off" style="position:absolute;left:' + (esq || X0) + 'px;right:300px;bottom:44px;display:flex;align-items:center;gap:14px;font:600 36px/1.25 ' + BBv + '">' + svgI('lampada', 44, C.accT, 1.8) + '<span>' + esc(g.explanation) + '</span></div>' : ''; };
+        var opBtn = function (o, i, fs, extra) { return '<button type="button" class="ft-op" data-op="' + i + '" style="' + V.op(i) + 'color:' + C.txt + ';font:600 ' + fs + 'px/1.15 ' + BBv + ';padding:28px 26px;cursor:pointer;' + (extra || '') + '"><span style="font-family:' + TTv + ';font-weight:700;color:' + C.accT + ';margin-right:14px">' + 'abcdef'[i] + ')</span>' + esc(o) + '</button>'; };
+        var figura = function (g) { var u = figJogo(g); return '<div style="position:absolute;left:190px;top:' + TOPO + 'px;width:640px;height:640px;' + V.quadro + 'display:flex;align-items:center;justify-content:center;overflow:hidden">' +
+          (/\/icones\/fluent\//.test(u) ? '<img alt="" src="' + esc(u) + '" style="width:480px;height:480px;object-fit:contain">' : imV(u, 'inset:0;width:100%;height:100%')) + '</div>'; };
+        jogo.forEach(function (g, gi) {
+          var titJ = cab(rot.jogo + ' · ' + (gi + 1) + '/' + jogo.length), q = String(g.question || ''), ops = (g.options || []).map(function (x) { return String(x == null ? '' : x).trim(); });
+          var perg = function (esq, dir, top, max) { return '<div style="position:absolute;left:' + esq + 'px;right:' + dir + 'px;top:' + top + 'px;font:700 ' + Math.min(max, q.length > 70 ? 58 : q.length > 40 ? 66 : 76) + 'px/1.2 ' + TTv + '">' + esc(q) + '</div>'; };
+          if (g.type === 'order') {
+            var emb = embaralha(ops.map(function (x, i) { return i; }), q + '|' + ops.join(' ')), tam = ops.join('').length + ops.length * 3, fsO = tam > 60 ? 44 : tam > 44 ? 50 : tam > 32 ? 56 : 62;
+            novoV('jogo', titJ + perg(X0, X0, TOPO, 76) + '<div data-jogo2 style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:440px;display:flex;flex-direction:column;gap:34px;align-items:center">' +
+              '<div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:center">' + emb.map(function (i, k) { return '<span style="' + V.op(k) + 'color:' + C.txt + ';font:600 ' + fsO + 'px ' + BBv + ';padding:' + Math.round(fsO * .3) + 'px ' + Math.round(fsO * .5) + 'px">' + esc(ops[i]) + '</span>'; }).join('') + '</div>' +
+              '<div data-e="1" class="ft-off" style="align-self:stretch;text-align:center;font:700 ' + Math.min(66, fsO + 4) + 'px/1.2 ' + TTv + ';padding:20px 40px;' + verde + '">' + esc(ops.join(' ')) + '</div></div>' + fonte(g));
+            slides[slides.length - 1].jogo = { tipo: 'ordem', pergunta: q, opcoes: emb.map(function (i) { return ops[i]; }), certa: ops.slice() };
+            return;
+          }
+          if (g.type === 'match') {
+            var pares = ops.map(function (x) { var k = x.indexOf('='); return k > 0 ? [x.slice(0, k).trim(), x.slice(k + 1).trim()] : null; }).filter(function (x) { return x && x[0] && x[1]; }).slice(0, 6);
+            var ord = embaralha(pares.map(function (x, i) { return i; }), q + '|' + ops.join('|')), certa = pares.map(function (x, i) { return ord.indexOf(i); }), alt = pares.length > 4 ? 92 : 110, fs = pares.length > 4 ? 46 : 54;
+            var linha = function (txt, extra, k) { return '<div style="' + V.op(k) + 'color:' + C.txt + ';height:' + (alt - 16) + 'px;display:flex;align-items:center;gap:20px;padding:0 26px;font:600 ' + fs + 'px ' + BBv + '">' + extra + '<span style="flex:1">' + esc(txt) + '</span></div>'; };
+            var tag = function (t) { return '<b style="flex:none;font:700 ' + (fs + 4) + 'px ' + TTv + ';color:' + C.accT + ';min-width:44px">' + t + '</b>'; };
+            novoV('jogo', titJ + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + (TOPO - 30) + 'px;font:700 56px/1.2 ' + TTv + '">' + esc(q) + '</div>' +
+              '<div data-jogo2 style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:330px;display:grid;grid-template-columns:1fr 1fr;column-gap:80px;row-gap:16px">' +
+              pares.map(function (pr, i) { return linha(pr[0], tag(i + 1) + '<span data-e="1" class="ft-off" style="order:3;flex:none;' + verde + ';border-radius:14px;padding:4px 16px;font-size:' + (fs - 8) + 'px">→ ' + 'ABCDEF'.charAt(certa[i]) + '</span>', i) + linha(pares[ord[i]][1], tag('ABCDEF'.charAt(i)), i + 1); }).join('') + '</div>' + fonte(g));
+            slides[slides.length - 1].jogo = { tipo: 'pares', pergunta: q, opcoes: pares.map(function (x) { return x[0]; }), direita: ord.map(function (i) { return pares[i][1]; }), certa: certa };
+            return;
+          }
+          if (g.type === 'type_in') {
+            var resp = ops.filter(Boolean), fig = figJogo(g);
+            var esq = fig ? 930 : 420, dir = fig ? 200 : 420, top = fig ? 600 : 560;
+            novoV('jogo', titJ + (fig ? figura(g) + perg(930, 200, TOPO + 20, 70) : perg(X0, X0, TOPO, 76)) +
+              '<div data-jogo2 style="position:absolute;left:' + esq + 'px;right:' + dir + 'px;top:' + top + 'px;height:160px;' + V.op(0) + 'border-style:dashed;display:flex;align-items:center;justify-content:center">' + svgI('lapis', 70, C.mut, 1.6) + '</div>' +
+              '<div data-e="1" class="ft-off" style="position:absolute;left:' + esq + 'px;right:' + dir + 'px;top:' + top + 'px;height:160px;display:flex;align-items:center;justify-content:center;text-align:center;font:700 ' + (String(resp[0] || '').length > 16 ? 56 : 70) + 'px/1.1 ' + TTv + ';' + verde + '">' + esc(resp[0] || '') + '</div>' + fonte(g));
+            slides[slides.length - 1].jogo = { tipo: 'digitar', pergunta: q, opcoes: [], certa: resp.slice(0, 6) };
+            return;
+          }
+          var maior = Math.max.apply(null, ops.map(function (x) { return x.length; }).concat([1]));
+          if (figJogo(g) && g.type !== 'listen') {
+            var fsF = maior > 24 ? 44 : maior > 16 ? 50 : 58;
+            novoV('jogo', titJ + figura(g) + '<div style="position:absolute;left:930px;right:200px;top:' + TOPO + 'px;display:flex;flex-direction:column;gap:26px">' +
+              '<div style="font:700 ' + (q.length > 60 ? 52 : q.length > 26 ? 60 : 72) + 'px/1.15 ' + TTv + '">' + esc(q) + '</div>' +
+              '<div data-jogo="' + (+g.correctIndex || 0) + '" style="display:flex;flex-direction:column;gap:20px">' + ops.map(function (o, i) { return opBtn(o, i, fsF, 'text-align:left;padding:22px 30px'); }).join('') + '</div></div>' +
+              '<div class="ft-msg" style="position:absolute;left:930px;right:300px;top:' + (ops.length > 3 ? 870 : 850) + 'px;text-align:center;font:700 52px ' + TTv + '"></div>' +
+              '<span data-e="1" class="ft-off ft-revela" hidden></span>' + explica(g, 930));
+            slides[slides.length - 1].jogo = { pergunta: q, opcoes: ops, certa: +g.correctIndex };
+            return;
+          }
+          var ouve = g.type === 'listen' && g.audio, quatro = ops.length > 3, fsOp = maior > 22 ? 44 : maior > 14 ? 52 : 60;
+          var faixa = V.faixaJogo && !ouve ? '<div style="position:absolute;left:0;right:0;top:0;height:' + (quatro ? 450 : 520) + 'px;background:' + V.faixaJogo + ';display:flex;flex-direction:column;justify-content:flex-end;padding:0 ' + X0 + 'px 44px;box-sizing:border-box;color:#fff">' +
+            V.kick(rot.jogo + ' · ' + (gi + 1) + '/' + jogo.length, '#ffffff') + '<div style="margin-top:18px;font:700 ' + (q.length > 90 ? 56 : q.length > 50 ? 64 : 76) + 'px/1.16 ' + BBv + '">' + esc(q) + '</div></div>' : '';
+          novoV('jogo', faixa ? faixa + '<div data-jogo="' + (+g.correctIndex || 0) + '" style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + (quatro ? 520 : 600) + 'px;' + (quatro ? 'display:grid;grid-template-columns:1fr 1fr' : 'display:flex') + ';gap:' + (quatro ? 26 : 36) + 'px">' +
+            ops.map(function (o, i) { return opBtn(o, i, fsOp, 'flex:1;margin:0'); }).join('') + '</div>' +
+            '<div class="ft-msg" style="position:absolute;left:' + X0 + 'px;right:300px;top:' + (quatro ? 870 : 820) + 'px;text-align:center;font:700 52px ' + TTv + '"></div>' +
+            '<span data-e="1" class="ft-off ft-revela" hidden></span>' + explica(g) + (g.explanation ? '' : fonte(g)) :
+            titJ + (ouve ? '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + TOPO + 'px;display:flex;align-items:center;gap:44px">' +
+              '<button type="button" class="ft-ouvir" data-ouvir="' + esc(g.audio) + '" style="flex:none;width:180px;height:180px;border-radius:50%;border:3px solid ' + C.accT + ';background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center">' + svgI('som', 96, C.accT, 1.6) + '</button>' +
+              '<div style="font:700 ' + (q.length > 50 ? 60 : 72) + 'px/1.2 ' + TTv + '">' + esc(q) + '</div></div>' +
+              '<div data-e="1" class="ft-off" style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:450px;font:italic 500 46px/1.25 ' + BBv + ';color:' + C.mut + '">“' + esc(g.audio) + '”</div>'
+            : perg(X0, X0, TOPO, 80)) +
+            '<div data-jogo="' + (+g.correctIndex || 0) + '" style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + (quatro ? 500 : 580) + 'px;' + (quatro ? 'display:grid;grid-template-columns:1fr 1fr' : 'display:flex') + ';gap:' + (quatro ? 26 : 36) + 'px">' +
+            ops.map(function (o, i) { return opBtn(o, i, fsOp, 'flex:1;margin:0'); }).join('') + '</div>' +
+            '<div class="ft-msg" style="position:absolute;left:' + X0 + 'px;right:300px;top:' + (quatro ? 860 : 820) + 'px;text-align:center;font:700 52px ' + TTv + '"></div>' +
+            '<span data-e="1" class="ft-off ft-revela" hidden></span>' + explica(g) + (g.explanation ? '' : fonte(g)));
+          slides[slides.length - 1].jogo = { pergunta: q, opcoes: ops, certa: +g.correctIndex };
+          if (ouve) slides[slides.length - 1].jogo.ouvir = String(g.audio);
+        });
+      }
+      /* 9. revisão: o português primeiro, o inglês no clique */
+      if (voc.length && !L.semRevisao) {
+        var longaR = voc.some(function (v) { return String(v.word).length > 14 || String(v.translation).length > 16; }), colsR = longaR || voc.length <= 6 ? 3 : 4;
+        var filR = Math.ceil(voc.length / colsR), altR = Math.min(190, Math.floor((Y1 - TOPO - (filR - 1) * 28) / filR)), largR = (X1 - X0) / colsR - 70;
+        var tR = function (t, max) { var m = Math.max.apply(null, String(t).split(/\s+/).map(function (x) { return x.length; })); return Math.max(28, Math.min(max, Math.floor(largR / (.62 * m)))); };
+        novoV('revisao', cab(rot.rev) + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + TOPO + 'px;display:grid;grid-template-columns:repeat(' + colsR + ',minmax(0,1fr));grid-auto-rows:' + altR + 'px;gap:' + V.gap + '">' + voc.map(function (v, i) {
+          var cl = V.cel(i);
+          return '<div data-carta="' + (i + 1) + '" style="cursor:pointer;' + cl.css + 'color:' + cl.cor + '"><div style="font:' + cl.ti + '500 ' + tR(v.translation, 40) + 'px/1.15 ' + BBv + ';color:' + cl.tc + (cl.op ? ';opacity:' + cl.op : '') + '">' + esc(v.translation) + '</div>' +
+            '<div data-e="' + (i + 1) + '" class="ft-trad ft-off" style="font:700 ' + tR(v.word, 52) + 'px/1.1 ' + TTv + ';margin-top:8px;' + (V.maiusc ? 'text-transform:uppercase;' : '') + '">' + esc(v.word) + '</div></div>'; }).join('') + '</div>');
+      }
+      /* 10. avaliação e fechamento */
+      if ((L.evaluation || []).length) {
+        var qs = L.evaluation.map(function (q) { return String(q.question || ''); }), tA = tamLista(qs, 1500 - 140, Y1 - TOPO - 20, 60);
+        novoV('avaliacao', cab(rot.av) + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + TOPO + 'px">' + lista(qs, tA) + '</div>');
+        slides[slides.length - 1].aval = qs;
+      }
+      var fFim = posterDe('fechamento') || (pool.length ? pool[(pool.length > 2 ? 2 : 0)] : '');
+      novoV('fechamento', V.divisor({ tit: rot.fim, kick: nomeAula, foto: fFim, k: 3, ico: 'coracao' }) +
+        (L.creditos ? '<div style="position:absolute;left:' + X0 + 'px;right:300px;bottom:30px;font:400 20px/1.35 ' + BBv + ';color:' + C.mut + '"><span style="background:' + V.p.fundo + ';padding:4px 10px;opacity:.92">' + (es ? 'Imágenes: ' : 'Images: ') + esc(String(L.creditos).slice(0, 400)) + '</span></div>' : ''));
+      slides.forEach(function (s) { s.es = es; ligar(s); });
+      poeSelo(slides, SELO, true);
+      poeLogo(slides, base, LOGO_VIS);
+      if (tedLogo) slides.forEach(function (s0) {
+        if (s0.tipo === 'capa') return;
+        var t0 = document.createElement('div'); t0.className = 'ft-ted';
+        t0.style.cssText = 'position:absolute;right:34px;top:30px;z-index:8;pointer-events:none;background:#0B0B0B;padding:8px 12px;border-radius:10px';
+        t0.innerHTML = '<img alt="TED" src="' + esc(tedLogo) + '" style="display:block;width:110px;height:auto">';
+        s0.el.appendChild(t0);
+      });
+      return { slides: slides, receita: r };
+    }
+    if (V) return montaV();
+
 
     /* 1. capa */
     var PA = L.pais || {};
@@ -300,12 +1063,11 @@
       (L.topic ? '<div style="font:800 64px/1.1 \'' + T + '\';color:#38bdf8">' + esc(L.topic) + '</div>' : '') +
       '<div style="font:800 104px/1.05 \'' + T + '\';margin:22px 0 30px;color:#fff">' + esc(String(L.coverTitle || '').replace(/^Buddy Talks\s*·\s*/i, '')) + '</div>' +
       (L.coverLevel ? chip(String(L.coverLevel).toUpperCase(), '#38bdf8', '#0b0b0b') : '') + '</div>' +
-      '<div style="position:absolute;right:40px;top:40px;background:#fff;border-radius:18px;padding:14px 22px"><img alt="FISK" src="' + base + 'assets/fisk-marca.png" style="height:90px;display:block"></div>' +
-      '<img alt="" src="' + pele.img + 'urso.png" style="position:absolute;right:20px;bottom:0;height:900px">', true);
+      '<img alt="" src="' + pele.img + 'urso.png" style="position:absolute;right:20px;bottom:0;height:900px">', true);   /* a marca branca do canto saiu (05/12/2026): o balão da FISK entra em cima, à direita */
     else novo('capa', '<div style="position:absolute;left:200px;top:220px;width:900px">' + chip(es ? 'CONVERSACIÓN' : 'CONVERSATION', p.dest, sobreDest) +
       '<div style="font:800 132px/1.04 \'' + T + '\';margin:36px 0 34px;color:' + p.prim + '">' + esc(L.coverTitle || L.topic || '') + '</div>' +
       (L.coverLevel ? chip(String(L.coverLevel).toUpperCase(), p.prim, sobrePrim) : '') + (L.perfil ? chip(L.perfil, p.sec, legivel('#111827', p.sec, '#ffffff')) : '') + '</div>' +
-      (posterDe('capa') ? '' : '<img alt="" src="' + ico(base, r.heroi) + '" onerror="this.remove()" style="position:absolute;right:170px;top:290px;width:480px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.28))">') + balao, true);
+      (posterDe('capa') ? '' : '<img alt="" src="' + ico(base, r.heroi) + '" onerror="this.remove()" style="position:absolute;right:170px;top:290px;width:480px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.28))">'), true);   /* o balão da FISK que ficava embaixo à esquerda saiu: o logo oficial agora está no canto de todo slide */
     /* 2. objetivos, um por clique (na pele das Buddy Talks, antes deles o Material Needed, como no PowerPoint) */
     if (vida) {
       novo('material', '<div style="position:absolute;left:0;top:120px;width:1280px;height:130px;background:' + vida.c1 + ';display:flex;align-items:center;justify-content:center;font:800 76px \'' + B + '\'">MATERIAL NEEDED</div>' +
@@ -443,7 +1205,7 @@
     function fazVideoTema(VT, comDivisor) {
       if (comDivisor) divisor(VT.titulo || (es ? 'Mira el tráiler' : 'Watch the trailer'), 4);
       var pv = posterDe('video') || posterDe('capa');
-      novo('video', '<div class="ft-video" data-drive="' + esc(VT.drive || '') + '" data-youtube="' + esc(VT.youtube || '') + '" style="position:absolute;left:180px;top:100px;width:1560px;height:878px;border-radius:26px;overflow:hidden;background:#000' + (pv ? ' url(&quot;' + esc(pv) + '&quot;) center/cover' : '') + ';box-shadow:0 20px 50px rgba(0,0,0,.45);cursor:pointer">' +
+      novo('video', '<div class="ft-video" data-drive="' + esc(VT.drive || '') + '" data-youtube="' + esc(VT.youtube || '') + '" style="position:absolute;left:180px;top:90px;width:1560px;height:870px;border-radius:26px;overflow:hidden;background:#000' + (pv ? ' url(&quot;' + esc(pv) + '&quot;) center/cover' : '') + ';box-shadow:0 20px 50px rgba(0,0,0,.45);cursor:pointer">' +
         '<div class="ft-video-capa" style="position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;color:#fff">' +
         '<div style="width:230px;height:230px;border-radius:50%;background:' + p.dest + ';color:' + sobreDest + ';font-size:120px;display:flex;align-items:center;justify-content:center;padding-left:18px;box-shadow:0 16px 40px rgba(0,0,0,.4)">▶</div>' +
         '<div style="font:900 64px \'' + T + '\';text-shadow:0 4px 14px rgba(0,0,0,.6);text-align:center;padding:0 60px">' + esc(VT.nome || L.coverTitle || 'Watch the trailer') + '</div></div></div>');
@@ -517,12 +1279,12 @@
       /* volta para 3 só se o corte de 3 não deixar slide de 2 (uma parte de 4 pesada nunca vira 2 + 2: fica 4 um degrau menor) */
       if (cortes.some(function (g) { return g.length > 3 && cargaDe(g) > 1060; }) && !de3.some(function (g) { return g.length < 3; })) cortes = de3;
       cortes.forEach(function (grupo) {
-        var carga = cargaDe(grupo), quatro = grupo.length > 3, aperto = quatro && carga > 1060;
+        var carga = cargaDe(grupo), quatro = grupo.length > 3, aperto = quatro && carga > 1000;   /* 1000 (era 1060): desde 05/12/2026 os 4 cartões param antes do logo do canto, 60 px mais estreitos */
         var cheio = quatro || carga > 840, tamQ = aperto ? 50 : cheio ? 56 : 64, tamR = aperto ? 38 : cheio ? 42 : 48;
         /* cada pergunta num card que aparece com ela (Pedro 27/11/2026: mesmo clareando, o fundo atrapalhava a leitura) */
         var fundoCard = MAD ? 'rgba(251,241,220,.97)' : r.escuro ? alfa(p.fundo, 0.92) : 'rgba(255,255,255,.96)';
         if (vida) {   /* o Everyday Life: numeradas, a pergunta em branco e as respostas-modelo em amarelo */
-          novo('conversa', '<div style="position:absolute;left:110px;right:160px;top:60px;bottom:60px;display:flex;flex-direction:column;justify-content:center">' + grupo.map(function (q, j) {
+          novo('conversa', '<div style="position:absolute;left:110px;right:240px;top:60px;bottom:60px;display:flex;flex-direction:column;justify-content:center">' + grupo.map(function (q, j) {
             return '<div data-e="' + (j + 1) + '" class="ft-off" style="margin-bottom:' + (cheio ? 34 : 48) + 'px;display:flex;gap:26px"><span style="flex:none;font:600 ' + (tamQ + 2) + 'px/1.2 \'' + B + '\'">' + (n0 + j + 1) + '.</span><div><div style="font:600 ' + (tamQ + 2) + 'px/1.2 \'' + B + '\'">' + esc(q.question) + '</div>' +
               (q.modelAnswers || []).map(function (r) { return '<div style="font:500 ' + tamR + 'px/1.3 \'' + B + '\';margin-top:8px;color:' + vida.dest + '">' + esc(r) + '</div>'; }).join('') + '</div></div>'; }).join('') + '</div>');
           n0 += grupo.length; return;
@@ -534,7 +1296,7 @@
           n0 += grupo.length; return;
         }
         /* com 4 o cartão fica mais largo (quebra menos linha) e o slide usa mais da altura; a letra continua a do degrau "cheio" */
-        novo('conversa', '<div style="position:absolute;left:' + (quatro ? 150 : 220) + 'px;right:' + (quatro ? 150 : 220) + 'px;top:' + (quatro ? 40 : 60) + 'px;bottom:' + (quatro ? 34 : 50) + 'px;display:flex;flex-direction:column;justify-content:center">' + grupo.map(function (q, j) {
+        novo('conversa', '<div style="position:absolute;left:' + (quatro ? 150 : 220) + 'px;right:' + (quatro ? 210 : 220) + 'px;top:' + (quatro ? 40 : 60) + 'px;bottom:' + (quatro ? 34 : 50) + 'px;display:flex;flex-direction:column;justify-content:center">' + grupo.map(function (q, j) {
           var num = n0 + j + 1;
           return '<div data-e="' + (j + 1) + '" class="ft-off" style="display:flex;gap:28px;align-items:flex-start;margin-bottom:' + (aperto ? 12 : quatro ? 16 : cheio ? 20 : 30) + 'px;background:' + fundoCard + ';border-radius:32px;padding:' + (aperto ? 12 : quatro ? 16 : cheio ? 20 : 28) + 'px 36px;box-shadow:0 10px 30px rgba(0,0,0,.10)' + (r.escuro ? ';border:2px solid rgba(255,255,255,.10)' : '') + '"><span style="flex:none;width:96px;height:96px;border-radius:30px;background:' + p.dest + ';color:' + sobreDest + ';font:800 56px \'' + T + '\';display:flex;align-items:center;justify-content:center">' + num + '</span><div><div style="font-size:' + tamQ + 'px;font-weight:800;line-height:1.18">' + esc(q.question) + '</div>' +
             ((q.modelAnswers || []).length ? '<ul style="list-style:none;margin:10px 0 0;padding:0;font-size:' + tamR + 'px;font-weight:600;line-height:1.25">' + q.modelAnswers.map(function (r) { return '<li style="display:flex;gap:16px;margin-top:6px"><span style="color:' + p.dest + ';flex:none">•</span><span style="opacity:.85">' + esc(r) + '</span></li>'; }).join('') + '</ul>' : '') + '</div></div>'; }).join('') + '</div>');
@@ -554,6 +1316,7 @@
       var n = it.length >= 8 ? 8 : it.length >= 4 ? 4 : 0; if (!n) return;
       it = it.slice(0, n);
       var R = n === 8 ? 3 : 2, W = 220, H = 170, cols = n === 8 ? [190, 450, 710] : [450, 710], cy = [[]], r, j, k;
+      W = 200; if (n === 8) cols = [250, 480, 710];   /* a carta de baixo à direita não encosta no logo do canto */
       for (j = 0; j < n / 2; j++) cy[0].push(n === 8 ? 295 + 200 * j : 395 + 400 * j);
       for (r = 1; r < R; r++) { cy[r] = []; for (j = 0; j < cy[r - 1].length / 2; j++) cy[r].push((cy[r - 1][2 * j] + cy[r - 1][2 * j + 1]) / 2); }
       var id = 'ch:' + it.map(function (x) { return x.nome; }).join('|');
@@ -603,12 +1366,12 @@
         var ch = w[R - 1][0];
         h += '<div style="position:absolute;left:850px;top:230px;width:220px;height:200px;border-radius:26px;' + (ch >= 0 ? 'background:' + cartao + ';border:6px solid ' + p.dest + ';box-shadow:0 0 0 10px ' + alfa(p.dest, .3) + ';' : 'border:4px dashed ' + alfa(p.sec, .55) + ';') + 'display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;gap:4px">' +
           (ch >= 0 ? figura(it[ch], dois(it[ch].nome) ? 86 : 112) + '<div style="font:800 ' + nomeFs(it[ch].nome, 30) + 'px/1.05 \'' + B + '\';text-align:center">' + esc(it[ch].nome) + '</div>'
-            : '<img alt="" src="' + ico(base, 'trophy') + '" onerror="this.remove()" style="height:150px;opacity:.45">') + '</div>' +
+            : V ? '<div style="opacity:.5">' + svgI('trofeu', 140, p.sec, 1.4) + '</div>' : '<img alt="" src="' + ico(base, 'trophy') + '" onerror="this.remove()" style="height:150px;opacity:.45">') + '</div>' +
           '<div style="position:absolute;left:920px;top:' + (fe.y + H / 2 - 40) + 'px;width:80px;height:80px;border-radius:50%;background:' + p.dest + ';color:' + sobreDest + ';display:flex;align-items:center;justify-content:center;font:900 34px \'' + T + '\'">VS</div>';
         if (algum && !wFixo) h += '<button type="button" class="ft-chave-zera" style="position:absolute;left:96px;bottom:46px;border:0;border-radius:999px;padding:10px 22px;background:' + alfa(p.sec, .85) + ';color:#fff;font:700 24px \'' + B + '\';cursor:pointer">↺ ' + (es ? 'Reiniciar' : 'Restart') + '</button>';
         if (ch >= 0 && aberto && !wFixo) h += '<div class="ft-chave-tela" style="position:absolute;inset:0;z-index:15;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;cursor:pointer">' +
           '<div style="width:880px;padding:44px 50px;border-radius:44px;background:' + cartao + ';color:' + p.txt + ';border:10px solid ' + p.dest + ';display:flex;flex-direction:column;align-items:center;gap:22px;box-shadow:0 30px 80px rgba(0,0,0,.45)">' +
-          '<div style="display:flex;align-items:center;gap:20px"><img alt="" src="' + ico(base, 'crown') + '" onerror="this.remove()" style="height:90px"><span style="font:900 88px/1 \'' + T + '\';color:' + p.dest + '">' + (es ? '¡CAMPEÓN!' : 'CHAMPION!') + '</span><img alt="" src="' + ico(base, 'crown') + '" onerror="this.remove()" style="height:90px"></div>' +
+          '<div style="display:flex;align-items:center;gap:20px">' + (V ? svgI('coroa', 90, p.dest, 1.6) : '<img alt="" src="' + ico(base, 'crown') + '" onerror="this.remove()" style="height:90px">') + '<span style="font:900 88px/1 \'' + T + '\';color:' + (V ? legivel(p.dest, cartao, p.txt) : p.dest) + '">' + (es ? '¡CAMPEÓN!' : 'CHAMPION!') + '</span>' + (V ? svgI('coroa', 90, p.dest, 1.6) : '<img alt="" src="' + ico(base, 'crown') + '" onerror="this.remove()" style="height:90px">') + '</div>' +
           '<div style="width:560px">' + figura(it[ch], 380) + '</div>' +
           '<div style="font:800 ' + (String(it[ch].nome).length > 18 ? 70 : 90) + 'px/1.05 \'' + T + '\';color:' + p.prim + ';text-align:center">' + esc(it[ch].nome) + '</div></div></div>';
         el.querySelector('.ft-chave').innerHTML = h;
@@ -636,7 +1399,7 @@
        ENQUETE: { pergunta, opcoes: [{ texto, icone? (Fluent), img? }] }, a turma vota levantando a mão e o professor clica
        no cartão para somar (shift ou botão direito tira um): pesquisa de opinião, sem certo nem errado.
        DINÂMICA: { titulo, passos: [...], minutos? }, os passos aparecem um por clique; o tempo vai no ⏱ Cronômetro do Hub. */
-    var PT = (!pele && !cp && !vida && Array.isArray(L.conversaPartes)) ? L.conversaPartes.filter(function (x) { return x && ((x.perguntas || []).length || x.enquete || x.dinamica); }) : [];
+    var PT = (!pele && !cp && !vida && Array.isArray(L.conversaPartes)) ? L.conversaPartes.filter(function (x) { return x && ((x.perguntas || []).length || x.enquete || x.dinamica || x.simulacao); }) : [];
     if (PT.length) {
       var nConv = 0;
       PT.forEach(function (pt, pi) {
@@ -657,6 +1420,7 @@
                 '<div style="width:100%;height:22px;border-radius:11px;background:rgba(127,127,127,.2);overflow:hidden"><div class="ft-voto-barra" style="height:100%;width:0;background:' + p.dest + ';transition:width .3s"></div></div>' +
                 '<div class="ft-voto-n" style="font:900 70px/1 \'' + T + '\';color:' + p.dest + '">0</div></button>'; }).join('') + '</div>', false, false);
         }
+        if (pt.simulacao) fazSimulacao(pt.simulacao);
         var DN = pt.dinamica;
         if (DN && (DN.passos || []).length) {
           novo('dinamica', h2(DN.titulo || (es ? 'Dinámica' : 'Group challenge')) +
@@ -803,11 +1567,14 @@
       '<img alt="FISK" src="' + base + 'assets/fisk-marca.png" style="height:96px;margin-top:60px;align-self:center">', 860, 'align-items:center') + cpPino(PA.capaLocal), true, PA.capa);
     else if (pele && false) novo('fechamento', '<div style="position:absolute;left:100px;top:0;bottom:0;width:1100px;display:flex;align-items:center;justify-content:center"><div style="font:800 130px/1.05 \'' + T + '\';color:#38bdf8;text-align:center">' + esc(rot.fim) + '</div></div>' +
       '<div style="position:absolute;left:70px;bottom:60px;background:#fff;border-radius:18px;padding:14px 22px"><img alt="FISK" src="' + base + 'assets/fisk-marca.png" style="height:90px;display:block"></div>');
-    else if (!pele) novo('fechamento', '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="font:800 ' + (posterDe('fechamento') ? 112 : 150) + 'px/1.05 \'' + T + '\';color:' + p.prim + ';text-align:center;max-width:1300px">' + esc(rot.fim) + '</div></div>' + balao +
-      (L.creditos ? '<div style="position:absolute;right:' + (SELO ? 240 : 60) + 'px;bottom:36px;max-width:1100px;text-align:right;font:600 22px/1.35 \'' + B + '\';opacity:.75">' + (es ? 'Imágenes: ' : 'Images: ') + esc(String(L.creditos).slice(0, 400)) + '</div>' : ''), true);
+    else if (!pele) novo('fechamento', '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="font:800 ' + (posterDe('fechamento') ? 112 : 150) + 'px/1.05 \'' + T + '\';color:' + p.prim + ';text-align:center;max-width:1300px">' + esc(rot.fim) + '</div></div>' +
+      (L.creditos ? '<div style="position:absolute;right:' + (SELO ? 500 : 240) + 'px;bottom:36px;max-width:1100px;text-align:right;font:600 22px/1.35 \'' + B + '\';opacity:.75">' + (es ? 'Imágenes: ' : 'Images: ') + esc(String(L.creditos).slice(0, 400)) + '</div>' : ''), true);
 
     slides.forEach(function (s) { s.es = es; ligar(s); });   /* es: o "Correct!" do jogo sai na língua da aula */
     poeSelo(slides, SELO);
+    /* nas Buddy Talks, o urso mora no canto de baixo à direita dos slides grandes: lá o balão sobe para o canto de cima */
+    if (pele) slides.forEach(function (s0) { if (/^(capa|introducao|fechamento|objetivos|avaliacao|material)$/.test(s0.tipo)) s0.logo = 'right:30px;top:24px;width:180px'; });
+    poeLogo(slides, base, LOGO_TEMA);
     return { slides: slides, receita: r };
   }
 
@@ -1000,8 +1767,8 @@
         b.addEventListener('click', function (ev) {
           ev.stopPropagation();
           var i = +b.getAttribute('data-op');
-          if (i === certa) { var nova = !b.classList.contains('ft-certa'); b.classList.add('ft-certa'); msg.textContent = s.es ? '🎉 ¡Correcto!' : '🎉 Correct!'; msg.style.color = '#31A889'; if (nova && !ev.ftRevela) festa(el); }
-          else { b.classList.remove('ft-errada'); void b.offsetWidth; b.classList.add('ft-errada'); msg.textContent = s.es ? '✗ ¡Inténtalo de nuevo!' : '✗ Try again!'; msg.style.color = '#dc2626'; }
+          if (i === certa) { var nova = !b.classList.contains('ft-certa'); b.classList.add('ft-certa'); msg.textContent = (s.vis ? '' : '🎉 ') + (s.es ? '¡Correcto!' : 'Correct!'); msg.style.color = '#31A889'; if (nova && !ev.ftRevela) festa(el); }
+          else { b.classList.remove('ft-errada'); void b.offsetWidth; b.classList.add('ft-errada'); msg.textContent = (s.vis ? '' : '✗ ') + (s.es ? '¡Inténtalo de nuevo!' : 'Try again!'); msg.style.color = '#dc2626'; }
           msg.classList.add('on');
         });
       });
