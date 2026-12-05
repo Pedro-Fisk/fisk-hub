@@ -827,7 +827,7 @@
       var IS = Array.isArray(L.introSlides) && L.introSlides.length ? L.introSlides.map(function (x) { return typeof x === 'string' ? { texto: x } : (x || {}); }).filter(function (x) { return x.texto; })
         : (L.introText ? [{ texto: L.introText }] : []);
       if (IS.length) {
-        divisorV(rot.intro, nomeAula, '', 1, 'estrela');
+        divisorV(rot.intro, nomeAula, posterDe('introducao') || '', 1, 'estrela');
         IS.forEach(function (x, xi) {
           var fo = (x.poster && imgDe(x.poster)) || posterDe('introducao') || fotoAula(), t = rot.intro + (IS.length > 1 ? ' · ' + (xi + 1) + '/' + IS.length : '');
           var txt = String(x.texto), W = fo ? 900 : 1500, H = Y1 - 250, fs = caber(txt, W, H, 58, 34, V.kb * .94, 1.42);
@@ -938,7 +938,7 @@
       /* 8. o Language Game: os mesmos tipos e os mesmos dados do jogo (o celular dos alunos não muda), na roupa do visual */
       var jogo = L.languageGame || [];
       if (jogo.length) {
-        divisorV(rot.jogo, nomeAula, '', 2, 'estrela');
+        divisorV(rot.jogo, nomeAula, posterDe('jogo') || '', 2, 'estrela');
         var verde = 'background:#2E9C7F;color:#fff;box-shadow:0 0 0 10px rgba(46,156,127,.2)';
         var fonte = function (g) { return g.source ? '<div style="position:absolute;left:' + X0 + 'px;bottom:40px;font:600 24px ' + BBv + ';color:' + C.mut + '">' + esc(g.source) + '</div>' : ''; };
         var explica = function (g, esq) { return g.explanation ? '<div data-e="1" class="ft-off" style="position:absolute;left:' + (esq || X0) + 'px;right:300px;bottom:44px;display:flex;align-items:center;gap:14px;font:600 36px/1.25 ' + BBv + '">' + svgI('lampada', 44, C.accT, 1.8) + '<span>' + esc(g.explanation) + '</span></div>' : ''; };
