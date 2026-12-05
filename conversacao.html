@@ -622,7 +622,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
-<script src="assets/tema-slides.js?v=8d4d260e83"></script>
+<script src="assets/tema-slides.js?v=fde4c1d20b"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -1790,7 +1790,10 @@
     mostra(0); acorda();
   }
   function mostraCm() {
-    var sl = deck.slides[ci]; $('palco').innerHTML = ''; $('palco').appendChild(sl.el);
+    var sl = deck.slides[ci];
+    /* o MESMO slide (resize, tela cheia): só reencaixa. Tirar e pôr de volta recarregava o vídeo do Drive e o tirava da
+       tela cheia no mesmo instante (Pedro, 05/12/2026: "o vídeo não consegue ficar em tela cheia") */
+    if ($('palco').firstChild !== sl.el || $('palco').childNodes.length !== 1) { $('palco').innerHTML = ''; $('palco').appendChild(sl.el); }
     FiskTema.encaixar(sl.el, $('palco')); FiskTema.mostrar(deck, ci, et);
     /* ouça e escolha: toca ao CHEGAR na pergunta (redesenhar no resize não toca de novo; o 🔊 repete) */
     var aqui = ci + '|' + et;
@@ -1837,7 +1840,7 @@
     marcaOffline();
   }
   $('palco').addEventListener('click', function (e) { if (!tocando) return; if (deck && e.target.closest('[data-carta],.ft-op,.ft-ouvir,.ft-audio')) return; (e.clientX < window.innerWidth * 0.2 ? ant : prox)(); });
-  window.addEventListener('resize', function () { if (deck && tocando) mostraCm(); });
+  window.addEventListener('resize', function () { if (deck && tocando && !(document.fullscreenElement && document.fullscreenElement.classList.contains('ft-video'))) mostraCm(); });
   $('bProx').onclick = prox; $('bAnt').onclick = ant; $('bInicio').onclick = function () { mostra(0); };
   $('bCheia').onclick = cheia; $('bSair').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); capa(); };
   document.addEventListener('keydown', function (e) {
