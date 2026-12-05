@@ -2470,6 +2470,16 @@
   poeNa('card-raftemp', 'prat-outras');
 })();
 
+/* A ORDEM DE "OUTRAS FERRAMENTAS" (Pedro, 05/12/2026): Answer Keys, Practice Test Grader, RAF temporário, Slide
+   Studio, Buddy Helper e My Avatar, nesta ordem, no começo da prateleira; o que não está na lista fica depois. Vale para todos; na home
+   nova (fk-novo) o RAF temporário já veio de Documentos pelo poeNa acima. */
+(function () {
+  var g = document.querySelector('#prat-outras .prat-grid'); if (!g) return;
+  ['card-avatar', 'card-buddy-helper', 'card-slides', 'card-raftemp', 'card-corretor', 'card-answerkeys'].forEach(function (k) {
+    var c = g.querySelector('a.' + k); if (c) g.insertBefore(c, g.firstChild);
+  });
+})();
+
 /* O CARD DOS TRÊS PORTAIS (Pedro, 04/12/2026): no mouse os botões aparecem ao passar por cima (CSS); no toque, o primeiro
    toque no card mostra os botões e o segundo, num botão, abre. Tocar fora esconde. */
 (function () {
