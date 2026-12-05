@@ -13,7 +13,13 @@
  *
  * design (a receita; tudo opcional, com reserva):
  *   { modelo: 'tema'|'classico', escuro, paleta:{fundo,fundo2,prim,sec,dest,txt}, fontes:{titulo,corpo},
- *     fundo: 'bolhas'|'pontos'|'faixas'|'gradiente'|'estrelas', heroi: '<ícone>', icones: ['<ícone>', ... 6 a 10] }
+ *     fundo: 'bolhas'|'pontos'|'faixas'|'gradiente'|'estrelas', heroi: '<ícone>', icones: ['<ícone>', ... 6 a 10],
+ *     moldura?: 'madeira', selo?: '<imagem>' }
+ * OPCIONAIS DA DIREÇÃO (Pedro, 05/12/2026, o Camping do NR): design.moldura = 'madeira' põe cada slide numa placa de
+ * madeira de escoteiro, pendurada por cordas, com cipós nos cantos, sobre o verde da floresta; design.selo (ou L.selo) =
+ * um logo (data:image, https, "#id" de L.imagens ou assets/...) no canto inferior direito de TODOS os slides; no jogo,
+ * item.imagem (nome de ícone Fluent, "#id" ou data:image) mostra a figura grande ao lado da pergunta ("veja e diga o
+ * nome"). Sem esses campos, nada muda.
  * O MODELO CLÁSSICO (o template do Canva de hoje) continua sendo o .pptx do Conversation Maker; aqui ele é só a paleta
  * vermelha da FISK, até ganhar desenho próprio.
  */
@@ -47,7 +53,8 @@
     var r = { escuro: !!d.escuro, paleta: p,
       fontes: { titulo: FONTES_OK.indexOf(f.titulo) > -1 ? f.titulo : 'Poppins', corpo: FONTES_OK.indexOf(f.corpo) > -1 ? f.corpo : 'Nunito' },
       fundo: ['bolhas', 'pontos', 'faixas', 'gradiente', 'estrelas'].indexOf(d.fundo) > -1 ? d.fundo : 'bolhas',
-      heroi: d.heroi || 'speech-balloon', icones: (d.icones && d.icones.length ? d.icones : CLASSICO.icones).slice(0, 10) };
+      heroi: d.heroi || 'speech-balloon', icones: (d.icones && d.icones.length ? d.icones : CLASSICO.icones).slice(0, 10),
+      moldura: d.moldura === 'madeira' ? 'madeira' : '' };
     p.txt = legivel(p.txt, p.fundo);
     p.prim = legivel(p.prim, p.fundo, p.txt);
     return r;
@@ -61,6 +68,70 @@
     /* faixas finas e claras (Pedro 27/11/2026: as listras largas atrapalhavam a leitura das perguntas) */
     if (r.fundo === 'faixas') return 'background-color:' + p.fundo + ';background-image:repeating-linear-gradient(135deg,' + alfa(p.fundo2, 0.45) + ' 0 10px,transparent 10px 120px);';
     return 'background-color:' + p.fundo + ';background-image:radial-gradient(circle at 92% 12%,' + p.fundo2 + ' 0 230px,transparent 231px),radial-gradient(circle at 6% 92%,' + p.fundo2 + ' 0 260px,transparent 261px);';
+  }
+
+  /* ══ A PLACA DE MADEIRA (design.moldura = 'madeira'; Pedro, 05/12/2026: "estética de escoteiro... como se os slides
+     estivessem em placas de madeira, de escoteiro ou de mundo antigo, com cipós") ══════════════════════════════════
+     Tudo em CSS e SVG embutido (nada de arquivo de fora): o PDF de backup e a foto dos celulares saem iguais. As tábuas
+     são horizontais, com veios (ruído do SVG) e frestas finas; a moldura é mais escura, com pregos nos cantos; duas
+     cordas penduram a placa; os cipós ficam nos cantos de cima e descem pelas laterais, fora da área do conteúdo
+     (250 a 1670 px). O fundo é o verde-escuro da floresta. */
+  var VEIO = 'url(&quot;data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"><filter id="v"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.11" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0 0.03  0 0 0 -1.6 1.15"/></filter><rect width="900" height="300" filter="url(#v)"/></svg>') + '&quot;)';   /* &quot;: o VEIO vai dentro de um style="..." */
+  function madeiraFundo() {
+    return 'background-color:#163a1e;background-image:radial-gradient(ellipse 70% 60% at 50% 45%,#2f6436 0%,rgba(23,58,30,0) 70%),' +
+      'radial-gradient(circle at 12% 88%,#1f4d27 0 160px,transparent 161px),radial-gradient(circle at 90% 92%,#1f4d27 0 200px,transparent 201px),linear-gradient(180deg,#1d4a26,#0f2a15);';
+  }
+  function cipo(pts, cores) {
+    var d = 'M' + pts[0].join(' '), folhas = '', k = 0;
+    for (var i = 1; i + 2 < pts.length; i += 3) {
+      var a = pts[i - 1], b = pts[i], c = pts[i + 1], e = pts[i + 2];
+      d += ' C' + b.join(' ') + ' ' + c.join(' ') + ' ' + e.join(' ');
+      for (var t = 0.06; t < 1; t += 0.1) {
+        var mt = 1 - t, q = function (j) { return mt * mt * mt * a[j] + 3 * mt * mt * t * b[j] + 3 * mt * t * t * c[j] + t * t * t * e[j]; },
+          dq = function (j) { return 3 * mt * mt * (b[j] - a[j]) + 6 * mt * t * (c[j] - b[j]) + 3 * t * t * (e[j] - c[j]); };
+        var ang = Math.atan2(dq(1), dq(0)) * 180 / Math.PI + (k % 2 ? 58 : -58), sc = (0.85 + (k * 37 % 10) / 22).toFixed(2), cor = cores[k % cores.length];
+        folhas += '<g transform="translate(' + q(0).toFixed(1) + ' ' + q(1).toFixed(1) + ') rotate(' + ang.toFixed(0) + ') scale(' + sc + ')"><path d="M0 0C12-15 36-16 52 0C36 16 12 15 0 0Z" fill="' + cor + '" stroke="#12371a" stroke-width="1.6"/><path d="M4 0L46 0" stroke="#12371a" stroke-width="1.4" opacity=".55"/></g>';
+        k++;
+      }
+    }
+    return '<path d="' + d + '" fill="none" stroke="#4b3a17" stroke-width="10" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#6b7d2a" stroke-width="5" stroke-linecap="round"/>' + folhas;
+  }
+  var CIPO = null;
+  function cipos() {
+    if (CIPO) return CIPO;
+    var cores = ['#2f7d32', '#43a047', '#1f6024', '#5aa84a'];
+    var um = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="820" viewBox="0 0 300 820" style="position:absolute;top:0;pointer-events:none;overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))">' +
+      cipo([[-20, 26], [80, 6], [170, 86], [232, 44], [190, 190], [40, 250], [70, 410], [100, 560], [26, 640], [52, 780]], cores) +
+      cipo([[-10, 120], [60, 140], [120, 200], [96, 300], [70, 380], [140, 430], [120, 520]], ['#3b8f3a', '#2a6e2c']) + '</svg>';
+    CIPO = um.replace('position:absolute;top:0', 'position:absolute;top:0;left:0') + um.replace('position:absolute;top:0', 'position:absolute;top:0;right:0;transform:scaleX(-1)');
+    return CIPO;
+  }
+  function madeiraPlaca() {
+    var prego = function (x, y) { return '<div style="position:absolute;' + x + ';' + y + ';width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e5e1d8 0,#9a958a 35%,#4a463f 75%);box-shadow:0 3px 4px rgba(0,0,0,.5)"></div>'; };
+    var corda = function (lado) { return '<div style="position:absolute;' + lado + ';top:0;width:18px;height:86px;border-radius:9px;background:repeating-linear-gradient(40deg,#d9b77a 0 7px,#8f6a35 7px 12px);box-shadow:0 4px 6px rgba(0,0,0,.4)"></div>'; };
+    return corda('left:420px') + corda('right:420px') +
+      '<div class="ft-placa" style="position:absolute;left:60px;right:60px;top:62px;bottom:48px;border-radius:30px;' +
+      'background-color:#c9975e;background-image:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(255,236,200,.28),rgba(255,236,200,0) 70%),' +
+      'repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 188px,rgba(70,36,10,.55) 188px 192px,rgba(255,232,190,.25) 192px 194px,rgba(0,0,0,0) 194px 242px),' + VEIO + ',linear-gradient(180deg,#cf9f66,#b7834c);' +
+      'background-size:auto,auto,900px 300px,auto;' +
+      'box-shadow:inset 0 0 0 12px #6e4520,inset 0 0 0 16px #4b2c12,inset 0 0 0 20px rgba(255,220,170,.25),inset 0 0 60px rgba(60,28,6,.55),0 26px 50px rgba(0,0,0,.55)"></div>' +
+      prego('left:92px', 'top:94px') + prego('right:92px', 'top:94px') + prego('left:92px', 'bottom:80px') + prego('right:92px', 'bottom:80px') + cipos();
+  }
+  /* O SELO (design.selo ou L.selo): o logo do evento no canto inferior direito de todos os slides */
+  function seloDe(L, design, base) {
+    var u = (L && L.selo) || (design && design.selo) || '';
+    if (typeof u === 'string' && u.charAt(0) === '#' && L && L.imagens) u = L.imagens[u.slice(1)];
+    if (typeof u !== 'string') return '';
+    if (/^(data:image\/|https:\/\/)/.test(u)) return u;
+    return /^assets\/[\w\/.-]+\.(png|jpe?g|svg|webp)$/i.test(u) ? (base || '') + u : '';
+  }
+  function poeSelo(slides, url) {
+    if (!url) return;
+    slides.forEach(function (s) {
+      var im = document.createElement('img'); im.className = 'ft-selo'; im.alt = ''; im.src = url;
+      im.style.cssText = 'position:absolute;right:30px;bottom:22px;height:150px;max-width:300px;object-fit:contain;z-index:6;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))';
+      s.el.appendChild(im);
+    });
   }
 
   var css = null;
@@ -80,6 +151,7 @@
       '.ft-s .ft-op.ft-errada{background:#fde8e8 !important;color:#b91c1c !important;border-color:#ef4444 !important;animation:ftTreme .4s}' +
       '@keyframes ftTreme{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}' +
       '.ft-s .ft-msg{opacity:0;transition:opacity .3s}.ft-s .ft-msg.on{opacity:1}' +
+      '.ft-mad h2{text-shadow:0 2px 0 rgba(255,236,200,.55)}.ft-mad .ft-msg{text-shadow:0 0 6px #fbf1dc,0 0 14px #fbf1dc,0 0 22px #fbf1dc}' +
       /* o vídeo em tela cheia (Pedro, 05/12/2026): o player cobre a tela; o ✕ devolve ao slide sem sair da apresentação */
       '.ft-video:fullscreen{border-radius:0 !important;background:#000 !important}.ft-video .ft-vsai{display:none}.ft-video:fullscreen .ft-vsai{display:flex}' +
       '.ft-vsai{position:absolute;left:24px;top:24px;z-index:3;align-items:center;gap:10px;border:0;border-radius:999px;padding:12px 22px;background:rgba(0,0,0,.65);color:#fff;font:700 20px system-ui;cursor:pointer}';
@@ -90,15 +162,16 @@
   var POS_CAPA = [[40, 40, 170, -12], [1480, 50, 170, 10], [1710, 330, 190, -8], [1700, 800, 220, 12], [720, 860, 180, -10]];
   var POS = [[30, 30, 190, -10], [1700, 40, 200, 10], [1720, 470, 180, -8], [1700, 830, 210, 12], [30, 840, 200, 8]];
   function ico(base, n) { return base + 'assets/icones/fluent/' + encodeURIComponent(n) + '.svg'; }
-  function enfeites(r, base, pos, desl) {
-    return pos.map(function (q, i) { var n = r.icones[(i + desl) % r.icones.length]; return '<img class="ft-ico" alt="" src="' + ico(base, n) + '" onerror="this.remove()" style="left:' + q[0] + 'px;top:' + q[1] + 'px;width:' + q[2] + 'px;transform:rotate(' + q[3] + 'deg)">'; }).join('');
+  function enfeites(r, base, pos, desl, semCanto) {
+    return pos.map(function (q, i) { if (semCanto && q[0] > 1600 && q[1] > 700) return ''; var n = r.icones[(i + desl) % r.icones.length]; return '<img class="ft-ico" alt="" src="' + ico(base, n) + '" onerror="this.remove()" style="left:' + q[0] + 'px;top:' + q[1] + 'px;width:' + q[2] + 'px;transform:rotate(' + q[3] + 'deg)">'; }).join('');
   }
 
   function montar(lesson, design, opts) {
     opts = opts || {};
     var base = opts.base || '', L = lesson || {}, r = receita(design), p = r.paleta, T = r.fontes.titulo, B = r.fontes.corpo;
     injetaCss(r, base);
-    var cartao = r.escuro ? 'rgba(255,255,255,.08)' : '#ffffff', sobreDest = legivel('#ffffff', p.dest, '#111827'), sobrePrim = legivel('#ffffff', p.prim, '#111827');
+    var MAD = r.moldura === 'madeira' && !(design && design.pele), SELO = seloDe(L, design, base);
+    var cartao = MAD ? '#fbf1dc' : r.escuro ? 'rgba(255,255,255,.08)' : '#ffffff', sobreDest = legivel('#ffffff', p.dest, '#111827'), sobrePrim = legivel('#ffffff', p.prim, '#111827');
     var es = L.language === 'spanish';
     var rot = es ? { iw: 'Palabras Importantes', intro: 'Introducción', pw: 'Conversación en Parejas', jogo: 'Juego de Lengua', rev: '¿Te acuerdas?', av: 'Evaluación', fim: '¡Hasta la próxima clase!', mat: 'Material', obj: 'Objetivos', clique: 'clic para la traducción' }
       : { iw: 'Important Words', intro: 'Introduction', pw: 'Pair Work', jogo: 'Language Game', rev: 'Do You Remember?', av: 'Activity Evaluation', fim: 'See you next class!', mat: 'Material Needed', obj: 'Objectives', clique: 'clique para a tradução' };
@@ -106,6 +179,7 @@
     if (design && design.pele === 'youtuber') {   /* a série YouTubers tem montador próprio (montaYt, abaixo) */
       var sy = montaYt(L, design, base, T, B);
       sy.forEach(function (s0) { s0.es = false; ligar(s0); });
+      poeSelo(sy, SELO);
       return { slides: sy, receita: r };
     }
     /* A PELE DAS BUDDY TALKS (Pedro, 28/11/2026: "mais parecido com a arte original, com a imagem original do urso"):
@@ -179,12 +253,14 @@
         slides.push({ tipo: tipo, etapas: et0, el: el });
         return el;
       }
-      el.style.cssText = fundoCss(r) + 'font-family:"' + B + '",sans-serif;color:' + p.txt;
+      el.style.cssText = (MAD ? madeiraFundo() : fundoCss(r)) + 'font-family:"' + B + '",sans-serif;color:' + p.txt;
+      if (MAD) el.className += ' ft-mad';
       var po = foto === false ? '' : (foto ? imgDe(foto) : posterDe(tipo));   /* foto: o pôster deste slide (vários slides de introdução, cada um com o seu); false = sem pôster */
       if (po && tipo === 'jogo') corpo += '<div style="position:absolute;right:34px;top:44px;width:200px;height:300px;border-radius:14px;background:#000 url(&quot;' + esc(po) + '&quot;) center/cover no-repeat;box-shadow:0 12px 30px rgba(0,0,0,.3)"></div>';
       else if (po && tipo !== 'video') corpo = '<div style="position:absolute;left:0;top:0;bottom:0;width:1280px">' + corpo.replace(/left:250px;right:250px/g, 'left:110px;right:60px').replace(/left:250px;/g, 'left:110px;') + '</div>' +
         '<div style="position:absolute;right:0;top:0;bottom:0;width:640px;background:#000 url(&quot;' + esc(po) + '&quot;) center/cover no-repeat;box-shadow:-14px 0 40px rgba(0,0,0,.25)"></div>';
-      el.innerHTML = (po && tipo !== 'jogo' && tipo !== 'video' ? '' : enfeites(r, base, capa ? POS_CAPA : POS, desl)) + '<div style="position:absolute;left:0;top:0;right:0;height:24px;background:linear-gradient(90deg,' + p.prim + ',' + p.sec + ',' + p.dest + ')"></div>' + corpo;
+      el.innerHTML = (MAD ? madeiraPlaca() : '') + (po && tipo !== 'jogo' && tipo !== 'video' ? '' : enfeites(r, base, capa ? POS_CAPA : POS, desl, !!SELO || MAD)) +
+        (MAD ? '' : '<div style="position:absolute;left:0;top:0;right:0;height:24px;background:linear-gradient(90deg,' + p.prim + ',' + p.sec + ',' + p.dest + ')"></div>') + corpo;
       desl++;
       var etapas = 0; [].forEach.call(el.querySelectorAll('[data-e]'), function (x) { etapas = Math.max(etapas, +x.getAttribute('data-e')); });
       slides.push({ tipo: tipo, etapas: etapas, el: el });
@@ -424,7 +500,7 @@
         var carga = 0; grupo.forEach(function (q) { carga += Math.ceil(String(q.question).length / 42) * 76 + (q.modelAnswers || []).reduce(function (s, r) { return s + Math.ceil(String(r).length / 58) * 60 + 6; }, 0) + 44; });
         var cheio = carga > 840, tamQ = cheio ? 56 : 64, tamR = cheio ? 42 : 48;
         /* cada pergunta num card que aparece com ela (Pedro 27/11/2026: mesmo clareando, o fundo atrapalhava a leitura) */
-        var fundoCard = r.escuro ? alfa(p.fundo, 0.92) : 'rgba(255,255,255,.96)';
+        var fundoCard = MAD ? 'rgba(251,241,220,.97)' : r.escuro ? alfa(p.fundo, 0.92) : 'rgba(255,255,255,.96)';
         if (vida) {   /* o Everyday Life: numeradas, a pergunta em branco e as respostas-modelo em amarelo */
           novo('conversa', '<div style="position:absolute;left:110px;right:160px;top:60px;bottom:60px;display:flex;flex-direction:column;justify-content:center">' + grupo.map(function (q, j) {
             return '<div data-e="' + (j + 1) + '" class="ft-off" style="margin-bottom:' + (cheio ? 34 : 48) + 'px;display:flex;gap:26px"><span style="flex:none;font:600 ' + (tamQ + 2) + 'px/1.2 \'' + B + '\'">' + (n0 + j + 1) + '.</span><div><div style="font:600 ' + (tamQ + 2) + 'px/1.2 \'' + B + '\'">' + esc(q.question) + '</div>' +
@@ -487,6 +563,7 @@
       jogo.forEach(function (g, gi) {
         var titJ = vida ? '' : h2(titJogo + ' · ' + (gi + 1) + '/' + jogo.length);
         if (g.type === 'order' || g.type === 'match' || g.type === 'type_in') { jogoNovo(g, titJ); return; }
+        if (figJogo(g) && g.type !== 'listen') { jogoFigura(g, titJ); return; }
         /* OUÇA E ESCOLHA (item 6, 27/11/2026): a pergunta é um áudio (voz neural, api/voz.js do portal, tocada pela
            conversacao.html por FiskTema.aoOuvir); o 🔊 toca de novo, e a revelação mostra o que foi dito */
         var ouve = g.type === 'listen' && g.audio;
@@ -516,6 +593,32 @@
     if (!cp && !vida) fazJogo(L.languageGame || [], rot.jogo);
     /* o Everyday Life: o jogo vem antes da conversa, como no PowerPoint */
     if (vida) { fazJogo(L.languageGame || [], rot.jogo); fazConversa(L.conversation || [], rot.pw); }
+    /* VEJA E DIGA O NOME (Pedro, 05/12/2026, o Camping do NR: "o jogo é ver a IMAGEM e dizer qual é a palavra"):
+       item.imagem = um ícone Fluent do Hub (só o nome), "#id" de L.imagens ou data:image. A figura ocupa o quadro da
+       esquerda; à direita, a pergunta e as opções em coluna (múltipla escolha) ou a resposta revelada no clique (type_in). */
+    function figJogo(g) {
+      var u = g && g.imagem; if (!u || typeof u !== 'string') return '';
+      if (u.charAt(0) === '#' || /^(data:image\/|https:\/\/)/.test(u)) return imgDe(u);
+      return /^[a-z0-9-]{2,60}$/.test(u) ? ico(base, u) : '';
+    }
+    function quadroFig(g) {
+      return '<div style="position:absolute;left:190px;top:230px;width:660px;height:660px;border-radius:40px;background:' + cartao + ';border:8px solid ' + p.sec + ';box-shadow:0 18px 40px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center">' +
+        '<img alt="" src="' + esc(figJogo(g)) + '" style="width:500px;height:500px;object-fit:contain;filter:drop-shadow(0 18px 22px rgba(0,0,0,.25))"></div>';
+    }
+    function jogoFigura(g, titJ) {
+      var ops = g.options || [], maior = Math.max.apply(null, ops.map(function (x) { return String(x).length; }).concat([1])), fsOp = maior > 24 ? 46 : maior > 16 ? 54 : 62;
+      var q = String(g.question || '');
+      novo('jogo', titJ + quadroFig(g) +
+        /* a pergunta e as opções numa coluna só: pergunta de duas linhas empurra as opções, nunca fica por baixo delas */
+        '<div style="position:absolute;left:930px;right:200px;top:230px;display:flex;flex-direction:column;gap:30px">' +
+        '<div style="font:800 ' + (q.length > 60 ? 54 : q.length > 26 ? 62 : 76) + 'px/1.15 \'' + T + '\'">' + esc(q) + '</div>' +
+        '<div data-jogo="' + (+g.correctIndex || 0) + '" style="display:flex;flex-direction:column;gap:22px">' + ops.map(function (o, i) {
+          return '<button type="button" class="ft-op" data-op="' + i + '" style="text-align:left;font:800 ' + fsOp + 'px \'' + B + '\';border-radius:30px;padding:24px 34px;background:' + cartao + ';color:' + p.txt + ';border:5px solid ' + p.sec + '">' + 'abcdef'[i] + ') ' + esc(o) + '</button>'; }).join('') + '</div></div>' +
+        '<div class="ft-msg" style="position:absolute;left:930px;right:200px;top:' + (ops.length > 3 ? 935 : 900) + 'px;text-align:center;font-size:56px;font-weight:900"></div>' +
+        '<span data-e="1" class="ft-off ft-revela" hidden></span>' +
+        (g.explanation ? '<div data-e="1" class="ft-off" style="position:absolute;left:930px;right:200px;bottom:30px;text-align:center;font:800 40px/1.25 \'' + B + '\'">💡 ' + esc(g.explanation) + '</div>' : ''));
+      slides[slides.length - 1].jogo = { pergunta: q, opcoes: ops.map(String), certa: +g.correctIndex };
+    }
     /* OS TIPOS NOVOS DO JOGO (item 7, Pedro 27/11/2026). No dado da aula, todos usam "options" (o editor do Conversation
        Maker só sabe editar lista): order = as palavras NA ORDEM CERTA; match = "palavra = par"; type_in = as respostas
        aceitas, a primeira é a que aparece. Na TV ninguém clica: o clique seguinte revela, como na múltipla escolha. O
@@ -555,7 +658,14 @@
         slides[slides.length - 1].jogo = { tipo: 'pares', pergunta: q, opcoes: pares.map(function (x) { return x[0]; }), direita: ord.map(function (i) { return pares[i][1]; }), certa: certa };
         return;
       }
-      /* type_in */
+      /* type_in (com figura: a figura à esquerda, a resposta escondida à direita, revelada no clique) */
+      if (figJogo(g)) {
+        novo('jogo', titJ + quadroFig(g) + '<div style="position:absolute;left:930px;right:200px;top:260px;font:800 ' + (q.length > 40 ? 62 : 76) + 'px/1.15 \'' + T + '\'">' + esc(q) + '</div>' +
+          '<div data-jogo2 style="position:absolute;left:930px;right:200px;top:560px;height:170px;' + caixa + ';border-style:dashed;display:flex;align-items:center;justify-content:center;font:800 66px \'' + B + '\'"><span style="opacity:.35">✍️ ?</span></div>' +
+          '<div data-e="1" class="ft-off" style="position:absolute;left:930px;right:200px;top:560px;height:170px;display:flex;align-items:center;justify-content:center;text-align:center;font:800 ' + (String(ops[0] || '').length > 16 ? 58 : 76) + 'px/1.1 \'' + T + '\';' + verde + '">' + esc(ops[0] || '') + '</div>' + fonte);
+        slides[slides.length - 1].jogo = { tipo: 'digitar', pergunta: q, opcoes: [], certa: ops.slice(0, 6) };
+        return;
+      }
       novo('jogo', titJ + perg + '<div data-jogo2 style="position:absolute;left:420px;right:420px;top:560px;height:150px;' + caixa + ';border-style:dashed;display:flex;align-items:center;justify-content:center;font:800 66px \'' + B + '\'">' +
         '<span style="opacity:.35">✍️</span></div>' +
         '<div data-e="1" class="ft-off" style="position:absolute;left:420px;right:420px;top:560px;height:150px;display:flex;align-items:center;justify-content:center;font:800 72px \'' + T + '\';' + verde + '">' + esc(ops[0] || '') + '</div>' + fonte);
@@ -581,9 +691,10 @@
     else if (pele && false) novo('fechamento', '<div style="position:absolute;left:100px;top:0;bottom:0;width:1100px;display:flex;align-items:center;justify-content:center"><div style="font:800 130px/1.05 \'' + T + '\';color:#38bdf8;text-align:center">' + esc(rot.fim) + '</div></div>' +
       '<div style="position:absolute;left:70px;bottom:60px;background:#fff;border-radius:18px;padding:14px 22px"><img alt="FISK" src="' + base + 'assets/fisk-marca.png" style="height:90px;display:block"></div>');
     else if (!pele) novo('fechamento', '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="font:800 ' + (posterDe('fechamento') ? 112 : 150) + 'px/1.05 \'' + T + '\';color:' + p.prim + ';text-align:center;max-width:1300px">' + esc(rot.fim) + '</div></div>' + balao +
-      (L.creditos ? '<div style="position:absolute;right:60px;bottom:36px;max-width:1100px;text-align:right;font:600 22px/1.35 \'' + B + '\';opacity:.75">' + (es ? 'Imágenes: ' : 'Images: ') + esc(String(L.creditos).slice(0, 400)) + '</div>' : ''), true);
+      (L.creditos ? '<div style="position:absolute;right:' + (SELO ? 240 : 60) + 'px;bottom:36px;max-width:1100px;text-align:right;font:600 22px/1.35 \'' + B + '\';opacity:.75">' + (es ? 'Imágenes: ' : 'Images: ') + esc(String(L.creditos).slice(0, 400)) + '</div>' : ''), true);
 
     slides.forEach(function (s) { s.es = es; ligar(s); });   /* es: o "Correct!" do jogo sai na língua da aula */
+    poeSelo(slides, SELO);
     return { slides: slides, receita: r };
   }
 
