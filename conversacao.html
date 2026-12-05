@@ -51,6 +51,10 @@
   #semMes{ width: 15.5em; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .seta{ width: 38px; height: 38px; flex: none; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.5); background: rgba(255,255,255,.14); color: #fff; font-size: 1.2rem; font-weight: 900; cursor: pointer; }
   .seta:hover{ background: rgba(255,255,255,.26); } .seta[disabled]{ opacity: .35; cursor: default; }
+  /* A DIREÇÃO NAVEGA PELOS MESES (Pedro, 05/12/2026): ‹ mês ano › entre o topo e as semanas, só para a direção */
+  .mesnav{ display: flex; justify-content: center; align-items: center; gap: .6rem; margin-top: .85rem; }
+  .mesnav[hidden]{ display: none; }
+  #mesRot{ min-width: 11em; text-align: center; font: 800 1.05rem/1.15 var(--font-heading, inherit); background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.3); border-radius: 99px; padding: .45rem 1rem; }
   .hoje-btn{ border: 0; background: #fde047; color: #3b0764; font: 900 .88rem var(--font-body, inherit); border-radius: 99px; padding: .45rem .85rem; cursor: pointer; }
   /* a lista da aba nunca é mais baixa que a tela: trocar de aba não encolhe a página nem puxa a rolagem (30/11/2026) */
   [data-grade]{ min-height: 75vh; }
@@ -576,6 +580,7 @@
           <div class="mes"><button type="button" class="seta" id="semAnt" aria-label="Semanas anteriores" data-i18n-aria="semAnt">‹</button><span id="semMes" data-i18n="semanasTit">💬 Semanas</span><button type="button" class="seta" id="semProx" aria-label="Próximas semanas" data-i18n-aria="semProx">›</button></div>
           <span class="cab-dir"><button type="button" class="pill" id="bAtualiza" data-i18n="atualizar" data-i18n-title="atualizarTit" title="Buscar de novo no Drive as atividades desta semana">↻ Atualizar</button><button type="button" class="pill" id="bPastas" data-i18n="todasSem">📁 Todas as semanas</button></span>
         </div>
+        <div class="mesnav" id="mesNav" hidden><button type="button" class="seta" id="mesAnt" aria-label="Mês anterior" data-i18n-aria="mesAnt">‹</button><b id="mesRot"></b><button type="button" class="seta" id="mesProx" aria-label="Próximo mês" data-i18n-aria="mesProx">›</button></div>
         <div class="sems" id="sems"></div>
         <div class="pontos" id="semPontos"></div>
       </div>
@@ -636,7 +641,7 @@
   var TX = {
     pt: {
       docTit: 'Conversação da semana, FISK', heroTit: 'Conversações', heroSub: 'As ACs (Atividades Comunicativas) previstas para cada semana',
-      voltarHub: 'Voltar ao Fisk Hub', hoje: '● Hoje', hojeTit: 'Voltar para a semana de hoje', semAnt: 'Semanas anteriores', semProx: 'Próximas semanas',
+      voltarHub: 'Voltar ao Fisk Hub', hoje: '● Hoje', hojeTit: 'Voltar para a semana de hoje', semAnt: 'Semanas anteriores', semProx: 'Próximas semanas', mesAnt: 'Mês anterior', mesProx: 'Próximo mês',
       semanas: 'Semanas', semanasTit: '💬 Semanas', todasSem: '📁 Todas as semanas', atualizar: '↻ Atualizar', atualizarTit: 'Buscar de novo no Drive as atividades desta semana', atualizando: 'Atualizando…', atualizado: '✓ Atualizado', emDia: '✓ Já estava em dia', buscando: 'Buscando as atividades da semana…',
       erroBusca: 'Não consegui buscar as atividades ({e}).', tentar: '↻ Tentar de novo', tagHoje: 'HOJE', ponHoje: ' · hoje',
       ativ1: '{n} atividade', ativN: '{n} atividades', nenhumaAinda: 'nenhuma atividade ainda', semana: 'Semana {n}', outras: 'Outras',
@@ -699,6 +704,7 @@
     en: {
       docTit: 'Conversation of the week, FISK', heroTit: 'Conversations', heroSub: 'The communicative activities (CAs) planned for each week',
       voltarHub: 'Back to Fisk Hub', hoje: '● Today', hojeTit: 'Back to this week', semAnt: 'Previous weeks', semProx: 'Next weeks',
+      mesAnt: 'Previous month', mesProx: 'Next month',
       semanas: 'Weeks', semanasTit: '💬 Weeks', todasSem: '📁 All weeks', atualizar: '↻ Refresh', atualizarTit: 'Look in the Drive again for this week\'s activities', atualizando: 'Refreshing…', atualizado: '✓ Updated', emDia: '✓ Already up to date', buscando: 'Loading this week\'s activities…',
       erroBusca: 'I couldn\'t load the activities ({e}).', tentar: '↻ Try again', tagHoje: 'TODAY', ponHoje: ' · today',
       ativ1: '{n} activity', ativN: '{n} activities', nenhumaAinda: 'no activities yet', semana: 'Week {n}', outras: 'Other',
@@ -760,7 +766,7 @@
     },
     es: {
       docTit: 'Conversación de la semana, FISK', heroTit: 'Conversaciones', heroSub: 'Las AC (actividades comunicativas) previstas para cada semana',
-      voltarHub: 'Volver al Fisk Hub', hoje: '● Hoy', hojeTit: 'Volver a la semana actual', semAnt: 'Semanas anteriores', semProx: 'Próximas semanas',
+      voltarHub: 'Volver al Fisk Hub', hoje: '● Hoy', hojeTit: 'Volver a la semana actual', semAnt: 'Semanas anteriores', semProx: 'Próximas semanas', mesAnt: 'Mes anterior', mesProx: 'Mes siguiente',
       semanas: 'Semanas', semanasTit: '💬 Semanas', todasSem: '📁 Todas las semanas', atualizar: '↻ Actualizar', atualizarTit: 'Buscar de nuevo en el Drive las actividades de esta semana', atualizando: 'Actualizando…', atualizado: '✓ Actualizado', emDia: '✓ Ya estaba al día', buscando: 'Buscando las actividades de la semana…',
       erroBusca: 'No pude cargar las actividades ({e}).', tentar: '↻ Intentar de nuevo', tagHoje: 'HOY', ponHoje: ' · hoy',
       ativ1: '{n} actividad', ativN: '{n} actividades', nenhumaAinda: 'ninguna actividad todavía', semana: 'Semana {n}', outras: 'Otras',
@@ -850,17 +856,22 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw-conversa.js', { scope: './conversacao' }).catch(function () {});
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
 
-  var dados = null, semanaId = '', registro = null, CH_LISTA = 'conv:semana:';
+  var dados = null, semanaId = '', registro = null, CH_LISTA = 'conv:semana:', MES_DIR = '';   /* MES_DIR: o mês que a direção escolheu ('' = em volta de hoje) */
 
   /* ── a lista: topo com as semanas, a faixa "Agora", o destaque e as outras ── */
   /* a lista de uma semana; se a rede falhar, tenta de novo uma vez antes de cair no que ficou guardado (27/11/2026:
      o Pedro viu "Failed to fetch" ao tocar na semana anterior) */
+  /* a chave do que fica guardado leva o mês que a direção escolheu: a lista em volta de fevereiro de 2027 não se mistura
+     com a da semana de hoje (05/12/2026) */
+  function chLista(id, mes) { if (mes === undefined) mes = MES_DIR; return CH_LISTA + (mes ? mes + ':' : '') + (id || 'atual'); }
   function buscaSemana(id, tentativa) {
-    return fiskFetch(FISK_HUB_EP, { action: 'conversaSemana', token: s.token, semanaId: id || '' }, { timeoutMs: 60000 })
+    var mes = MES_DIR, pede = { action: 'conversaSemana', token: s.token, semanaId: id || '' };
+    if (mes) pede.mes = mes;   /* o backend só obedece se a sessão for da direção (ConversaSemana.js) */
+    return fiskFetch(FISK_HUB_EP, pede, { timeoutMs: 60000 })
       .then(function (j) {
         if (!j || !j.ok) throw new Error((j && (j.error || j.erro)) || T('naoVeio'));
         j._em = Date.now();
-        try { localStorage.setItem(CH_LISTA + (id || 'atual'), JSON.stringify(j)); if (j.semana) localStorage.setItem(CH_LISTA + j.semana.id, JSON.stringify(j)); } catch (e) {}
+        try { localStorage.setItem(chLista(id, mes), JSON.stringify(j)); if (j.semana) localStorage.setItem(chLista(j.semana.id, mes), JSON.stringify(j)); } catch (e) {}
         return j;
       })
       .catch(function (e) {
@@ -871,7 +882,7 @@
   function pedeSemana(id) {
     return buscaSemana(id, 0)
       .catch(function (e) {
-        var g = null; try { g = JSON.parse(localStorage.getItem(CH_LISTA + (id || 'atual')) || 'null'); } catch (x) {}
+        var g = null; try { g = JSON.parse(localStorage.getItem(chLista(id)) || 'null'); } catch (x) {}
         if (g) { g._offline = true; return g; }
         throw e;
       });
@@ -972,7 +983,7 @@
      criadas pelo professor vêm uma vez só, não a cada troca de semana. */
   var ultMinhas = null, vezLista = 0;
   try { ultMinhas = JSON.parse(localStorage.getItem(CH_MINHAS) || 'null'); } catch (e) {}
-  function guardada(id) { try { return JSON.parse(localStorage.getItem(CH_LISTA + (id || 'atual')) || 'null'); } catch (e) { return null; } }
+  function guardada(id) { try { return JSON.parse(localStorage.getItem(chLista(id)) || 'null'); } catch (e) { return null; } }
   function semCarimbo(j) { return JSON.stringify({ s: j && j.semana, i: j && j.idiomas, ss: j && j.semanas }); }
   function aplica(j) { dados = j; semKids(); juntaMinhas(ultMinhas || []); juntaAcervo(ultAcervo || []); juntaBuddy(ultBuddy || []); juntaPaises(ultPaises || []); juntaVida(ultVida || []); juntaYt(ultYt || []); semanaId = j.semana ? j.semana.id : ''; desenhaLista(); }
   /* O ATUALIZAR (Pedro, 30/11/2026: "um botão para refazer a busca no Drive, para ver se houve atualização nas atividades").
@@ -1013,7 +1024,7 @@
     }, Promise.resolve());
   }
   function semanaAtual() { return ((dados && dados.semanas) || []).filter(function (x) { return x.atual; })[0]; }
-  function semanaCerta() { var at = semanaAtual(); return !(dados && dados.semana && at && at.id !== dados.semana.id); }
+  function semanaCerta() { var at = semanaAtual(); if (MES_DIR && !at) return false; return !(dados && dados.semana && at && at.id !== dados.semana.id); }
   function chaveCache(it) { return location.origin + '/__conversa/' + it.id + '/' + it.quando; }
   /* KIDS FICA DE FORA (Pedro, 27/11/2026): turma kids trabalha com jogos e as orientações da Minha aula kids, não com slides.
      A atividade só com "Kids" no nome some da lista (a que diz Kids e outro nível, como "Kids + Teens", fica). */
@@ -1115,6 +1126,7 @@
   $('semPontos').addEventListener('click', function (e) { var i = e.target.closest('[data-pg]'); if (i) { var b = $('sems'); b.scrollLeft = +i.dataset.pg * b.clientWidth; } });
   $('bAtualiza').onclick = atualizaSemana;
   $('semHoje').onclick = function () {
+    if (MES_DIR && mesHoje() >= DIR_INICIO) { mesVai(mesHoje()); return; }   /* a direção num outro mês: volta para hoje */
     var h = semanaAtual(); if (!h) return;
     semMostra($('sems').querySelector('[data-sem="' + h.id + '"]'));
     if (h.id !== semanaId) carregaLista(h.id);
@@ -1141,7 +1153,7 @@
     desenhaTopo();
     var t = turmaBase(), dest = escolheDestaque(t), mista = dest.length > 1, h = '';
     if (dados._offline) h += '<div class="aviso-sem">' + esc(T('offline')) + '</div>';
-    else if (!semanaCerta()) h += '<div class="aviso-sem">' + esc(T('naoHoje')) + '</div>';
+    else if (!semanaCerta() && !MES_DIR) h += '<div class="aviso-sem">' + esc(T('naoHoje')) + '</div>';   /* a direção que escolheu um mês sabe que não é hoje */
     var quem = t ? esc(t.turma) + (mista ? ' · ' + esc(T('mista')) + ': ' + t.niveis.map(function (n) { return esc(n.nivel) + ' (' + n.alunos + ')'; }).join(' + ') : (t.nivel ? ' · ' + esc(t.nivel) + (t.perfil ? ' ' + esc(rotPerfil(t.perfil)) : '') : '')) : '';
     h += '<div class="agora"><span class="em">' + (t && t.agora ? '🟢' : '🕐') + '</span><div>' + (t ? esc(t.agora ? T('aulaAgora') : T('proxAula')) + quem +
       '<small>' + esc(dest.length ? (mista ? T('dicaMista') : T('dicaUma')) : T('dicaLista')) + '</small>' : esc(T('semAula')) + '<small>' + esc(T('dicaLista')) + '</small>') +
@@ -1470,8 +1482,46 @@
      o Conversation Maker e o acervo guardam é de cada professor). */
   var DIR = !!(s.master || s.director || s.diretor);
   if (!DIR) fiskFetch(FISK_HUB_EP, { action: 'profCheck', token: s.token }, { timeoutMs: 30000 }).then(function (j) {
-    if (j && j.ok && j.direcao) { DIR = true; if (dados && !tocando) desenhaLista(); }
+    if (j && j.ok && j.direcao) { DIR = true; dirMeses(false); if (dados && !tocando) desenhaLista(); }
+    else if (j && j.ok && DIR_LEMBRA) { DIR_LEMBRA = false; try { localStorage.removeItem('conv:dir'); } catch (e) {} $('mesNav').hidden = true; $('semHoje').hidden = false; if (MES_DIR) { MES_DIR = ''; carregaLista(''); } }
   }).catch(function () {});
+
+  /* ── A DIREÇÃO NAVEGA PELOS MESES (Pedro, 05/12/2026) ──
+     "‹ Fevereiro de 2027 ›" entre o topo e as semanas, SÓ para a direção (o backend confere de novo e ignora o mês de quem
+     não é). Trocar o mês pede a lista de semanas em volta dele; as setas das semanas seguem funcionando dentro dela.
+     DIR_INICIO (Pedro, 05/12/2026: "2026 acabou, o Doomsday vai pelo Drive"): enquanto hoje for antes dele, a direção
+     abre direto nele, sem o "Hoje", e não volta para trás dele. Quando a data real passar, a semana de hoje volta a
+     ganhar e o "Hoje" reaparece. Para tirar: DIR_INICIO = '' (o piso vira três meses antes de hoje).
+     O professor não vê nada disso e a Minha aula (turma-de-hoje.js, fisk-shared.js) nem manda o mês. */
+  var DIR_INICIO = '2027-02';
+  var DIR_LEMBRA = false; try { DIR_LEMBRA = !DIR && localStorage.getItem('conv:dir') === String(s.name || ''); } catch (e) {}
+  function mesHoje() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  function mesSoma(m, k) { var d = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1 + k, 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  function mesAntesDoInicio() { return !!DIR_INICIO && mesHoje() < DIR_INICIO; }
+  function mesPiso() { return DIR_INICIO || mesSoma(mesHoje(), -3); }
+  function mesTeto() { var b = mesAntesDoInicio() ? DIR_INICIO : mesHoje(); return b.slice(0, 4) + '-12'; }
+  function mesVisto() { return MES_DIR || mesHoje(); }
+  function mesRotulo(m) { var k = +m.slice(5, 7) - 1, a = m.slice(0, 4); return L === 'en' ? mesCap(k) + ' ' + a : mesCap(k) + ' de ' + a; }
+  function mesNavDesenha() {
+    var nav = $('mesNav'); nav.hidden = !(DIR || DIR_LEMBRA); if (nav.hidden) return;
+    var m = mesVisto(); $('mesRot').textContent = '📅 ' + mesRotulo(m);
+    $('mesAnt').disabled = m <= mesPiso(); $('mesProx').disabled = m >= mesTeto();
+    $('semHoje').hidden = mesAntesDoInicio();   /* antes de fevereiro de 2027 "hoje" é 2026, que a direção não vê mais */
+  }
+  function mesVai(m) {
+    if (m < mesPiso()) m = mesPiso(); if (m > mesTeto()) m = mesTeto();
+    MES_DIR = m === mesHoje() && !mesAntesDoInicio() ? '' : m;   /* o mês de hoje é a lista de sempre (e o cache de sempre) */
+    topoIds = ''; mesNavDesenha(); carregaLista('');
+  }
+  /* liga a navegação; no início da página decide o mês ANTES da primeira busca, depois do profCheck troca se precisar */
+  function dirMeses(inicio) {
+    if (DIR) { try { localStorage.setItem('conv:dir', String(s.name || '')); } catch (e) {} }
+    var abreNoInicio = mesAntesDoInicio() && !MES_DIR;
+    if (inicio) { if (abreNoInicio) MES_DIR = DIR_INICIO; mesNavDesenha(); return; }
+    if (abreNoInicio) mesVai(DIR_INICIO); else mesNavDesenha();
+  }
+  $('mesAnt').onclick = function () { mesVai(mesSoma(mesVisto(), -1)); };
+  $('mesProx').onclick = function () { mesVai(mesSoma(mesVisto(), 1)); };
   function podeAjustar(it) { return DIR && it && it.origem !== 'acervo' && it._idioma !== MINHAS && it._idioma !== ACERVO; }
   var AJ_NIVEIS = ['Teens', 'Basic', 'Intermediate', 'Advanced', 'Todos'], ajId = '', ajMsg = '';
   function ajFecha() { var m = $('ajMenu'); if (m) m.hidden = true; ajId = ''; }
@@ -1605,7 +1655,7 @@
     };
     achou(dados);
     try { [semanaId || 'atual', 'atual', dados && dados.semana && dados.semana.id].forEach(function (k) {
-      if (!k) return; var g = localStorage.getItem(CH_LISTA + k); if (!g) return; var d = JSON.parse(g); achou(d); localStorage.setItem(CH_LISTA + k, JSON.stringify(d));
+      if (!k) return; var g = localStorage.getItem(chLista(k)); if (!g) return; var d = JSON.parse(g); achou(d); localStorage.setItem(chLista(k), JSON.stringify(d));
     }); } catch (e) {}
     var y = window.scrollY; desenhaLista(); window.scrollTo(0, y);
     var bt = ajId && document.querySelector('[data-mais="' + ajId + '"]');
@@ -2536,6 +2586,7 @@
   $('sorDeNovo').onclick = sorteia; $('sorDup').onclick = duplas; $('sorFecha').onclick = function () { $('sorteio').hidden = true; };
 
   var q = new URLSearchParams(location.search), qId = q.get('id'), qSem = q.get('semana');
+  if (DIR || DIR_LEMBRA) dirMeses(true);
   carregaLista(qSem || '', qId ? function () { abre(qId); } : null);
   usosBusca();
   pedeMinhas().then(function (itens) { ultMinhas = itens; if (dados && !$('lista').hidden) { juntaMinhas(itens); desenhaLista(); } });
