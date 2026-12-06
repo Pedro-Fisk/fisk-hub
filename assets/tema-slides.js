@@ -767,6 +767,8 @@
       return el;
     }
     var TTv = "'" + T + "'", BBv = "'" + B + "'";
+    /* "That said,..." vira "That said, ..." (a vírgula colada nas reticências parece erro na TV) */
+    function fraseLimpa(f) { return String(f).trim().replace(/\s*,\s*(\.\.\.|\u2026)$/, ', ...').replace(/\u2026$/, '...'); }
     function montaV() {
       var C = V.c, X0 = 140, X1 = 1780, Y1 = 930;   /* a área do conteúdo; abaixo de 930 (à direita de 1640) é do logo */
       if (L.jogoTitulo) rot = Object.assign({}, rot, { jogo: String(L.jogoTitulo) });   /* o nome do jogo da aula (ex.: Comprehension Check), como no deck sem visual */
@@ -876,7 +878,20 @@
       /* 7. a conversa: 4 por slide quando cabe (3 quando não), no desenho de lista do visual; a letra vem da conta da carga */
       var DEGRAUS = [[60, 46], [56, 42], [52, 40], [48, 37], [44, 34], [40, 32]];
       function linhasDe(t, s, W) { return Math.max(1, Math.ceil(String(t).length * 1.08 * V.kb * s / W)); }
-      function altQ(q, d, W) { return linhasDe(q.question, d[0], W) * d[0] * 1.2 + (q.modelAnswers || []).reduce(function (a, r0) { return a + linhasDe(V.rPre + r0, d[1], W - (V.resp ? 30 : 0)) * d[1] * 1.3 + 8; }, 0) + V.qPad; }
+      /* AS FRASES PARA OPINAR (Pedro, 06/12/2026: "frases de início de frase, tipo 'in my opinion', ajudando intermediate e
+         advanced em algumas questões"): q.starters = 2 ou 3 começos de frase, em etiquetas embaixo da pergunta */
+      function frasesV(q, s) {
+        var fs = (q.starters || []).filter(Boolean).slice(0, 3); if (!fs.length) return '';
+        var t = Math.round(s * 0.8);
+        return '<div style="display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:14px">' + fs.map(function (f) {
+          return '<span style="font:600 ' + t + 'px/1.2 ' + BBv + ';padding:6px 20px;border-radius:999px;border:2px solid ' + C.acc + ';color:' + C.accT + ';white-space:nowrap">' + esc(fraseLimpa(f)) + '</span>'; }).join('') + '</div>';
+      }
+      function altFrases(q, s, W) {
+        var fs = (q.starters || []).filter(Boolean).slice(0, 3); if (!fs.length) return 0;
+        var t = s * 0.8, larg = fs.reduce(function (a, f) { return a + String(f).length * 0.55 * t + 58; }, 0);
+        return Math.ceil(larg / W) * (t * 1.2 + 22) + 14;
+      }
+      function altQ(q, d, W) { return linhasDe(q.question, d[0], W) * d[0] * 1.2 + (q.modelAnswers || []).reduce(function (a, r0) { return a + linhasDe(V.rPre + r0, d[1], W - (V.resp ? 30 : 0)) * d[1] * 1.3 + 8; }, 0) + altFrases(q, d[1], W) + V.qPad; }
       function grade(g) { return V.modo === 'grade' && g.length === 4; }
       var CX1 = 1640, CH = 1000;   /* a conversa usa a altura toda e para em x 1640 (o logo fica embaixo, à direita dela) */
       function cabe(g, d) {
@@ -894,7 +909,7 @@
           var d = DEGRAUS[degrau(g)], gr = grade(g);
           var itens = g.map(function (q, j) {
             var txt = '<div style="font:' + V.qPeso + ' ' + d[0] + 'px/1.2 ' + BBv + '">' + esc(q.question) + '</div>' + (q.modelAnswers || []).map(function (r0) {
-              return V.resp ? V.resp(r0, d[1]) : '<div style="font:' + V.rPeso + ' ' + d[1] + 'px/1.3 ' + BBv + ';color:' + C.mut + ';margin-top:8px">' + esc(V.rPre + r0) + '</div>'; }).join('');
+              return V.resp ? V.resp(r0, d[1]) : '<div style="font:' + V.rPeso + ' ' + d[1] + 'px/1.3 ' + BBv + ';color:' + C.mut + ';margin-top:8px">' + esc(V.rPre + r0) + '</div>'; }).join('') + frasesV(q, d[1]);
             return '<div data-e="' + (j + 1) + '" class="ft-off" style="min-width:0' + (gr ? '' : ';margin-bottom:' + V.qGap + 'px') + '">' + V.qItem(n0 + j + 1, j, txt, gr) + '</div>';
           }).join('');
           novoV('conversa', gr ? '<div style="position:absolute;left:' + X0 + 'px;right:' + (1920 - CX1) + 'px;top:40px;bottom:40px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:' + V.qGap + 'px">' + itens + '</div>'
@@ -1267,7 +1282,13 @@
       if (titDiv) divisor(titDiv, 3);
       /* respostas-modelo uma por linha, com marcador (Pedro 27/11/2026), maiores que antes (40px); a carga do slide
          (linhas de pergunta + linhas de resposta) decide se cabe no tamanho cheio ou um degrau abaixo */
-      function cargaDe(grupo) { var c = 0; grupo.forEach(function (q) { c += Math.ceil(String(q.question).length / 42) * 76 + (q.modelAnswers || []).reduce(function (s, r) { return s + Math.ceil(String(r).length / 58) * 60 + 6; }, 0) + 44; }); return c; }
+      function cargaDe(grupo) { var c = 0; grupo.forEach(function (q) { c += Math.ceil(String(q.question).length / 42) * 76 + (q.modelAnswers || []).reduce(function (s, r) { return s + Math.ceil(String(r).length / 58) * 60 + 6; }, 0) + ((q.starters || []).length ? 66 : 0) + 44; }); return c; }
+      /* as frases para opinar (06/12/2026), como no desenho por atividade: etiquetas embaixo da pergunta */
+      function frasesT(q, tam, cor) {
+        var fs = (q.starters || []).filter(Boolean).slice(0, 3); if (!fs.length) return '';
+        return '<div style="display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px">' + fs.map(function (f) {
+          return '<span style="font:600 ' + Math.round(tam * 0.8) + 'px/1.2 \'' + B + '\';padding:6px 20px;border-radius:999px;border:2px solid ' + cor + ';color:' + cor + ';white-space:nowrap">' + esc(fraseLimpa(f)) + '</span>'; }).join('') + '</div>';
+      }
       /* QUANTAS POR SLIDE (Pedro 05/12/2026: "duas é muito pouco; mínimo de três por slide e, quando couber, quatro",
          sem a letra ficar pequena): tenta 4; se algum slide de 4 passar do que cabe no degrau "cheio", volta para 3.
          Os slides saem equilibrados (8 = 4 + 4, 6 = 3 + 3, 7 = 4 + 3), e só sobra slide de 2 se a parte tiver 2 ou 5 perguntas. */
@@ -1287,20 +1308,20 @@
         if (vida) {   /* o Everyday Life: numeradas, a pergunta em branco e as respostas-modelo em amarelo */
           novo('conversa', '<div style="position:absolute;left:110px;right:240px;top:60px;bottom:60px;display:flex;flex-direction:column;justify-content:center">' + grupo.map(function (q, j) {
             return '<div data-e="' + (j + 1) + '" class="ft-off" style="margin-bottom:' + (cheio ? 34 : 48) + 'px;display:flex;gap:26px"><span style="flex:none;font:600 ' + (tamQ + 2) + 'px/1.2 \'' + B + '\'">' + (n0 + j + 1) + '.</span><div><div style="font:600 ' + (tamQ + 2) + 'px/1.2 \'' + B + '\'">' + esc(q.question) + '</div>' +
-              (q.modelAnswers || []).map(function (r) { return '<div style="font:500 ' + tamR + 'px/1.3 \'' + B + '\';margin-top:8px;color:' + vida.dest + '">' + esc(r) + '</div>'; }).join('') + '</div></div>'; }).join('') + '</div>');
+              (q.modelAnswers || []).map(function (r) { return '<div style="font:500 ' + tamR + 'px/1.3 \'' + B + '\';margin-top:8px;color:' + vida.dest + '">' + esc(r) + '</div>'; }).join('') + frasesT(q, tamR, vida.dest) + '</div></div>'; }).join('') + '</div>');
           n0 += grupo.length; return;
         }
         if (pele) {   /* as Buddy Talks: a pergunta em branco e a resposta embaixo, sem cartão nem número, como no PowerPoint */
           novo('conversa', '<div style="position:absolute;left:120px;right:260px;top:70px;bottom:60px;display:flex;flex-direction:column;justify-content:center">' + grupo.map(function (q, j) {
             return '<div data-e="' + (j + 1) + '" class="ft-off" style="margin-bottom:' + (cheio ? 40 : 56) + 'px;color:#fff"><div style="font:600 ' + (tamQ + 4) + 'px/1.2 \'' + B + '\'">' + esc(q.question) + '</div>' +
-              (q.modelAnswers || []).map(function (r) { return '<div style="font:500 ' + tamR + 'px/1.3 \'' + B + '\';margin-top:10px;opacity:.9">' + esc(r) + '</div>'; }).join('') + '</div>'; }).join('') + '</div>');
+              (q.modelAnswers || []).map(function (r) { return '<div style="font:500 ' + tamR + 'px/1.3 \'' + B + '\';margin-top:10px;opacity:.9">' + esc(r) + '</div>'; }).join('') + frasesT(q, tamR, '#fff') + '</div>'; }).join('') + '</div>');
           n0 += grupo.length; return;
         }
         /* com 4 o cartão fica mais largo (quebra menos linha) e o slide usa mais da altura; a letra continua a do degrau "cheio" */
         novo('conversa', '<div style="position:absolute;left:' + (quatro ? 150 : 220) + 'px;right:' + (quatro ? 210 : 220) + 'px;top:' + (quatro ? 40 : 60) + 'px;bottom:' + (quatro ? 34 : 50) + 'px;display:flex;flex-direction:column;justify-content:center">' + grupo.map(function (q, j) {
           var num = n0 + j + 1;
           return '<div data-e="' + (j + 1) + '" class="ft-off" style="display:flex;gap:28px;align-items:flex-start;margin-bottom:' + (aperto ? 12 : quatro ? 16 : cheio ? 20 : 30) + 'px;background:' + fundoCard + ';border-radius:32px;padding:' + (aperto ? 12 : quatro ? 16 : cheio ? 20 : 28) + 'px 36px;box-shadow:0 10px 30px rgba(0,0,0,.10)' + (r.escuro ? ';border:2px solid rgba(255,255,255,.10)' : '') + '"><span style="flex:none;width:96px;height:96px;border-radius:30px;background:' + p.dest + ';color:' + sobreDest + ';font:800 56px \'' + T + '\';display:flex;align-items:center;justify-content:center">' + num + '</span><div><div style="font-size:' + tamQ + 'px;font-weight:800;line-height:1.18">' + esc(q.question) + '</div>' +
-            ((q.modelAnswers || []).length ? '<ul style="list-style:none;margin:10px 0 0;padding:0;font-size:' + tamR + 'px;font-weight:600;line-height:1.25">' + q.modelAnswers.map(function (r) { return '<li style="display:flex;gap:16px;margin-top:6px"><span style="color:' + p.dest + ';flex:none">•</span><span style="opacity:.85">' + esc(r) + '</span></li>'; }).join('') + '</ul>' : '') + '</div></div>'; }).join('') + '</div>');
+            ((q.modelAnswers || []).length ? '<ul style="list-style:none;margin:10px 0 0;padding:0;font-size:' + tamR + 'px;font-weight:600;line-height:1.25">' + q.modelAnswers.map(function (r) { return '<li style="display:flex;gap:16px;margin-top:6px"><span style="color:' + p.dest + ';flex:none">•</span><span style="opacity:.85">' + esc(r) + '</span></li>'; }).join('') + '</ul>' : '') + frasesT(q, tamR, p.dest) + '</div></div>'; }).join('') + '</div>');
         n0 += grupo.length;
       });
     }
