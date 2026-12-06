@@ -296,8 +296,11 @@
      amarelo, porque a cor já é do botão */
   #barra{ position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: .6rem; padding: .6rem .75rem;
           background: rgba(15,23,42,.9); border: 1px solid rgba(255,255,255,.12); border-radius: 22px; backdrop-filter: blur(8px); box-shadow: 0 12px 34px rgba(0,0,0,.35);
-          opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 5; font-size: 1.1rem; white-space: nowrap; color: #fff; }
-  body.mostra #barra{ opacity: 1; pointer-events: auto; }
+          opacity: 0; pointer-events: none; z-index: 5; font-size: 1.1rem; white-space: nowrap; color: #fff;
+          translate: 0 28px; transition: opacity .22s ease, translate .32s cubic-bezier(.23,1,.32,1); }
+  /* COMO A DOCK DO MAC (Pedro, 06/12/2026: "ele acaba ficando aparecendo e desaparecendo com muita frequência"): passar
+     o slide não traz mais a barra; ela sobe só quando o mouse chega perto da borda de baixo e desce quando ele sai */
+  body.mostra #barra{ opacity: 1; pointer-events: auto; translate: 0 0; }
   #barra button{ font: inherit; font-weight: 800; color: #fff; background: rgba(255,255,255,.12); border: 0; border-radius: 14px; padding: .55rem .95rem; cursor: pointer;
                  transition: transform .15s cubic-bezier(.23,1,.32,1), filter .15s, box-shadow .2s; }
   @media (hover: hover) and (pointer: fine){ #barra button:hover{ filter: brightness(1.12); transform: translateY(-2px); } }
@@ -500,6 +503,15 @@
   #capa .erro{ color: #b91c1c !important; }
   #capa .aviso{ color: #b45309 !important; }
   #capa .capinha{ border-color: #e2e8f0 !important; }
+  /* AS MINIATURAS NA ABERTURA (Pedro, 06/12/2026: "o professor também pudesse navegar nas thumbnails dos slides"): uma
+     fita rolável embaixo da capinha; tocar numa mostra o slide em cima e o Começar abre nele */
+  #minis{ display: flex; gap: 8px; overflow-x: auto; max-width: 100%; margin: .8rem auto 0; padding: 4px 2px 10px; scroll-behavior: smooth; scrollbar-width: thin; }
+  #minis .mini{ flex: none; width: 124px; aspect-ratio: 16/9; position: relative; overflow: hidden; border-radius: 8px; border: 2px solid #e2e8f0; background: #f1f5f9; padding: 0; cursor: pointer; transition: border-color .15s, transform .12s; }
+  #minis .mini:hover{ border-color: #94a3b8; }
+  #minis .mini:active{ transform: scale(.96); }
+  #minis .mini.on{ border-color: var(--verde); box-shadow: 0 0 0 3px rgba(49,168,137,.28); }
+  #minis .mini > img{ width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+  #minis .mini b{ position: absolute; left: 4px; bottom: 3px; z-index: 2; font: 800 .7rem/1.4 var(--font-body, inherit); color: #fff; background: rgba(15,23,42,.72); border-radius: 5px; padding: 0 5px; }
 
   /* ══ NO CELULAR DO PROFESSOR (Pedro, 27/11/2026: "o menu de botões não ficou responsivo, nem de pé nem deitado") ══
      A barra era uma linha só, com o nome escrito em cada botão, e aparecia só com o mouse: no celular vazava 300 px de
@@ -508,7 +520,7 @@
      e o palco encolhe para o slide não ficar embaixo dela. Os painéis por cima (QR, ⚙, sorteio, avaliações) cabem e
      rolam. */
   @media (pointer: coarse){
-    body.mostra #barra, #barra{ opacity: 1; pointer-events: auto; }
+    body.mostra #barra, #barra{ opacity: 1; pointer-events: auto; translate: 0 0; }
     body.esconde-cursor{ cursor: auto; }
   }
   @media (max-width: 900px), (max-height: 500px){
@@ -635,7 +647,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
-<script src="assets/tema-slides.js?v=e59e0dec78"></script>
+<script src="assets/tema-slides.js?v=83a05a651c"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -681,7 +693,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       naoVeio: 'não veio', emPrepErro: 'esta atividade ainda está em preparação', semConteudo: 'atividade sem conteúdo', naoDeuErr: 'não deu',
       semQr: 'sem o gerador de QR', abrindo: 'Abrindo {x}…', naoAbriu: 'Não consegui abrir ({e}).', voltaLista: '← Voltar à lista', cliqueAlt: 'Clique {n}',
       nSlides: '{n} slides', nCliques: '{n} cliques', doAcervo: '🗂️ Do acervo · por {a}', naoDaSemana: 'Esta atividade não é da semana de hoje.',
-      cheiaComeca: '▶ Começar na tela cheia', semCheia: 'Começar sem tela cheia',
+      cheiaComeca: '▶ Começar na tela cheia', desdeSlide: 'do slide {n}', desdeClique: 'do clique {n}', minisAria: 'Escolher o slide para começar', semCheia: 'Começar sem tela cheia',
       dicaTec: 'Avance com <kbd>clique</kbd>, <kbd>→</kbd>, <kbd>espaço</kbd> ou o passador de slides. Volte com <kbd>←</kbd>.<br><kbd>F</kbd> tela cheia · <kbd>Esc</kbd> volta para cá',
       bNcm: 'slide {a} de {b}', bNpdf: '{a} de {b}', barraAria: 'Controles da conversação',
       tAnt: 'Voltar um clique (←)', tProx: 'Próximo clique (→, espaço)', tInicio: 'Voltar ao início (Home)', xInicio: ' Início',
@@ -746,7 +758,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       naoVeio: 'nothing came back', emPrepErro: 'this activity is still being prepared', semConteudo: 'the activity has no content', naoDeuErr: 'it didn\'t work',
       semQr: 'QR code generator unavailable', abrindo: 'Opening {x}…', naoAbriu: 'I couldn\'t open it ({e}).', voltaLista: '← Back to the list', cliqueAlt: 'Click {n}',
       nSlides: '{n} slides', nCliques: '{n} clicks', doAcervo: '🗂️ From the library · by {a}', naoDaSemana: 'This activity is not from the current week.',
-      cheiaComeca: '▶ Start in full screen', semCheia: 'Start without full screen',
+      cheiaComeca: '▶ Start in full screen', desdeSlide: 'from slide {n}', desdeClique: 'from click {n}', minisAria: 'Choose the slide to start from', semCheia: 'Start without full screen',
       dicaTec: 'Move forward with a <kbd>click</kbd>, <kbd>→</kbd>, <kbd>space</kbd> or the slide clicker. Go back with <kbd>←</kbd>.<br><kbd>F</kbd> full screen · <kbd>Esc</kbd> brings you back here',
       bNcm: 'slide {a} of {b}', bNpdf: '{a} of {b}', barraAria: 'Conversation controls',
       tAnt: 'Back one click (←)', tProx: 'Next click (→, space)', tInicio: 'Back to the start (Home)', xInicio: ' Start',
@@ -811,7 +823,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       naoVeio: 'no llegó', emPrepErro: 'esta actividad todavía está en preparación', semConteudo: 'la actividad no tiene contenido', naoDeuErr: 'no funcionó',
       semQr: 'sin el generador de QR', abrindo: 'Abriendo {x}…', naoAbriu: 'No pude abrirla ({e}).', voltaLista: '← Volver a la lista', cliqueAlt: 'Clic {n}',
       nSlides: '{n} diapositivas', nCliques: '{n} clics', doAcervo: '🗂️ De la biblioteca · por {a}', naoDaSemana: 'Esta actividad no es de la semana actual.',
-      cheiaComeca: '▶ Empezar en pantalla completa', semCheia: 'Empezar sin pantalla completa',
+      cheiaComeca: '▶ Empezar en pantalla completa', desdeSlide: 'desde la diapositiva {n}', desdeClique: 'desde el clic {n}', minisAria: 'Elegir la diapositiva para empezar', semCheia: 'Empezar sin pantalla completa',
       dicaTec: 'Avanza con <kbd>clic</kbd>, <kbd>→</kbd>, <kbd>espacio</kbd> o el control de diapositivas. Retrocede con <kbd>←</kbd>.<br><kbd>F</kbd> pantalla completa · <kbd>Esc</kbd> vuelve aquí',
       bNcm: 'diapositiva {a} de {b}', bNpdf: '{a} de {b}', barraAria: 'Controles de la conversación',
       tAnt: 'Retroceder un clic (←)', tProx: 'Siguiente clic (→, espacio)', tInicio: 'Volver al inicio (Home)', xInicio: ' Inicio',
@@ -1830,7 +1842,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       return;
     }
     obter(atual).then(function (u) { return pdfjsLib.getDocument({ data: u }).promise; }).then(function (d) {
-      doc = d; paginas = []; $('palco').innerHTML = '';
+      doc = d; paginas = []; vez = 0; $('palco').innerHTML = '';
       aulaBotao();
       for (var i = 0; i < d.numPages; i++) { var im = new Image(); im.alt = T('cliqueAlt', { n: i + 1 }); $('palco').appendChild(im); paginas.push(im); }
       return desenha(0).then(capa);
@@ -1850,13 +1862,15 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     }).catch(function () { delete im.dataset.ok; im._desenho = null; });
   }
   function capa() {
-    tocando = false; document.body.classList.remove('mostra', 'esconde-cursor');
+    tocando = false; naBarra = false; document.body.classList.remove('mostra', 'esconde-cursor');
     if (typeof cronoPara === 'function') cronoPara();
     $('capa').hidden = false;
+    capaSel = deck ? ci : vez;   /* voltando da aula, a miniatura marcada é a do slide em que o professor estava */
     var cf = $('capaFundo'); if (cf && paginas[0] && paginas[0].src) { cf.style.backgroundImage = 'url(' + paginas[0].src + ')'; cf.classList.add('on'); }
     if (cf && deck) { cf.style.backgroundImage = ''; cf.innerHTML = ''; var fx = deck.slides[0].el.cloneNode(true); cf.appendChild(fx); FiskTema.encaixar(fx, cf); cf.classList.add('on'); }
     $('capaCorpo').innerHTML = '<h1>💬 ' + esc(titulo(atual)) + '</h1><p class="sub">' + esc(atual.niveis.map(rotPerfil).join(' · ')) + (atual.niveis.length ? ' · ' : '') + esc(deck ? T('nSlides', { n: deck.slides.length }) : T(atual.tipo === 'pdf' ? 'nSlides' : 'nCliques', { n: paginas.length })) + '</p>' +
-      (deck ? '<div class="capinha" id="capinhaCm" style="position:relative;overflow:hidden;margin:0 auto"></div>' : '<img class="capinha" src="' + (paginas[0] && paginas[0].src || '') + '" alt="">') +
+      (deck ? '<div class="capinha" id="capinhaCm" style="position:relative;overflow:hidden;margin:0 auto"></div>' : '<img class="capinha" id="capinhaPdf" src="' + (paginas[capaSel] && paginas[capaSel].src || '') + '" alt="">') +
+      '<div id="minis" role="listbox" aria-label="' + esc(T('minisAria')) + '"></div>' +
       (atual.origem === 'acervo' ? '<p class="sub">' + esc(T('doAcervo', { a: atual.autor || '' })) + '</p><div class="notaAc" id="notaAc"></div>'
         : semanaCerta() ? '' : '<p class="aviso ruim" style="margin-top:.8rem">' + esc(T('naoDaSemana')) + '</p>') +
       '<div><button type="button" class="comeca" id="comeca">' + esc(T('cheiaComeca')) + '</button></div>' +
@@ -1865,7 +1879,54 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     salaEstado();
     if (atual.origem === 'acervo') notaAcervo();
     $('comeca').onclick = function () { comecar(true); }; $('semCheia').onclick = function () { comecar(false); }; $('bVolta').onclick = volta;
-    if (deck) { var cx = $('capinhaCm'), c0 = deck.slides[0].el.cloneNode(true); c0.style.pointerEvents = 'none'; cx.appendChild(c0); FiskTema.encaixar(c0, cx); }
+    capaMinis();
+  }
+  /* as miniaturas: a escolhida (capaSel) é a que aparece na capinha e onde o Começar abre. Voltando da aula (Esc), já
+     vem marcado o slide em que o professor estava. Cada miniatura só se desenha quando entra na fita (o PDF de cliques
+     pode ter dezenas de páginas) */
+  var capaSel = 0;
+  function capaTotal() { return deck ? deck.slides.length : paginas.length; }
+  function copiaSlide(i) {
+    var c = deck.slides[i].el.cloneNode(true);
+    c.style.pointerEvents = 'none';
+    [].forEach.call(c.querySelectorAll('iframe,video,audio'), function (x) { x.remove(); });
+    [].forEach.call(c.querySelectorAll('.ft-off'), function (x) { x.classList.remove('ft-off'); });   /* tudo revelado */
+    [].forEach.call(c.querySelectorAll('.ft-grafico'), function (x) { x.remove(); });
+    return c;
+  }
+  function capaPinta() {
+    if (deck) { var cx = $('capinhaCm'); if (!cx) return; cx.innerHTML = ''; var c0 = copiaSlide(capaSel); cx.appendChild(c0); FiskTema.encaixar(c0, cx); }
+    else { var im = $('capinhaPdf'); if (im) desenha(capaSel).then(function () { if (paginas[capaSel] && $('capinhaPdf') === im) im.src = paginas[capaSel].src || ''; }); }
+    var bc = $('comeca'); if (bc) bc.textContent = T('cheiaComeca') + (capaSel ? ' · ' + T(deck || (atual && atual.tipo === 'pdf') ? 'desdeSlide' : 'desdeClique', { n: capaSel + 1 }) : '');
+    var ms = $('minis'); if (!ms) return;
+    [].forEach.call(ms.children, function (b, i) { var on = i === capaSel; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    var at = ms.children[capaSel]; if (at) { var esq = at.offsetLeft - ms.offsetLeft - (ms.clientWidth - at.offsetWidth) / 2; ms.scrollLeft = Math.max(0, esq); }
+  }
+  function capaEscolhe(i) { capaSel = Math.max(0, Math.min(capaTotal() - 1, i)); capaPinta(); }
+  function capaMinis() {
+    var ms = $('minis'), tot = capaTotal(); if (!ms) return;
+    capaSel = Math.max(0, Math.min(tot - 1, capaSel));
+    if (tot < 2) { ms.remove(); capaPinta(); return; }
+    var desenhaMini = function (b) {
+      if (b.dataset.ok) return; b.dataset.ok = '1';
+      var i = +b.dataset.i;
+      if (deck) { var c = copiaSlide(i); b.insertBefore(c, b.firstChild); FiskTema.encaixar(c, b); return; }
+      desenha(i).then(function () { var im = new Image(); im.alt = ''; im.src = paginas[i] && paginas[i].src || ''; b.insertBefore(im, b.firstChild); });
+    };
+    var obs = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { desenhaMini(e.target); obs.unobserve(e.target); } });
+    }, { root: ms, rootMargin: '0px 260px' }) : null;
+    for (var i = 0; i < tot; i++) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.dataset.i = i; b.setAttribute('role', 'option');
+      b.innerHTML = '<b>' + (i + 1) + '</b>';
+      b.onclick = (function (k) { return function () { capaEscolhe(k); }; })(i);
+      b.ondblclick = function () { comecar(true); };
+      ms.appendChild(b);
+      if (obs) obs.observe(b); else desenhaMini(b);
+    }
+    /* a roda do mouse anda a fita para o lado */
+    ms.addEventListener('wheel', function (e) { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { ms.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    capaPinta();
   }
   /* o botão de baixar o PowerPoint SAIU em 27/11/2026 (Pedro: "isso é uma indicação para o professor não abrir dentro do
      portal"). A rota conversaLer com original=1 continua no servidor, sem uso. */
@@ -1874,7 +1935,8 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     if (cheia && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
     if (!registro) registro = fiskApresentacao({ ferramenta: 'conversa', atividade: atual.nome, atividadeId: atual.id,
       semana: dados && dados.semana ? dados.semana.nome : '', semanaCerta: semanaCerta() });
-    mostra(0); acorda();
+    if (deck) { ci = Math.min(capaSel, deck.slides.length - 1); et = 0; mostraCm(); } else mostra(capaSel);
+    acorda();
   }
   function mostraCm() {
     var sl = deck.slides[ci];
@@ -1931,6 +1993,10 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   $('bProx').onclick = prox; $('bAnt').onclick = ant; $('bInicio').onclick = function () { mostra(0); };
   $('bCheia').onclick = cheia; $('bSair').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); capa(); };
   document.addEventListener('keydown', function (e) {
+    /* na abertura, ← e → andam pelas miniaturas */
+    if (!tocando && atual && !$('capa').hidden && $('minis') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      e.preventDefault(); capaEscolhe(capaSel + (e.key === 'ArrowRight' ? 1 : -1)); return;
+    }
     if (!tocando) return;
     var k = e.key;
     if (k === 'ArrowRight' || k === 'ArrowDown' || k === ' ' || k === 'PageDown' || k === 'Enter' || k === 'n') { e.preventDefault(); prox(); }
@@ -1939,14 +2005,29 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     else if (k === 'End') mostra(deck ? Infinity : paginas.length - 1);
     else if (k === 'f' || k === 'F') cheia();
     else if (k === 'Escape' && !document.fullscreenElement) capa();
-    acorda();
   });
   var tCursor;
+  /* a barra (dock): sobe quando o mouse entra na faixa de baixo (ou em cima dela) e desce um instante depois que ele
+     sai; o cursor some sozinho depois de 2,5 s parado, menos em cima da barra. Ao começar, ela aparece uma vez por
+     2,5 s, para o professor lembrar que existe. Teclado e passador não mexem nela. */
+  var tBarra, naBarra = false, FAIXA_DOCK = 150;
+  function barraSobe(ms) { document.body.classList.add('mostra'); clearTimeout(tBarra); if (ms) tBarra = setTimeout(barraDesce, ms); }
+  function barraDesce() { if (!naBarra) document.body.classList.remove('mostra'); }
   function acorda() {
-    document.body.classList.add('mostra'); document.body.classList.remove('esconde-cursor');
-    clearTimeout(tCursor); tCursor = setTimeout(function () { document.body.classList.remove('mostra'); if (tocando) document.body.classList.add('esconde-cursor'); }, 2500);
+    document.body.classList.remove('esconde-cursor');
+    clearTimeout(tCursor); tCursor = setTimeout(function () { if (tocando && !naBarra) document.body.classList.add('esconde-cursor'); }, 2500);
+    barraSobe(2500);
   }
-  document.addEventListener('mousemove', function () { if (tocando) acorda(); });
+  document.addEventListener('mousemove', function (e) {
+    if (!tocando) return;
+    document.body.classList.remove('esconde-cursor');
+    clearTimeout(tCursor); tCursor = setTimeout(function () { if (tocando && !naBarra) document.body.classList.add('esconde-cursor'); }, 2500);
+    var b = $('barra'), perto = e.clientY >= window.innerHeight - FAIXA_DOCK || (b && b.contains(e.target));
+    if (perto) { naBarra = true; barraSobe(0); }
+    else if (naBarra) { naBarra = false; clearTimeout(tBarra); tBarra = setTimeout(barraDesce, 600); }
+  });
+  /* o mouse saiu da janela (pela borda de baixo, muitas vezes): a barra desce */
+  document.addEventListener('mouseleave', function () { if (naBarra) { naBarra = false; clearTimeout(tBarra); tBarra = setTimeout(barraDesce, 600); } });
 
   /* ── o celular como controle remoto (27/11/2026) ──
      A sala mora na Vercel (portal-aluno-fisk/api/sala.js). A TV cria a sala, mostra o QR (que leva um par de uso
@@ -2450,6 +2531,12 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   function aulaJogo(k) {
     if (!deck) return undefined;
     var p = aulaPasso(k - 1), sl = p && deck.slides[p.i];
+    /* A ENQUETE (Pedro, 06/12/2026: o aluno vota pelo celular, como no Language Game): opções sem certa; as áreas de
+       toque foram medidas no deck das fotos (FiskTema.foto roda antes deste envio) */
+    if (sl && sl.tipo === 'enquete' && p.et === 0) {
+      var eq = (deckFoto && deckFoto.slides[p.i] && deckFoto.slides[p.i].enquete) || sl.enquete;
+      return eq && eq.opcoes.length >= 2 ? { t: 'enquete', p: eq.pergunta, o: eq.opcoes, a: eq.areas } : undefined;
+    }
     if (!sl || sl.tipo !== 'jogo' || !sl.jogo || p.et !== 0) return undefined;
     /* a = onde cada opção está no slide (medido pelo FiskTema.foto, que roda antes deste envio): o aluno toca direto nela */
     var jg = sl.jogo;
@@ -2466,14 +2553,21 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     clearTimeout(placarT); var ger = ++placarGer;   /* troca de slide no meio da consulta: só a mais nova continua */
     var el = $('aulaPlacar'), sl = deck && deck.slides[ci];
     if (aula && sl && sl.tipo === 'avaliacao' && tocando && atual.id === aula.ativId) { aulaAvalPlacar(ger); return; }
-    if (!aula || !sl || sl.tipo !== 'jogo' || !tocando || atual.id !== aula.ativId) { el.hidden = true; return; }
+    if (!aula || !sl || (sl.tipo !== 'jogo' && sl.tipo !== 'enquete') || !tocando || atual.id !== aula.ativId) { el.hidden = true; return; }
     var n = aulaAgora() - et, a = aula;
     aulaApi({ op: 'placar', aula: a.id, chave: a.chave }, 8000).then(function (r) {
       if (ger !== placarGer || a !== aula || !r || !r.ok) return;
       var g = r.jogos && r.jogos[n];
       if (!g) { el.hidden = true; return; }
-      if (g.revelado && et >= 1) aulaGrafico(sl.el, g);
       var es = aulaLingua() === 'es';
+      /* a enquete: os votos dos celulares entram nas barras do próprio slide (somados aos cliques do professor) */
+      if (g.t === 'enquete') {
+        [].forEach.call(sl.el.querySelectorAll('.ft-voto'), function (b, i) { b.setAttribute('data-cel', (g.por && g.por[i]) || 0); });
+        sl.el.dispatchEvent(new Event('ft-votos'));
+        el.textContent = '🗳️ ' + g.resp + (es ? (g.resp === 1 ? ' votó' : ' votaron') : (g.resp === 1 ? ' vote' : ' votes'));
+        el.hidden = false; return;
+      }
+      if (g.revelado && et >= 1) aulaGrafico(sl.el, g);
       el.textContent = g.revelado ? '✅ ' + g.certos + (es ? ' de ' : ' of ') + g.resp + (es ? ' acertaron' : ' got it right')
         : '👥 ' + g.resp + (es ? (g.resp === 1 ? ' respondió' : ' respondieron') : (g.resp === 1 ? ' answered' : ' answered'));
       el.hidden = false;
