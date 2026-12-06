@@ -656,7 +656,7 @@
       alSem: 'Sem atividade principal: {n}', alDuas: 'Mais de uma principal: {n}',
       ajDica: 'Direção: arraste os cartões entre as prateleiras para escolher a principal e a opcional.', ajSolte: 'Solte uma atividade aqui',
       ajFoiOpc: '"{a}" agora é opcional', ajTipoDrive: 'Também move o arquivo no Drive (Voltar ao original não desfaz a pasta).', ajMovido: 'movida no Drive para {p}', ajFoiPri: '"{a}" agora é principal',
-      opcional: '✨ Atividade opcional', daSemana: '📅 Da semana', minhas: 'Minhas conversações', acervo: 'Acervo dos professores',
+      opcional: '✨ Atividade opcional', adultos: '💼 Adultos · Work Talks', daSemana: '📅 Da semana', minhas: 'Minhas conversações', acervo: 'Acervo dos professores',
       jaUsou: 'Já usou? Sua nota: ', media: 'média {m} de {n}', semNota: 'ninguém deu nota ainda', salvando: 'salvando…',
       notaSalva: '✓ nota salva · média {m} de {n}', naoSalvou: 'não salvou: tente de novo',
       espanhol: 'ESPANHOL', todosNiveis: 'TODOS OS NÍVEIS', atividade: 'Atividade', prepMini: 'preparando a miniatura…', emPrep: 'em preparação',
@@ -718,7 +718,7 @@
       alSem: 'No main activity: {n}', alDuas: 'More than one main activity: {n}',
       ajDica: 'Management: drag the cards between the shelves to pick the main and the optional activity.', ajSolte: 'Drop an activity here',
       ajFoiOpc: '"{a}" is now optional', ajTipoDrive: 'Also moves the file in Drive (Back to the original does not undo the folder).', ajMovido: 'moved in Drive to {p}', ajFoiPri: '"{a}" is now the main activity',
-      opcional: '✨ Optional activity', daSemana: '📅 This week', minhas: 'My conversations', acervo: 'Teachers\' library',
+      opcional: '✨ Optional activity', adultos: '💼 Adults · Work Talks', daSemana: '📅 This week', minhas: 'My conversations', acervo: 'Teachers\' library',
       jaUsou: 'Used it? Your rating: ', media: 'average {m} · {n} rated', semNota: 'no ratings yet', salvando: 'saving…',
       notaSalva: '✓ rating saved · average {m} · {n} rated', naoSalvou: 'not saved: try again',
       espanhol: 'SPANISH', todosNiveis: 'ALL LEVELS', atividade: 'Activity', prepMini: 'preparing the preview…', emPrep: 'being prepared',
@@ -780,7 +780,7 @@
       alSem: 'Sin actividad principal: {n}', alDuas: 'Más de una principal: {n}',
       ajDica: 'Dirección: arrastra las tarjetas entre los estantes para elegir la principal y la opcional.', ajSolte: 'Suelta una actividad aquí',
       ajFoiOpc: '"{a}" ahora es opcional', ajTipoDrive: 'También mueve el archivo en el Drive (Volver al original no deshace la carpeta).', ajMovido: 'movida en el Drive a {p}', ajFoiPri: '"{a}" ahora es principal',
-      opcional: '✨ Actividad opcional', daSemana: '📅 De la semana', minhas: 'Mis conversaciones', acervo: 'Biblioteca de los profesores',
+      opcional: '✨ Actividad opcional', adultos: '💼 Adultos · Work Talks', daSemana: '📅 De la semana', minhas: 'Mis conversaciones', acervo: 'Biblioteca de los profesores',
       jaUsou: '¿Ya la usaste? Tu nota: ', media: 'promedio {m} de {n}', semNota: 'nadie la calificó todavía', salvando: 'guardando…',
       notaSalva: '✓ nota guardada · promedio {m} de {n}', naoSalvou: 'no se guardó: intenta de nuevo',
       espanhol: 'ESPAÑOL', todosNiveis: 'TODOS LOS NIVELES', atividade: 'Actividad', prepMini: 'preparando la miniatura…', emPrep: 'en preparación',
@@ -1153,24 +1153,25 @@
     var niveisAqui = visNiveis(grupos);
     if (FILTRO && niveisAqui.indexOf(FILTRO) < 0) FILTRO = '';
     h += '<h3 class="sub">' + esc(T('desta')) + '</h3><div class="tabs-lin"><div class="tabs">' + grupos.map(function (g) {
-      return '<button type="button" data-aba="' + esc(g.k) + '"' + (g.k === aba ? ' class="on"' : '') + '>' + esc(g.rot) + ' · ' + (g.itens.length + (g.opcionais || []).length) + '</button>'; }).join('') + '</div>' + visBarra(niveisAqui) + '</div>';
+      return '<button type="button" data-aba="' + esc(g.k) + '"' + (g.k === aba ? ' class="on"' : '') + '>' + esc(g.rot) + ' · ' + (g.itens.length + (g.opcionais || []).length + (g.adultos || []).length) + '</button>'; }).join('') + '</div>' + visBarra(niveisAqui) + '</div>';
     grupos.forEach(function (g) {
       var cards = function (l) {
         var f = l.filter(visPassa);
         if (!f.length && visFiltrando() && l.length) return '<div class="prat-vazia vis-nada">' + esc(BUSCA || NAOUSEI ? T('visNadaFiltro') : T('visNada', { n: visRot(FILTRO) })) + '</div>';
         return f.map(function (it) { return cartao(it, sug[it.id]); }).join('');
       };
+      var adu = (g.adultos || []).length ? '<div class="prat-opc"><h3 class="sub prat-tit">' + esc(T('adultos')) + '</h3><div class="grade">' + cards(g.adultos) + '</div></div>' : '';
       var arrasta = DIR && g.k === 'semana';   /* a direção vê as duas prateleiras sempre e arrasta entre elas (03/12/2026) */
       if (arrasta) {
         var prat = function (papel, l) { return '<div class="grade prat-alvo" data-prat="' + papel + '">' + (l.length ? cards(l) : '<div class="prat-vazia">' + esc(T('ajSolte')) + '</div>') + '</div>'; };
         h += '<div data-grade="semana"' + (g.k === aba ? '' : ' hidden') + '>' + alertaPrincipal(g.itens) + '<p class="prat-dica">' + esc(T('ajDica')) + '</p><h3 class="sub prat-tit">' + esc(T('principal')) + '</h3>' + prat('principal', g.itens) +
-          '<div class="prat-opc"><h3 class="sub prat-tit">' + esc(T('opcional')) + '</h3>' + prat('opcional', g.opcionais || []) + '</div></div>';
+          '<div class="prat-opc"><h3 class="sub prat-tit">' + esc(T('opcional')) + '</h3>' + prat('opcional', g.opcionais || []) + '</div>' + adu + '</div>';
         return;
       }
-      if (!g.opcionais || !g.opcionais.length) { h += '<div class="grade" data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + cards(g.itens) + '</div>'; return; }
+      if ((!g.opcionais || !g.opcionais.length) && !adu) { h += '<div class="grade" data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + cards(g.itens) + '</div>'; return; }
       /* as duas prateleiras com título, e nenhuma com subtítulo (Pedro, 28/11/2026) */
       h += '<div data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + (g.itens.length ? '<h3 class="sub prat-tit">' + esc(T('principal')) + '</h3><div class="grade">' + cards(g.itens) + '</div>' : '') +
-        '<div class="prat-opc"><h3 class="sub prat-tit">' + esc(T('opcional')) + '</h3><div class="grade">' + cards(g.opcionais) + '</div></div></div>';
+        ((g.opcionais || []).length ? '<div class="prat-opc"><h3 class="sub prat-tit">' + esc(T('opcional')) + '</h3><div class="grade">' + cards(g.opcionais) + '</div></div>' : '') + adu + '</div>';
     });
     $('corpo').className = 'corpo' + (VIS.modo === 'compacto' ? ' v-compacto' : VIS.modo === 'lista' ? ' v-lista' : '') + (VIS.mini ? '' : ' v-semmini');
     $('corpo').innerHTML = h;
@@ -1200,7 +1201,7 @@
   }
   function visRot(k) { return k === 'es' ? T('visEspanhol') : k === 'outros' ? T('atividade') : k === 'Todos' ? T('visTodosNv') : k; }
   function visNiveis(grupos) {
-    var tem = {}; grupos.forEach(function (g) { g.itens.concat(g.opcionais || []).forEach(function (it) { tem[visChave(it)] = 1; }); });
+    var tem = {}; grupos.forEach(function (g) { g.itens.concat(g.opcionais || [], g.adultos || []).forEach(function (it) { tem[visChave(it)] = 1; }); });
     return VIS_ORDEM.filter(function (k) { return tem[k]; });
   }
   function visBarra(niveis) {
@@ -1317,9 +1318,13 @@
   /* o menu ⋮ da direção (03/12/2026) manda mais que a pasta: papel 'opcional' ou 'principal' tira a atividade de onde a
      pasta a pôs (até de uma pasta Extra); sem papel, vale a subpasta "Opcional" */
   function ehOpcional(it) { return it.papel ? it.papel === 'opcional' : pastaOpcional(it); }
+  /* A TERCEIRA PRATELEIRA (Pedro, 05/12/2026: "publica os adultos como uma terceira prateleira"): a trilha Work Talks
+     mora numa subpasta "Adultos" dentro de English da semana e aparece embaixo da opcional, nunca como sugerida. */
+  function pastaAdultos(it) { return /^adult/i.test(csemTiraAcento(it.grupo || '')); }
+  function ehAdultos(it) { return !it.papel && pastaAdultos(it); }
   function ehPrincipal(it) { return it.papel ? it.papel === 'principal' : !it.grupo; }
   function gruposDe() {
-    var semana = [], out = [], extras = [], opcionais = [];
+    var semana = [], out = [], extras = [], opcionais = [], adultos = [];
     Object.keys(dados.idiomas || {}).forEach(function (idioma) {
       (dados.idiomas[idioma] || []).forEach(function (it) { it._idioma = idioma; });
     });
@@ -1329,11 +1334,12 @@
       if (daSemana(idioma)) {
         semana = semana.concat(itens.filter(ehPrincipal));
         opcionais = opcionais.concat(itens.filter(ehOpcional));
-        var gs = {}; itens.filter(function (it) { return it.grupo && !it.papel && !pastaOpcional(it); }).forEach(function (it) { (gs[it.grupo] = gs[it.grupo] || []).push(it); });
+        adultos = adultos.concat(itens.filter(ehAdultos));
+        var gs = {}; itens.filter(function (it) { return it.grupo && !it.papel && !pastaOpcional(it) && !pastaAdultos(it); }).forEach(function (it) { (gs[it.grupo] = gs[it.grupo] || []).push(it); });
         Object.keys(gs).forEach(function (g) { extras.push({ k: idioma + '|' + g, rot: '📁 ' + g.replace(/^Extra\s*-\s*/i, 'Extra: '), itens: gs[g].sort(ordem) }); });
       }
     });
-    if (semana.length || opcionais.length) out.push({ k: 'semana', rot: T('daSemana'), itens: semana.sort(ordem), opcionais: opcionais.sort(ordem) });
+    if (semana.length || opcionais.length || adultos.length) out.push({ k: 'semana', rot: T('daSemana'), itens: semana.sort(ordem), opcionais: opcionais.sort(ordem), adultos: adultos.sort(ordem) });
     out = out.concat(extras);
     [[MINHAS, '🧩 '], [ACERVO, '🗂️ '], [BUDDY, '🐻 '], [PAISES, '🌍 '], [VIDA, '🏡 '], [YT, '▶️ ']].forEach(function (x) {
       var itens = (dados.idiomas || {})[x[0]]; if (itens && itens.length) out.push({ k: x[0], rot: x[1] + (x[0] === MINHAS ? T('minhas') : x[0] === ACERVO ? T('acervo') : x[0]), itens: itens.slice().sort(ordem) });
