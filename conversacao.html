@@ -500,6 +500,20 @@
   #sorteio .linha{ display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center; font: 600 .95rem system-ui, sans-serif; }
   #sorteio .linha button{ border: 0; border-radius: 999px; padding: 10px 18px; font: 800 1rem system-ui, sans-serif; cursor: pointer; background: #fff; color: #1d3a8a; }
   #sorteio #sorFecha{ background: rgba(255,255,255,.2); color: #fff; }
+  /* ENCONTRE SEU PAR (06/12/2026): a TV conta quem entrou, distribui as cartas e mostra as duplas que se acharam */
+  #parTv{ position: fixed; inset: 0; z-index: 41; background: rgba(8,12,24,.86); display: flex; align-items: center; justify-content: center; }
+  #parTv[hidden]{ display: none; }
+  #parTv .cx{ background: linear-gradient(135deg, #0f766e, #2563eb 55%, #7c3aed); color: #fff; border-radius: 28px; padding: 34px 40px; width: min(92vw, 1000px); text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  #parTv .tit{ margin: 0; font: 800 clamp(1.8rem, 3.4vw, 3rem) system-ui, sans-serif; }
+  #parNum{ font: 900 clamp(3.5rem, 10vw, 7rem)/1 system-ui, sans-serif; margin: 18px 0 6px; }
+  #parSub{ margin: 0 0 18px; font: 600 clamp(1.1rem, 2vw, 1.6rem)/1.35 system-ui, sans-serif; opacity: .92; }
+  #parBolas{ display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0 0 24px; }
+  #parBolas span{ width: 54px; height: 54px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 900 1.5rem system-ui, sans-serif; background: rgba(255,255,255,.16); border: 3px solid rgba(255,255,255,.35); transition: background .3s, transform .3s; }
+  #parBolas span.ok{ background: #22c55e; border-color: #bbf7d0; transform: scale(1.08); }
+  #parTv .linha{ display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  #parTv .linha button{ border: 0; border-radius: 999px; padding: 12px 20px; font: 800 1.05rem system-ui, sans-serif; cursor: pointer; background: #fff; color: #0f766e; }
+  #parTv .linha button[hidden]{ display: none; }
+  #parTv #parFecha{ background: rgba(255,255,255,.2); color: #fff; }
   /* O GRÁFICO DAS RESPOSTAS (Pedro, 27/11/2026: "uma animação fluida para montar o gráfico"): depois de revelar, uma
      barra embaixo de cada opção do slide. A caixa sobe, as barras crescem uma depois da outra e os números contam até o
      valor; a da certa fica verde e ganha um brilho que passa. Mora DENTRO do slide (escala com a TV); o deck das fotos
@@ -703,7 +717,9 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     <small data-i18n="guardadoAqui">Fica guardado neste computador.</small></div>
   <div id="crono" hidden title="Clique para pausar ou continuar" data-i18n-title="tCronoAnel"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="trilho"></circle><circle cx="60" cy="60" r="52" class="arco" id="cronoArco"></circle><circle cx="112" cy="60" r="6" class="ponta" id="cronoPonta"></circle></svg><span class="meio"><span id="cronoT">3:00</span><span id="cronoS">PAIR WORK</span></span><button type="button" id="cronoDe" title="Recomeçar" data-i18n-title="tRecomecar">↻</button><button type="button" id="cronoX" title="Esconder" data-i18n-title="tEsconder">✕</button></div>
   <div id="sorteio" hidden><div class="cx"><p class="tit" id="sorTit">🎲</p><div id="sorNome">…</div><div id="sorDuplas" hidden></div>
-    <div class="linha"><button type="button" id="sorDeNovo" data-i18n="sorDeNovo">🎲 Sortear de novo</button><button type="button" id="sorDup" data-i18n="sorDup">👥 Formar duplas</button><label><input type="checkbox" id="sorRep" checked> <span data-i18n="sorRep">não repetir</span></label><button type="button" id="sorFecha" data-i18n="fechar">Fechar</button></div></div></div>
+    <div class="linha"><button type="button" id="sorDeNovo" data-i18n="sorDeNovo">🎲 Sortear de novo</button><button type="button" id="sorDup" data-i18n="sorDup">👥 Formar duplas</button><button type="button" id="sorPar" data-i18n="sorPar">🤝 Encontre seu par</button><label><input type="checkbox" id="sorRep" checked> <span data-i18n="sorRep">não repetir</span></label><button type="button" id="sorFecha" data-i18n="fechar">Fechar</button></div></div></div>
+  <div id="parTv" hidden><div class="cx"><p class="tit" id="parTit">🤝</p><div id="parNum"></div><p id="parSub"></p><div id="parBolas"></div>
+    <div class="linha"><button type="button" id="parDist"></button><button type="button" id="parNova"></button><button type="button" id="parFecha" data-i18n="fechar">Fechar</button></div></div></div>
   <div id="aulaCanto" hidden title="Os alunos acompanham por este código" data-i18n-title="tCanto"><div class="qr" id="aulaCantoImg"></div><span id="aulaCantoCod"></span></div>
   <div id="foneAviso" hidden data-i18n="foneAviso">📱 Celular ligado: pode conduzir por ele</div>
 </div>
@@ -793,7 +809,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       recomecar: '↻ Recomeçar', continuar: '▶ Continuar', pausar: '⏸ Pausar', parar: '■ Parar',
       ligaCrono: 'Começar sozinho em todo Pair Work', ligaSorteio: '🎲 Mostrar o Sorteio na barra', guardadoAqui: 'Fica guardado neste computador.',
       tCronoAnel: 'Clique para pausar ou continuar', tRecomecar: 'Recomeçar', tEsconder: 'Esconder',
-      sorDeNovo: '🎲 Sortear de novo', sorDup: '👥 Formar duplas', sorRep: 'não repetir', tCanto: 'Os alunos acompanham por este código',
+      sorDeNovo: '🎲 Sortear de novo', sorDup: '👥 Formar duplas', sorRep: 'não repetir', sorPar: '🤝 Encontre seu par', tCanto: 'Os alunos acompanham por este código',
       faixaLivro: '📢 Toque a faixa do livro: ',
       pf_Jovens: 'Jovens', pf_Adultos: 'Adultos', nv_Basic: 'Básico', nv_Intermediate: 'Intermediário', nv_Advanced: 'Avançado'
     },
@@ -862,7 +878,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       recomecar: '↻ Restart', continuar: '▶ Resume', pausar: '⏸ Pause', parar: '■ Stop',
       ligaCrono: 'Start automatically on every Pair Work', ligaSorteio: '🎲 Show Random pick on the bar', guardadoAqui: 'Saved on this computer.',
       tCronoAnel: 'Click to pause or resume', tRecomecar: 'Restart', tEsconder: 'Hide',
-      sorDeNovo: '🎲 Pick again', sorDup: '👥 Make pairs', sorRep: 'no repeats', tCanto: 'Students follow along with this code',
+      sorDeNovo: '🎲 Pick again', sorDup: '👥 Make pairs', sorRep: 'no repeats', sorPar: '🤝 Find your partner', tCanto: 'Students follow along with this code',
       faixaLivro: '📢 Play the book track: ',
       pf_Jovens: 'Youth', pf_Adultos: 'Adults', nv_Basic: 'Basic', nv_Intermediate: 'Intermediate', nv_Advanced: 'Advanced'
     },
@@ -931,7 +947,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       recomecar: '↻ Reiniciar', continuar: '▶ Continuar', pausar: '⏸ Pausar', parar: '■ Detener',
       ligaCrono: 'Empezar solo en cada Pair Work', ligaSorteio: '🎲 Mostrar el Sorteo en la barra', guardadoAqui: 'Queda guardado en esta computadora.',
       tCronoAnel: 'Haz clic para pausar o continuar', tRecomecar: 'Reiniciar', tEsconder: 'Ocultar',
-      sorDeNovo: '🎲 Sortear de nuevo', sorDup: '👥 Formar parejas', sorRep: 'no repetir', tCanto: 'Los alumnos siguen la clase con este código',
+      sorDeNovo: '🎲 Sortear de nuevo', sorDup: '👥 Formar parejas', sorRep: 'no repetir', sorPar: '🤝 Encuentra tu pareja', tCanto: 'Los alumnos siguen la clase con este código',
       faixaLivro: '📢 Pon la pista del libro: ',
       pf_Jovens: 'Jóvenes', pf_Adultos: 'Adultos', nv_Basic: 'Básico', nv_Intermediate: 'Intermedio', nv_Advanced: 'Avanzado'
     }
@@ -2011,7 +2027,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
 
   /* ── o tocador ── */
   var doc = null, paginas = [], vez = 0, tocando = false, atual = null;
-  var deck = null, deckFoto = null, ci = 0, et = 0;   /* atividade do Conversation Maker: slide e clique dentro dele */
+  var deck = null, deckFoto = null, ci = 0, et = 0, cmLicao = null;   /* cmLicao: a lição do CM aberta (o vocabulário do "encontre seu par") */   /* atividade do Conversation Maker: slide e clique dentro dele */
   function passos() { var n = 0; deck.slides.forEach(function (x) { n += x.etapas + 1; }); return n; }
   function passoAtual() { var n = 0; for (var k = 0; k < ci; k++) n += deck.slides[k].etapas + 1; return n + et + 1; }
   function abre(id) {
@@ -2021,10 +2037,10 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     var cf0 = $('capaFundo'); if (cf0) { cf0.classList.remove('on'); cf0.style.backgroundImage = ''; }
     $('capaCorpo').innerHTML = '<div class="espera"><i></i> ' + esc(T('abrindo', { x: atual.nome })) + '</div>';
     history.replaceState(null, '', '?id=' + encodeURIComponent(id) + (semanaId ? '&semana=' + encodeURIComponent(semanaId) : ''));
-    deck = null; nivelAula = ''; bancoFecha();
+    deck = null; cmLicao = null; nivelAula = ''; bancoFecha();
     if (atual.tipo === 'cm') {
       obterCm(atual).then(function (o) {
-        deck = deckDe(o); deckFoto = deckDe(o); paginas = []; ci = 0; et = 0; $('palco').innerHTML = '';
+        cmLicao = o.lesson || null; deck = deckDe(o); deckFoto = deckDe(o); paginas = []; ci = 0; et = 0; $('palco').innerHTML = '';
         vozLingua = o.lesson && o.lesson.language === 'spanish' ? 'es' : 'en'; vozCache = {}; nivelAula = o.lesson ? String(o.lesson.levelKey || o.lesson.coverLevel || '') : ''; vozDoCm(o); vozArqCarrega(atual).then(vozAntecipa);
         aulaBotao();
         capa();
@@ -2172,7 +2188,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     if (registro) { registro.fim(); registro = null; }
     paginas.forEach(function (im) { if (im.src) URL.revokeObjectURL(im.src); });
     if (doc) { try { doc.destroy(); } catch (e) {} doc = null; }
-    deck = null; deckFoto = null; var cfv = $('capaFundo'); if (cfv) cfv.innerHTML = '';
+    deck = null; deckFoto = null; cmLicao = null; var cfv = $('capaFundo'); if (cfv) cfv.innerHTML = '';
     tocando = false; atual = null; $('tocador').hidden = true; $('lista').hidden = false; salaEstado();
     aulaSolta(); setTimeout(usosBusca, 5000);   /* o registro da sessão que acabou de fechar sobe antes disso */
     history.replaceState(null, '', 'conversacao.html' + (semanaId ? '?semana=' + encodeURIComponent(semanaId) : ''));
@@ -2856,7 +2872,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       .then(function () { b.disabled = false; b.textContent = T('aulaFim'); });
   }
   /* trocar de atividade ou sair: a aula fica com o que já foi mostrado (o professor finaliza se quiser liberar tudo) */
-  function aulaSolta() { aula = null; clearTimeout(placarT); $('aulaPlacar').hidden = true; $('aulaCanto').hidden = true; $('qrAula').hidden = true; aulaBotao(); }
+  function aulaSolta() { aula = null; clearTimeout(placarT); $('parTv').hidden = true; $('aulaPlacar').hidden = true; $('aulaCanto').hidden = true; $('qrAula').hidden = true; aulaBotao(); }
   $('aulaAval').onclick = aulaAvalVer; $('avalVerFecha').onclick = function () { $('avalVer').hidden = true; };
   $('bAlunos').onclick = alunosBotao; $('aulaFim').onclick = aulaFinaliza; $('aulaFd').onclick = aulaFdTroca;
   $('aulaCopia').onclick = function () {
@@ -2983,6 +2999,80 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     grupos.forEach(function (g, i) { var d = document.createElement('div'); d.style.animationDelay = (i * 0.08) + 's'; d.textContent = (i + 1) + '. ' + g.join(' & '); box.appendChild(d); });
   }
   $('bSorteio').onclick = function () { $('sorteio').hidden = false; sorteia(); };
+  /* ── ENCONTRE SEU PAR (Pedro, 06/12/2026: "cada celular recebe metade de um par de vocabulário") ──
+     Precisa da aula aberta no celular (👥 Alunos). A TV manda os pares ao portal (api/aula.js, parAbre): o vocabulário
+     da atividade do Conversation Maker (palavra e tradução); na atividade de PDF, que não traz o vocabulário, pares de
+     OPOSTOS na língua da aula. Os celulares entram e a TV conta; "Distribuir" sorteia as cartas no servidor (quem
+     escaneou junto não cai junto). Depois, uma bolinha por dupla, que fica verde quando os dois apertam "Achamos!". */
+  var OPOSTOS = {
+    en: [['hot', 'cold'], ['big', 'small'], ['happy', 'sad'], ['fast', 'slow'], ['day', 'night'], ['old', 'new'], ['up', 'down'], ['open', 'closed'],
+      ['early', 'late'], ['buy', 'sell'], ['push', 'pull'], ['light', 'dark'], ['win', 'lose'], ['full', 'empty'], ['strong', 'weak'], ['easy', 'difficult']],
+    es: [['caliente', 'frío'], ['grande', 'pequeño'], ['feliz', 'triste'], ['rápido', 'lento'], ['día', 'noche'], ['viejo', 'nuevo'], ['arriba', 'abajo'], ['abierto', 'cerrado'],
+      ['temprano', 'tarde'], ['comprar', 'vender'], ['empujar', 'tirar'], ['claro', 'oscuro'], ['ganar', 'perder'], ['lleno', 'vacío'], ['fuerte', 'débil'], ['fácil', 'difícil']]
+  };
+  var parEst = { r: 0, dist: false, t: null, ger: 0 };
+  function parTxt(k, v) {
+    var es = aulaLingua() === 'es';
+    var d = es ? { tit: '🤝 ¡Encuentra a tu pareja!', entra: 'Abre la clase en el celular (código QR) y espera tu tarjeta.', dentro: 'alumnos dentro',
+        dist: '🃏 Repartir las tarjetas', nova: '🔁 Otra ronda', anda: 'Busca a la persona con la otra mitad de tu tarjeta.', achadas: '{a} de {d} parejas encontradas',
+        todas: '🎉 ¡Todos encontraron su pareja!', semAula: 'Primero abre 👥 Alumnos para que los celulares entren en la clase.', falhou: 'No se pudo conectar con el portal.', poucos: 'Se necesitan al menos 2 alumnos.' }
+      : { tit: '🤝 Find your partner!', entra: 'Open the class on your phone (QR code) and wait for your card.', dentro: 'students in',
+        dist: '🃏 Hand out the cards', nova: '🔁 New round', anda: 'Find the person with the other half of your card.', achadas: '{a} of {d} pairs found',
+        todas: '🎉 Everyone found a partner!', semAula: 'First open 👥 Students so the phones join the class.', falhou: 'Could not reach the portal.', poucos: 'You need at least 2 students.' };
+    return String(d[k]).replace(/\{(\w+)\}/g, function (_, x) { return v && v[x] != null ? v[x] : ''; });
+  }
+  function parPares() {
+    var voc = (cmLicao && cmLicao.vocabulary) || [], pares = [];
+    voc.forEach(function (v) { var a = String(v.word || '').trim(), b = String(v.translation || '').trim(); if (a && b && a.toLowerCase() !== b.toLowerCase()) pares.push([a, b]); });
+    var modo = 'traducao';
+    if (pares.length < 3) { pares = (OPOSTOS[aulaLingua()] || OPOSTOS.en).map(function (x) { return x.slice(); }); modo = 'opostos'; }
+    for (var i = pares.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = pares[i]; pares[i] = pares[j]; pares[j] = x; }
+    return { pares: pares, modo: modo };
+  }
+  function parTela(num, sub, bolas) {
+    $('parTit').textContent = parTxt('tit'); $('parNum').textContent = num; $('parSub').textContent = sub;
+    $('parBolas').innerHTML = bolas || '';
+    $('parDist').textContent = parTxt('dist'); $('parNova').textContent = parTxt('nova');
+    $('parDist').hidden = parEst.dist || !aula; $('parNova').hidden = !parEst.dist;
+  }
+  function parAbre() {
+    $('sorteio').hidden = true; $('parTv').hidden = false; parEst.dist = false; parEst.r = 0; clearTimeout(parEst.t);
+    if (!aula) { parTela('📱', parTxt('semAula')); return; }
+    var pp = parPares(); parTela('0', parTxt('entra'));
+    var a = aula;
+    aulaApi({ op: 'parAbre', aula: a.id, chave: a.chave, pares: pp.pares, modo: pp.modo }, 15000).then(function (r) {
+      if (!r || !r.ok) throw 0;
+      if (a !== aula) return;
+      parEst.r = r.r; parPlacar();
+    }).catch(function () { parTela('⚠️', parTxt('falhou')); });
+  }
+  function parPlacar() {
+    clearTimeout(parEst.t); if ($('parTv').hidden || !aula) return;
+    var ger = ++parEst.ger, a = aula;
+    aulaApi({ op: 'parPlacar', aula: a.id, chave: a.chave }, 12000).then(function (r) {
+      if (ger !== parEst.ger || a !== aula || !r || !r.ok) return;
+      if (!parEst.dist) { parTela(String(r.entraram), parTxt('dentro') + ' · ' + parTxt('entra')); return; }
+      var bolas = r.duplas.map(function (d, i) { return '<span class="' + (d.ok ? 'ok' : '') + '">' + (d.ok ? '✓' : (i + 1)) + '</span>'; }).join('');
+      var todas = r.duplas.length && r.achadas === r.duplas.length;
+      parTela(r.achadas + '/' + r.duplas.length, todas ? parTxt('todas') : parTxt('anda') + ' · ' + parTxt('achadas', { a: r.achadas, d: r.duplas.length }), bolas);
+      if (todas && !parEst.festa) { parEst.festa = 1; try { cronoSino(); } catch (e) {} }
+    }, function () {}).then(function () { if (ger === parEst.ger && !$('parTv').hidden) parEst.t = setTimeout(parPlacar, 3000); });
+  }
+  $('parDist').onclick = function () {
+    if (!aula) return; var a = aula, b = this; b.disabled = true;
+    aulaApi({ op: 'parFecha', aula: a.id, chave: a.chave }, 15000).then(function (r) {
+      b.disabled = false; if (!r || !r.ok) throw 0;
+      if (r.entraram < 2) { parTela(String(r.entraram), parTxt('poucos')); parEst.dist = true; $('parDist').hidden = true; $('parNova').hidden = false; return; }
+      parEst.dist = true; parEst.festa = 0; parPlacar();
+    }).catch(function () { b.disabled = false; parTela('⚠️', parTxt('falhou')); });
+  };
+  $('parNova').onclick = parAbre;
+  $('parFecha').onclick = function () {
+    $('parTv').hidden = true; clearTimeout(parEst.t); parEst.ger++;
+    if (aula) aulaApi({ op: 'parFim', aula: aula.id, chave: aula.chave }, 10000).catch(function () {});
+  };
+  $('parTv').onclick = function (e) { e.stopPropagation(); };
+  $('sorPar').onclick = parAbre;
   $('sorDeNovo').onclick = sorteia; $('sorDup').onclick = duplas; $('sorFecha').onclick = function () { $('sorteio').hidden = true; };
 
   var q = new URLSearchParams(location.search), qId = q.get('id'), qSem = q.get('semana');
