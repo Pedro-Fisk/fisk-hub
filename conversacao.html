@@ -692,8 +692,8 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     <button type="button" id="bInicio" title="Voltar ao início (Home)" data-i18n-title="tInicio">⏮<span class="tx" data-i18n="xInicio"> Início</span></button>
     <button type="button" id="bCheia" title="Tela cheia (F)" data-i18n-title="tCheia">⛶<span class="tx" data-i18n="xCheia"> Tela cheia</span></button>
     <button type="button" id="bFone" title="Usar o celular como controle remoto" data-i18n-title="tFone">📱<span class="tx" data-i18n="xFone"> Controlar pelo celular</span></button>
-    <button type="button" id="bSorteio" hidden title="Sortear um aluno ou formar duplas, com os nomes da turma de agora" data-i18n-title="tSorteio">🎲<span class="tx" data-i18n="xSorteio"> Sorteio</span></button>
-    <button type="button" id="bCrono" title="Cronômetro do Pair Work (e o botão do sorteio)" data-i18n-title="tCrono">⏱<span class="tx" data-i18n="xCrono"> Cronômetro</span></button>
+    <button type="button" id="bSorteio" title="Sortear um aluno ou formar duplas, com os nomes da turma de agora" data-i18n-title="tSorteio">🎲<span class="tx" data-i18n="xSorteio"> Sorteio</span></button>
+    <button type="button" id="bCrono" title="Cronômetro do Pair Work" data-i18n-title="tCrono">⏱<span class="tx" data-i18n="xCrono"> Cronômetro</span></button>
     <button type="button" id="bFrases" title="Banco de frases: uma coluna ao lado do slide (os alunos também veem no celular)" data-i18n-title="tFrases">💬<span class="tx" data-i18n="xFrases"> Frases</span></button>
     <button type="button" id="bFeed" title="Seu feedback sobre esta atividade (só a direção vê)" data-i18n-title="tFeed">📝<span class="tx" data-i18n="xFeed"> Feedback</span></button>
     <button type="button" id="bAlunos" title="Os alunos acompanham no celular os cliques que você já mostrou" data-i18n-title="tAlunos">👥<span class="tx" data-i18n="xAlunos"> Alunos</span></button>
@@ -713,7 +713,6 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     <div class="ajuste"><button type="button" id="fMenos" title="Um minuto a menos" data-i18n-title="menos">−</button><span id="fMin">3:00</span><button type="button" id="fMais" title="Um minuto a mais" data-i18n-title="mais">+</button></div>
     <div class="acoes"><button type="button" id="fJa" title="Começar agora, em qualquer slide" data-i18n-title="tJa">▶ Começar</button><button type="button" id="fPausa" hidden>⏸ Pausar</button><button type="button" id="fPara" hidden data-i18n="parar">■ Parar</button></div>
     <label class="liga"><input type="checkbox" id="fCrono"> <span data-i18n="ligaCrono">Começar sozinho em todo Pair Work</span></label>
-    <label class="liga"><input type="checkbox" id="fSorteio"> <span data-i18n="ligaSorteio">🎲 Mostrar o Sorteio na barra</span></label>
     <small data-i18n="guardadoAqui">Fica guardado neste computador.</small></div>
   <div id="crono" hidden title="Clique para pausar ou continuar" data-i18n-title="tCronoAnel"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="trilho"></circle><circle cx="60" cy="60" r="52" class="arco" id="cronoArco"></circle><circle cx="112" cy="60" r="6" class="ponta" id="cronoPonta"></circle></svg><span class="meio"><span id="cronoT">3:00</span><span id="cronoS">PAIR WORK</span></span><button type="button" id="cronoDe" title="Recomeçar" data-i18n-title="tRecomecar">↻</button><button type="button" id="cronoX" title="Esconder" data-i18n-title="tEsconder">✕</button></div>
   <div id="sorteio" hidden><div class="cx"><p class="tit" id="sorTit">🎲</p><div id="sorNome">…</div><div id="sorDuplas" hidden></div>
@@ -777,7 +776,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       tAnt: 'Voltar um clique (←)', tProx: 'Próximo clique (→, espaço)', tInicio: 'Voltar ao início (Home)', xInicio: ' Início',
       tCheia: 'Tela cheia (F)', xCheia: ' Tela cheia', tFone: 'Usar o celular como controle remoto', xFone: ' Controlar pelo celular',
       tSorteio: 'Sortear um aluno ou formar duplas, com os nomes da turma de agora', xSorteio: ' Sorteio',
-      tCrono: 'Cronômetro do Pair Work (e o botão do sorteio)', xCrono: ' Cronômetro',
+      tCrono: 'Cronômetro do Pair Work', xCrono: ' Cronômetro',
       tFeed: 'Seu feedback sobre esta atividade (só a direção vê)', xFeed: ' Feedback', fpTit: '📝 Como foi esta atividade?', fpSub: 'Seu feedback vai só para a direção. Ajuda a melhorar as próximas.',
       fpNota: 'Nota para a atividade (0 a 10)', fpBom: '👍 O que funcionou', fpMau: '🔧 O que melhorar', fpCom: 'Comentário (opcional)', fpComPh: 'O que a turma achou, o que você mudaria, ideias...',
       fpEnviar: 'Enviar', fpDepois: 'Agora não', fpEnviando: 'Enviando…', fpOk: '✓ Enviado. Obrigado!', fpVazio: 'Dê uma nota ou marque alguma coisa.', fpErro: 'Não enviou. Tente de novo.',
@@ -853,7 +852,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       tAnt: 'Back one click (←)', tProx: 'Next click (→, space)', tInicio: 'Back to the start (Home)', xInicio: ' Start',
       tCheia: 'Full screen (F)', xCheia: ' Full screen', tFone: 'Use your phone as a remote control', xFone: ' Phone remote',
       tSorteio: 'Pick a student or make pairs from the current class list', xSorteio: ' Random pick',
-      tCrono: 'Pair Work timer (and the random pick button)', xCrono: ' Timer',
+      tCrono: 'Pair Work timer', xCrono: ' Timer',
       tFeed: 'Your feedback on this activity (only the management sees it)', xFeed: ' Feedback', fpTit: '📝 How did this activity go?', fpSub: 'Your feedback goes only to the management. It helps improve the next ones.',
       fpNota: 'Score for the activity (0 to 10)', fpBom: '👍 What worked', fpMau: '🔧 What to improve', fpCom: 'Comment (optional)', fpComPh: 'What the class thought, what you would change, ideas...',
       fpEnviar: 'Send', fpDepois: 'Not now', fpEnviando: 'Sending…', fpOk: '✓ Sent. Thank you!', fpVazio: 'Give a score or tick something.', fpErro: 'Not sent. Try again.',
@@ -922,7 +921,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       tAnt: 'Retroceder un clic (←)', tProx: 'Siguiente clic (→, espacio)', tInicio: 'Volver al inicio (Home)', xInicio: ' Inicio',
       tCheia: 'Pantalla completa (F)', xCheia: ' Pantalla completa', tFone: 'Usar el celular como control remoto', xFone: ' Control desde el celular',
       tSorteio: 'Sortear un alumno o formar parejas con los nombres de la clase actual', xSorteio: ' Sorteo',
-      tCrono: 'Cronómetro del Pair Work (y el botón del sorteo)', xCrono: ' Cronómetro',
+      tCrono: 'Cronómetro del Pair Work', xCrono: ' Cronómetro',
       tFeed: 'Tu opinión sobre esta actividad (solo la dirección la ve)', xFeed: ' Opinión', fpTit: '📝 ¿Cómo fue esta actividad?', fpSub: 'Tu opinión va solo a la dirección. Ayuda a mejorar las próximas.',
       fpNota: 'Nota para la actividad (0 a 10)', fpBom: '👍 Lo que funcionó', fpMau: '🔧 Lo que mejorar', fpCom: 'Comentario (opcional)', fpComPh: 'Qué le pareció a la clase, qué cambiarías, ideas...',
       fpEnviar: 'Enviar', fpDepois: 'Ahora no', fpEnviando: 'Enviando…', fpOk: '✓ Enviado. ¡Gracias!', fpVazio: 'Da una nota o marca algo.', fpErro: 'No se envió. Inténtalo de nuevo.',
@@ -2945,11 +2944,11 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   };
   function ferrDesenha() {
     var anda = !$('crono').hidden;
-    $('fCrono').checked = cronoLig; $('fSorteio').checked = sorteioLig; $('fMin').textContent = cronoMin + ':00';
+    $('fCrono').checked = cronoLig; $('fMin').textContent = cronoMin + ':00';
     [].forEach.call($('fChips').children, function (b) { b.classList.toggle('sel', +b.getAttribute('data-m') === cronoMin); });
     $('fJa').textContent = anda ? T('recomecar') : T('comecar');
     $('fPausa').hidden = $('fPara').hidden = !anda || crono.resta <= 0; $('fPausa').textContent = crono.pausa ? T('continuar') : T('pausar');
-    $('bSorteio').hidden = !sorteioLig; $('bCrono').classList.toggle('on', cronoLig || anda);
+    $('bCrono').classList.toggle('on', cronoLig || anda);
   }
   function cronoMinimo(m) { cronoMin = Math.max(1, Math.min(15, m)); guardaPref('min', cronoMin); ferrDesenha(); }
   $('bCrono').onclick = function (e) { e.stopPropagation(); ferrDesenha(); $('ferr').hidden = !$('ferr').hidden; };
@@ -2960,7 +2959,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   $('ferr').onclick = function (e) { e.stopPropagation(); };
   document.addEventListener('click', function () { $('ferr').hidden = true; });
   $('fCrono').onchange = function () { cronoLig = this.checked; guardaPref('crono', cronoLig ? 1 : 0); if (!cronoLig) cronoPara(); else { crono.slide = -1; cronoNoSlide(); } ferrDesenha(); };
-  $('fSorteio').onchange = function () { sorteioLig = this.checked; guardaPref('sorteio', sorteioLig ? 1 : 0); ferrDesenha(); };
+  /* o 🎲 Sorteio fica sempre na barra (Pedro, 06/12/2026); antes era ligado por uma caixa no painel do cronômetro */
   $('fMenos').onclick = function () { cronoMinimo(cronoMin - 1); };
   $('fMais').onclick = function () { cronoMinimo(cronoMin + 1); };
   $('fJa').onclick = function () { crono.slide = -2; cronoComeca(); $('ferr').hidden = true; };
