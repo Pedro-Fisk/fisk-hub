@@ -130,6 +130,31 @@
   body.theme-dark .uso{ background: #064e3b; border-color: #047857; color: #a7f3d0; }
   body.theme-dark button.uso{ background: #1e3a8a; border-color: #3b82f6; color: #dbeafe; }
   body.theme-dark .uso .fora{ color: #fcd34d; }
+  button.uso.nota{ color: #92400e; background: #fffbeb; border-color: #fcd34d; }
+  body.theme-dark button.uso.nota{ background: #451a03; border-color: #b45309; color: #fde68a; }
+  .vis-notas{ display: block; width: 100%; text-align: left; font: 800 .9rem var(--font-body, inherit); padding: .55rem .1rem .35rem; border: 0; border-top: 1px solid #e2e8f0; margin-top: .3rem; background: none; color: inherit; cursor: pointer; }
+  body.theme-dark .vis-notas{ border-top-color: #334155; }
+  #notasDir{ position: fixed; inset: 0; z-index: 70; background: rgba(8,12,24,.8); display: flex; align-items: center; justify-content: center; }
+  #notasDir[hidden]{ display: none; }
+  #notasDir .cx{ background: #fff; color: #0f172a; border-radius: 20px; padding: 22px 26px; width: min(94vw, 860px); max-height: 88vh; overflow-y: auto; font: 500 .98rem/1.4 system-ui, sans-serif; text-align: left; }
+  #notasDir h2{ margin: 0 0 4px; } #notasDir h3{ margin: 18px 0 6px; font-size: 1.05rem; }
+  #notasDir .sub{ color: #64748b; margin: 0 0 10px; font-size: .9rem; text-align: left; }
+  #notasDir table{ width: 100%; border-collapse: collapse; } #notasDir td, #notasDir th{ padding: 7px 6px; border-top: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+  #notasDir th{ font-size: .78rem; text-transform: uppercase; color: #64748b; letter-spacing: .03em; border-top: 0; }
+  #notasDir tr[data-nota]{ cursor: pointer; } #notasDir tr[data-nota]:hover td{ background: #f8fafc; }
+  #notasDir .md{ font-weight: 900; font-size: 1.05rem; white-space: nowrap; }
+  #notasDir .bar{ display: flex; align-items: flex-end; gap: 4px; height: 90px; margin: 26px 0 2px; }
+  #notasDir .bar i{ flex: 1; background: #fbbf24; border-radius: 6px 6px 0 0; min-height: 2px; position: relative; }
+  #notasDir .bar i b{ position: absolute; top: -18px; left: 0; right: 0; text-align: center; font: 800 .75rem system-ui; color: #92400e; }
+  #notasDir .eixo{ display: flex; gap: 4px; } #notasDir .eixo span{ flex: 1; text-align: center; font-size: .78rem; font-weight: 800; color: #64748b; }
+  #notasDir .tema{ display: inline-block; margin: 3px 4px 3px 0; padding: 4px 10px; border-radius: 99px; background: #eff6ff; color: #1d4ed8; font-weight: 800; font-size: .88rem; }
+  #notasDir .tema small{ color: #64748b; font-weight: 700; }
+  #notasDir .com{ border-top: 1px solid #e2e8f0; padding: 8px 0; } #notasDir .com small{ color: #64748b; font-weight: 700; }
+  #notasDir .bts{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  #notasDir .bts button{ border: 0; border-radius: 999px; padding: 10px 18px; background: #1d3a8a; color: #fff; font-weight: 800; cursor: pointer; }
+  #notasDir .bts button.claro{ background: #e2e8f0; color: #0f172a; }
+  body.theme-dark #notasDir .cx{ background: #1e293b; color: #e2e8f0; } body.theme-dark #notasDir td, body.theme-dark #notasDir th, body.theme-dark #notasDir .com{ border-top-color: #334155; }
+  body.theme-dark #notasDir tr[data-nota]:hover td{ background: #0f172a; } body.theme-dark #notasDir .tema{ background: #1e3a8a; color: #dbeafe; }
   #usoPop{ position: absolute; z-index: 60; width: 300px; max-height: 340px; overflow: auto; background: #fff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 16px 40px rgba(15,23,42,.2); padding: .7rem .8rem; font-size: .86rem; }
   #usoPop b{ display: block; font-weight: 900; color: #64748b; font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: .4rem; }
   #usoPop .lin{ display: flex; justify-content: space-between; gap: .6rem; padding: .35rem 0; border-top: 1px solid #f1f5f9; }
@@ -630,6 +655,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   <div id="qrFone" hidden><div class="cx"><h2 data-i18n="foneTit">📱 Controle pelo celular</h2><p data-i18n="foneP">Abra a câmera do seu celular e aponte para o código.</p><div class="qr" id="qrImg"></div><p id="qrTxt" style="font-size:.85rem" data-i18n="preparando">Preparando…</p><button type="button" id="qrFecha" data-i18n="fechar">Fechar</button></div></div>
   <div id="qrAula" hidden><div class="cx"><div class="bolhas" aria-hidden="true"><i style="left:5%;top:5%">💬</i><i style="right:6%;top:8%;animation-delay:.8s">🎉</i><img class="logo" src="assets/fisk-logo-balao-360.png" alt="" style="left:2.5%;top:33%"><i style="left:8%;top:64%;animation-delay:1.6s">✨</i><i style="right:7%;top:50%;animation-delay:2.2s">💬</i></div><span class="chip" data-i18n="aulaChip">AO VIVO</span><h2 data-i18n="aulaH2">Bora conversar! 📱</h2><p data-i18n="aulaP">Abra a câmera, aponte para o código e siga os slides junto com a turma.</p><div class="qr" id="qrAulaImg"></div><p class="cod" id="qrAulaCod"></p><p id="qrAulaTxt" style="font-size:.9rem" data-i18n="preparando">Preparando…</p><div class="linha"><button type="button" class="fim" id="aulaFim" data-i18n="aulaFim">✓ Finalizar e liberar a atividade inteira</button><button type="button" id="aulaFd" hidden title="Vale para a aula inteira: 20 por acerto e 5 por responder, no Portal do Aluno de quem entrou pelo card ou está logado" data-i18n-title="tFd">💰 Jogo vale Fisk Dólares: SIM</button><button type="button" id="aulaAval" title="O que a turma respondeu no slide de avaliação, com os comentários (sem nome de aluno)" data-i18n="aval" data-i18n-title="tAval">📝 Avaliações</button><button type="button" id="aulaCopia" title="Para a turma online: cole no chat do Google Meet e cada aluno abre numa aba" data-i18n="copia" data-i18n-title="tCopia">📋 Copiar o link para o chat</button><button type="button" id="qrAulaFecha" data-i18n="fechar">Fechar</button></div></div></div>
   <div id="aulaPlacar" hidden aria-live="polite"></div>
+  <div id="notasDir" hidden role="dialog" aria-modal="true" aria-labelledby="notasDirTit"><div class="cx" id="notasDirCx"></div></div>
   <div id="avalVer" hidden><div class="cx"><h2 data-i18n="avalTit">📝 Avaliações da aula</h2><div id="avalVerCorpo"></div><button type="button" id="avalVerFecha" data-i18n="fechar">Fechar</button></div></div>
   <div id="ferr" hidden>
     <div class="topo"><b data-i18n="cronoTit">⏱ Cronômetro</b><button type="button" id="fFecha" title="Fechar" data-i18n-title="fechar">✕</button></div>
@@ -715,7 +741,13 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       alunosErro: 'Não consegui abrir para os alunos ({e}). Confira a internet.', enviando: 'Enviando os slides…', faltaram: 'faltaram slides',
       finErro: 'Não consegui finalizar ({e}). Tente de novo.', avalTit: '📝 Avaliações da aula', carregando: 'Carregando…',
       avalVazio: 'Nenhuma avaliação ainda. Elas aparecem quando a turma chega ao slide de avaliação.', aval1: '{n} avaliação', avalN: '{n} avaliações',
-      mediaAval: ' · média ', avalErro: 'Não consegui carregar. Confira a internet.',
+      mediaAval: ' · média ', avalErro: 'Não consegui carregar. Confira a internet.', temaSug: '💡 Tema sugerido: ',
+      ndBt: '⭐ Notas e temas dos alunos', ndTit: '⭐ Notas dos alunos', ndSub: 'De 0 a 10, no fim de cada atividade passada com a aula ao vivo (👥 Alunos). Sem o nome de quem votou.',
+      ndChip1: '⭐ {m} · 1 nota', ndChipN: '⭐ {m} · {n} notas', ndChipTit: 'A nota que os alunos deram (0 a 10) e os temas que sugeriram: clique para ver',
+      ndAtiv: 'Atividades', ndMedia: 'Média', ndNotas: 'Notas', ndTurmas: 'Turmas', ndTemas: '💡 Temas sugeridos para as próximas', ndComs: '💬 Comentários',
+      ndVazio: 'Ainda não há notas. Elas chegam quando uma turma termina uma atividade com a aula ao vivo aberta.', ndSemTema: 'Nenhum tema sugerido ainda.',
+      ndVoltar: '‹ Todas as atividades', ndCsv: '⬇ Baixar planilha (CSV)', ndFechar: 'Fechar', ndCarrega: 'Carregando as notas…', ndErro: 'Não consegui carregar as notas. Confira a internet.',
+      ndDist: 'Quantos deram cada nota', nd1: '{n} nota', ndN: '{n} notas',
       cronoTit: '⏱ Cronômetro', menos: 'Um minuto a menos', mais: 'Um minuto a mais', tJa: 'Começar agora, em qualquer slide',
       recomecar: '↻ Recomeçar', continuar: '▶ Continuar', pausar: '⏸ Pausar', parar: '■ Parar',
       ligaCrono: 'Começar sozinho em todo Pair Work', ligaSorteio: '🎲 Mostrar o Sorteio na barra', guardadoAqui: 'Fica guardado neste computador.',
@@ -1250,6 +1282,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       '<label class="vis-sw"><span>🖼️ ' + esc(T('visMini')) + '</span><input type="checkbox" id="visMini"' + (VIS.mini ? ' checked' : '') + '></label>' +
       (niveis.length > 1 ? '<b>' + esc(T('visNivel')) + '</b><div class="aj-chips vis-chips">' + chip('', T('visTudo')) + niveis.map(function (k) { return chip(k, visRot(k)); }).join('') + '</div>' : '') +
       '<label class="vis-sw"><span>✓ ' + esc(T(USOS_DIR ? 'visNaoPassadas' : 'visNaoUsei')) + '</span><input type="checkbox" id="visNaoUsei"' + (NAOUSEI ? ' checked' : '') + '></label>' +
+      (DIR ? '<button type="button" class="vis-notas" data-notasdir="">' + esc(T('ndBt')) + '</button>' : '') +
       '</div></div>';
   }
   function visGuarda() { try { localStorage.setItem('conv_vis', JSON.stringify(VIS)); sessionStorage.setItem('conv_filtro', FILTRO); sessionStorage.setItem('conv_busca', BUSCA); sessionStorage.setItem('conv_naousei', NAOUSEI ? '1' : ''); } catch (e) {} }
@@ -1315,6 +1348,106 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   document.addEventListener('click', function (e) { if (usoAberto && !e.target.closest('#usoPop,[data-usos]')) usoFecha(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && usoAberto) usoFecha(); });
   window.addEventListener('resize', function () { if (usoAberto) usoFecha(); });
+
+  /* ── A NOTA DOS ALUNOS (Pedro, 06/12/2026: "uma enquete no final de cada atividade para os alunos votarem de 0 a 10 ...
+     e campo para dar sugestões de próximos temas. Isso registrado para mim como direção") ──
+     O aluno dá a nota no celular, no último slide (aula ao vivo, portal api/aula.js); o registro fica no Upstash sem
+     validade e só a direção lê (op notasDir, que confere o profCheck). No card: "⭐ 8,4 · 12 notas"; no menu
+     Visualização: o painel com todas as atividades, os temas sugeridos e a planilha. */
+  var NOTAS = {}, NOTAS_LISTA = [], notasCarregou = false;
+  try { var gn = JSON.parse(localStorage.getItem('conv_notas_dir') || 'null'); if (gn && gn.l) { NOTAS_LISTA = gn.l; NOTAS_LISTA.forEach(function (x) { NOTAS[x.id] = x; }); } } catch (e) {}
+  function notasBusca() {
+    if (!DIR) return Promise.resolve();
+    return aulaApi({ op: 'notasDir', token: s.token }, 45000).then(function (r) {
+      if (!r || !r.ok) return;
+      var antes = JSON.stringify(NOTAS_LISTA); NOTAS_LISTA = r.itens || []; NOTAS = {}; notasCarregou = true;
+      NOTAS_LISTA.forEach(function (x) { NOTAS[x.id] = x; });
+      try { localStorage.setItem('conv_notas_dir', JSON.stringify({ l: NOTAS_LISTA })); } catch (e) {}
+      if (antes !== JSON.stringify(NOTAS_LISTA) && dados && !tocando && !arrastando()) visRedesenha();
+    }).catch(function () {});
+  }
+  function notaResumo(x) {
+    var ns = x.notas.filter(function (v) { return v.n != null; }), soma = 0, dist = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], aulas = {};
+    ns.forEach(function (v) { soma += v.n; dist[v.n]++; });
+    x.notas.forEach(function (v) { aulas[v.a || v.tu] = v.tu || '?'; });
+    var tus = {}; Object.keys(aulas).forEach(function (k) { tus[aulas[k]] = 1; });
+    return { n: ns.length, media: ns.length ? Math.round(soma * 10 / ns.length) / 10 : null, dist: dist, aulas: Object.keys(aulas).length, turmas: Object.keys(tus).filter(function (t) { return t !== '?'; }),
+      temas: x.notas.filter(function (v) { return v.s; }), coms: x.notas.filter(function (v) { return v.c; }), ultima: x.notas.length ? x.notas[0].t : 0 };
+  }
+  function notaHtml(it) {
+    var x = DIR && NOTAS[it.id]; if (!x) return '';
+    var r = notaResumo(x); if (!r.n && !r.temas.length) return '';
+    var txt = r.n ? T(r.n === 1 ? 'ndChip1' : 'ndChipN', { m: dec(r.media), n: r.n }) : '💡 ' + r.temas.length;
+    return '<button type="button" class="uso nota" data-notasdir="' + esc(it.id) + '" title="' + esc(T('ndChipTit')) + '">' + esc(txt) + (r.n && r.temas.length ? ' · 💡 ' + r.temas.length : '') + '</button>';
+  }
+  function notaTxtNorm(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9ñ]+/g, ' ').trim(); }
+  /* os temas iguais (sem contar maiúscula, acento e pontuação) viram um só, com quantas vezes e em quais turmas */
+  function notaTemas(lista) {
+    var g = {};
+    lista.forEach(function (v) {
+      var k = notaTxtNorm(v.s); if (!k) return;
+      var x = g[k] || (g[k] = { s: v.s, q: 0, tus: {}, t: 0 }); x.q++; if (/[A-ZÀ-Ý]/.test(v.s) && !/[A-ZÀ-Ý]/.test(x.s)) x.s = v.s; if (v.tu) x.tus[v.tu] = 1; x.t = Math.max(x.t, v.t || 0);
+    });
+    return Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return b.q - a.q || b.t - a.t; });
+  }
+  function notaTemasHtml(lista) {
+    var ts = notaTemas(lista); if (!ts.length) return '<p class="sub">' + esc(T('ndSemTema')) + '</p>';
+    return '<div>' + ts.map(function (x) {
+      var tus = Object.keys(x.tus); return '<span class="tema">' + esc(x.s) + (x.q > 1 ? ' ×' + x.q : '') + (tus.length ? ' <small>' + esc(tus.join(', ')) + '</small>' : '') + '</span>';
+    }).join('') + '</div>';
+  }
+  function notasDesenha(id) {
+    var cx = $('notasDirCx'), h = '';
+    var fecha = '<div class="bts">' + (id ? '<button type="button" class="claro" data-ndvolta="">' + esc(T('ndVoltar')) + '</button>' : '<button type="button" class="claro" data-ndcsv="">' + esc(T('ndCsv')) + '</button>') +
+      '<button type="button" data-ndfecha="">' + esc(T('ndFechar')) + '</button></div>';
+    var x = id && NOTAS[id];
+    if (x) {
+      var r = notaResumo(x), mx = Math.max.apply(null, r.dist.concat([1]));
+      h = '<h2 id="notasDirTit">' + esc(x.titulo || id) + '</h2><p class="sub">' + (r.media != null ? '<span class="md">⭐ ' + esc(dec(r.media)) + '/10</span> · ' : '') +
+        esc(plural(r.n, 'nd')) + (r.turmas.length ? ' · ' + esc(r.turmas.join(', ')) : '') + '</p>';
+      if (r.n) h += '<h3>' + esc(T('ndDist')) + '</h3><div class="bar">' + r.dist.map(function (q) { return '<i style="height:' + Math.round(q * 100 / mx) + '%">' + (q ? '<b>' + q + '</b>' : '') + '</i>'; }).join('') +
+        '</div><div class="eixo">' + r.dist.map(function (q, i) { return '<span>' + i + '</span>'; }).join('') + '</div>';
+      h += '<h3>' + esc(T('ndTemas')) + '</h3>' + notaTemasHtml(r.temas);
+      if (r.coms.length) h += '<h3>' + esc(T('ndComs')) + '</h3>' + r.coms.map(function (v) {
+        return '<div class="com">' + (v.n != null ? '⭐ ' + v.n + ' · ' : '') + esc(v.c) + '<br><small>' + esc([v.tu, v.p, diaMes(v.t)].filter(Boolean).join(' · ')) + '</small></div>';
+      }).join('');
+      cx.innerHTML = h + fecha; return;
+    }
+    h = '<h2 id="notasDirTit">' + esc(T('ndTit')) + '</h2><p class="sub">' + esc(T('ndSub')) + '</p>';
+    if (!NOTAS_LISTA.length) { cx.innerHTML = h + '<p>' + esc(T(notasCarregou ? 'ndVazio' : 'ndCarrega')) + '</p>' + fecha; return; }
+    var linhas = NOTAS_LISTA.map(function (x) { return { x: x, r: notaResumo(x) }; })
+      .sort(function (a, b) { return (b.r.media == null ? -1 : b.r.media) - (a.r.media == null ? -1 : a.r.media) || b.r.n - a.r.n; });
+    h += '<h3>' + esc(T('ndAtiv')) + '</h3><table><tr><th></th><th>' + esc(T('ndMedia')) + '</th><th>' + esc(T('ndNotas')) + '</th><th>' + esc(T('ndTurmas')) + '</th></tr>' + linhas.map(function (l) {
+      return '<tr data-nota="' + esc(l.x.id) + '"><td>' + esc(l.x.titulo || l.x.id) + (l.r.temas.length ? ' <small>💡 ' + l.r.temas.length + '</small>' : '') + '</td><td class="md">' + (l.r.media != null ? esc(dec(l.r.media)) : '–') + '</td><td>' + l.r.n + '</td><td>' + esc(l.r.turmas.join(', ')) + '</td></tr>';
+    }).join('') + '</table>';
+    var todos = []; NOTAS_LISTA.forEach(function (x) { x.notas.forEach(function (v) { if (v.s) todos.push(v); }); });
+    h += '<h3>' + esc(T('ndTemas')) + '</h3>' + notaTemasHtml(todos);
+    cx.innerHTML = h + fecha;
+  }
+  function notasAbre(id) {
+    if (visAberto) { visAberto = false; var vm = $('visMenu'); if (vm) vm.hidden = true; }
+    $('notasDir').dataset.id = id || ''; $('notasDir').hidden = false; notasDesenha(id || '');
+    notasBusca().then(function () { if (!$('notasDir').hidden) notasDesenha($('notasDir').dataset.id || ''); });
+  }
+  function notasCsv() {
+    var cel = function (v) { v = String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var linhas = [['Atividade', 'Data', 'Turma', 'Professor', 'Nota (0 a 10)', 'Tema sugerido', 'Comentário'].join(';')];
+    NOTAS_LISTA.forEach(function (x) { x.notas.forEach(function (v) {
+      var d = new Date(v.t); linhas.push([x.titulo, d.toLocaleDateString('pt-BR'), v.tu, v.p, v.n == null ? '' : v.n, v.s, v.c].map(cel).join(';'));
+    }); });
+    var b = new Blob(['﻿' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = 'notas-dos-alunos-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  document.body.appendChild($('notasDir'));   /* fora da área da TV, que fica escondida na lista */
+  $('notasDir').addEventListener('click', function (e) {
+    var t;
+    if (e.target === $('notasDir') || e.target.closest('[data-ndfecha]')) { $('notasDir').hidden = true; return; }
+    if (e.target.closest('[data-ndvolta]')) { $('notasDir').dataset.id = ''; notasDesenha(''); return; }
+    if (e.target.closest('[data-ndcsv]')) { notasCsv(); return; }
+    if ((t = e.target.closest('[data-nota]'))) { $('notasDir').dataset.id = t.dataset.nota; notasDesenha(t.dataset.nota); $('notasDirCx').scrollTop = 0; }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('notasDir').hidden) $('notasDir').hidden = true; });
 
   /* ── O AVISO DA DIREÇÃO (03/12/2026): nível de inglês sem atividade principal na semana, ou com duas para o mesmo
      público (Jovens, Adultos ou as duas). Uma principal de "Todos os níveis" cobre quem não tem a sua. ── */
@@ -1423,7 +1556,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       (podeAjustar(it) ? '<button type="button" class="mais' + (it.ajuste ? ' ajustada' : '') + '" data-mais="' + esc(it.id) + '" title="' + esc(T('ajTit')) + '" aria-label="' + esc(T('ajTit')) + '">⋮</button>' : '') + '</div>' +
       '<div class="th" data-th="' + esc(it.id) + '" title="' + esc(it.nome) + '">' + (it.pronto ? '<span class="carrega"><i></i> ' + esc(T('prepMini')) + '</span>' : '<span class="carrega">' + esc(T('emPrep')) + '</span>') +
       '<span class="l" title="' + esc(T('slideAnt')) + '">‹</span><span class="r" title="' + esc(T('slideProx')) + '">›</span><span class="cnt" hidden></span></div>' +
-      '<div class="inf"><b title="' + esc(titulo(it)) + '">' + esc(titulo(it)) + '</b>' + usoHtml(it) + (it.criadaNaSemana ? '<span class="dica">' + esc(T('criarMinha')) + '</span>' : '') +
+      '<div class="inf"><b title="' + esc(titulo(it)) + '">' + esc(titulo(it)) + '</b>' + usoHtml(it) + notaHtml(it) + (it.criadaNaSemana ? '<span class="dica">' + esc(T('criarMinha')) + '</span>' : '') +
       (it.origem === 'acervo' ? '<span class="dica">' + esc(T('por', { a: it.autor || '' })) + (+it.notas ? ' · ★ ' + dec(+it.nota || 0) + ' (' + (+it.notas) + ' ' + esc(+it.notas === 1 ? T('nota1') : T('notaN')) + ')' : ' · ' + esc(T('semNotaAinda'))) + '</span>' : '') +
       '<div class="rod">' + (it.pronto ? '<button type="button" class="bt" data-abre="' + esc(it.id) + '">' + esc(T('comecar')) + '</button>' : '') +
       (it.pronto ? '<span class="off" data-off="' + esc(it.id) + '" hidden>' + esc(T('off')) + '</span>' : '<span class="prep">' + esc(T('emPrep')) + '</span>') + '</div></div></div>';
@@ -1568,7 +1701,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
      o Conversation Maker e o acervo guardam é de cada professor). */
   var DIR = !!(s.master || s.director || s.diretor);
   if (!DIR) fiskFetch(FISK_HUB_EP, { action: 'profCheck', token: s.token }, { timeoutMs: 30000 }).then(function (j) {
-    if (j && j.ok && j.direcao) { DIR = true; if (dados && !tocando) desenhaLista(); }
+    if (j && j.ok && j.direcao) { DIR = true; notasBusca(); if (dados && !tocando) desenhaLista(); }
   }).catch(function () {});
   function podeAjustar(it) { return DIR && it && it.origem !== 'acervo' && it._idioma !== MINHAS && it._idioma !== ACERVO; }
   var AJ_NIVEIS = ['Teens', 'Basic', 'Intermediate', 'Advanced', 'Todos'], ajId = '', ajMsg = '';
@@ -1733,6 +1866,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       var dy = t.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollBy(0, dy);
       observaMiniaturas(); ajustaTitulos(); return; }
     if ((t = e.target.closest('[data-usos]'))) { e.stopPropagation(); usoAbre(t); return; }
+    if ((t = e.target.closest('[data-notasdir]'))) { e.stopPropagation(); notasAbre(t.dataset.notasdir); return; }
     if ((t = e.target.closest('[data-mais]'))) { e.stopPropagation(); ajAbre(t); return; }
     if ((t = e.target.closest('[data-criar]'))) { criarAbre(porId(t.dataset.criar)); return; }
     if ((t = e.target.closest('[data-abre]'))) { abre(t.dataset.abre); return; }
@@ -2315,7 +2449,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     if (aula) { aulaTexto(); $('qrAula').hidden = false; return; }
     var turma = aulaTurma();
     $('qrAula').hidden = false; $('qrAulaImg').innerHTML = '<div class="espera" style="color:#475569"><i></i></div>'; $('qrAulaCod').textContent = ''; $('qrAulaTxt').textContent = T('preparando'); $('aulaFim').hidden = true;
-    aulaApi({ op: 'abrir', token: s.token, titulo: titulo(atual), ativ: atual.id + '_' + String(atual.quando || '').replace(/\W/g, '') + '_' + aulaVersao(), total: aulaTotal(), rafs: turma ? turma.rafs : [], fd: true, lingua: aulaLingua(), semente: atual.id, ate: aulaProxima(turma) }, 25000).then(function (r) {
+    aulaApi({ op: 'abrir', token: s.token, titulo: titulo(atual), ativ: atual.id + '_' + String(atual.quando || '').replace(/\W/g, '') + '_' + aulaVersao(), total: aulaTotal(), rafs: turma ? turma.rafs : [], fd: true, lingua: aulaLingua(), semente: atual.id, item: atual.id, turma: turma ? turma.turma : '', ate: aulaProxima(turma) }, 25000).then(function (r) {
       if (!r.ok) throw new Error(r.error || T('naoDeuErr'));
       aula = { exp: r.exp, id: r.aula, chave: r.chave, ativId: atual.id, feitos: {}, alvo: 0, agora: 1, fim: false, alunos: r.alunos, turma: turma ? turma.turma : '', fd: r.fd !== false, fdPaga: !!r.fdPaga };
       aulaBotao(); aulaTexto(); aulaDesenhaQr();
@@ -2422,8 +2556,9 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     aulaApi({ op: 'avaliacoes', aula: a.id, chave: a.chave }, 8000).then(function (r) {
       if (ger !== placarGer || a !== aula || !r || !r.ok) return;
       var es = aulaLingua() === 'es';
-      el.textContent = '📝 ' + r.total + (es ? (r.total === 1 ? ' evaluación' : ' evaluaciones') : (r.total === 1 ? ' answer' : ' answers')) + (r.media ? ' · ' + EMO[Math.round(r.media) - 1] + ' ' + String(r.media).replace('.', es ? ',' : '.') : '');
-      el.hidden = false;
+      el.textContent = '⭐ ' + r.total + (es ? (r.total === 1 ? ' evaluación' : ' evaluaciones') : (r.total === 1 ? ' answer' : ' answers')) +
+        (r.media10 != null ? ' · ' + String(r.media10).replace('.', es ? ',' : '.') + '/10' : r.media ? ' · ' + EMO[Math.round(r.media) - 1] + ' ' + String(r.media).replace('.', es ? ',' : '.') : '');
+      el.hidden = !r.total && !(deck && deck.slides[ci] && deck.slides[ci].tipo === 'avaliacao');
     }, function () {}).then(function () { if (ger === placarGer && a === aula) placarT = setTimeout(aulaPlacar, 4000); });
   }
   function aulaAvalVer() {
@@ -2432,10 +2567,10 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     aulaApi({ op: 'avaliacoes', aula: aula.id, chave: aula.chave }, 15000).then(function (r) {
       if (!r || !r.ok) throw 0;
       if (!r.total) { box.innerHTML = '<p>' + esc(T('avalVazio')) + '</p>'; return; }
-      var h = '<p class="res"><b>' + esc(plural(r.total, 'aval')) + '</b>' + (r.media ? esc(T('mediaAval')) + EMO[Math.round(r.media) - 1] + ' ' + dec(r.media) : '') + '</p>';
-      h += '<div class="dist">' + r.dist.map(function (q, i) { return '<span>' + EMO[i] + ' ' + q + '</span>'; }).join('') + '</div>';
+      var h = '<p class="res"><b>' + esc(plural(r.total, 'aval')) + '</b>' + (r.media10 != null ? esc(T('mediaAval')) + '⭐ ' + dec(r.media10) + '/10' : r.media ? esc(T('mediaAval')) + EMO[Math.round(r.media) - 1] + ' ' + dec(r.media) : '') + '</p>';
+      if (r.media10 == null && r.media) h += '<div class="dist">' + r.dist.map(function (q, i) { return '<span>' + EMO[i] + ' ' + q + '</span>'; }).join('') + '</div>';
       h += r.itens.map(function (it) {
-        return '<div class="it">' + (it.r ? '<span class="em">' + EMO[it.r - 1] + '</span>' : '') + (it.a || []).map(function (x, i) { return x ? '<p><small>' + esc(r.perguntas[i] || '') + '</small><br>' + esc(x) + '</p>' : ''; }).join('') +
+        return '<div class="it">' + (it.n != null ? '<span class="em">⭐ ' + it.n + '/10</span>' : it.r ? '<span class="em">' + EMO[it.r - 1] + '</span>' : '') + (it.s ? '<p class="com">' + esc(T('temaSug')) + esc(it.s) + '</p>' : '') + (it.a || []).map(function (x, i) { return x ? '<p><small>' + esc(r.perguntas[i] || '') + '</small><br>' + esc(x) + '</p>' : ''; }).join('') +
           (it.c ? '<p class="com">💬 ' + esc(it.c) + '</p>' : '') + '</div>';
       }).join('');
       box.innerHTML = h;
@@ -2552,7 +2687,8 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   function aulaPlacar() {
     clearTimeout(placarT); var ger = ++placarGer;   /* troca de slide no meio da consulta: só a mais nova continua */
     var el = $('aulaPlacar'), sl = deck && deck.slides[ci];
-    if (aula && sl && sl.tipo === 'avaliacao' && tocando && atual.id === aula.ativId) { aulaAvalPlacar(ger); return; }
+    /* a nota da atividade (06/12/2026): no slide de avaliação e no último slide de qualquer atividade */
+    if (aula && tocando && atual.id === aula.ativId && ((sl && sl.tipo === 'avaliacao') || aulaAgora() >= aulaTotal())) { aulaAvalPlacar(ger); return; }
     if (!aula || !sl || (sl.tipo !== 'jogo' && sl.tipo !== 'enquete') || !tocando || atual.id !== aula.ativId) { el.hidden = true; return; }
     var n = aulaAgora() - et, a = aula;
     aulaApi({ op: 'placar', aula: a.id, chave: a.chave }, 8000).then(function (r) {
@@ -2719,6 +2855,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   var q = new URLSearchParams(location.search), qId = q.get('id'), qSem = q.get('semana');
   carregaLista(qSem || '', qId ? function () { abre(qId); } : null);
   usosBusca();
+  notasBusca();
   pedeMinhas().then(function (itens) { ultMinhas = itens; if (dados && !$('lista').hidden) { juntaMinhas(itens); desenhaLista(); } });
   if (COORD) {   /* o professor nem baixa as listas das séries */
     pedeBuddy().then(function (itens) { ultBuddy = itens; if (dados && !$('lista').hidden) { juntaBuddy(itens); desenhaLista(); } });
