@@ -769,6 +769,27 @@
     var TTv = "'" + T + "'", BBv = "'" + B + "'";
     /* "That said,..." vira "That said, ..." (a vírgula colada nas reticências parece erro na TV) */
     function fraseLimpa(f) { return String(f).trim().replace(/\s*,\s*(\.\.\.|\u2026)$/, ', ...').replace(/\u2026$/, '...'); }
+    /* REPORT BACK E FOLLOW-UP (Pedro, 06/12/2026), só no Intermediate e no Advanced (inglês e espanhol):
+       - a etiqueta "Ask a follow-up!" em perguntas sorteadas do Pair Work (uma em cada 4, pela pergunta; q.followUp
+         true/false força);
+       - o slide de Report back depois do Pair Work em 1 de cada 3 atividades (pelo título; L.reportBack true/false força). */
+    var NIVEL_IA = L.levelKey ? /intermediate|advanced/i.test(String(L.levelKey)) : /intermediate|advanced|intermedi|avanzad/i.test(String(L.coverLevel || ''));
+    function hashS(t) { var h = 2166136261; t = String(t || '').trim().toLowerCase(); for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+    /* uma etiqueta a cada bloco de 4 perguntas (em cada parte), na pergunta que o sorteio pela letra escolher */
+    var COM_FOLLOW = {};
+    if (NIVEL_IA) (Array.isArray(L.conversaPartes) && L.conversaPartes.length ? L.conversaPartes.map(function (x) { return (x && x.perguntas) || []; }) : [L.conversation || []]).forEach(function (qs) {
+      for (var k = 0; k < qs.length; k += 4) {
+        var bl = qs.slice(k, k + 4).filter(function (q) { return q && q.question; }); if (bl.length < 2) continue;
+        var m = bl.reduce(function (a, q) { return hashS(q.question) < hashS(a.question) ? q : a; });
+        COM_FOLLOW[String(m.question).trim()] = 1;
+      }
+    });
+    function temFollow(q) { return NIVEL_IA && (q.followUp === true || (q.followUp !== false && !!COM_FOLLOW[String(q.question || '').trim()])); }
+    var FOLLOW = es ? '¡Haz una pregunta más!' : 'Ask a follow-up!';
+    var REPORT = NIVEL_IA && (L.reportBack === true || (L.reportBack !== false && hashS(L.coverTitle || L.topic) % 3 === 0));
+    var REPORT_F = es ? ['Mi compañero/a piensa que ...', 'Los dos estamos de acuerdo en que ...', 'No estamos de acuerdo sobre ...', 'Lo más sorprendente fue ...']
+      : ['My partner thinks that ...', 'We both agree that ...', 'We disagree about ...', 'The most surprising thing was ...'];
+    var REPORT_T = es ? 'Cuéntale a la clase' : 'Report back', REPORT_K = es ? 'Cuenta lo que tu pareja dijo' : 'Tell the class what your partner said';
     function montaV() {
       var C = V.c, X0 = 140, X1 = 1780, Y1 = 930;   /* a área do conteúdo; abaixo de 930 (à direita de 1640) é do logo */
       if (L.jogoTitulo) rot = Object.assign({}, rot, { jogo: String(L.jogoTitulo) });   /* o nome do jogo da aula (ex.: Comprehension Check), como no deck sem visual */
@@ -881,13 +902,14 @@
       /* AS FRASES PARA OPINAR (Pedro, 06/12/2026: "frases de início de frase, tipo 'in my opinion', ajudando intermediate e
          advanced em algumas questões"): q.starters = 2 ou 3 começos de frase, em etiquetas embaixo da pergunta */
       function frasesV(q, s) {
-        var fs = (q.starters || []).filter(Boolean).slice(0, 3); if (!fs.length) return '';
-        var t = Math.round(s * 0.8);
+        var fs = (q.starters || []).filter(Boolean).slice(0, 3), fu = temFollow(q); if (!fs.length && !fu) return '';
+        var t = Math.round(s * 0.8), sobreAcc = legivel('#ffffff', C.acc, '#111111');
         return '<div style="display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:14px">' + fs.map(function (f) {
-          return '<span style="font:600 ' + t + 'px/1.2 ' + BBv + ';padding:6px 20px;border-radius:999px;border:2px solid ' + C.acc + ';color:' + C.accT + ';white-space:nowrap">' + esc(fraseLimpa(f)) + '</span>'; }).join('') + '</div>';
+          return '<span style="font:600 ' + t + 'px/1.2 ' + BBv + ';padding:6px 20px;border-radius:999px;border:2px solid ' + C.acc + ';color:' + C.accT + ';white-space:nowrap">' + esc(fraseLimpa(f)) + '</span>'; }).join('') +
+          (fu ? '<span class="ft-follow" style="font:700 ' + t + 'px/1.2 ' + BBv + ';padding:8px 22px;border-radius:999px;background:' + C.acc + ';color:' + sobreAcc + ';white-space:nowrap">💬 ' + esc(FOLLOW) + '</span>' : '') + '</div>';
       }
       function altFrases(q, s, W) {
-        var fs = (q.starters || []).filter(Boolean).slice(0, 3); if (!fs.length) return 0;
+        var fs = (q.starters || []).filter(Boolean).slice(0, 3); if (temFollow(q)) fs = fs.concat(['💬 ' + FOLLOW]); if (!fs.length) return 0;
         var t = s * 0.8, larg = fs.reduce(function (a, f) { return a + String(f).length * 0.55 * t + 58; }, 0);
         return Math.ceil(larg / W) * (t * 1.2 + 22) + 14;
       }
@@ -951,6 +973,12 @@
         });
       } else if ((L.conversation || []).length) { divisorV(rot.pw, nomeAula, fotoAula(), 0, 'fala'); conversaV(L.conversation, 0); }
       if (CHVv && !chvF) fazChave(CHVv);
+      /* 7b. o Report back: cada um conta à turma o que o par disse (os começos aparecem um por clique) */
+      if (REPORT && (PTv.length || (L.conversation || []).length)) {
+        var tR = tamLista(REPORT_F, 1500 - 140, Y1 - TOPO - 20, 64);
+        novoV('dinamica', cab(REPORT_T, REPORT_K) + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + TOPO + 'px">' + lista(REPORT_F, tR) + '</div>');
+        slides[slides.length - 1].report = true;
+      }
       /* 8. o Language Game: os mesmos tipos e os mesmos dados do jogo (o celular dos alunos não muda), na roupa do visual */
       var jogo = L.languageGame || [];
       if (jogo.length) {
@@ -1282,12 +1310,13 @@
       if (titDiv) divisor(titDiv, 3);
       /* respostas-modelo uma por linha, com marcador (Pedro 27/11/2026), maiores que antes (40px); a carga do slide
          (linhas de pergunta + linhas de resposta) decide se cabe no tamanho cheio ou um degrau abaixo */
-      function cargaDe(grupo) { var c = 0; grupo.forEach(function (q) { c += Math.ceil(String(q.question).length / 42) * 76 + (q.modelAnswers || []).reduce(function (s, r) { return s + Math.ceil(String(r).length / 58) * 60 + 6; }, 0) + ((q.starters || []).length ? 66 : 0) + 44; }); return c; }
+      function cargaDe(grupo) { var c = 0; grupo.forEach(function (q) { c += Math.ceil(String(q.question).length / 42) * 76 + (q.modelAnswers || []).reduce(function (s, r) { return s + Math.ceil(String(r).length / 58) * 60 + 6; }, 0) + ((q.starters || []).length || temFollow(q) ? 66 : 0) + 44; }); return c; }
       /* as frases para opinar (06/12/2026), como no desenho por atividade: etiquetas embaixo da pergunta */
       function frasesT(q, tam, cor) {
-        var fs = (q.starters || []).filter(Boolean).slice(0, 3); if (!fs.length) return '';
+        var fs = (q.starters || []).filter(Boolean).slice(0, 3), fu = temFollow(q); if (!fs.length && !fu) return '';
         return '<div style="display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px">' + fs.map(function (f) {
-          return '<span style="font:600 ' + Math.round(tam * 0.8) + 'px/1.2 \'' + B + '\';padding:6px 20px;border-radius:999px;border:2px solid ' + cor + ';color:' + cor + ';white-space:nowrap">' + esc(fraseLimpa(f)) + '</span>'; }).join('') + '</div>';
+          return '<span style="font:600 ' + Math.round(tam * 0.8) + 'px/1.2 \'' + B + '\';padding:6px 20px;border-radius:999px;border:2px solid ' + cor + ';color:' + cor + ';white-space:nowrap">' + esc(fraseLimpa(f)) + '</span>'; }).join('') +
+          (fu ? '<span class="ft-follow" style="font:700 ' + Math.round(tam * 0.8) + 'px/1.2 \'' + B + '\';padding:8px 22px;border-radius:999px;background:' + p.dest + ';color:' + sobreDest + ';white-space:nowrap">💬 ' + esc(FOLLOW) + '</span>' : '') + '</div>';
       }
       /* QUANTAS POR SLIDE (Pedro 05/12/2026: "duas é muito pouco; mínimo de três por slide e, quando couber, quatro",
          sem a letra ficar pequena): tenta 4; se algum slide de 4 passar do que cabe no degrau "cheio", volta para 3.
@@ -1456,6 +1485,13 @@
         if (CHV && +CHV.parte === pi + 1) { fazChave(CHV); chvFeito = true; }
       });
     } else if (!cp && !vida) fazConversa(L.conversation || [], rot.pw);
+    /* o Report back (06/12/2026), como no desenho por atividade: os começos de frase um por clique */
+    if (REPORT && !cp && !vida && !pele && (PT.length || (L.conversation || []).length)) {
+      novo('dinamica', h2(REPORT_T) + '<div style="position:absolute;right:120px;top:70px">' + chip(REPORT_K, p.dest, sobreDest) + '</div>' +
+        '<div style="position:absolute;' + (MAD ? 'left:200px;right:200px;top:240px' : 'left:250px;right:250px;top:270px') + '">' + REPORT_F.map(function (ps, k) {
+          return '<div data-e="' + (k + 1) + '" class="ft-off" style="display:flex;gap:24px;align-items:center;margin-bottom:' + (MAD ? '18px;padding:12px 22px;' + PAP : '40px') + '"><span style="flex:none;width:86px;height:86px;border-radius:24px;background:' + p.dest + ';color:' + sobreDest + ';font:800 50px \'' + T + '\';display:flex;align-items:center;justify-content:center">' + (k + 1) + '</span><span style="font-size:64px;font-weight:800;line-height:1.2">' + esc(ps) + '</span></div>'; }).join('') + '</div>', false, false);
+      slides[slides.length - 1].report = true;
+    }
     /* 6. o jogo: um item por slide, opções clicáveis (o professor toca e a tela diz); o clique seguinte revela a certa */
     function fazJogo(jogo, titJogo) {
     if (jogo.length) {
