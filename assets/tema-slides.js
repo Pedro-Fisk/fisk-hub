@@ -913,6 +913,7 @@
               '<div style="font:600 42px/1.15 ' + BBv + ';text-align:center">' + esc(o.texto || '') + '</div>' +
               '<div style="width:100%;height:18px;background:rgba(127,127,127,.22);overflow:hidden;border-radius:9px"><div class="ft-voto-barra" style="height:100%;width:0;background:' + (cl.cor === C.txt ? C.acc : cl.cor) + ';transition:width .3s"></div></div>' +
               '<div class="ft-voto-n" style="font:700 64px/1 ' + TTv + '">0</div></button>'; }).join('') + '</div>');
+        slides[slides.length - 1].enquete = { pergunta: EQ.pergunta || '', opcoes: ops.map(function (o) { return o.texto || ''; }) };
       }
       function dinamicaV(DN) {
         var tD = tamLista(DN.passos, 1500 - 140, Y1 - TOPO - 20, 56);
@@ -1419,6 +1420,8 @@
                 '<div style="font:800 46px/1.15 \'' + B + '\';text-align:center">' + esc(o.texto || '') + '</div>' +
                 '<div style="width:100%;height:22px;border-radius:11px;background:rgba(127,127,127,.2);overflow:hidden"><div class="ft-voto-barra" style="height:100%;width:0;background:' + p.dest + ';transition:width .3s"></div></div>' +
                 '<div class="ft-voto-n" style="font:900 70px/1 \'' + T + '\';color:' + p.dest + '">0</div></button>'; }).join('') + '</div>', false, false);
+          /* os dados da enquete, para o voto pelo celular (o Hub manda ao portal da aula ao vivo) */
+          slides[slides.length - 1].enquete = { pergunta: EQ.pergunta || '', opcoes: ops.map(function (o) { return o.texto || ''; }) };
         }
         if (pt.simulacao) fazSimulacao(pt.simulacao);
         var DN = pt.dinamica;
@@ -1722,12 +1725,16 @@
   /* o que é clicável dentro do slide: as cartas do vocabulário e as opções do jogo */
   function ligar(s) {
     var el = s.el;
-    /* a enquete: cada clique soma um voto (shift-clique ou botão direito tira um); as barras mostram a proporção */
+    /* a enquete: cada clique soma um voto (shift-clique ou botão direito tira um); as barras mostram a proporção.
+       Na aula ao vivo, os votos dos CELULARES chegam em data-cel (o Hub escreve e avisa com o evento ft-votos) e somam
+       com os da mão do professor */
     var votos = el.querySelectorAll('.ft-voto');
+    function vale(b) { return (+b.getAttribute('data-n') || 0) + (+b.getAttribute('data-cel') || 0); }
     function contaVotos() {
-      var tot = 0; [].forEach.call(votos, function (b) { tot += +b.getAttribute('data-n'); });
-      [].forEach.call(votos, function (b) { var n = +b.getAttribute('data-n'); b.querySelector('.ft-voto-n').textContent = n; b.querySelector('.ft-voto-barra').style.width = (tot ? Math.round(100 * n / tot) : 0) + '%'; });
+      var tot = 0; [].forEach.call(votos, function (b) { tot += vale(b); });
+      [].forEach.call(votos, function (b) { var n = vale(b); b.querySelector('.ft-voto-n').textContent = n; b.querySelector('.ft-voto-barra').style.width = (tot ? Math.round(100 * n / tot) : 0) + '%'; });
     }
+    if (votos.length) el.addEventListener('ft-votos', contaVotos);
     [].forEach.call(votos, function (b) {
       function muda(d, ev) { ev.preventDefault(); ev.stopPropagation(); b.setAttribute('data-n', Math.max(0, +b.getAttribute('data-n') + d)); contaVotos(); }
       b.addEventListener('click', function (ev) { muda(ev.shiftKey ? -1 : 1, ev); });
@@ -1894,6 +1901,10 @@
       return new Promise(function (ok) { setTimeout(ok, 60); })
         .then(function () {
           /* onde cada opção do jogo está desenhada (frações do slide): o celular põe a área de toque em cima dela */
+          /* a enquete também: o aluno toca na opção em cima da foto do slide */
+          if (s.enquete) { var e0 = el.getBoundingClientRect(); s.enquete.areas = [].map.call(el.querySelectorAll('.ft-voto'), function (b) {
+            var r = b.getBoundingClientRect(), f = function (v, t) { return Math.round(v / t * 10000) / 10000; };
+            return [f(r.left - e0.left, 1920), f(r.top - e0.top, 1080), f(r.width, 1920), f(r.height, 1080)]; }); }
           if (s.jogo) { var b0 = el.getBoundingClientRect(); s.jogo.areas = [].map.call(el.querySelectorAll('.ft-op'), function (b) {
             var r = b.getBoundingClientRect(), f = function (v, t) { return Math.round(v / t * 10000) / 10000; };
             return [f(r.left - b0.left, 1920), f(r.top - b0.top, 1080), f(r.width, 1920), f(r.height, 1080)]; }); } var k = (largura || 1280) / 1920; return window.htmlToImage.toJpeg(el, { width: 1920, height: 1080, pixelRatio: k, quality: 0.75, cacheBust: false }); })
