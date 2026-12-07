@@ -2319,7 +2319,17 @@ function fiskPerfilDaTurma(t) {
            nomes: (t.alunos || []).filter(function (a) { return a && a.nome && !a.saiu; }).map(function (a) {
              var p = String(a.nome).trim().split(/\s+/); return p[0] + (p.length > 1 ? ' ' + p[p.length - 1].charAt(0) + '.' : ''); }),
            /* os dias da semana da turma (0 = domingo): a conversação fica aberta no celular até a PRÓXIMA aula */
-           dias: t.h && t.h.dias ? t.h.dias.slice() : [] };
+           dias: t.h && t.h.dias ? t.h.dias.slice() : [],
+           /* a chamada rápida do fim da conversação (07/12/2026): RAF e nome juntos, só quem está na turma */
+           alunos: (t.alunos || []).filter(function (a) { return a && a.raf && !a.saiu; }).map(function (a) { return { raf: String(a.raf).trim(), nome: String(a.nome || '').trim() }; }) };
+}
+/** Todas as turmas do professor (a grade da Minha semana), para a chamada da conversação fora do horário da turma. */
+function fiskTurmasDoProf(s) {
+  s = s || fiskSessao(); if (!s) return [];
+  var nome = s.name || '';
+  if (s.master) { try { var a = JSON.parse(localStorage.getItem('fisk_actas') || 'null'); if (a && a.name) nome = a.name; } catch (e) {} }
+  var g = null; try { g = JSON.parse(localStorage.getItem('cal:turmas:' + fiskInfvNP(nome)) || 'null'); } catch (e) {}
+  return ((g && g.t) || []).filter(function (t) { return t && (t.alunos || []).length; }).map(fiskPerfilDaTurma);
 }
 /* OS RECADOS DA ESCOLA (Pedro, 29/11/2026): a secretaria marca para que turmas vale o recado (kids, teens, jovens,
    adultos, espanhol; nenhuma = todas). O servidor não sabe o nível de uma turma, então quem decide é a tela: a Minha aula
