@@ -2312,17 +2312,38 @@
   var card = document.querySelector('a.card-boletim'); if (!card) return;
   var OPCOES = [['👶', 'Kids e Teens', 'https://pedro-fisk.github.io/boletim-fisk/kids.html'], ['🎓', 'Jovens e Adultos', 'https://pedro-fisk.github.io/boletim-fisk/'],
                 ['🇪🇸', 'Espanhol', 'https://pedro-fisk.github.io/boletim-fisk/espanhol.html']];
-  function fecha() { var m = card.querySelector('.bol-menu'); if (m) m.remove(); }
+  /* O MENU FLUTUA NA PÁGINA (07/12/2026): dentro do card quadrado (overflow:hidden das prateleiras) ele era cortado, o
+     Kids e Teens sumia em cima e os cliques não pegavam. Agora nasce no body, preso à posição do card, abre para baixo
+     ou para cima conforme o espaço, e rola sozinho se a tela for baixa. */
+  var menu = null;
+  function fecha() { if (menu) { menu.remove(); menu = null; } window.removeEventListener('scroll', posiciona, true); window.removeEventListener('resize', posiciona); }
+  function posiciona() {
+    if (!menu) return;
+    var r = card.getBoundingClientRect(), vh = window.innerHeight, vw = window.innerWidth, M = 8;
+    var w = Math.min(Math.max(r.width, 230), vw - 2 * M);
+    menu.style.width = w + 'px';
+    menu.style.left = Math.max(M, Math.min(r.left + (r.width - w) / 2, vw - w - M)) + 'px';
+    var baixo = vh - r.top - M, cima = r.bottom - M;
+    menu.style.maxHeight = ''; var h = menu.scrollHeight;
+    if (h <= baixo || baixo >= cima) { menu.style.top = Math.max(M, r.top) + 'px'; menu.style.bottom = ''; menu.style.maxHeight = (vh - Math.max(M, r.top) - M) + 'px'; }
+    else { menu.style.top = ''; menu.style.bottom = Math.max(M, vh - r.bottom) + 'px'; menu.style.maxHeight = (Math.min(vh, r.bottom) - M) + 'px'; }
+  }
   card.addEventListener('click', function (ev) {
     if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
-    if (ev.target.closest('.bol-menu a')) { if (typeof fiskRegistrarUso === 'function') fiskRegistrarUso('Boletins', 'boletins'); setTimeout(fecha, 50); return; }
     ev.preventDefault();
-    if (card.querySelector('.bol-menu')) { fecha(); return; }
-    var m = document.createElement('div'); m.className = 'bol-menu'; m.setAttribute('role', 'menu');
-    m.innerHTML = OPCOES.map(function (o) { return '<a role="menuitem" href="' + o[2] + '" target="_blank" rel="noopener"><span aria-hidden="true">' + o[0] + '</span>Boletim ' + o[1] + '</a>'; }).join('');
-    card.appendChild(m);
+    if (menu) { fecha(); return; }
+    menu = document.createElement('div'); menu.className = 'bol-menu'; menu.setAttribute('role', 'menu');
+    menu.innerHTML = OPCOES.map(function (o) { return '<a role="menuitem" href="' + o[2] + '" target="_blank" rel="noopener"><span aria-hidden="true">' + o[0] + '</span>Boletim ' + o[1] + '</a>'; }).join('');
+    menu.addEventListener('click', function (e) {
+      if (!e.target.closest('a')) return;
+      if (typeof fiskRegistrarUso === 'function') fiskRegistrarUso('Boletins', 'boletins');
+      setTimeout(fecha, 50);
+    });
+    document.body.appendChild(menu);
+    posiciona();
+    window.addEventListener('scroll', posiciona, true); window.addEventListener('resize', posiciona);
   });
-  document.addEventListener('click', function (ev) { if (!ev.target.closest('a.card-boletim')) fecha(); });
+  document.addEventListener('click', function (ev) { if (menu && !ev.target.closest('a.card-boletim') && !ev.target.closest('.bol-menu')) fecha(); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') fecha(); });
 })();
 

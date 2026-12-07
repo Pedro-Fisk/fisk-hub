@@ -23,7 +23,7 @@
 <script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>/* porteira do professor: decide antes da 1ª pintura se mostra o login ou o hub (sem flash) */try{document.body.classList.add(localStorage.getItem("fisk_prof")?"prof-in":"prof-out");}catch(e){document.body.classList.add("prof-out");}</script>
 
-  <link rel="stylesheet" href="assets/index.css?v=b5152b0ff7">
+  <link rel="stylesheet" href="assets/index.css?v=765ecf6f2c">
   <link rel="stylesheet" href="assets/perfis-login.css?v=619a050111">
 
   <div id="profGate">
@@ -639,6 +639,6 @@
   <script src="assets/fisk-pre-aula.js?v=7a59687eac"></script>
   <!-- o Face ID / a digital (29/11/2026): o MESMO arquivo do portal; ?v= = md5 do assets/passkey-cliente.js de lá (troque junto) -->
   <script src="https://portalfisk.com.br/assets/passkey-cliente.js?v=a498f3b13c"></script>
-  <script src="assets/index.js?v=94f3a84059"></script>
+  <script src="assets/index.js?v=496decd592"></script>
 </body>
 </html>
