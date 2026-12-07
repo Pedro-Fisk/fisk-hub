@@ -435,6 +435,21 @@
   .notaAc button{ border: 0; background: none; font-size: 1.9rem; line-height: 1; color: #cbd5e1; cursor: pointer; padding: 0 2px; }
   .notaAc button.on{ color: #facc15; } .notaAc button:hover{ transform: scale(1.15); }
   .notaAc small{ flex-basis: 100%; text-align: center; font-weight: 600; opacity: .75; }
+  /* A CHAMADA RÁPIDA DO FIM (07/12/2026): todos começam presentes; o professor toca em quem faltou */
+  #chamada{ position: fixed; inset: 0; z-index: 46; background: rgba(8,12,24,.82); display: flex; align-items: center; justify-content: center; }
+  #chamada[hidden]{ display: none; }
+  #chamada .cx{ background: #fff; color: #0f172a; border-radius: 22px; padding: 24px 28px; width: min(94vw, 900px); max-height: 90vh; overflow-y: auto; font: 500 1rem/1.4 system-ui, sans-serif; text-align: center; }
+  #chamada h2{ margin: 0 0 4px; font-size: 1.7rem; } #chamada p{ margin: 4px 0 12px; color: #475569; }
+  #chamada .nomes{ display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 10px 0 14px; }
+  #chamada .nomes button{ border: 0; border-radius: 14px; padding: 14px 10px; font: 800 1.05rem system-ui, sans-serif; cursor: pointer; background: #22b07d; color: #fff; box-shadow: 0 3px 0 #15805a; transition: transform .12s ease, background .15s ease; }
+  #chamada .nomes button:active{ transform: scale(.97); }
+  #chamada .nomes button.falta{ background: #e2e8f0; color: #94a3b8; box-shadow: 0 3px 0 #cbd5e1; text-decoration: line-through; }
+  #chamada select{ font: 600 1rem system-ui, sans-serif; padding: 10px 12px; border-radius: 12px; border: 1px solid #cbd5e1; margin: 6px 0 12px; max-width: 100%; }
+  #chamada .linha{ display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  #chamada .linha button{ border: 0; border-radius: 999px; padding: 12px 22px; font-weight: 800; font-size: 1rem; cursor: pointer; background: #e2e8f0; color: #0f172a; }
+  #chamada .linha button.ok{ background: #1d3a8a; color: #fff; }
+  #chamada .linha button:disabled{ opacity: .6; cursor: default; }
+  #chamada .res{ font-size: 1.2rem; font-weight: 800; margin: 8px 0 12px; color: #15805a; } #chamada .res.erro{ color: #b42318; }
   #avalVer{ position: fixed; inset: 0; z-index: 45; background: rgba(8,12,24,.8); display: flex; align-items: center; justify-content: center; }
   #avalVer[hidden]{ display: none; }
   #avalVer .cx{ background: #fff; color: #0f172a; border-radius: 20px; padding: 24px 28px; width: min(92vw, 760px); max-height: 86vh; overflow-y: auto; font: 500 1rem/1.4 system-ui, sans-serif; }
@@ -702,10 +717,11 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   <aside id="banco" hidden aria-labelledby="bancoTit"></aside>
   <div id="capa"><div id="capaFundo"></div><div class="cx" id="capaCorpo"></div></div>
   <div id="qrFone" hidden><div class="cx"><h2 data-i18n="foneTit">📱 Controle pelo celular</h2><p data-i18n="foneP">Abra a câmera do seu celular e aponte para o código.</p><div class="qr" id="qrImg"></div><p id="qrTxt" style="font-size:.85rem" data-i18n="preparando">Preparando…</p><button type="button" id="qrFecha" data-i18n="fechar">Fechar</button></div></div>
-  <div id="qrAula" hidden><div class="cx"><div class="bolhas" aria-hidden="true"><i style="left:5%;top:5%">💬</i><i style="right:6%;top:8%;animation-delay:.8s">🎉</i><img class="logo" src="assets/fisk-logo-balao-360.png" alt="" style="left:2.5%;top:33%"><i style="left:8%;top:64%;animation-delay:1.6s">✨</i><i style="right:7%;top:50%;animation-delay:2.2s">💬</i></div><span class="chip" data-i18n="aulaChip">AO VIVO</span><h2 data-i18n="aulaH2">Bora conversar! 📱</h2><p data-i18n="aulaP">Abra a câmera, aponte para o código e siga os slides junto com a turma.</p><div class="qr" id="qrAulaImg"></div><p class="cod" id="qrAulaCod"></p><p id="qrAulaTxt" style="font-size:.9rem" data-i18n="preparando">Preparando…</p><div class="linha"><button type="button" class="fim" id="aulaFim" data-i18n="aulaFim">✓ Finalizar e liberar a atividade inteira</button><button type="button" id="aulaFd" hidden title="Vale para a aula inteira: 20 por acerto e 5 por responder, no Portal do Aluno de quem entrou pelo card ou está logado" data-i18n-title="tFd">💰 Jogo vale Fisk Dólares: SIM</button><button type="button" id="aulaAval" title="O que a turma respondeu no slide de avaliação, com os comentários (sem nome de aluno)" data-i18n="aval" data-i18n-title="tAval">📝 Avaliações</button><button type="button" id="aulaCopia" title="Para a turma online: cole no chat do Google Meet e cada aluno abre numa aba" data-i18n="copia" data-i18n-title="tCopia">📋 Copiar o link para o chat</button><button type="button" id="qrAulaFecha" data-i18n="fechar">Fechar</button></div></div></div>
+  <div id="qrAula" hidden><div class="cx"><div class="bolhas" aria-hidden="true"><i style="left:5%;top:5%">💬</i><i style="right:6%;top:8%;animation-delay:.8s">🎉</i><img class="logo" src="assets/fisk-logo-balao-360.png" alt="" style="left:2.5%;top:33%"><i style="left:8%;top:64%;animation-delay:1.6s">✨</i><i style="right:7%;top:50%;animation-delay:2.2s">💬</i></div><span class="chip" data-i18n="aulaChip">AO VIVO</span><h2 data-i18n="aulaH2">Bora conversar! 📱</h2><p data-i18n="aulaP">Abra a câmera, aponte para o código e siga os slides junto com a turma.</p><div class="qr" id="qrAulaImg"></div><p class="cod" id="qrAulaCod"></p><p id="qrAulaTxt" style="font-size:.9rem" data-i18n="preparando">Preparando…</p><div class="linha"><button type="button" class="fim" id="aulaFim" data-i18n="aulaFim">✓ Finalizar e liberar a atividade inteira</button><button type="button" class="fim" id="aulaChamada" hidden>🎁 Chamada e prêmios</button><button type="button" id="aulaFd" hidden title="Vale para a aula inteira: 20 por acerto e 5 por responder, no Portal do Aluno de quem entrou pelo card ou está logado" data-i18n-title="tFd">💰 Jogo vale Fisk Dólares: SIM</button><button type="button" id="aulaAval" title="O que a turma respondeu no slide de avaliação, com os comentários (sem nome de aluno)" data-i18n="aval" data-i18n-title="tAval">📝 Avaliações</button><button type="button" id="aulaCopia" title="Para a turma online: cole no chat do Google Meet e cada aluno abre numa aba" data-i18n="copia" data-i18n-title="tCopia">📋 Copiar o link para o chat</button><button type="button" id="qrAulaFecha" data-i18n="fechar">Fechar</button></div></div></div>
   <div id="aulaPlacar" hidden aria-live="polite"></div>
   <div id="feedProf" hidden role="dialog" aria-modal="true" aria-labelledby="feedProfTit"><div class="cx" id="feedProfCx"></div></div>
   <div id="notasDir" hidden role="dialog" aria-modal="true" aria-labelledby="notasDirTit"><div class="cx" id="notasDirCx"></div></div>
+  <div id="chamada" hidden><div class="cx"><h2>🎁 Quem estava na aula?</h2><p id="chamadaSub">Toque em quem <b>faltou</b>. Quem ficar verde ganha 300 F$ e o pacote do tema no My Avatar.</p><div id="chamadaTurma"></div><div class="nomes" id="chamadaNomes"></div><div class="res" id="chamadaRes" hidden></div><div class="linha"><button type="button" class="ok" id="chamadaOk">✓ Confirmar e dar os prêmios</button><button type="button" id="chamadaFecha">Agora não</button></div></div></div>
   <div id="avalVer" hidden><div class="cx"><h2 data-i18n="avalTit">📝 Avaliações da aula</h2><div id="avalVerCorpo"></div><button type="button" id="avalVerFecha" data-i18n="fechar">Fechar</button></div></div>
   <div id="ferr" hidden>
     <div class="topo"><b data-i18n="cronoTit">⏱ Cronômetro</b><button type="button" id="fFecha" title="Fechar" data-i18n-title="fechar">✕</button></div>
@@ -2584,6 +2600,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     cx.querySelector('h2').textContent = es ? '¡A conversar! 📱' : "Let's talk! 📱";
     cx.querySelector('h2').nextElementSibling.textContent = es ? 'Abre la cámara, apunta al código y sigue las diapositivas con la clase.' : 'Open your camera, point it at the code and follow the slides with the class.';
     $('aulaFim').hidden = !!aula.fim;
+    $('aulaChamada').hidden = !(aula.fim && aula.fdPaga && !aula.chamada);
     /* o interruptor dos Fisk Dólares: só com jogo na atividade e com o pagamento ligado no servidor */
     var fb = $('aulaFd'), temJogo = !!(deck && deck.slides.some(function (x) { return x.tipo === 'jogo'; }));
     fb.hidden = !aula.fdPaga || !temJogo || !!aula.fim;
@@ -2599,7 +2616,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     $('qrAula').hidden = false; $('qrAulaImg').innerHTML = '<div class="espera" style="color:#475569"><i></i></div>'; $('qrAulaCod').textContent = ''; $('qrAulaTxt').textContent = T('preparando'); $('aulaFim').hidden = true;
     aulaApi({ op: 'abrir', token: s.token, titulo: titulo(atual), ativ: atual.id + '_' + String(atual.quando || '').replace(/\W/g, '') + '_' + aulaVersao(), total: aulaTotal(), rafs: turma ? turma.rafs : [], fd: true, lingua: aulaLingua(), nivel: nivelAula, semente: atual.id, item: atual.id, turma: turma ? turma.turma : '', ate: aulaProxima(turma) }, 25000).then(function (r) {
       if (!r.ok) throw new Error(r.error || T('naoDeuErr'));
-      aula = { exp: r.exp, id: r.aula, chave: r.chave, ativId: atual.id, feitos: {}, alvo: 0, agora: 1, fim: false, alunos: r.alunos, turma: turma ? turma.turma : '', fd: r.fd !== false, fdPaga: !!r.fdPaga };
+      aula = { exp: r.exp, id: r.aula, chave: r.chave, ativId: atual.id, feitos: {}, alvo: 0, agora: 1, fim: false, alunos: r.alunos, turma: turma ? turma.turma : '', fd: r.fd !== false, fdPaga: !!r.fdPaga, turmaObj: turma, chamada: false };
       aulaBotao(); aulaTexto(); aulaDesenhaQr();
       $('aulaCanto').hidden = false;
       if (tocando) aulaMostrou();
@@ -2867,9 +2884,71 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     }).then(function (r) {
       if (!r || !r.ok) throw new Error(r && r.error || T('naoDeuErr'));
       a.fim = true; aulaTexto(); aulaPaga();
+      if (a.fdPaga) chamadaAbre();
     }).catch(function (e) { $('qrAulaTxt').textContent = T('finErro', { e: e.message }); })
       .then(function () { b.disabled = false; b.textContent = T('aulaFim'); });
   }
+  /* A CHAMADA RÁPIDA (07/12/2026, desenho aprovado pelo Pedro): ao finalizar, a turma do horário aparece com todos
+     presentes; o professor toca em quem faltou e confirma. Quem decide e paga é o BACKEND (aulaPacote, AulaPacote.js):
+     confere que a aula foi finalizada por quem a abriu, tira o tema do título gravado no servidor, dá 300 F$ uma vez por
+     atividade e o pacote do tema uma vez por tema. Sem a turma do horário, o professor escolhe uma das turmas dele. */
+  var chamadaAlunos = [], chamadaFalta = {};
+  function chamadaDesenha() {
+    $('chamadaNomes').innerHTML = chamadaAlunos.map(function (x, i) {
+      return '<button type="button" data-i="' + i + '"' + (chamadaFalta[x.raf] ? ' class="falta"' : '') + '>' + fiskEsc(x.curto) + '</button>';
+    }).join('') || '<p>Escolha a turma acima.</p>';
+    var pres = chamadaAlunos.filter(function (x) { return !chamadaFalta[x.raf]; }).length;
+    $('chamadaOk').disabled = !pres;
+    $('chamadaOk').textContent = '✓ Confirmar e dar os prêmios (' + pres + ')';
+  }
+  function chamadaUsa(t) {
+    chamadaFalta = {};
+    chamadaAlunos = ((t && t.alunos) || []).map(function (x) {
+      var p = x.nome.split(/\s+/); return { raf: x.raf, curto: p[0] + (p.length > 1 ? ' ' + p[p.length - 1].charAt(0) + '.' : '') || x.raf };
+    });
+    chamadaDesenha();
+  }
+  function chamadaAbre() {
+    var a = aula; if (!a || !a.fim || a.chamada) return;
+    var t = a.turmaObj && a.turmaObj.alunos && a.turmaObj.alunos.length ? a.turmaObj : null;
+    var caixa = $('chamadaTurma'); caixa.innerHTML = '';
+    $('chamadaRes').hidden = true; $('chamadaOk').hidden = false; $('chamadaFecha').textContent = 'Agora não';
+    if (!t) {
+      var lista = typeof fiskTurmasDoProf === 'function' ? fiskTurmasDoProf(s) : [];
+      if (!lista.length) { caixa.innerHTML = '<p>Não achei as suas turmas neste aparelho. Abra a Minha semana do Hub uma vez e tente de novo.</p>'; chamadaUsa(null); }
+      else {
+        var sel = document.createElement('select');
+        sel.innerHTML = '<option value="">Qual turma estava na aula?</option>' + lista.map(function (x, i) { return '<option value="' + i + '">' + fiskEsc(x.turma || ('Turma ' + (i + 1))) + '</option>'; }).join('');
+        sel.onchange = function () { chamadaUsa(lista[+sel.value] || null); };
+        caixa.appendChild(sel); chamadaUsa(null);
+      }
+    } else chamadaUsa(t);
+    $('chamada').hidden = false;
+  }
+  $('chamadaNomes').onclick = function (e) {
+    var b = e.target.closest('button[data-i]'); if (!b) return;
+    var x = chamadaAlunos[+b.dataset.i]; if (!x) return;
+    chamadaFalta[x.raf] = !chamadaFalta[x.raf]; chamadaDesenha();
+  };
+  $('chamadaFecha').onclick = function () { $('chamada').hidden = true; };
+  $('aulaChamada').onclick = chamadaAbre;
+  $('chamadaOk').onclick = function () {
+    var a = aula, b = $('chamadaOk'); if (!a || b.disabled) return;
+    var rafs = chamadaAlunos.filter(function (x) { return !chamadaFalta[x.raf]; }).map(function (x) { return x.raf; });
+    b.disabled = true; b.textContent = 'Enviando…';
+    var res = $('chamadaRes'); res.hidden = true; res.classList.remove('erro');
+    fiskFetch(FISK_HUB_EP, { action: 'aulaPacote', token: s.token, aula: a.id, rafs: rafs }, { timeoutMs: 90000 }).then(function (r) {
+      if (!r || !r.ok) throw new Error((r && r.error) || 'não deu certo');
+      a.chamada = true; aulaTexto();
+      var n = r.pagos || 0;
+      res.textContent = n ? '🎉 ' + n + (n === 1 ? ' aluno ganhou' : ' alunos ganharam') + ' 300 F$' + (r.pacotes ? ' e o pacote do tema' : '') + '!'
+        : r.jaPagos ? '✓ Todos já tinham recebido por esta atividade.' : '✓ Chamada registrada.';
+      res.hidden = false; b.hidden = true; $('chamadaFecha').textContent = 'Fechar';
+    }).catch(function (e) {
+      res.textContent = 'Não consegui dar os prêmios: ' + e.message + '. Tente de novo.'; res.classList.add('erro'); res.hidden = false;
+      b.disabled = false; chamadaDesenha();
+    });
+  };
   /* trocar de atividade ou sair: a aula fica com o que já foi mostrado (o professor finaliza se quiser liberar tudo) */
   function aulaSolta() { aula = null; clearTimeout(placarT); $('parTv').hidden = true; $('aulaPlacar').hidden = true; $('aulaCanto').hidden = true; $('qrAula').hidden = true; aulaBotao(); }
   $('aulaAval').onclick = aulaAvalVer; $('avalVerFecha').onclick = function () { $('avalVer').hidden = true; };
