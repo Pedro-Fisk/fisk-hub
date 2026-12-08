@@ -114,6 +114,22 @@
   .modelos{ display: flex; flex-direction: column; gap: .5rem; }
   .modelo{ border: 1.5px solid var(--ui-soft, #e1e8ef); border-radius: 12px; padding: .75rem; display: flex; flex-direction: column; gap: .35rem; }
   .modelo b{ font-size: .95rem; }
+  /* os eventos da semana (planejados pela coordenação no Calendário da Equipe) */
+  #eventosBox{ display: flex; flex-direction: column; gap: .5rem; }
+  #eventosBox[hidden]{ display: none; }
+  .evento{ border: 1.5px solid var(--ui-soft, #e1e8ef); border-radius: 12px; padding: .7rem .8rem; display: flex; flex-direction: column; gap: .3rem; text-align: left; background: #fff; cursor: pointer; font: inherit; color: inherit; }
+  .evento.principal{ border-color: #2563eb; background: #eff6ff; }
+  .evento[aria-pressed="true"]{ border-color: #15803d; background: #f0fdf4; box-shadow: 0 0 0 2px #bbf7d0; }
+  .evento .topo{ display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+  .evento .topo b{ font-size: .98rem; }
+  .evento .selo{ font-size: .7rem; font-weight: 800; border-radius: 999px; padding: .12rem .5rem; background: #2563eb; color: #fff; }
+  .evento .selo.extra{ background: #e2e8f0; color: #334155; }
+  .evento .selo.feito{ background: #dcfce7; color: #166534; }
+  .evento .quando{ font-size: .8rem; color: var(--gray); margin-left: auto; }
+  .evento p{ margin: 0; font-size: .86rem; line-height: 1.45; color: var(--gray); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .evento-sel{ font-size: .86rem; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: .5rem .7rem; display: flex; gap: .5rem; align-items: center; justify-content: space-between; }
+  .evento-sel{ margin-bottom: .6rem; }
+  .evento-sel[hidden]{ display: none; }
   .modelo p{ margin: 0; font-size: .88rem; line-height: 1.5; color: var(--gray); }
   .modelo .acoes{ display: flex; gap: .5rem; margin-top: .2rem; }
   .selo-st{ display: inline-block; margin-top: 3px; font-size: .7rem; font-weight: 800; border-radius: 999px; padding: 2px 8px; }
@@ -192,6 +208,13 @@
       <section class="painel col-form fk-secao">
         <h2 id="tituloForm">Nova evidência</h2>
         <div class="faixa-devolvida" id="faixaDevolvida" hidden></div>
+
+        <div class="campo" id="eventosBox" hidden>
+          <div class="rot-linha"><span class="rot">Eventos desta semana</span><span class="dica">o recado já vem pronto</span></div>
+          <div id="listaEventos"></div>
+          <span class="dica">Toque no evento, mande as fotos e publique. Para contar outra aula, é só não escolher nenhum.</span>
+        </div>
+        <div class="evento-sel" id="eventoSel" hidden><span id="eventoSelTxt"></span><button type="button" class="pilula" id="btSemEvento">Tirar o evento</button></div>
 
         <div class="campo">
           <div class="rot-linha"><span class="rot">1. Fotos</span><span class="dica" id="contaFotos">até 10</span></div>
@@ -306,7 +329,7 @@
  * ════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 var EP = FISK_HUB_EP;
 var MAX_FOTOS = 10;
-var est = { turmas: [], turma: null, fotos: [], capa: '', editando: '', lista: [], frase: '', modelos: [], grupo: '', faixaPos: {} };
+var est = { turmas: [], turma: null, fotos: [], capa: '', editando: '', lista: [], frase: '', modelos: [], grupo: '', faixaPos: {}, eventos: [], evento: '' };
 var COLCHETE = /\[[^\]]*\]/;
 var cacheFoto = {};
 function $(id) { return document.getElementById(id); }
@@ -385,8 +408,10 @@ function turmaDeAgora(lista) {
 }
 function escolheTurma(i) {
   est.turma = est.turmas[i] || null;
+  est.eventos = [];
   limpaForm();
   carregaLista();
+  carregaEventos();
 }
 
 /* ── as notícias da turma ── */
@@ -724,14 +749,55 @@ function nomesNaFrase(frase) {
    ligada (noticiasEstado.revisao, NT_REVISAO no Noticias.js); os textos seguem isso. A coordenação ainda pode tirar do ar
    (revisao-evidencias.html, aba Publicadas), e a evidência volta aqui como "Voltou para ajuste", com o motivo. */
 var REVISAO = true;   /* até o servidor responder; o novo manda false */
+/* ── os eventos da semana: o que a coordenação planejou para esta turma, com o recado aprovado ── */
+var _pedidoEv = 0;
+function carregaEventos() {
+  var t = est.turma, meu = ++_pedidoEv;
+  pintaEventos();
+  if (!t) return;
+  post({ action: 'evidEventos', escola: t.escola, turma: t.titulo, livro: t.livro, prof: t.prof }).then(function (r) {
+    if (meu !== _pedidoEv) return;
+    est.eventos = r.eventos || []; pintaEventos();
+  }).catch(function () {});   /* sem os eventos a tela continua inteira: é só um atalho */
+}
+function diaCurto(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? m[3] + '/' + m[2] : ''; }
+function pintaEventos() {
+  var evs = est.eventos || [];
+  $('eventosBox').hidden = !evs.length;
+  $('listaEventos').innerHTML = evs.map(function (e) {
+    var quando = e.ate && e.ate !== e.data ? diaCurto(e.data) + ' a ' + diaCurto(e.ate) : diaCurto(e.data);
+    return '<button type="button" class="evento' + (e.extra ? '' : ' principal') + '" data-ev="' + esc(e.id) + '" aria-pressed="' + (est.evento === e.id) + '">' +
+      '<span class="topo"><b>' + esc(e.titulo) + '</b><span class="selo' + (e.extra ? ' extra' : '') + '">' + (e.extra ? 'extra' : 'principal') + '</span>' +
+      (e.feito ? '<span class="selo feito">✓ esta turma já postou</span>' : '') + '<span class="quando">' + quando + '</span></span>' +
+      '<p>' + esc(e.texto) + '</p></button>';
+  }).join('');
+  $('listaEventos').style.cssText = 'display:flex;flex-direction:column;gap:.5rem';
+  var sel = evs.find(function (e) { return e.id === est.evento; });
+  $('eventoSel').hidden = !est.evento;
+  $('eventoSelTxt').innerHTML = est.evento ? '🎉 Evidência do evento <b>' + esc(sel ? sel.titulo : 'planejado') + '</b>. Falta só mandar as fotos.' : '';
+}
+function usaEvento(id) {
+  var e = (est.eventos || []).find(function (x) { return x.id === id; }); if (!e) return;
+  if (est.evento === id) return;
+  if ($('texto').value.trim() && $('texto').value.trim() !== e.texto && !confirm('Trocar o recado que já está escrito pelo texto do evento?')) return;
+  est.evento = id;
+  $('texto').value = e.texto; $('titulo').value = String(e.titulo).slice(0, 80); $('titulo').dataset.ia = '1';
+  if (!$('faixa').value.trim() || $('faixa').dataset.ia === '1') { $('faixa').value = String(e.titulo).slice(0, 48); $('faixa').dataset.ia = '1'; }
+  pintaEventos(); pintaFotos(); pintaTudo();
+  st('stPub', est.fotos.length ? '' : 'Recado pronto. Agora mande as fotos.');
+}
+function tiraEvento() { est.evento = ''; pintaEventos(); }
+$('listaEventos').addEventListener('click', function (ev) { var b = ev.target.closest('[data-ev]'); if (b) usaEvento(b.getAttribute('data-ev')); });
+$('btSemEvento').onclick = tiraEvento;
+
 function txtEnviar(de_novo){ return REVISAO ? (de_novo ? 'Enviar de novo para a coordenação' : 'Enviar para a coordenação') : (de_novo ? 'Publicar a correção' : 'Publicar para as famílias'); }
 function limpaForm() {
-  est.fotos = []; est.capa = ''; est.editando = ''; est.frase = ''; est.faixaPos = {};
+  est.fotos = []; est.capa = ''; est.editando = ''; est.frase = ''; est.faixaPos = {}; est.evento = '';
   if (est.video && est.video.local) URL.revokeObjectURL(est.video.local); est.video = null; pintaVideo();
   $('frase').value = ''; $('titulo').value = ''; $('texto').value = ''; $('titulo').dataset.ia = ''; $('faixa').value = ''; $('faixa').dataset.ia = '';
   $('tituloForm').textContent = 'Nova evidência'; $('btPub').textContent = txtEnviar(false); $('btCancela').hidden = true;
   $('faixaDevolvida').hidden = true;
-  st('stPub', ''); pintaFotos(); pintaTudo();
+  st('stPub', ''); pintaFotos(); pintaTudo(); pintaEventos();
 }
 function publicar() {
   var t = est.turma, bt = $('btPub');
@@ -748,13 +814,13 @@ function publicar() {
   bt.disabled = true; st('stPub', REVISAO ? 'Enviando…' : 'Publicando…');
   post({ action: 'noticiaSalvar', id: est.editando || '', escola: t.escola, prof: t.prof, turma: t.titulo, titulo: $('titulo').value.trim(),
          texto: $('texto').value.trim(), frase: $('frase').value.trim(), fotos: ids, capa: est.capa,
-         faixa: $('faixa').value.trim(), faixaPos: est.faixaPos, video: est.video ? est.video.id : '' }).then(function () {
+         faixa: $('faixa').value.trim(), faixaPos: est.faixaPos, video: est.video ? est.video.id : '', evento: est.evento || '' }).then(function () {
     limpaForm(); st('stPub', REVISAO ? '✓ Enviada para a coordenação. Quando for publicada, a situação muda aqui embaixo.' : '✓ Publicada! As famílias da turma já veem no portal.');
-    carregaLista();
+    carregaLista(); carregaEventos();
   }).catch(function (e) { st('stPub', e.message, true); }).then(function () { bt.disabled = false; });
 }
 function editar(n) {
-  est.editando = n.id; est.capa = n.capa || n.fotos[0];
+  est.editando = n.id; est.capa = n.capa || n.fotos[0]; est.evento = n.evento || ''; pintaEventos();
   est.fotos = n.fotos.map(function (fid) { return { id: fid, mini: '' }; });
   $('frase').value = n.frase || ''; $('titulo').value = n.titulo; $('texto').value = n.texto;
   $('faixa').value = n.faixa || ''; $('faixa').dataset.ia = ''; est.faixaPos = JSON.parse(JSON.stringify(n.faixaPos || {}));
