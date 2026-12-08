@@ -25,7 +25,7 @@
   /* SÓ O LEONARDO ENTRE OS PROFESSORES (Pedro, 03/12/2026): quem não está liberado volta para a home do Hub. A mesma
      lista mora no assets/index.js e no servidor (CalendarioEquipe.js), que recusa a leitura de qualquer jeito. */
   (function () {
-    var CALEQ_PROFS = ['LEONARDO', 'PEDRO (DIREÇÃO)', 'DAVI', 'NATÁLIA (DIREÇÃO)', 'RITA (DIREÇÃO)', 'MATHEUS LUZ (DIREÇÃO)']   /* + a direção (DIRETORES do servidor): quem dela entra pelo login comum não leva marca de direção na sessão */, s = fiskSessao();
+    var CALEQ_PROFS = ['LEONARDO', 'JULIO', 'PEDRO (DIREÇÃO)', 'DAVI', 'NATÁLIA (DIREÇÃO)', 'RITA (DIREÇÃO)', 'MATHEUS LUZ (DIREÇÃO)']   /* + a direção (DIRETORES do servidor): quem dela entra pelo login comum não leva marca de direção na sessão */, s = fiskSessao();
     function nC(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
     if (s && s.token && !s.master && !s.director && !CALEQ_PROFS.some(function (n) { return nC(n) === nC(s.name); })) location.replace('index.html');
   })();
