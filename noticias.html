@@ -12,6 +12,9 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='21' font-weight='900' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <script src="assets/fisk-shared.js?v=a08d673a1b"></script>
 <script src="https://portalfisk.com.br/assets/faixa-foto.js?v=be29ce147e"></script>
+<!-- o texto formatado dos avisos (09/12/2026): o conversor mora no portal; mudou lá, suba o ?v= aqui (md5 -q, 10 letras) -->
+<script src="https://portalfisk.com.br/assets/texto-rico.js?v=dcf8880c1a"></script>
+<link rel="stylesheet" href="https://portalfisk.com.br/assets/texto-rico.css?v=432433093e">
 <style>
   [hidden]{ display: none !important; }
   main{ max-width: 1180px; margin: 0 auto; padding: 1.4rem 1rem 3rem; width: 100%; box-sizing: border-box; }
@@ -330,7 +333,7 @@
 var EP = FISK_HUB_EP;
 var MAX_FOTOS = 10;
 var est = { turmas: [], turma: null, fotos: [], capa: '', editando: '', lista: [], frase: '', modelos: [], grupo: '', faixaPos: {}, eventos: [], evento: '' };
-var COLCHETE = /\[[^\]]*\]/;
+var COLCHETE = /\[[^\]]*\](?!\()/;   /* [complete aqui] do modelo; o link com nome, [texto](endereço), não conta (09/12/2026) */
 var cacheFoto = {};
 function $(id) { return document.getElementById(id); }
 function esc(s) { return fiskEsc(String(s == null ? '' : s)); }
@@ -472,7 +475,7 @@ function cartao(n) {
   }
   var corpo = document.createElement('div'); corpo.className = 'corpo';
   corpo.innerHTML = '<span class="quando">' + esc(dataLonga(n.data)) + (n.autor ? ' · ' + esc(n.autor) : '') + '</span>' +
-    '<h3>' + esc(n.titulo || 'Sem título') + '</h3><p>' + esc(n.texto || '') + '</p>';
+    '<h3>' + esc(n.titulo || 'Sem título') + '</h3>' + (window.TextoRico && n.texto ? '<div class="tr">' + TextoRico.html(n.texto) + '</div>' : '<p>' + esc(n.texto || '') + '</p>');   /* o texto formatado (09/12/2026), como a família vê */
   el.appendChild(corpo);
   return el;
 }
@@ -769,7 +772,7 @@ function pintaEventos() {
     return '<button type="button" class="evento' + (e.extra ? '' : ' principal') + '" data-ev="' + esc(e.id) + '" aria-pressed="' + (est.evento === e.id) + '">' +
       '<span class="topo"><b>' + esc(e.titulo) + '</b><span class="selo' + (e.extra ? ' extra' : '') + '">' + (e.extra ? 'extra' : 'principal') + '</span>' +
       (e.feito ? '<span class="selo feito">✓ esta turma já postou</span>' : '') + '<span class="quando">' + quando + '</span></span>' +
-      '<p>' + esc(e.texto) + '</p></button>';
+      '<p>' + esc(window.TextoRico ? TextoRico.puro(e.texto) : e.texto) + '</p></button>';
   }).join('');
   $('listaEventos').style.cssText = 'display:flex;flex-direction:column;gap:.5rem';
   var sel = evs.find(function (e) { return e.id === est.evento; });
