@@ -463,7 +463,9 @@
         if (cnt){
           /* "Em breve" para os professores (Pedro, 16/11/2026): o card aparece cinza, sem link; só a direção entra.
              O servidor também barra (NT_ABERTO, Noticias.js). */
-          var ntAberto = !!(sv0 && sv0.master);
+          /* a Turma da Equipe Fisk (11/12/2026): todo professor entra, mas o servidor só o deixa publicar nela (soEquipe) */
+          var NT_EQUIPE = true;
+          var ntAberto = !!(sv0 && (sv0.master || NT_EQUIPE));
           cnt.style.display = sv0 ? '' : 'none';
           cnt.classList.toggle('is-soon', !ntAberto);
           cnt.setAttribute('href', ntAberto ? 'noticias.html' : '#');
