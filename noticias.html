@@ -151,9 +151,17 @@
   /* os eventos da semana (planejados pela coordenação no Calendário da Equipe) */
   #eventosBox{ display: flex; flex-direction: column; gap: .5rem; }
   #eventosBox[hidden]{ display: none; }
-  .evento{ width: 100%; border: 1.5px solid var(--ui-soft, #e1e8ef); border-radius: 12px; padding: .7rem .8rem; display: flex; flex-direction: column; gap: .3rem; text-align: left; background: #fff; cursor: pointer; font: inherit; color: inherit; }
+  .evento{ width: 100%; border: 1.5px solid var(--ui-soft, #e1e8ef); border-radius: 12px; padding: .7rem .8rem; display: grid; grid-template-columns: 64px minmax(0,1fr); gap: .8rem; align-items: start; text-align: left; background: #fff; cursor: pointer; font: inherit; color: inherit; }
   .evento.principal{ border-color: #db2777; background: #fdf2f8; }
   .evento.feito{ opacity: .7; }
+  .ev-meio{ display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+  .evento .qd{ border-radius: 12px; background: var(--ui-soft, #eef2f7); text-align: center; padding: 7px 3px; color: var(--black, #161414); }
+  .evento .qd b{ display: block; font-family: var(--font-heading); font-size: 1.35rem; line-height: 1; }
+  .evento .qd small{ display: block; font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; opacity: .75; }
+  .evento .qd em{ display: block; font-style: normal; font-size: .62rem; font-weight: 800; color: #be185d; margin-top: 3px; line-height: 1.1; }
+  .evento .qd.hoje, .evento.principal .qd.hoje{ background: var(--black, #161414); color: #fff; } .evento .qd.hoje em{ color: #fbcfe8; }
+  .evento.principal .qd{ background: #fce7f3; }
+  body.theme-dark .evento .qd{ background: #2a2727; color: #f2efef; }
   .evento .usar{ align-self: flex-start; font-size: .8rem; font-weight: 800; color: #be185d; }
   .evento[aria-pressed="true"]{ border-color: #15803d; background: #f0fdf4; box-shadow: 0 0 0 2px #bbf7d0; }
   .evento .topo{ display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
@@ -278,7 +286,7 @@
           <span class="rot">2. O recado para as famílias</span>
           <div class="abas-recado" role="tablist" aria-label="Como escrever o recado">
             <button type="button" role="tab" id="abaModelos" aria-selected="false">📅 Previstos pela escola <i class="n" id="nPrev"></i></button>
-            <button type="button" role="tab" id="abaContar" aria-selected="true">✍️ Contar a aula</button>
+            <button type="button" role="tab" id="abaContar" aria-selected="true">✍️ Evidência livre</button>
           </div>
           <div id="painelContar">
             <label for="frase" class="dica">Conte do seu jeito o que aconteceu. Pode digitar ou falar pelo microfone do teclado.</label>
@@ -292,7 +300,7 @@
               <span class="dica">O que a escola planejou para esta turma no calendário, com o recado já aprovado. Escolha, mande as fotos e publique.</span>
               <div id="listaEventos"></div>
             </div>
-            <p class="aviso" id="semEventos" hidden>Nenhum envio previsto pela escola para esta turma nesta semana. Conte a aula do seu jeito, na aba ao lado.</p>
+            <p class="aviso" id="semEventos" hidden>Nenhum envio previsto pela escola para esta turma nesta semana. Use a Evidência livre, na aba ao lado, e conte a aula do seu jeito.</p>
           </div>
         </div>
 
@@ -802,9 +810,17 @@ function carregaEventos() {
   post({ action: 'evidEventos', escola: t.escola, turma: t.titulo, livro: t.livro, prof: t.prof }).then(function (r) {
     if (meu !== _pedidoEv) return;
     est.eventos = r.eventos || []; pintaEventos();
-    /* abre na aba certa: com envio previsto ainda não postado, "Previstos pela escola"; sem, "Contar a aula" */
+    /* abre na aba certa: com envio previsto ainda não postado, "Previstos pela escola"; sem, "Evidência livre" */
     if (!$('texto').value.trim() && !$('frase').value.trim()) abaRecado(est.eventos.some(function (e) { return !e.feito; }));
   }).catch(function () {});   /* sem os eventos a tela continua inteira: é só um atalho */
+}
+/* a data no quadradinho à esquerda, como na lista de Comunicações (Pedro, 11/12/2026: coesão entre as páginas) */
+var SEM3 = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], MES3 = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+function quadradoData(e) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(e.data || ''); if (!m) return '';
+  var dt = new Date(+m[1], +m[2] - 1, +m[3]), ate = e.ate && e.ate !== e.data ? diaCurto(e.ate) : '';
+  return '<span class="qd' + (e.data === hojeIso() ? ' hoje' : '') + '"><small>' + SEM3[dt.getDay()] + '</small><b>' + dt.getDate() + '</b><small>' + MES3[dt.getMonth()] + '</small>' +
+    (ate ? '<em>até ' + ate + '</em>' : '') + '</span>';
 }
 function diaCurto(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? m[3] + '/' + m[2] : ''; }
 function pintaEventos() {
@@ -813,12 +829,12 @@ function pintaEventos() {
   $('nPrev').textContent = abertos ? String(abertos) : '';
   pintaResumo();
   $('listaEventos').innerHTML = evs.map(function (e) {
-    var quando = e.ate && e.ate !== e.data ? diaCurto(e.data) + ' a ' + diaCurto(e.ate) : diaCurto(e.data);
     return '<button type="button" class="evento' + (e.extra ? '' : ' principal') + (e.feito ? ' feito' : '') + '" data-ev="' + esc(e.id) + '" aria-pressed="' + (est.evento === e.id) + '">' +
+      quadradoData(e) + '<span class="ev-meio">' +
       '<span class="topo"><b>' + esc(e.titulo) + '</b><span class="selo' + (e.extra ? ' extra' : '') + '">' + (e.extra ? 'extra' : 'principal') + '</span>' +
-      (e.feito ? '<span class="selo feito">✓ esta turma já postou</span>' : '') + '<span class="quando">' + quando + '</span></span>' +
+      (e.feito ? '<span class="selo feito">✓ esta turma já postou</span>' : '') + '</span>' +
       '<p>' + esc(window.TextoRico ? TextoRico.puro(e.texto) : e.texto) + '</p>' +
-      '<span class="usar">' + (est.evento === e.id ? '✓ Em uso neste post' : e.feito ? 'Postar de novo' : 'Usar este →') + '</span></button>';
+      '<span class="usar">' + (est.evento === e.id ? '✓ Em uso neste post' : e.feito ? 'Postar de novo' : 'Usar este →') + '</span></span></button>';
   }).join('');
   $('listaEventos').style.cssText = 'display:flex;flex-direction:column;gap:.5rem';
   var sel = evs.find(function (e) { return e.id === est.evento; });
