@@ -53,7 +53,7 @@
   body.theme-dark .aviso-teste{ background: #052e22; color: #a7f3d0; }
   .turma-box.teste{ border-color: #059669; background: #ecfdf5; }
   body.theme-dark .turma-box.teste{ background: #052e22; }
-  @media (max-width: 640px){ .efaixa small{ display: none; } .turma-box{ flex-basis: 100%; } }
+  @media (max-width: 640px){ .efaixa small{ display: none; } .barra .turma-box{ flex-basis: 100%; } }
   /* os checks das turmas no cartão do previsto */
   .ev-turmas{ display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; margin-top: .35rem; padding-top: .45rem; border-top: 1px dashed #f9a8d4; }
   .ev-conta{ flex-basis: 100%; font-size: .76rem; font-weight: 700; color: var(--gray); }
@@ -127,7 +127,7 @@
   .btn-pub:hover{ transform: translateY(-2px); }
   .btn-pub:active{ transform: translateY(0); box-shadow: 0 1px 0 var(--green-dark, #27866e); }
   .btn-pub:disabled{ background: var(--gray-light, #ececec); color: var(--gray, #777); box-shadow: none; cursor: not-allowed; transform: none; }
-  .etapa .turma-box{ max-width: none; }
+  .etapa .turma-box{ flex: none; max-width: none; }   /* o flex: 1 1 420px era para a largura na barra; dentro do passo (coluna) virava altura */
   .etapa .turma-rot{ display: none; }
   .barra:not(:has(> :not([hidden]))){ display: none; }   /* sem o seletor da direção nem o Revisar, a barra some */
   .st{ font-size: .88rem; color: var(--gray); margin: 0; }
