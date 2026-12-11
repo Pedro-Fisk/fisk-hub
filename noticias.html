@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="assets/fk-novo.css?v=b6e8fbe757">
 <meta name="theme-color" content="#161414">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='21' font-weight='900' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<script>if (/[?&]demo/.test(location.search)) document.write('<script src="assets/noticias-demo.js?v=ec0d13a8e7"><\/script>');</script>
 <script src="assets/fisk-shared.js?v=a08d673a1b"></script>
 <script src="https://portalfisk.com.br/assets/faixa-foto.js?v=be29ce147e"></script>
 <!-- o texto formatado dos avisos (09/12/2026): o conversor mora no portal; mudou lá, suba o ?v= aqui (md5 -q, 10 letras) -->
@@ -26,6 +27,35 @@
     border-radius: 12px; padding: .7rem .9rem; margin-bottom: 1rem; font-size: .92rem; line-height: 1.4; }
   body.theme-dark .faixa-fechado{ background: #2a2412; border-color: #6b5a2a; color: #f3dfae; }
 
+  /* a faixa recolhível (a mesma de Comunicações, no Portal da Secretaria) */
+  .efaixa{ position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-radius: 14px; color: #fff; cursor: pointer; user-select: none; margin-bottom: .8rem;
+    background: linear-gradient(110deg,#4c1d95,#6d28d9 25%,#a21caf 55%,#db2777 80%,#f472b6); background-size: 260% 260%; animation: efDegrade 14s ease-in-out infinite; box-shadow: 0 6px 16px rgba(109,40,217,.28); }
+  .efaixa::before{ content: ''; position: absolute; inset: -70px; z-index: -1; pointer-events: none; opacity: .3;
+    background-image: radial-gradient(circle,#fff 1.6px,transparent 2.1px),radial-gradient(circle,#fde047 2.4px,transparent 2.9px); background-size: 46px 46px,70px 70px; animation: efPart 14s linear infinite; }
+  @keyframes efDegrade{ 0%,100%{ background-position: 0% 50%; } 50%{ background-position: 100% 50%; } }
+  @keyframes efPart{ to{ transform: translate(46px,46px); } }
+  @media (prefers-reduced-motion: reduce){ .efaixa,.efaixa::before{ animation: none; } }
+  .efaixa b{ font-family: var(--font-heading); font-size: 1rem; white-space: nowrap; }
+  .efaixa small{ font-weight: 700; font-size: .82rem; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .efaixa .ef-bt{ margin-left: auto; flex: none; border: 0; background: #fff; color: #6d28d9; font-family: inherit; font-weight: 900; font-size: .8rem; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  body.e-recolhido .epainel{ display: none; }
+  .eresumo{ display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .6rem; margin-bottom: .8rem; }
+  .eresumo div{ background: var(--white); border: 2px solid var(--surface-border-color); border-radius: 14px; padding: .6rem .8rem; }
+  .eresumo b{ display: block; font-family: var(--font-heading); font-size: 1.5rem; line-height: 1.1; }
+  .eresumo span{ font-size: .8rem; font-weight: 700; color: var(--gray); }
+  .eresumo .zero b{ color: var(--gray); opacity: .5; }
+  @media (max-width: 640px){ .eresumo{ gap: .35rem; } .eresumo div{ padding: .4rem .45rem; border-radius: 10px; } .eresumo b{ font-size: 1.15rem; } .eresumo span{ font-size: .66rem; line-height: 1.2; display: block; } .efaixa small{ display: none; } }
+  /* o post novo: o cartão aberto, como o de Comunicações */
+  .col-form.painel{ border: 2px solid var(--black, #161414); border-left: 7px solid #db2777; box-shadow: 0 8px 22px rgba(15,23,42,.12); }
+  .post-cab{ display: flex; gap: .7rem; align-items: center; margin-bottom: 1rem; }
+  .post-cab h2{ margin: 0; }
+  .post-cab small{ font-size: .82rem; color: var(--gray); font-weight: 700; }
+  .post-ic{ width: 40px; height: 40px; border-radius: 12px; background: #fce7f3; color: #be185d; display: grid; place-items: center; font-size: 1.3rem; font-weight: 900; flex: none; }
+  .abas-recado button .n{ font-style: normal; font-size: .72rem; background: #db2777; color: #fff; border-radius: 999px; padding: 1px 7px; margin-left: 2px; }
+  .abas-recado button .n:empty{ display: none; }
+  .ideias{ display: flex; flex-direction: column; gap: .5rem; border-top: 1.5px dashed var(--ui-soft, #e1e8ef); padding-top: .8rem; margin-top: .3rem; }
+  .rot-previa{ font-size: .78rem !important; text-transform: uppercase; letter-spacing: .05em; color: var(--gray) !important; }
+  @media (min-width: 981px){ .col-lado{ position: sticky; top: 12px; } }
   .barra{ display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: 1rem; }
   .abas{ display: inline-flex; border: 1.5px solid var(--ui-bd, #9db6cb); border-radius: 999px; overflow: hidden; }
   .abas button{ font-family: inherit; font-weight: 800; font-size: .92rem; border: 0; background: var(--white); color: var(--ui-dark, #223e5a); padding: .55rem 1rem; cursor: pointer; }
@@ -37,7 +67,8 @@
 
   .colunas{ display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: flex-start; }
   .col-form{ flex: 999 1 560px; min-width: 0; }
-  .col-lado{ flex: 1 1 340px; min-width: 0; }
+  .col-lado{ flex: 1 1 400px; max-width: 440px; min-width: 0; }
+  @media (max-width: 980px){ .col-lado{ max-width: none; } }
   .campo{ display: flex; flex-direction: column; gap: .45rem; margin-bottom: 1.2rem; }
   .campo > label, .campo > .rot{ font-weight: 800; font-size: .9rem; color: var(--ui-dark, #223e5a); }
   .campo .rot-linha{ display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
@@ -120,12 +151,14 @@
   /* os eventos da semana (planejados pela coordenação no Calendário da Equipe) */
   #eventosBox{ display: flex; flex-direction: column; gap: .5rem; }
   #eventosBox[hidden]{ display: none; }
-  .evento{ border: 1.5px solid var(--ui-soft, #e1e8ef); border-radius: 12px; padding: .7rem .8rem; display: flex; flex-direction: column; gap: .3rem; text-align: left; background: #fff; cursor: pointer; font: inherit; color: inherit; }
-  .evento.principal{ border-color: #2563eb; background: #eff6ff; }
+  .evento{ width: 100%; border: 1.5px solid var(--ui-soft, #e1e8ef); border-radius: 12px; padding: .7rem .8rem; display: flex; flex-direction: column; gap: .3rem; text-align: left; background: #fff; cursor: pointer; font: inherit; color: inherit; }
+  .evento.principal{ border-color: #db2777; background: #fdf2f8; }
+  .evento.feito{ opacity: .7; }
+  .evento .usar{ align-self: flex-start; font-size: .8rem; font-weight: 800; color: #be185d; }
   .evento[aria-pressed="true"]{ border-color: #15803d; background: #f0fdf4; box-shadow: 0 0 0 2px #bbf7d0; }
   .evento .topo{ display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
   .evento .topo b{ font-size: .98rem; }
-  .evento .selo{ font-size: .7rem; font-weight: 800; border-radius: 999px; padding: .12rem .5rem; background: #2563eb; color: #fff; }
+  .evento .selo{ font-size: .7rem; font-weight: 800; border-radius: 999px; padding: .12rem .5rem; background: #db2777; color: #fff; }
   .evento .selo.extra{ background: #e2e8f0; color: #334155; }
   .evento .selo.feito{ background: #dcfce7; color: #166534; }
   .evento .quando{ font-size: .8rem; color: var(--gray); margin-left: auto; }
@@ -196,6 +229,14 @@
   <div id="app" hidden>
     <div class="faixa-fechado" id="faixaFechado" hidden>🔒 <span><b>Só a direção vê esta ferramenta.</b> Nada daqui aparece para professores nem famílias até o lançamento ser autorizado.</span></div>
 
+    <!-- O DESENHO DE COMUNICAÇÕES (Pedro, 11/12/2026): a faixa recolhível no topo, o post novo SEMPRE aberto à
+         esquerda e a prévia à direita. Os "modelos" são os envios que a escola já previu no Calendário da Equipe. -->
+    <div class="efaixa" id="efaixa" role="button" tabindex="0" aria-expanded="true">
+      <span class="ef-ic" aria-hidden="true">📸</span><b>Evidências da turma</b><small id="efSub"></small>
+      <button type="button" class="ef-bt" id="efBt" tabindex="-1">▲ Recolher</button>
+    </div>
+    <div class="epainel" id="epainel">
+    <div class="eresumo" id="eresumo"></div>
     <div class="barra fk-filtro-faixa">
       <span class="abas" role="group" aria-label="Modo">
         <button type="button" id="abaPub" aria-pressed="true">Enviar</button>
@@ -206,17 +247,13 @@
       <a class="btn-rev" id="btRevisar" href="revisao-evidencias.html" hidden>Revisar evidências</a>
     </div>
     <p class="st" id="stTurmas"></p>
+    </div>
 
     <div class="colunas" id="telaPub">
       <section class="painel col-form fk-secao">
-        <h2 id="tituloForm">Nova evidência</h2>
+        <div class="post-cab"><span class="post-ic" aria-hidden="true">＋</span><div><h2 id="tituloForm">Novo post</h2><small id="postSub">Fotos da aula para as famílias da turma</small></div></div>
         <div class="faixa-devolvida" id="faixaDevolvida" hidden></div>
 
-        <div class="campo" id="eventosBox" hidden>
-          <div class="rot-linha"><span class="rot">Eventos desta semana</span><span class="dica">o recado já vem pronto</span></div>
-          <div id="listaEventos"></div>
-          <span class="dica">Toque no evento, mande as fotos e publique. Para contar outra aula, é só não escolher nenhum.</span>
-        </div>
         <div class="evento-sel" id="eventoSel" hidden><span id="eventoSelTxt"></span><button type="button" class="pilula" id="btSemEvento">Tirar o evento</button></div>
 
         <div class="campo">
@@ -240,8 +277,8 @@
         <div class="campo">
           <span class="rot">2. O recado para as famílias</span>
           <div class="abas-recado" role="tablist" aria-label="Como escrever o recado">
-            <button type="button" role="tab" id="abaContar" aria-selected="true">Contar a aula</button>
-            <button type="button" role="tab" id="abaModelos" aria-selected="false">Modelos da escola</button>
+            <button type="button" role="tab" id="abaModelos" aria-selected="false">📅 Previstos pela escola <i class="n" id="nPrev"></i></button>
+            <button type="button" role="tab" id="abaContar" aria-selected="true">✍️ Contar a aula</button>
           </div>
           <div id="painelContar">
             <label for="frase" class="dica">Conte do seu jeito o que aconteceu. Pode digitar ou falar pelo microfone do teclado.</label>
@@ -251,9 +288,17 @@
             <button type="button" class="btn-ia" id="btIA">✨ Transformar em recado</button>
           </div>
           <div id="painelModelos" hidden>
-            <div class="chips" id="chipsModelos" role="group" aria-label="Filtrar modelos"></div>
-            <div class="modelos" id="listaModelos"><p class="aviso">Carregando os modelos…</p></div>
-            <span class="dica">Os modelos são escritos pela coordenação. "Usar este" põe o texto no recado; complete as partes entre [colchetes].</span>
+            <div id="eventosBox">
+              <span class="dica">O que a escola planejou para esta turma no calendário, com o recado já aprovado. Escolha, mande as fotos e publique.</span>
+              <div id="listaEventos"></div>
+            </div>
+            <p class="aviso" id="semEventos" hidden>Nenhum envio previsto pela escola para esta turma nesta semana. Conte a aula do seu jeito, ou use uma das ideias abaixo.</p>
+            <div class="ideias">
+              <div class="rot-linha"><span class="rot">Ideias da coordenação</span><span class="dica">para qualquer aula</span></div>
+              <div class="chips" id="chipsModelos" role="group" aria-label="Filtrar ideias"></div>
+              <div class="modelos" id="listaModelos"><p class="aviso">Carregando as ideias…</p></div>
+              <span class="dica">"Usar este" põe o texto no recado; complete as partes entre [colchetes].</span>
+            </div>
           </div>
         </div>
 
@@ -288,7 +333,7 @@
 
       <aside class="col-lado">
         <section class="painel fk-secao">
-          <h2>Como a família vai ver</h2>
+          <h2 class="rot-previa">Prévia · como chega no Portal da Família</h2>
           <div class="portal"><div id="previa"></div></div>
         </section>
         <section class="painel fk-secao">
@@ -337,7 +382,7 @@ var COLCHETE = /\[[^\]]*\](?!\()/;   /* [complete aqui] do modelo; o link com no
 var cacheFoto = {};
 function $(id) { return document.getElementById(id); }
 function esc(s) { return fiskEsc(String(s == null ? '' : s)); }
-function sessao() { return fiskSessao() || {}; }
+function sessao() { return window.NT_DEMO_SESSAO || fiskSessao() || {}; }
 function token() { return sessao().token || ''; }
 function nP(v) { return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
 function como() { var s = sessao(); if (!s.master) return null; try { return JSON.parse(localStorage.getItem('fisk_actas') || 'null'); } catch (e) { return null; } }
@@ -349,11 +394,13 @@ function minhasEscolas() {
 function linha1(t) { return String(t || '').split('\n')[0].trim(); }
 function st(id, msg, err) { var el = $(id); el.textContent = msg || ''; el.className = 'st' + (err ? ' err' : ''); }
 function get(params) {
+  if (window.NT_DEMO) return post(params);
   params.token = token();
   var qs = Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
   return fetch(EP + '?' + qs).then(fiskJson).then(function (j) { if (j && (j.erro || j.error)) throw new Error(j.erro || j.error); return j; });
 }
 function post(body) {
+  if (window.NT_DEMO) { var r = window.NT_DEMO(body); return new Promise(function (ok, erro) { setTimeout(function () { r && r.ok !== false ? ok(r) : erro(new Error((r && r.error) || 'Não consegui.')); }, 150); }); }
   body.token = token();
   return fetch(EP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
     .then(fiskJson).then(function (j) { if (!j || j.ok === false) throw new Error((j && (j.erro || j.error)) || 'Não consegui.'); return j; });
@@ -425,7 +472,7 @@ function carregaLista() {
   if (!t) { pintaTudo(); return; }
   post({ action: 'noticiasListar', escola: t.escola, turma: t.titulo, rafs: t.alunos.map(function (a) { return a.raf; }) }).then(function (r) {
     if (meu !== _pedidoLista) return;
-    est.lista = r.noticias || []; est.dias = r.dias || 60;
+    est.lista = r.noticias || []; est.dias = r.dias || 60; pintaResumo();
     var sem = r.semImagem || [];
     $('alertaImagem').hidden = !sem.length;
     if (sem.length) $('alertaImagem').innerHTML = '⚠️ <span><b>' + sem.length + (sem.length === 1 ? ' aluno desta turma está' : ' alunos desta turma estão') + ' sem autorização de imagem:</b> ' + esc(sem.join(', ')) + '. Confira se ' + (sem.length === 1 ? 'ele não aparece' : 'eles não aparecem') + ' nas fotos antes de publicar.</span>';
@@ -761,18 +808,23 @@ function carregaEventos() {
   post({ action: 'evidEventos', escola: t.escola, turma: t.titulo, livro: t.livro, prof: t.prof }).then(function (r) {
     if (meu !== _pedidoEv) return;
     est.eventos = r.eventos || []; pintaEventos();
+    /* abre na aba certa: com envio previsto ainda não postado, "Previstos pela escola"; sem, "Contar a aula" */
+    if (!$('texto').value.trim() && !$('frase').value.trim()) abaRecado(est.eventos.some(function (e) { return !e.feito; }));
   }).catch(function () {});   /* sem os eventos a tela continua inteira: é só um atalho */
 }
 function diaCurto(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? m[3] + '/' + m[2] : ''; }
 function pintaEventos() {
-  var evs = est.eventos || [];
-  $('eventosBox').hidden = !evs.length;
+  var evs = est.eventos || [], abertos = evs.filter(function (e) { return !e.feito; }).length;
+  $('eventosBox').hidden = !evs.length; $('semEventos').hidden = !!evs.length;
+  $('nPrev').textContent = abertos ? String(abertos) : '';
+  pintaResumo();
   $('listaEventos').innerHTML = evs.map(function (e) {
     var quando = e.ate && e.ate !== e.data ? diaCurto(e.data) + ' a ' + diaCurto(e.ate) : diaCurto(e.data);
-    return '<button type="button" class="evento' + (e.extra ? '' : ' principal') + '" data-ev="' + esc(e.id) + '" aria-pressed="' + (est.evento === e.id) + '">' +
+    return '<button type="button" class="evento' + (e.extra ? '' : ' principal') + (e.feito ? ' feito' : '') + '" data-ev="' + esc(e.id) + '" aria-pressed="' + (est.evento === e.id) + '">' +
       '<span class="topo"><b>' + esc(e.titulo) + '</b><span class="selo' + (e.extra ? ' extra' : '') + '">' + (e.extra ? 'extra' : 'principal') + '</span>' +
       (e.feito ? '<span class="selo feito">✓ esta turma já postou</span>' : '') + '<span class="quando">' + quando + '</span></span>' +
-      '<p>' + esc(window.TextoRico ? TextoRico.puro(e.texto) : e.texto) + '</p></button>';
+      '<p>' + esc(window.TextoRico ? TextoRico.puro(e.texto) : e.texto) + '</p>' +
+      '<span class="usar">' + (est.evento === e.id ? '✓ Em uso neste post' : e.feito ? 'Postar de novo' : 'Usar este →') + '</span></button>';
   }).join('');
   $('listaEventos').style.cssText = 'display:flex;flex-direction:column;gap:.5rem';
   var sel = evs.find(function (e) { return e.id === est.evento; });
@@ -798,7 +850,7 @@ function limpaForm() {
   est.fotos = []; est.capa = ''; est.editando = ''; est.frase = ''; est.faixaPos = {}; est.evento = '';
   if (est.video && est.video.local) URL.revokeObjectURL(est.video.local); est.video = null; pintaVideo();
   $('frase').value = ''; $('titulo').value = ''; $('texto').value = ''; $('titulo').dataset.ia = ''; $('faixa').value = ''; $('faixa').dataset.ia = '';
-  $('tituloForm').textContent = 'Nova evidência'; $('btPub').textContent = txtEnviar(false); $('btCancela').hidden = true;
+  $('tituloForm').textContent = 'Novo post'; $('btPub').textContent = txtEnviar(false); $('btCancela').hidden = true;
   $('faixaDevolvida').hidden = true;
   st('stPub', ''); pintaFotos(); pintaTudo(); pintaEventos();
 }
@@ -914,6 +966,21 @@ $('listaModelos').addEventListener('click', function (e) {
   pintaFotos(); pintaTudo();
   var i = m.texto.indexOf('['); $('texto').focus(); if (i > -1) $('texto').setSelectionRange(i, m.texto.indexOf(']', i) + 1);
 });
+function pintaResumo() {
+  var t = est.turma, evs = est.eventos || [], L = est.lista || [];
+  var conta = function (f) { return L.filter(f).length; };
+  var itens = [[evs.filter(function (e) { return !e.feito; }).length, 'previstos para postar'], [evs.filter(function (e) { return e.feito; }).length, 'previstos já postados'],
+    [conta(function (n) { return n.status === 'revisao'; }), 'em revisão'], [conta(function (n) { return n.status === 'publicada'; }), 'publicadas nesta turma']];
+  $('eresumo').innerHTML = itens.map(function (x) { return '<div' + (x[0] ? '' : ' class="zero"') + '><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
+  $('efSub').textContent = t ? t.titulo + ' · ' + (itens[0][0] ? itens[0][0] + (itens[0][0] === 1 ? ' previsto para postar' : ' previstos para postar') : 'nada previsto pendente') + ' · ' + itens[3][0] + ' publicadas' : '';
+}
+(function () {
+  var K = 'evid:recolhido', f = $('efaixa'), b = $('efBt');
+  var poe = function (rec) { document.body.classList.toggle('e-recolhido', rec); b.textContent = rec ? '▼ Mostrar' : '▲ Recolher'; f.setAttribute('aria-expanded', String(!rec)); };
+  try { poe(localStorage.getItem(K) === '1'); } catch (e) { poe(false); }
+  var troca = function () { var rec = !document.body.classList.contains('e-recolhido'); poe(rec); try { localStorage.setItem(K, rec ? '1' : '0'); } catch (e) {} };
+  f.addEventListener('click', troca); f.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); troca(); } });
+})();
 function abaRecado(modelos) {
   $('abaContar').setAttribute('aria-selected', String(!modelos)); $('abaModelos').setAttribute('aria-selected', String(!!modelos));
   $('painelContar').hidden = !!modelos; $('painelModelos').hidden = !modelos;
