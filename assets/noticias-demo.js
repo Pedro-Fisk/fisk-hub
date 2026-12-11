@@ -7,13 +7,13 @@
   window.NT_DEMO_SESSAO = { token: 'demo', name: 'CARLA', escolas: ['Caçapava'] };
   window.NT_DEMO = function (b) {
     var a = b.action;
-    if (a === 'noticiasEstado') return { ok: true, pode: true, aberto: true, revisao: true, maxFotos: 10, dir: false };
+    if (a === 'noticiasEstado') return { ok: true, pode: true, aberto: true, revisao: false, maxFotos: 10, dir: false };
     if (a === 'card') return { ok: true, profs: ['CARLA'] };
     if (a === 'panoramaProf') return { ok: true, turmas: [{ turma: 'Kids 2 SEG/QUA 9h' }, { turma: 'Kids 1 TER/QUI 10h' }],
       alunos: [1, 2, 3, 4, 5, 6].map(function (i) { return { nome: 'Aluno ' + i, raf: 'A1-00' + i, turma: i < 5 ? 'Kids 2 SEG/QUA 9h' : 'Kids 1 TER/QUI 10h', book: i < 5 ? 'Kids 2' : 'Kids 1' }; }) };
     if (a === 'noticiasListar') return { ok: true, dias: 60, semImagem: [], noticias: b.turma === 'Kids 2 SEG/QUA 9h' ? [
       { id: 'n1', titulo: 'Massinha das cores', texto: 'Hoje a turma modelou as cores em inglês com massinha. 🎨', data: d(-3), status: 'publicada', fotos: ['f1', 'f2'], capa: 'f1', autor: 'CARLA' },
-      { id: 'n2', titulo: 'Roda de música', texto: 'Cantamos e dançamos a música da unidade.', data: d(-1), status: 'revisao', fotos: ['f3'], capa: 'f3', autor: 'CARLA' }] : [] };
+      { id: 'n2', titulo: 'Roda de música', texto: 'Cantamos e dançamos a música da unidade.', data: d(-1), status: 'publicada', fotos: ['f3'], capa: 'f3', autor: 'CARLA' }] : [] };
     if (a === 'evidEventos') return { ok: true, eventos: b.turma === 'Kids 2 SEG/QUA 9h' ? [
       { id: 'env-m27_valentine', titulo: "Valentine's Week", texto: "Olá, família! 💌\n\nEsta semana foi a *Valentine's Week*: a turma fez cartões para quem ama e aprendeu a dizer *I love you* e *You're my friend*.", data: d(-1), ate: d(4), extra: false, feito: false },
       { id: 'env-m27_carnaval', titulo: 'Carnaval na sala', texto: 'Olá, família! 🎭\n\nA turma montou máscaras e brincou com as cores em inglês antes do feriado.', data: d(1), ate: d(1), extra: true, feito: true }] : [] };
