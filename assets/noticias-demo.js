@@ -10,7 +10,7 @@
   window.NT_DEMO_SESSAO = { token: 'demo', name: 'CARLA', escolas: ['Caçapava'] };
   window.NT_DEMO = function (b) {
     var a = b.action;
-    if (a === 'noticiasEstado') return { ok: true, pode: true, aberto: true, revisao: false, maxFotos: 10, dir: false };
+    if (a === 'noticiasEstado') return { ok: true, pode: true, aberto: true, revisao: false, maxFotos: 10, dir: false, teste: { escola: 'Equipe Fisk', turma: 'Turma de teste da equipe' } };
     if (a === 'card') return { ok: true, profs: ['CARLA'] };
     if (a === 'panoramaProf') return { ok: true, turmas: TURMAS.map(function (t) { return { turma: t[0] }; }),
       alunos: [].concat.apply([], TURMAS.map(function (t, k) { return [1, 2, 3].map(function (i) { return { nome: 'Aluno ' + k + i, raf: 'A' + k + '-00' + i, turma: t[0], book: t[1] }; }); })) };
@@ -22,6 +22,7 @@
         if (!por[e.id]) { por[e.id] = { id: e.id, titulo: e.titulo, data: e.data, ate: e.ate, extra: e.extra, turmas: [] }; ord.push(e.id); }
         por[e.id].turmas.push({ i: i, feito: e.feito }); }); });
       return ord.map(function (id) { return por[id]; }); })() };
+    if (a === 'evidEventos' && b.escola === 'Equipe Fisk') return { ok: true, eventos: [{ id: 'env-equipe_valentine', titulo: "Valentine's Day: my friends at Fisk", texto: "Olá, família Fisk! 💌\n\nHoje, na reunião de equipe, fizemos o nosso *Valentine's Day*: cada um escreveu um cartão para um amigo da Fisk e treinamos *You're my friend* e *Thank you for being my friend*.", data: '2026-12-19', ate: '2026-12-19', extra: false, feito: false, teste: true }] };
     if (a === 'evidEventos') return { ok: true, eventos: /^Kids/.test(b.turma) ? [
       { id: 'env-m27_valentine', titulo: "Valentine's Week", texto: "Olá, família! 💌\n\nEsta semana foi a *Valentine's Week*: a turma fez cartões para quem ama e aprendeu a dizer *I love you* e *You're my friend*.", data: d(-1), ate: d(4), extra: false, feito: FEITAS.indexOf(b.turma) > -1 },
       { id: 'env-m27_carnaval', titulo: 'Carnaval na sala', texto: 'Olá, família! 🎭\n\nA turma montou máscaras e brincou com as cores em inglês antes do feriado.', data: d(1), ate: d(1), extra: true, feito: true }] : [] };
