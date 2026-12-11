@@ -10,7 +10,7 @@
   window.NT_DEMO_SESSAO = { token: 'demo', name: 'CARLA', escolas: ['Caçapava'] };
   window.NT_DEMO = function (b) {
     var a = b.action;
-    if (a === 'noticiasEstado') return { ok: true, pode: true, aberto: true, revisao: false, maxFotos: 10, dir: false, teste: { escola: 'Equipe Fisk', turma: 'Turma de teste da equipe' } };
+    if (a === 'noticiasEstado') return { ok: true, pode: true, aberto: true, revisao: false, maxFotos: 10, dir: false, teste: { escola: 'Equipe Fisk', turma: 'Turma da Equipe Fisk' } };
     if (a === 'card') return { ok: true, profs: ['CARLA'] };
     if (a === 'panoramaProf') return { ok: true, turmas: TURMAS.map(function (t) { return { turma: t[0] }; }),
       alunos: [].concat.apply([], TURMAS.map(function (t, k) { return [1, 2, 3].map(function (i) { return { nome: 'Aluno ' + k + i, raf: 'A' + k + '-00' + i, turma: t[0], book: t[1] }; }); })) };
