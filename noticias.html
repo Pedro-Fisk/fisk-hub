@@ -880,14 +880,23 @@ function pintaEventos() {
 function usaEvento(id) {
   var e = (est.eventos || []).find(function (x) { return x.id === id; }); if (!e) return;
   if (est.evento === id) return;
-  if ($('texto').value.trim() && $('texto').value.trim() !== e.texto && !confirm('Trocar o recado que já está escrito pelo texto do evento?')) return;
+  var antes = (est.eventos || []).find(function (x) { return x.id === est.evento; });   /* trocar de um previsto para outro não pergunta nada */
+  if ($('texto').value.trim() && $('texto').value.trim() !== e.texto && !(antes && $('texto').value.trim() === antes.texto) && !confirm('Trocar o recado que já está escrito pelo texto do evento?')) return;
   est.evento = id;
   $('texto').value = e.texto; $('titulo').value = String(e.titulo).slice(0, 80); $('titulo').dataset.ia = '1';
   if (!$('faixa').value.trim() || $('faixa').dataset.ia === '1') { $('faixa').value = String(e.titulo).slice(0, 48); $('faixa').dataset.ia = '1'; }
   pintaEventos(); pintaFotos(); pintaTudo();
   st('stPub', est.fotos.length ? '' : 'Recado pronto. Agora mande as fotos.');
 }
-function tiraEvento() { est.evento = ''; pintaEventos(); }
+/* Tirar o previsto limpa o que ele escreveu: título, faixa e texto voltam em branco (Pedro, 11/12/2026). Se o professor
+   já tinha mexido no texto, pergunta antes de apagar o que é dele. */
+function tiraEvento() {
+  var e = (est.eventos || []).find(function (x) { return x.id === est.evento; }), tx = $('texto').value.trim();
+  if (e && tx && tx !== e.texto.trim() && !confirm('Apagar também o texto que você escreveu a partir do evento?')) { est.evento = ''; pintaEventos(); return; }
+  est.evento = '';
+  $('texto').value = ''; $('titulo').value = ''; $('titulo').dataset.ia = ''; $('faixa').value = ''; $('faixa').dataset.ia = '';
+  pintaEventos(); pintaFotos(); pintaTudo(); st('stPub', '');
+}
 $('listaEventos').addEventListener('click', function (ev) {
   var ir = ev.target.closest('[data-ir]'); if (ir) { vaiParaTurma(+ir.getAttribute('data-ir'), ir.getAttribute('data-irev')); return; }
   var b = ev.target.closest('[data-ev]'); if (b) usaEvento(b.getAttribute('data-ev')); });
