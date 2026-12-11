@@ -2373,10 +2373,16 @@
    WRAPPED_SO_DIRECAO = false aqui E WRAPPED_PROF.aberto = true no backend (WrappedProf.js), senão o professor vê o
    card e a página diz "ainda está sendo preparado". */
 (function () {
-  var WRAPPED_SO_DIRECAO = true;
+  /* ABERTO A TODOS em 11/12/2026 (ok do Pedro) até WRAPPED_ATE, menos quem está em WRAPPED_FORA (o backend recusa o
+     mesmo: WRAPPED_PROF.ate e WRAPPED_PROF.fora). A direção vendo o Hub vê sempre. */
+  var WRAPPED_SO_DIRECAO = false, WRAPPED_ATE = '2026-12-31', WRAPPED_FORA = ['maria luiza'];
   var s = null; try { s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); } catch (e) {}
   if (!s || !s.token) return;
-  if (WRAPPED_SO_DIRECAO && !s.master && !s.viewingAs) return;
+  var direcao = s.master || s.viewingAs;
+  var nome = String(s.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  var hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  var fora = WRAPPED_FORA.some(function (f) { return nome === f || nome.indexOf(f + ' ') === 0; });
+  if (!direcao && (WRAPPED_SO_DIRECAO || fora || hoje > WRAPPED_ATE)) return;
   var c = document.querySelector('a.card-wrapped'); if (c) c.style.display = '';
 })();
 
