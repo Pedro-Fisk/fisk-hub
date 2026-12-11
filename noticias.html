@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="assets/fk-novo.css?v=b6e8fbe757">
 <meta name="theme-color" content="#161414">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='21' font-weight='900' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
-<script>if (/[?&]demo/.test(location.search)) document.write('<script src="assets/noticias-demo.js?v=251dea5e6b"><\/script>');</script>
+<script>if (/[?&]demo/.test(location.search)) document.write('<script src="assets/noticias-demo.js?v=587a5917fc"><\/script>');</script>
 <script src="assets/fisk-shared.js?v=a08d673a1b"></script>
 <script src="https://portalfisk.com.br/assets/faixa-foto.js?v=be29ce147e"></script>
 <!-- o texto formatado dos avisos (09/12/2026): o conversor mora no portal; mudou lá, suba o ?v= aqui (md5 -q, 10 letras) -->
@@ -39,12 +39,25 @@
   .efaixa small{ font-weight: 700; font-size: .82rem; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .efaixa .ef-bt{ margin-left: auto; flex: none; border: 0; background: #fff; color: #6d28d9; font-family: inherit; font-weight: 900; font-size: .8rem; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
   body.e-recolhido .epainel{ display: none; }
-  .eresumo{ display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .6rem; margin-bottom: .8rem; }
-  .eresumo div{ background: var(--white); border: 2px solid var(--surface-border-color); border-radius: 14px; padding: .6rem .8rem; }
-  .eresumo b{ display: block; font-family: var(--font-heading); font-size: 1.5rem; line-height: 1.1; }
-  .eresumo span{ font-size: .8rem; font-weight: 700; color: var(--gray); }
-  .eresumo .zero b{ color: var(--gray); opacity: .5; }
-  @media (max-width: 640px){ .eresumo{ gap: .35rem; } .eresumo div{ padding: .4rem .45rem; border-radius: 10px; } .eresumo b{ font-size: 1.15rem; } .eresumo span{ font-size: .66rem; line-height: 1.2; display: block; } .efaixa small{ display: none; } }
+  /* os números da turma em pílulas pequenas (Pedro, 11/12/2026: "ocupam muito espaço"); o destaque é a turma */
+  .eresumo{ display: flex; flex-wrap: wrap; gap: .4rem; margin: -.3rem 0 .9rem; }
+  .eresumo div{ display: inline-flex; align-items: baseline; gap: .35rem; background: var(--white); border: 1.5px solid var(--surface-border-color); border-radius: 999px; padding: .2rem .7rem; }
+  .eresumo b{ font-family: var(--font-heading); font-size: .95rem; }
+  .eresumo span{ font-size: .76rem; font-weight: 700; color: var(--gray); }
+  .eresumo .zero{ opacity: .55; }
+  .turma-box{ flex: 1 1 420px; display: flex; flex-direction: column; gap: .2rem; background: #fdf2f8; border: 2px solid #db2777; border-radius: 16px; padding: .45rem .7rem .55rem; max-width: 640px; }
+  .turma-rot{ font-size: .72rem; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: #be185d; }
+  .barra .turma-box select{ width: 100%; font-size: 1.05rem; font-weight: 800; min-height: 44px; border: 0; background: var(--white); border-radius: 10px; padding: 0 .6rem; }
+  body.theme-dark .turma-box{ background: #3b1027; }
+  @media (max-width: 640px){ .efaixa small{ display: none; } .turma-box{ flex-basis: 100%; } }
+  /* os checks das turmas no cartão do previsto */
+  .ev-turmas{ display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; margin-top: .35rem; padding-top: .45rem; border-top: 1px dashed #f9a8d4; }
+  .ev-conta{ flex-basis: 100%; font-size: .76rem; font-weight: 700; color: var(--gray); }
+  .ev-conta b{ color: #be185d; }
+  .tchip{ font-size: .74rem; font-weight: 800; border-radius: 999px; padding: .15rem .55rem; border: 1.5px solid #e5e7eb; background: var(--white); color: var(--black, #161414); cursor: pointer; }
+  .tchip.ok{ background: #dcfce7; border-color: #86efac; color: #166534; }
+  .tchip.aqui{ border-color: #db2777; box-shadow: 0 0 0 2px #fbcfe8; cursor: default; }
+  .tchip:not(.aqui):hover{ border-color: #db2777; }
   /* o post novo: o cartão aberto, como o de Comunicações */
   .col-form.painel{ border: 2px solid var(--black, #161414); border-left: 7px solid #db2777; box-shadow: 0 8px 22px rgba(15,23,42,.12); }
   .post-cab{ display: flex; gap: .7rem; align-items: center; margin-bottom: 1rem; }
@@ -251,12 +264,13 @@
       <button type="button" class="ef-bt" id="efBt" tabindex="-1">▲ Recolher</button>
     </div>
     <div class="epainel" id="epainel">
-    <div class="eresumo" id="eresumo"></div>
     <div class="barra fk-filtro-faixa">
       <select id="verComo" hidden aria-label="Turmas de qual professor"></select>
-      <select id="turma" aria-label="Turma"><option value="">Carregando as turmas…</option></select>
+      <label class="turma-box" for="turma"><span class="turma-rot">Turma</span>
+        <select id="turma"><option value="">Carregando as turmas…</option></select></label>
       <a class="btn-rev" id="btRevisar" href="revisao-evidencias.html" hidden>Revisar evidências</a>
     </div>
+    <div class="eresumo" id="eresumo"></div>
     <p class="st" id="stTurmas"></p>
     </div>
 
@@ -449,7 +463,7 @@ function carregaTurmas() {
     sel.innerHTML = est.turmas.map(function (t, i) {
       return '<option value="' + i + '"' + (i === hoje ? ' selected' : '') + '>' + esc(t.titulo) + ' · ' + esc(t.escola) + ' · ' + t.alunos.length + ' alunos</option>';
     }).join('');
-    escolheTurma(hoje);
+    escolheTurma(hoje); carregaProgresso();
   }).catch(function (e) { sel.innerHTML = '<option value="">Não consegui ler as turmas</option>'; st('stTurmas', e.message, true); });
 }
 /* abre na turma da aula de agora: o dia da semana no nome da turma e o horário mais perto (sem achar, a primeira) */
@@ -815,6 +829,7 @@ function carregaEventos() {
   post({ action: 'evidEventos', escola: t.escola, turma: t.titulo, livro: t.livro, prof: t.prof }).then(function (r) {
     if (meu !== _pedidoEv) return;
     est.eventos = r.eventos || []; pintaEventos();
+    if (est.querEvento) { var q = est.querEvento; est.querEvento = ''; if (est.eventos.some(function (e) { return e.id === q; })) { abaRecado(true); usaEvento(q); return; } }
     /* abre na aba certa: com envio previsto ainda não postado, "Previstos pela escola"; sem, "Evidência livre" */
     if (!$('texto').value.trim() && !$('frase').value.trim()) abaRecado(est.eventos.some(function (e) { return !e.feito; }));
   }).catch(function () {});   /* sem os eventos a tela continua inteira: é só um atalho */
@@ -834,12 +849,12 @@ function pintaEventos() {
   $('nPrev').textContent = abertos ? String(abertos) : '';
   pintaResumo();
   $('listaEventos').innerHTML = evs.map(function (e) {
-    return '<button type="button" class="evento' + (e.extra ? '' : ' principal') + (e.feito ? ' feito' : '') + '" data-ev="' + esc(e.id) + '" aria-pressed="' + (est.evento === e.id) + '">' +
+    return '<div role="button" tabindex="0" class="evento' + (e.extra ? '' : ' principal') + (e.feito ? ' feito' : '') + '" data-ev="' + esc(e.id) + '" aria-pressed="' + (est.evento === e.id) + '">' +
       quadradoData(e) + '<span class="ev-meio">' +
       '<span class="topo"><b>' + esc(e.titulo) + '</b><span class="selo' + (e.extra ? ' extra' : '') + '">' + (e.extra ? 'extra' : 'principal') + '</span>' +
       (e.feito ? '<span class="selo feito">✓ esta turma já postou</span>' : '') + '</span>' +
       '<p>' + esc(window.TextoRico ? TextoRico.puro(e.texto) : e.texto) + '</p>' +
-      '<span class="usar">' + (est.evento === e.id ? '✓ Em uso neste post' : e.feito ? 'Postar de novo' : 'Usar este →') + '</span></span></button>';
+      '<span class="usar">' + (est.evento === e.id ? '✓ Em uso neste post' : e.feito ? 'Postar de novo' : 'Usar este →') + '</span>' + turmasDoEvento(e.id) + '</span></div>';
   }).join('');
   $('listaEventos').style.cssText = 'display:flex;flex-direction:column;gap:.5rem';
   var sel = evs.find(function (e) { return e.id === est.evento; });
@@ -857,7 +872,44 @@ function usaEvento(id) {
   st('stPub', est.fotos.length ? '' : 'Recado pronto. Agora mande as fotos.');
 }
 function tiraEvento() { est.evento = ''; pintaEventos(); }
-$('listaEventos').addEventListener('click', function (ev) { var b = ev.target.closest('[data-ev]'); if (b) usaEvento(b.getAttribute('data-ev')); });
+$('listaEventos').addEventListener('click', function (ev) {
+  var ir = ev.target.closest('[data-ir]'); if (ir) { vaiParaTurma(+ir.getAttribute('data-ir'), ir.getAttribute('data-irev')); return; }
+  var b = ev.target.closest('[data-ev]'); if (b) usaEvento(b.getAttribute('data-ev')); });
+$('listaEventos').addEventListener('keydown', function (ev) { if (ev.key !== 'Enter' && ev.key !== ' ') return; var b = ev.target.closest('[data-ev]'); if (b && ev.target === b) { ev.preventDefault(); usaEvento(b.getAttribute('data-ev')); } });
+/* O PROGRESSO NAS TURMAS (11/12/2026). Pedido do Pedro: o professor com dez turmas posta a mesma Valentine's Week
+   turma por turma; no cartão do previsto ficam as turmas dele, com ✓ nas que já foram. Tocar numa que falta troca de
+   turma e já deixa o previsto escolhido. Uma chamada só para todas as turmas (evidEventosProf, Envios.js). */
+var _pedidoProg = 0;
+function carregaProgresso() {
+  var meu = ++_pedidoProg; est.prog = null;
+  if (!est.turmas || !est.turmas.length) return;
+  post({ action: 'evidEventosProf', turmas: est.turmas.map(function (t) { return { escola: t.escola, turma: t.titulo, livro: t.livro, prof: t.prof }; }) }).then(function (r) {
+    if (meu !== _pedidoProg) return;
+    est.prog = r.eventos || []; pintaOpcoesTurma(); pintaEventos();
+  }).catch(function () {});   /* sem o progresso, cada turma segue mostrando só o dela */
+}
+function faltamNaTurma(i) { return (est.prog || []).filter(function (e) { return e.turmas.some(function (x) { return x.i === i && !x.feito; }); }).length; }
+function pintaOpcoesTurma() {
+  Array.prototype.forEach.call($('turma').options, function (o) { var i = +o.value; if (o.value === '' || !est.turmas[i]) return; var t = est.turmas[i], f = faltamNaTurma(i);
+    o.textContent = (f ? '● ' : est.prog && est.prog.some(function (e) { return e.turmas.some(function (x) { return x.i === i; }); }) ? '✓ ' : '') + t.titulo + ' · ' + t.escola + ' · ' + t.alunos.length + ' alunos' + (f ? ' · falta postar ' + f : ''); });
+}
+function turmasDoEvento(id) {
+  var p = (est.prog || []).find(function (e) { return e.id === id; }); if (!p || !p.turmas.length) return '';
+  var feitas = p.turmas.filter(function (x) { return x.feito; }).length, atual = est.turmas.indexOf(est.turma);
+  return '<span class="ev-turmas"><span class="ev-conta">Suas turmas: <b>' + feitas + ' de ' + p.turmas.length + '</b> já postaram</span>' +
+    p.turmas.map(function (x) { var t = est.turmas[x.i]; if (!t) return '';
+      var cls = 'tchip' + (x.feito ? ' ok' : '') + (x.i === atual ? ' aqui' : '');
+      var rot = (x.feito ? '✓ ' : '') + t.titulo + (est.turmas.some(function (o, j) { return j !== x.i && o.titulo === t.titulo; }) ? ' (' + t.escola + ')' : '');
+      return x.i === atual ? '<span class="' + cls + '" title="A turma aberta agora">' + esc(rot) + '</span>'
+        : '<span class="' + cls + '" role="link" tabindex="0" data-ir="' + x.i + '" data-irev="' + esc(id) + '" title="' + (x.feito ? 'Já postou. Tocar abre a turma.' : 'Falta. Tocar abre esta turma com o previsto escolhido.') + '">' + esc(rot) + '</span>'; }).join('') + '</span>';
+}
+function vaiParaTurma(i, evId) {
+  if (!est.turmas[i]) return;
+  var sujo = est.fotos.length || ($('texto').value.trim() && !est.evento);
+  if (sujo && !confirm('Trocar de turma? O que está neste post ainda não publicado se perde.')) return;
+  $('turma').value = String(i); est.querEvento = evId || ''; escolheTurma(i);
+  $('turma').scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
 $('btSemEvento').onclick = tiraEvento;
 
 function txtEnviar(de_novo){ return REVISAO ? (de_novo ? 'Enviar de novo para a coordenação' : 'Enviar para a coordenação') : (de_novo ? 'Publicar a correção' : 'Publicar'); }
@@ -886,7 +938,7 @@ function publicar() {
          texto: $('texto').value.trim(), frase: $('frase').value.trim(), fotos: ids, capa: est.capa,
          faixa: $('faixa').value.trim(), faixaPos: est.faixaPos, video: est.video ? est.video.id : '', evento: est.evento || '' }).then(function () {
     limpaForm(); st('stPub', REVISAO ? '✓ Enviada para a coordenação. Quando for publicada, a situação muda aqui embaixo.' : '✓ Publicada! As famílias da turma já veem no portal.');
-    carregaLista(); carregaEventos();
+    carregaLista(); carregaEventos(); carregaProgresso();
   }).catch(function (e) { st('stPub', e.message, true); }).then(function () { bt.disabled = false; });
 }
 function editar(n) {
