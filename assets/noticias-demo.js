@@ -9,8 +9,8 @@
     var a = b.action;
     if (a === 'noticiasEstado') return { ok: true, pode: true, aberto: true, revisao: false, maxFotos: 10, dir: false };
     if (a === 'card') return { ok: true, profs: ['CARLA'] };
-    if (a === 'panoramaProf') return { ok: true, turmas: [{ turma: 'Kids 2 SEG/QUA 9h' }, { turma: 'Kids 1 TER/QUI 10h' }],
-      alunos: [1, 2, 3, 4, 5, 6].map(function (i) { return { nome: 'Aluno ' + i, raf: 'A1-00' + i, turma: i < 5 ? 'Kids 2 SEG/QUA 9h' : 'Kids 1 TER/QUI 10h', book: i < 5 ? 'Kids 2' : 'Kids 1' }; }) };
+    if (a === 'panoramaProf') return { ok: true, turmas: [{ turma: 'Kids 2 SEG/QUA 9h' }, { turma: 'Inmediato 1 TER/QUI 10h' }],
+      alunos: [1, 2, 3, 4, 5, 6].map(function (i) { return { nome: 'Aluno ' + i, raf: 'A1-00' + i, turma: i < 5 ? 'Kids 2 SEG/QUA 9h' : 'Inmediato 1 TER/QUI 10h', book: i < 5 ? 'Kids 2' : 'Inmediato 1' }; }) };
     if (a === 'noticiasListar') return { ok: true, dias: 60, semImagem: [], noticias: b.turma === 'Kids 2 SEG/QUA 9h' ? [
       { id: 'n1', titulo: 'Massinha das cores', texto: 'Hoje a turma modelou as cores em inglês com massinha. 🎨', data: d(-3), status: 'publicada', fotos: ['f1', 'f2'], capa: 'f1', autor: 'CARLA' },
       { id: 'n2', titulo: 'Roda de música', texto: 'Cantamos e dançamos a música da unidade.', data: d(-1), status: 'publicada', fotos: ['f3'], capa: 'f3', autor: 'CARLA' }] : [] };
