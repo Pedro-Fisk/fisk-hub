@@ -60,9 +60,6 @@
   .etapa-cab .dica{ margin-left: auto; }
   .etapa-n{ width: 26px; height: 26px; border-radius: 50%; background: #db2777; color: #fff; display: grid; place-items: center; font-weight: 900; font-size: .85rem; flex: none; }
   body.theme-dark .etapa{ border-color: #3a3535; }
-  .trat{ display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .85rem; font-weight: 700; margin: -.4rem 0 .9rem; padding: .5rem .7rem; border-radius: 12px; background: #fdf2f8; }
-  .trat .pilula[aria-pressed="true"]{ background: #db2777; color: #fff; border-color: #db2777; }
-  .trat.falta{ outline: 2px solid #f59e0b; }
   .ideias{ display: flex; flex-direction: column; gap: .5rem; border-top: 1.5px dashed var(--ui-soft, #e1e8ef); padding-top: .8rem; margin-top: .3rem; }
   .rot-previa{ font-size: .78rem !important; text-transform: uppercase; letter-spacing: .05em; color: var(--gray) !important; }
   @media (min-width: 981px){ .col-lado{ position: sticky; top: 12px; } }
@@ -266,7 +263,6 @@
     <div class="colunas" id="telaPub">
       <section class="painel col-form fk-secao">
         <div class="post-cab"><span class="post-ic" aria-hidden="true">＋</span><div><h2 id="tituloForm">Novo post</h2><small id="postSub">Fotos da aula para as famílias da turma</small></div></div>
-        <div class="trat" id="tratBox" hidden><span>Turma de espanhol: as famílias te chamam de</span><button type="button" class="pilula" data-trat="maestra">Maestra</button><button type="button" class="pilula" data-trat="maestro">Maestro</button></div>
         <div class="faixa-devolvida" id="faixaDevolvida" hidden></div>
 
         <!-- as três etapas em cartões, na ordem em que o professor decide (Pedro, 11/12/2026): qual postagem, as fotos, o recado -->
@@ -277,11 +273,10 @@
             <button type="button" role="tab" id="abaContar" aria-selected="true">✍️ Evidência livre</button>
           </div>
           <div id="painelContar">
-            <label for="frase" class="dica">Conte do seu jeito o que aconteceu. Pode digitar ou falar pelo microfone do teclado.</label>
             <div class="linha-frase">
-              <textarea id="frase" rows="3" maxlength="1000" placeholder="hoje brincamos de bambolê, eles pulavam quando eu falava a cor"></textarea>
+              <textarea id="frase" rows="3" maxlength="1000" aria-label="Escreva livremente sobre a aula" placeholder="Escreva livremente sobre a aula. Exemplo: hoje brincamos com o bambolê, eles pulavam quando eu falava a cor."></textarea>
             </div>
-            <button type="button" class="btn-ia" id="btIA">✨ Transformar em recado</button>
+            <button type="button" class="btn-ia" id="btIA">🐻 Pedir para o Buddy reescrever</button>
           </div>
           <div id="painelModelos" hidden>
             <div id="eventosBox">
@@ -322,7 +317,7 @@
         <div class="campo">
           <label for="faixa">Frase da faixa nas fotos</label>
           <input type="text" id="faixa" maxlength="48" placeholder="Festa de Halloween!">
-          <span class="dica">Aparece na faixa vermelha (ou branca) por cima das fotos, com o balão da Fisk. A IA e os previstos pela escola já trazem uma; vazio, a faixa vai sem frase. Se ela tapar um rosto, toque em ↻ na foto para mudar o lugar dela.</span>
+          <span class="dica">Aparece na faixa vermelha (ou branca) por cima das fotos, com o balão da Fisk. O Buddy e os previstos pela escola já trazem uma; vazio, a faixa vai sem frase. Se ela tapar um rosto, toque em ↻ na foto para mudar o lugar dela.</span>
         </div>
 
         <div class="campo">
@@ -781,17 +776,17 @@ function adicionaFotos(lista) {
 /* ── o texto ── */
 function melhora() {
   var frase = $('frase').value.trim(), bt = $('btIA');
-  if (frase.length < 8) { st('stPub', 'Conte primeiro o que aconteceu na aula.', true); $('frase').focus(); return; }
+  if (frase.length < 8) { st('stPub', 'Escreva primeiro sobre a aula.', true); $('frase').focus(); return; }
   /* nome de aluno não sai daqui para a IA (servidor nos EUA): a frase com um nome da turma é barrada antes */
   var nomes = nomesNaFrase(frase);
   if (nomes.length) { st('stPub', 'Tire o nome de aluno do texto antes (' + nomes.join(', ') + '). Escreva "a turma" ou "as crianças".', true); $('frase').focus(); return; }
-  bt.disabled = true; bt.textContent = '✨ Escrevendo…'; st('stPub', '');
+  bt.disabled = true; bt.textContent = '🐻 O Buddy está escrevendo…'; st('stPub', '');
   post({ action: 'noticiaTexto', frase: frase, livro: (est.turma || {}).livro || '' }).then(function (r) {
     $('texto').value = r.texto; est.frase = frase;
     if (r.titulo && (!$('titulo').value.trim() || $('titulo').dataset.ia === '1')) { $('titulo').value = r.titulo; $('titulo').dataset.ia = '1'; }
     if (r.faixa && (!$('faixa').value.trim() || $('faixa').dataset.ia === '1')) { $('faixa').value = r.faixa; $('faixa').dataset.ia = '1'; }
     pintaFotos(); pintaTudo();
-  }).catch(function (e) { st('stPub', e.message, true); }).then(function () { bt.disabled = false; bt.textContent = '✨ Transformar em recado'; });
+  }).catch(function (e) { st('stPub', e.message, true); }).then(function () { bt.disabled = false; bt.textContent = '🐻 Pedir para o Buddy reescrever'; });
 }
 
 function semAcento(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
@@ -886,7 +881,6 @@ function publicar() {
   if (COLCHETE.test($('texto').value + ' ' + $('titulo').value)) { st('stPub', 'Complete as partes entre [colchetes] antes de enviar.', true); $('texto').focus(); return; }
   var nomes = nomesNaFrase($('texto').value + ' ' + $('titulo').value);
   if (nomes.length) { st('stPub', 'O texto cita nome de aluno (' + nomes.join(', ') + '). Tire antes de publicar.', true); $('texto').focus(); return; }
-  if (ehEspanhol(t) && !tratEscolhido()) { st('stPub', 'Escolha lá em cima se as famílias te chamam de Maestra ou Maestro.', true); $('tratBox').scrollIntoView({ block: 'center' }); return; }
   bt.disabled = true; st('stPub', REVISAO ? 'Enviando…' : 'Publicando…');
   post({ action: 'noticiaSalvar', trat: tratAtual() || 'teacher', id: est.editando || '', escola: t.escola, prof: t.prof, turma: t.titulo, titulo: $('titulo').value.trim(),
          texto: $('texto').value.trim(), frase: $('frase').value.trim(), fotos: ids, capa: est.capa,
@@ -957,25 +951,12 @@ function montaVerComo() {
 
 /* as ideias genéricas da coordenação (evidModelos) saíram da tela em 11/12/2026, a pedido do Pedro: o recado pronto
    vem dos envios previstos pela escola no calendário, ou o professor conta a aula. */
-/* como as famílias chamam quem publica (11/12/2026): Teacher; na turma de espanhol, Maestro ou Maestra, que a própria
-   pessoa escolhe uma vez (guardado neste aparelho e gravado em cada evidência, coluna Trat). */
-function ehEspanhol(t) { return !!t && /inmediato|espanol|español|espanhol|conectate/i.test(semAcentoNt((t.livro || '') + ' ' + (t.titulo || ''))); }
-function semAcentoNt(x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-function tratKey() { return 'evid:trat:' + String(sessao().name || '').toLowerCase(); }
-function tratEscolhido() { try { return localStorage.getItem(tratKey()) || ''; } catch (e) { return ''; } }
-function tratAtual() { return ehEspanhol(est.turma) ? tratEscolhido() : 'teacher'; }
-function tratRotulo(trat) { return trat === 'maestra' ? 'Maestra' : trat === 'maestro' ? 'Maestro' : 'Teacher'; }
-function chamado(nome, trat) { var p = String(nome || '').trim().split(/\s+/)[0] || ''; p = p.charAt(0).toUpperCase() + p.slice(1).toLowerCase(); return p ? tratRotulo(trat) + ' ' + p : ''; }
-function pintaTrat() {
-  var esp = ehEspanhol(est.turma), t = tratEscolhido();
-  $('tratBox').hidden = !esp; $('tratBox').classList.toggle('falta', esp && !t);
-  Array.prototype.forEach.call(document.querySelectorAll('[data-trat]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-trat') === t)); });
-}
-Array.prototype.forEach.call(document.querySelectorAll('[data-trat]'), function (b) {
-  b.addEventListener('click', function () { try { localStorage.setItem(tratKey(), b.getAttribute('data-trat')); } catch (e) {} pintaTrat(); pintaTudo(); });
-});
+/* como as famílias chamam quem publica (11/12/2026): Teacher; na turma de espanhol, Profe (Pedro: "para facilitar",
+   serve para professor e professora). Vai gravado em cada evidência (coluna Trat). */
+function ehEspanhol(t) { return !!t && /inmediato|espanol|espanhol|conectate/i.test(String((t.livro || '') + ' ' + (t.titulo || '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '')); }
+function tratAtual() { return ehEspanhol(est.turma) ? 'profe' : 'teacher'; }
+function chamado(nome, trat) { var p = String(nome || '').trim().split(/\s+/)[0] || ''; p = p.charAt(0).toUpperCase() + p.slice(1).toLowerCase(); return p ? (trat === 'profe' ? 'Profe ' : 'Teacher ') + p : ''; }
 function pintaResumo() {
-  pintaTrat();
   var t = est.turma, evs = est.eventos || [], L = est.lista || [];
   var conta = function (f) { return L.filter(f).length; };
   var itens = [[evs.filter(function (e) { return !e.feito; }).length, 'previstos para postar'], [evs.filter(function (e) { return e.feito; }).length, 'previstos já postados'],
