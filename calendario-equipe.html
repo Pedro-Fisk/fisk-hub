@@ -16,7 +16,7 @@
        (fisk_prof). Professor só lê.
        ⚠️ Os dois ?v= são o md5 (10 primeiros caracteres) dos arquivos do portal-aluno-fisk, os mesmos que o
        calendario-equipe.html de lá carrega. Mudou lá, muda aqui (md5 -q assets/calendario-equipe.js). -->
-  <link rel="stylesheet" href="https://portalfisk.com.br/assets/calendario-equipe.css?v=5867bceeaf">
+  <link rel="stylesheet" href="https://portalfisk.com.br/assets/calendario-equipe.css?v=4a3fc44e29">
 </head>
 <body>
   <div id="calEq"></div>
@@ -74,11 +74,22 @@
       if (window.parent !== window) { try { window.parent.postMessage({ fiskAbreAula: url }, location.origin); return; } catch (e) {} }
       fiskAbreAulaModal(url);
     }
-    window.CAL_EQ = { base: 'https://portalfisk.com.br/', voltar: 'index.html', semSessao: 'Entre no Fisk Hub para ver o calendário da equipe.', aulas: aulas, abreAula: abreAula };
+    /* COMO O CALENDÁRIO ABRE (Pedro, 10/12/2026): pelo Hub todo mundo entra com o login de professor, e o calendário
+       abriria o Júlio e a direção com os filtros do professor. Quem sabe o nome é o Hub: direção abre com tudo, o Júlio
+       (cargo Secretaria · Vendas, "(SEC)" no nome) com o padrão da secretaria, o resto como professor. No "ver como",
+       vale quem está na tela. Só muda a abertura dos filtros; quem pode o quê continua sendo o servidor. */
+    function abreComo() {
+      var c = como(), s = sessao(), n = nP((c && c.name) || s.name || '');
+      if (!(c && c.name) && (s.master || s.director)) return 'dir';
+      if (/\(DIRECAO\)/.test(n) || n === 'DAVI') return 'dir';
+      if (/\(SEC\)/.test(n)) return 'sec';
+      return 'prof';
+    }
+    window.CAL_EQ = { base: 'https://portalfisk.com.br/', voltar: 'index.html', semSessao: 'Entre no Fisk Hub para ver o calendário da equipe.', aulas: aulas, abreAula: abreAula, abreComo: abreComo(), escolas: escolas() };
   })();
   </script>
   <link rel="stylesheet" href="https://portalfisk.com.br/assets/texto-rico.css?v=432433093e">
   <script src="https://portalfisk.com.br/assets/texto-rico.js?v=dcf8880c1a"></script>
-  <script src="https://portalfisk.com.br/assets/calendario-equipe.js?v=ec6f03b0df"></script>
+  <script src="https://portalfisk.com.br/assets/calendario-equipe.js?v=a477a7d531"></script>
 </body>
 </html>
