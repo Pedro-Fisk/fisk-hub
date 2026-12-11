@@ -292,13 +292,7 @@
               <span class="dica">O que a escola planejou para esta turma no calendário, com o recado já aprovado. Escolha, mande as fotos e publique.</span>
               <div id="listaEventos"></div>
             </div>
-            <p class="aviso" id="semEventos" hidden>Nenhum envio previsto pela escola para esta turma nesta semana. Conte a aula do seu jeito, ou use uma das ideias abaixo.</p>
-            <div class="ideias">
-              <div class="rot-linha"><span class="rot">Ideias da coordenação</span><span class="dica">para qualquer aula</span></div>
-              <div class="chips" id="chipsModelos" role="group" aria-label="Filtrar ideias"></div>
-              <div class="modelos" id="listaModelos"><p class="aviso">Carregando as ideias…</p></div>
-              <span class="dica">"Usar este" põe o texto no recado; complete as partes entre [colchetes].</span>
-            </div>
+            <p class="aviso" id="semEventos" hidden>Nenhum envio previsto pela escola para esta turma nesta semana. Conte a aula do seu jeito, na aba ao lado.</p>
           </div>
         </div>
 
@@ -934,38 +928,8 @@ function montaVerComo() {
   });
 }
 
-/* ── os modelos da escola ── */
-function carregaModelos() {
-  post({ action: 'evidModelos' }).then(function (r) { est.modelos = r.modelos || []; pintaModelos(); })
-    .catch(function (e) { $('listaModelos').innerHTML = '<p class="aviso">' + esc(e.message) + '</p>'; });
-}
-function pintaModelos() {
-  var grupos = []; est.modelos.forEach(function (m) { if (grupos.indexOf(m.grupo) < 0) grupos.push(m.grupo); });
-  $('chipsModelos').innerHTML = [''].concat(grupos).map(function (gp) {
-    return '<button type="button" data-g="' + esc(gp) + '" aria-pressed="' + (gp === est.grupo) + '">' + esc(gp || 'Todos') + '</button>';
-  }).join('');
-  var ms = est.modelos.filter(function (m) { return !est.grupo || m.grupo === est.grupo; });
-  $('listaModelos').innerHTML = ms.length ? ms.map(function (m) {
-    return '<div class="modelo"><b>' + esc(m.titulo) + '</b><p>' + esc(m.texto) + '</p><div class="acoes">' +
-      '<button type="button" class="btn-pub" style="font-size:.85rem;padding:.5rem 1rem" data-usa="' + esc(m.id) + '">Usar este</button>' +
-      '<button type="button" class="pilula" data-copia="' + esc(m.id) + '">Copiar</button></div></div>';
-  }).join('') : '<p class="aviso">Nenhum modelo neste grupo.</p>';
-}
-$('chipsModelos').addEventListener('click', function (e) { var b = e.target.closest('[data-g]'); if (!b) return; est.grupo = b.getAttribute('data-g'); pintaModelos(); });
-$('listaModelos').addEventListener('click', function (e) {
-  var u = e.target.closest('[data-usa]'), c = e.target.closest('[data-copia]');
-  if (!u && !c) return;
-  var id = u ? u.getAttribute('data-usa') : c.getAttribute('data-copia');
-  var m = est.modelos.find(function (x) { return x.id === id; });
-  if (!m) return;
-  if (c) { (navigator.clipboard ? navigator.clipboard.writeText(m.texto) : Promise.reject()).then(function () { c.textContent = '✓ Copiado'; setTimeout(function () { c.textContent = 'Copiar'; }, 1600); }).catch(function () {}); return; }
-  if ($('texto').value.trim() && !confirm('Trocar o recado que já está escrito por este modelo?')) return;
-  $('texto').value = m.texto;
-  if (!$('titulo').value.trim() || $('titulo').dataset.ia === '1') { $('titulo').value = m.titulo; $('titulo').dataset.ia = '1'; }
-  if (m.faixa && (!$('faixa').value.trim() || $('faixa').dataset.ia === '1')) { $('faixa').value = m.faixa; $('faixa').dataset.ia = '1'; }
-  pintaFotos(); pintaTudo();
-  var i = m.texto.indexOf('['); $('texto').focus(); if (i > -1) $('texto').setSelectionRange(i, m.texto.indexOf(']', i) + 1);
-});
+/* as ideias genéricas da coordenação (evidModelos) saíram da tela em 11/12/2026, a pedido do Pedro: o recado pronto
+   vem dos envios previstos pela escola no calendário, ou o professor conta a aula. */
 function pintaResumo() {
   var t = est.turma, evs = est.eventos || [], L = est.lista || [];
   var conta = function (f) { return L.filter(f).length; };
@@ -1023,7 +987,7 @@ if (!token()) {
     $('app').hidden = false; $('faixaFechado').hidden = !!r.aberto;
     if (r.revisor) { $('btRevisar').hidden = false; $('btRevisar').textContent = 'Revisar evidências' + (r.fila ? ' (' + r.fila + ')' : ''); }
     if (sessao().master) montaVerComo();
-    pintaFotos(); pintaTudo(); carregaTurmas(); carregaModelos();
+    pintaFotos(); pintaTudo(); carregaTurmas();
     fiskRegistrarUso('Enviar evidências', 'noticias');
   }).catch(function (e) {
     if (/sess[ãa]o/i.test(e.message)) $('semSessao').hidden = false;
