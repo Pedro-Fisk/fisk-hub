@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="assets/fk-novo.css?v=b6e8fbe757">
 <meta name="theme-color" content="#161414">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='21' font-weight='900' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
-<script>if (/[?&]demo/.test(location.search)) document.write('<script src="assets/noticias-demo.js?v=587a5917fc"><\/script>');</script>
+<script>if (/[?&]demo/.test(location.search)) document.write('<script src="assets/noticias-demo.js?v=adde218a9b"><\/script>');</script>
 <script src="assets/fisk-shared.js?v=a08d673a1b"></script>
 <script src="https://portalfisk.com.br/assets/faixa-foto.js?v=be29ce147e"></script>
 <!-- o texto formatado dos avisos (09/12/2026): o conversor mora no portal; mudou lá, suba o ?v= aqui (md5 -q, 10 letras) -->
@@ -49,6 +49,10 @@
   .turma-rot{ font-size: .72rem; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: #be185d; }
   .barra .turma-box select{ width: 100%; font-size: 1.05rem; font-weight: 800; min-height: 44px; border: 0; background: var(--white); border-radius: 10px; padding: 0 .6rem; }
   body.theme-dark .turma-box{ background: #3b1027; }
+  .aviso-teste{ display: flex; gap: .5rem; align-items: flex-start; margin: .6rem 0 0; padding: .55rem .8rem; border-radius: 12px; background: #ecfdf5; border: 1.5px dashed #059669; color: #065f46; font-size: .92rem; }
+  body.theme-dark .aviso-teste{ background: #052e22; color: #a7f3d0; }
+  .turma-box.teste{ border-color: #059669; background: #ecfdf5; }
+  body.theme-dark .turma-box.teste{ background: #052e22; }
   @media (max-width: 640px){ .efaixa small{ display: none; } .turma-box{ flex-basis: 100%; } }
   /* os checks das turmas no cartão do previsto */
   .ev-turmas{ display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; margin-top: .35rem; padding-top: .45rem; border-top: 1px dashed #f9a8d4; }
@@ -270,6 +274,7 @@
         <select id="turma"><option value="">Carregando as turmas…</option></select></label>
       <a class="btn-rev" id="btRevisar" href="revisao-evidencias.html" hidden>Revisar evidências</a>
     </div>
+    <p class="aviso-teste" id="avisoTeste" hidden>🧪 <span><b>Turma de teste da equipe.</b> É só para treinar: o que você publicar aqui não vai para nenhuma família e não conta na sua avaliação. Depois do treino a coordenação apaga tudo.</span></p>
     <div class="eresumo" id="eresumo"></div>
     <p class="st" id="stTurmas"></p>
     </div>
@@ -455,13 +460,16 @@ function carregaTurmas() {
     }).catch(function (e) { if (/sess[ãa]o/i.test((e && e.message) || '')) throw e; return []; });
   })).then(function (ls) {
     est.turmas = [].concat.apply([], ls).filter(function (t) { return t.alunos.length; });
+    var reais = est.turmas.length;
+    /* a turma de teste da equipe (11/12/2026): vem do servidor (noticiasEstado.teste) e entra por último, para treinar */
+    if (TESTE) est.turmas.push({ escola: TESTE.escola, prof: (est.turmas[0] || {}).prof || eu(), titulo: TESTE.turma, alunos: [], livro: '', teste: true });
     if (!est.turmas.length) {
       sel.innerHTML = '<option value="">' + (sessao().master && !como() ? 'Escolha um professor ao lado' : 'Nenhuma turma no card') + '</option>';
       est.turma = null; pintaTudo(); return;
     }
-    var hoje = turmaDeAgora(est.turmas);
+    var hoje = reais ? turmaDeAgora(est.turmas.slice(0, reais)) : 0;
     sel.innerHTML = est.turmas.map(function (t, i) {
-      return '<option value="' + i + '"' + (i === hoje ? ' selected' : '') + '>' + esc(t.titulo) + ' · ' + esc(t.escola) + ' · ' + t.alunos.length + ' alunos</option>';
+      return '<option value="' + i + '"' + (i === hoje ? ' selected' : '') + '>' + esc(rotuloTurma(t, i)) + '</option>';
     }).join('');
     escolheTurma(hoje); carregaProgresso();
   }).catch(function (e) { sel.innerHTML = '<option value="">Não consegui ler as turmas</option>'; st('stTurmas', e.message, true); });
@@ -477,8 +485,15 @@ function turmaDeAgora(lista) {
   });
   return melhor;
 }
+function rotuloTurma(t, i) {
+  if (t.teste) return '🧪 ' + t.titulo + ' · só para treinar';
+  var f = faltamNaTurma(i);
+  return (f ? '● ' : est.prog && est.prog.some(function (e) { return e.turmas.some(function (x) { return x.i === i; }); }) ? '✓ ' : '') + t.titulo + ' · ' + t.escola + ' · ' + t.alunos.length + ' alunos' + (f ? ' · falta postar ' + f : '');
+}
 function escolheTurma(i) {
   est.turma = est.turmas[i] || null;
+  var teste = !!(est.turma && est.turma.teste);
+  $('avisoTeste').hidden = !teste; document.querySelector('.turma-box').classList.toggle('teste', teste);
   est.eventos = [];
   limpaForm();
   carregaLista();
@@ -819,7 +834,8 @@ function nomesNaFrase(frase) {
    SEM REVISÃO ANTES (Pedro, 29/11/2026): o professor publica direto para as famílias. O servidor diz se a revisão está
    ligada (noticiasEstado.revisao, NT_REVISAO no Noticias.js); os textos seguem isso. A coordenação ainda pode tirar do ar
    (revisao-evidencias.html, aba Publicadas), e a evidência volta aqui como "Voltou para ajuste", com o motivo. */
-var REVISAO = true;   /* até o servidor responder; o novo manda false */
+var REVISAO = true;
+var TESTE = null;   /* a turma de teste da equipe, quando o servidor oferece (noticiasEstado.teste, 11/12/2026) */   /* até o servidor responder; o novo manda false */
 /* ── os eventos da semana: o que a coordenação planejou para esta turma, com o recado aprovado ── */
 var _pedidoEv = 0;
 function carregaEventos() {
@@ -890,8 +906,7 @@ function carregaProgresso() {
 }
 function faltamNaTurma(i) { return (est.prog || []).filter(function (e) { return e.turmas.some(function (x) { return x.i === i && !x.feito; }); }).length; }
 function pintaOpcoesTurma() {
-  Array.prototype.forEach.call($('turma').options, function (o) { var i = +o.value; if (o.value === '' || !est.turmas[i]) return; var t = est.turmas[i], f = faltamNaTurma(i);
-    o.textContent = (f ? '● ' : est.prog && est.prog.some(function (e) { return e.turmas.some(function (x) { return x.i === i; }); }) ? '✓ ' : '') + t.titulo + ' · ' + t.escola + ' · ' + t.alunos.length + ' alunos' + (f ? ' · falta postar ' + f : ''); });
+  Array.prototype.forEach.call($('turma').options, function (o) { var i = +o.value; if (o.value === '' || !est.turmas[i]) return; o.textContent = rotuloTurma(est.turmas[i], i); });
 }
 function turmasDoEvento(id) {
   var p = (est.prog || []).find(function (e) { return e.id === id; }); if (!p || !p.turmas.length) return '';
@@ -1055,7 +1070,7 @@ if (!token()) {
     if (!r.pode) { $('fechado').hidden = false; return; }
     MAX_FOTOS = r.maxFotos || MAX_FOTOS;
     $('videoBox').hidden = !r.dir;   /* o vídeo fica com a direção até a família conseguir assistir */
-    REVISAO = r.revisao !== false; limpaForm();   /* o servidor antigo não manda o campo e AINDA revisa: só o novo (false) tira a revisão */
+    REVISAO = r.revisao !== false; TESTE = r.teste && r.teste.escola ? r.teste : null; limpaForm();   /* o servidor antigo não manda o campo e AINDA revisa: só o novo (false) tira a revisão */
     /* a frase de baixo do botão saiu em 11/12/2026: não há aprovação da coordenação (NT_REVISAO = false no servidor) */
     $('app').hidden = false; $('faixaFechado').hidden = !!r.aberto;
     if (r.revisor) { $('btRevisar').hidden = false; $('btRevisar').textContent = 'Revisar evidências' + (r.fila ? ' (' + r.fila + ')' : ''); }
