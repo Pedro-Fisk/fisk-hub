@@ -47,7 +47,7 @@
   .eresumo .zero{ opacity: .55; }
   .turma-box{ flex: 1 1 420px; display: flex; flex-direction: column; gap: .2rem; background: #fdf2f8; border: 2px solid #db2777; border-radius: 16px; padding: .45rem .7rem .55rem; max-width: 640px; }
   .turma-rot{ font-size: .72rem; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: #be185d; }
-  .barra .turma-box select{ width: 100%; font-size: 1.05rem; font-weight: 800; min-height: 44px; border: 0; background: var(--white); border-radius: 10px; padding: 0 .6rem; }
+  .turma-box select{ width: 100%; font-size: 1.05rem; font-weight: 800; min-height: 44px; border: 0; background: var(--white); border-radius: 10px; padding: 0 .6rem; }
   body.theme-dark .turma-box{ background: #3b1027; }
   .aviso-teste{ display: flex; gap: .5rem; align-items: flex-start; margin: .6rem 0 0; padding: .55rem .8rem; border-radius: 12px; background: #ecfdf5; border: 1.5px dashed #059669; color: #065f46; font-size: .92rem; }
   body.theme-dark .aviso-teste{ background: #052e22; color: #a7f3d0; }
@@ -87,7 +87,7 @@
   select, input[type=text], textarea{ font-family: inherit; font-size: 1rem; color: var(--black); background: var(--white);
     border: 1.5px solid var(--ui-bd, #9db6cb); border-radius: 10px; padding: .65rem .75rem; box-sizing: border-box; }
   .barra select{ font-weight: 700; min-height: 42px; max-width: 100%; text-overflow: ellipsis; }
-  @media (max-width: 640px){ .barra select#turma{ flex: 1 1 100%; } }
+  @media (max-width: 640px){ .barra select{ flex: 1 1 100%; } }
 
   .colunas{ display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: flex-start; }
   .col-form{ flex: 999 1 560px; min-width: 0; }
@@ -122,8 +122,14 @@
   .pilula{ font-family: inherit; font-weight: 800; font-size: .85rem; color: var(--ui, #2b4d70); background: var(--white); border: 1.5px solid var(--ui-bd, #9db6cb);
     border-radius: 999px; padding: .4rem .85rem; cursor: pointer; }
   .rodape{ display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; border-top: 1.5px solid var(--ui-soft, #e9eff5); padding-top: 1rem; }
-  .btn-pub{ font-family: var(--font-heading); font-weight: 700; font-size: 1.02rem; color: #fff; background: var(--ui, #2b4d70); border: 0; border-radius: 12px; padding: .85rem 1.5rem; cursor: pointer; }
-  .btn-pub:disabled{ opacity: .55; cursor: default; }
+  /* o verde dos botões que entregam o produto final, como em todo o portal (--green do fisk-shared.css; Pedro, 11/12/2026) */
+  .btn-pub{ font-family: var(--font-heading); font-weight: 700; font-size: 1.02rem; color: #fff; background: var(--green, #32a889); box-shadow: 0 3px 0 var(--green-dark, #27866e); border: 0; border-radius: 12px; padding: .85rem 1.5rem; cursor: pointer; transition: transform .12s; }
+  .btn-pub:hover{ transform: translateY(-2px); }
+  .btn-pub:active{ transform: translateY(0); box-shadow: 0 1px 0 var(--green-dark, #27866e); }
+  .btn-pub:disabled{ background: var(--gray-light, #ececec); color: var(--gray, #777); box-shadow: none; cursor: not-allowed; transform: none; }
+  .etapa .turma-box{ max-width: none; }
+  .etapa .turma-rot{ display: none; }
+  .barra:not(:has(> :not([hidden]))){ display: none; }   /* sem o seletor da direção nem o Revisar, a barra some */
   .st{ font-size: .88rem; color: var(--gray); margin: 0; }
   .st.err{ color: var(--red); font-weight: 700; }
 
@@ -268,13 +274,10 @@
       <button type="button" class="ef-bt" id="efBt" tabindex="-1">▲ Recolher</button>
     </div>
     <div class="epainel" id="epainel">
-    <div class="barra fk-filtro-faixa">
+    <div class="barra fk-filtro-faixa" id="ebarra">
       <select id="verComo" hidden aria-label="Turmas de qual professor"></select>
-      <label class="turma-box" for="turma"><span class="turma-rot">Turma</span>
-        <select id="turma"><option value="">Carregando as turmas…</option></select></label>
       <a class="btn-rev" id="btRevisar" href="revisao-evidencias.html" hidden>Revisar evidências</a>
     </div>
-    <p class="aviso-teste" id="avisoTeste" hidden>🧪 <span><b>Turma da Equipe Fisk.</b> É só para treinar: o que você publicar aqui não vai para nenhuma família de verdade e não conta na sua avaliação. Para ver como chega aos pais, abra <b>portalfisk.com.br/familia/?equipe</b> com a senha da equipe. Depois do treino a coordenação apaga tudo.</span></p>
     <div class="eresumo" id="eresumo"></div>
     <p class="st" id="stTurmas"></p>
     </div>
@@ -284,7 +287,7 @@
         <div class="post-cab"><span class="post-ic" aria-hidden="true">＋</span><div><h2 id="tituloForm">Novo post</h2><small id="postSub">Fotos da aula para as famílias da turma</small></div></div>
         <div class="faixa-devolvida" id="faixaDevolvida" hidden></div>
 
-        <!-- as três etapas em cartões, na ordem em que o professor decide (Pedro, 11/12/2026): qual postagem, as fotos, o recado -->
+        <!-- as quatro etapas em cartões, na ordem em que o professor decide (Pedro, 11/12/2026): qual postagem, a turma, as fotos, o texto -->
         <div class="etapa" id="etapaQual">
           <div class="etapa-cab"><span class="etapa-n">1</span><b>Qual é a postagem?</b></div>
           <div class="abas-recado" role="tablist" aria-label="Como escrever o recado">
@@ -308,8 +311,16 @@
 
         </div>
 
+        <!-- a turma entrou no passo a passo, depois da postagem (Pedro, 11/12/2026) -->
+        <div class="etapa" id="etapaTurma">
+          <div class="etapa-cab"><span class="etapa-n">2</span><b>Qual é a turma?</b></div>
+          <label class="turma-box" for="turma"><span class="turma-rot">Turma</span>
+            <select id="turma"><option value="">Carregando as turmas…</option></select></label>
+          <p class="aviso-teste" id="avisoTeste" hidden>🧪 <span><b>Turma da Equipe Fisk.</b> É só para treinar: o que você publicar aqui não vai para nenhuma família de verdade e não conta na sua avaliação. Para ver como chega aos pais, abra <b>portalfisk.com.br/familia/?equipe</b> com a senha da equipe. Depois do treino a coordenação apaga tudo.</span></p>
+        </div>
+
         <div class="etapa" id="etapaFotos">
-          <div class="etapa-cab"><span class="etapa-n">2</span><b>As fotos</b><span class="dica" id="contaFotos">até 10</span></div>
+          <div class="etapa-cab"><span class="etapa-n">3</span><b>As fotos</b><span class="dica" id="contaFotos">até 10</span></div>
           <div class="fotos" id="fotos">
             <button type="button" class="add" id="btCamera"><span aria-hidden="true">📷</span>Tirar foto</button>
             <button type="button" class="add" id="btAdd"><span aria-hidden="true">🖼️</span>Da galeria</button>
@@ -327,7 +338,7 @@
         </div>
 
         <div class="etapa" id="etapaRecado">
-          <div class="etapa-cab"><span class="etapa-n">3</span><b>Texto</b></div>
+          <div class="etapa-cab"><span class="etapa-n">4</span><b>Texto</b></div>
         <div class="campo">
           <label for="titulo">Título curto</label>
           <input type="text" id="titulo" maxlength="80" placeholder="Bambolê das cores">
