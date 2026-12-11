@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="assets/fk-novo.css?v=b6e8fbe757">
 <meta name="theme-color" content="#161414">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='21' font-weight='900' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
-<script>if (/[?&]demo/.test(location.search)) document.write('<script src="assets/noticias-demo.js?v=6018ce766f"><\/script>');</script>
+<script>if (/[?&]demo/.test(location.search)) document.write('<script src="assets/noticias-demo.js?v=251dea5e6b"><\/script>');</script>
 <script src="assets/fisk-shared.js?v=a08d673a1b"></script>
 <script src="https://portalfisk.com.br/assets/faixa-foto.js?v=be29ce147e"></script>
 <!-- o texto formatado dos avisos (09/12/2026): o conversor mora no portal; mudou lá, suba o ?v= aqui (md5 -q, 10 letras) -->
@@ -53,6 +53,16 @@
   .post-ic{ width: 40px; height: 40px; border-radius: 12px; background: #fce7f3; color: #be185d; display: grid; place-items: center; font-size: 1.3rem; font-weight: 900; flex: none; }
   .abas-recado button .n{ font-style: normal; font-size: .72rem; background: #db2777; color: #fff; border-radius: 999px; padding: 1px 7px; margin-left: 2px; }
   .abas-recado button .n:empty{ display: none; }
+  .etapa{ border: 1.5px solid var(--ui-soft, #e1e8ef); border-radius: 16px; padding: .9rem 1rem 1rem; margin-bottom: .9rem; display: flex; flex-direction: column; gap: .7rem; background: var(--white); }
+  .etapa .campo{ margin: 0; }
+  .etapa-cab{ display: flex; align-items: center; gap: .55rem; }
+  .etapa-cab b{ font-family: var(--font-heading); font-size: 1rem; }
+  .etapa-cab .dica{ margin-left: auto; }
+  .etapa-n{ width: 26px; height: 26px; border-radius: 50%; background: #db2777; color: #fff; display: grid; place-items: center; font-weight: 900; font-size: .85rem; flex: none; }
+  body.theme-dark .etapa{ border-color: #3a3535; }
+  .trat{ display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .85rem; font-weight: 700; margin: -.4rem 0 .9rem; padding: .5rem .7rem; border-radius: 12px; background: #fdf2f8; }
+  .trat .pilula[aria-pressed="true"]{ background: #db2777; color: #fff; border-color: #db2777; }
+  .trat.falta{ outline: 2px solid #f59e0b; }
   .ideias{ display: flex; flex-direction: column; gap: .5rem; border-top: 1.5px dashed var(--ui-soft, #e1e8ef); padding-top: .8rem; margin-top: .3rem; }
   .rot-previa{ font-size: .78rem !important; text-transform: uppercase; letter-spacing: .05em; color: var(--gray) !important; }
   @media (min-width: 981px){ .col-lado{ position: sticky; top: 12px; } }
@@ -256,30 +266,12 @@
     <div class="colunas" id="telaPub">
       <section class="painel col-form fk-secao">
         <div class="post-cab"><span class="post-ic" aria-hidden="true">＋</span><div><h2 id="tituloForm">Novo post</h2><small id="postSub">Fotos da aula para as famílias da turma</small></div></div>
+        <div class="trat" id="tratBox" hidden><span>Turma de espanhol: as famílias te chamam de</span><button type="button" class="pilula" data-trat="maestra">Maestra</button><button type="button" class="pilula" data-trat="maestro">Maestro</button></div>
         <div class="faixa-devolvida" id="faixaDevolvida" hidden></div>
 
-        <div class="evento-sel" id="eventoSel" hidden><span id="eventoSelTxt"></span><button type="button" class="pilula" id="btSemEvento">Tirar o evento</button></div>
-
-        <div class="campo">
-          <div class="rot-linha"><span class="rot">1. Fotos</span><span class="dica" id="contaFotos">até 10</span></div>
-          <div class="fotos" id="fotos">
-            <button type="button" class="add" id="btCamera"><span aria-hidden="true">📷</span>Tirar foto</button>
-            <button type="button" class="add" id="btAdd"><span aria-hidden="true">🖼️</span>Da galeria</button>
-          </div>
-          <input type="file" id="arqCamera" accept="image/*" capture="environment" hidden>
-          <input type="file" id="arq" accept="image/*" multiple hidden>
-          <span class="dica">Toque numa foto para ela ser a capa. Elas encolhem aqui antes de subir, para não gastar seu 4G.</span>
-          <div class="alerta" id="alertaImagem" hidden></div>
-          <div class="video-box" id="videoBox" hidden>
-            <div class="rot-linha"><span class="rot">Vídeo (opcional)</span><span class="dica">um por evidência, até 60 segundos</span></div>
-            <div id="videoArea"></div>
-            <input type="file" id="arqVideo" accept="video/*" hidden>
-            <span class="dica">Vídeo tem a voz das crianças: confira se ninguém diz o nome de um aluno. Ele encolhe aqui antes de subir, para abrir rápido no celular dos pais.</span>
-          </div>
-        </div>
-
-        <div class="campo">
-          <span class="rot">2. O recado para as famílias</span>
+        <!-- as três etapas em cartões, na ordem em que o professor decide (Pedro, 11/12/2026): qual postagem, as fotos, o recado -->
+        <div class="etapa" id="etapaQual">
+          <div class="etapa-cab"><span class="etapa-n">1</span><b>Qual é a postagem?</b></div>
           <div class="abas-recado" role="tablist" aria-label="Como escrever o recado">
             <button type="button" role="tab" id="abaModelos" aria-selected="false">📅 Previstos pela escola <i class="n" id="nPrev"></i></button>
             <button type="button" role="tab" id="abaContar" aria-selected="true">✍️ Evidência livre</button>
@@ -298,8 +290,30 @@
             </div>
             <p class="aviso" id="semEventos" hidden>Nenhum envio previsto pela escola para esta turma nesta semana. Use a Evidência livre, na aba ao lado, e conte a aula do seu jeito.</p>
           </div>
+          <div class="evento-sel" id="eventoSel" hidden><span id="eventoSelTxt"></span><button type="button" class="pilula" id="btSemEvento">Tirar o evento</button></div>
+
         </div>
 
+        <div class="etapa" id="etapaFotos">
+          <div class="etapa-cab"><span class="etapa-n">2</span><b>As fotos</b><span class="dica" id="contaFotos">até 10</span></div>
+          <div class="fotos" id="fotos">
+            <button type="button" class="add" id="btCamera"><span aria-hidden="true">📷</span>Tirar foto</button>
+            <button type="button" class="add" id="btAdd"><span aria-hidden="true">🖼️</span>Da galeria</button>
+          </div>
+          <input type="file" id="arqCamera" accept="image/*" capture="environment" hidden>
+          <input type="file" id="arq" accept="image/*" multiple hidden>
+          <span class="dica">Toque numa foto para ela ser a capa. Elas encolhem aqui antes de subir, para não gastar seu 4G.</span>
+          <div class="alerta" id="alertaImagem" hidden></div>
+          <div class="video-box" id="videoBox" hidden>
+            <div class="rot-linha"><span class="rot">Vídeo (opcional)</span><span class="dica">um por evidência, até 60 segundos</span></div>
+            <div id="videoArea"></div>
+            <input type="file" id="arqVideo" accept="video/*" hidden>
+            <span class="dica">Vídeo tem a voz das crianças: confira se ninguém diz o nome de um aluno. Ele encolhe aqui antes de subir, para abrir rápido no celular dos pais.</span>
+          </div>
+        </div>
+
+        <div class="etapa" id="etapaRecado">
+          <div class="etapa-cab"><span class="etapa-n">3</span><b>O recado para as famílias</b></div>
         <div class="campo">
           <label for="titulo">Título curto</label>
           <input type="text" id="titulo" maxlength="80" placeholder="Bambolê das cores">
@@ -319,6 +333,7 @@
             <span class="dica">O recado nunca cita nome de aluno nem conta o que não aconteceu.</span>
             <span><button type="button" class="pilula" id="btOutro">Gerar outro</button> <button type="button" class="pilula" id="btMinha">Usar o meu texto</button></span>
           </div>
+        </div>
         </div>
 
         <div class="rodape">
@@ -518,7 +533,7 @@ function cartao(n) {
     el.appendChild(m);
   }
   var corpo = document.createElement('div'); corpo.className = 'corpo';
-  corpo.innerHTML = '<span class="quando">' + esc(dataLonga(n.data)) + (n.autor ? ' · ' + esc(n.autor) : '') + '</span>' +
+  corpo.innerHTML = '<span class="quando">' + esc(dataLonga(n.data)) + (n.autor ? ' · ' + esc(chamado(n.autor, n.trat || 'teacher')) : '') + '</span>' +
     '<h3>' + esc(n.titulo || 'Sem título') + '</h3>' + (window.TextoRico && n.texto ? '<div class="tr">' + TextoRico.html(n.texto) + '</div>' : '<p>' + esc(n.texto || '') + '</p>');   /* o texto formatado (09/12/2026), como a família vê */
   el.appendChild(corpo);
   return el;
@@ -528,7 +543,7 @@ function pintaTudo() {
   var t = est.turma;
   /* a prévia: o que está no formulário agora */
   var local = {}; est.fotos.forEach(function (f) { if (f.id) local[f.id] = f.mini; });
-  var prev = { data: hojeIso(), autor: sessao().name || '', titulo: $('titulo').value.trim() || 'Título curto',
+  var prev = { data: hojeIso(), autor: sessao().name || '', trat: tratAtual() || 'teacher', titulo: $('titulo').value.trim() || 'Título curto',
                texto: $('texto').value.trim() || 'O recado para as famílias aparece aqui.', fotos: est.fotos.filter(function (f) { return f.id; }).map(function (f) { return f.id; }),
                capa: est.capa, local: local, faixa: $('faixa').value.trim(), faixaPos: est.faixaPos, video: est.video && est.video.estado === 'pronto' ? est.video.id || 'local' : '' };
   $('previa').innerHTML = ''; $('previa').appendChild(cartao(prev));
@@ -542,7 +557,7 @@ function pintaTudo() {
     it.appendChild(th);
     var tx = document.createElement('div'); tx.className = 'tx';
     var ROT = { revisao: 'Com a coordenação', devolvida: 'Voltou para ajuste', publicada: 'Publicada' };
-    tx.innerHTML = '<b>' + esc(n.data.slice(8, 10) + '/' + n.data.slice(5, 7)) + ' · ' + esc(n.titulo) + '</b>' + n.fotos.length + ' foto' + (n.fotos.length === 1 ? '' : 's') + ' · ' + esc(n.autor) +
+    tx.innerHTML = '<b>' + esc(n.data.slice(8, 10) + '/' + n.data.slice(5, 7)) + ' · ' + esc(n.titulo) + '</b>' + n.fotos.length + ' foto' + (n.fotos.length === 1 ? '' : 's') + ' · ' + esc(chamado(n.autor, n.trat || 'teacher')) +
       '<br><span class="selo-st ' + esc(n.status) + '">' + esc(ROT[n.status] || n.status) + '</span>' +
       (n.status === 'devolvida' && n.motivo ? '<span class="motivo">"' + esc(n.motivo) + '"</span>' : '');
     it.appendChild(tx);
@@ -871,8 +886,9 @@ function publicar() {
   if (COLCHETE.test($('texto').value + ' ' + $('titulo').value)) { st('stPub', 'Complete as partes entre [colchetes] antes de enviar.', true); $('texto').focus(); return; }
   var nomes = nomesNaFrase($('texto').value + ' ' + $('titulo').value);
   if (nomes.length) { st('stPub', 'O texto cita nome de aluno (' + nomes.join(', ') + '). Tire antes de publicar.', true); $('texto').focus(); return; }
+  if (ehEspanhol(t) && !tratEscolhido()) { st('stPub', 'Escolha lá em cima se as famílias te chamam de Maestra ou Maestro.', true); $('tratBox').scrollIntoView({ block: 'center' }); return; }
   bt.disabled = true; st('stPub', REVISAO ? 'Enviando…' : 'Publicando…');
-  post({ action: 'noticiaSalvar', id: est.editando || '', escola: t.escola, prof: t.prof, turma: t.titulo, titulo: $('titulo').value.trim(),
+  post({ action: 'noticiaSalvar', trat: tratAtual() || 'teacher', id: est.editando || '', escola: t.escola, prof: t.prof, turma: t.titulo, titulo: $('titulo').value.trim(),
          texto: $('texto').value.trim(), frase: $('frase').value.trim(), fotos: ids, capa: est.capa,
          faixa: $('faixa').value.trim(), faixaPos: est.faixaPos, video: est.video ? est.video.id : '', evento: est.evento || '' }).then(function () {
     limpaForm(); st('stPub', REVISAO ? '✓ Enviada para a coordenação. Quando for publicada, a situação muda aqui embaixo.' : '✓ Publicada! As famílias da turma já veem no portal.');
@@ -941,7 +957,25 @@ function montaVerComo() {
 
 /* as ideias genéricas da coordenação (evidModelos) saíram da tela em 11/12/2026, a pedido do Pedro: o recado pronto
    vem dos envios previstos pela escola no calendário, ou o professor conta a aula. */
+/* como as famílias chamam quem publica (11/12/2026): Teacher; na turma de espanhol, Maestro ou Maestra, que a própria
+   pessoa escolhe uma vez (guardado neste aparelho e gravado em cada evidência, coluna Trat). */
+function ehEspanhol(t) { return !!t && /inmediato|espanol|español|espanhol|conectate/i.test(semAcentoNt((t.livro || '') + ' ' + (t.titulo || ''))); }
+function semAcentoNt(x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function tratKey() { return 'evid:trat:' + String(sessao().name || '').toLowerCase(); }
+function tratEscolhido() { try { return localStorage.getItem(tratKey()) || ''; } catch (e) { return ''; } }
+function tratAtual() { return ehEspanhol(est.turma) ? tratEscolhido() : 'teacher'; }
+function tratRotulo(trat) { return trat === 'maestra' ? 'Maestra' : trat === 'maestro' ? 'Maestro' : 'Teacher'; }
+function chamado(nome, trat) { var p = String(nome || '').trim().split(/\s+/)[0] || ''; p = p.charAt(0).toUpperCase() + p.slice(1).toLowerCase(); return p ? tratRotulo(trat) + ' ' + p : ''; }
+function pintaTrat() {
+  var esp = ehEspanhol(est.turma), t = tratEscolhido();
+  $('tratBox').hidden = !esp; $('tratBox').classList.toggle('falta', esp && !t);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-trat]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-trat') === t)); });
+}
+Array.prototype.forEach.call(document.querySelectorAll('[data-trat]'), function (b) {
+  b.addEventListener('click', function () { try { localStorage.setItem(tratKey(), b.getAttribute('data-trat')); } catch (e) {} pintaTrat(); pintaTudo(); });
+});
 function pintaResumo() {
+  pintaTrat();
   var t = est.turma, evs = est.eventos || [], L = est.lista || [];
   var conta = function (f) { return L.filter(f).length; };
   var itens = [[evs.filter(function (e) { return !e.feito; }).length, 'previstos para postar'], [evs.filter(function (e) { return e.feito; }).length, 'previstos já postados'],
