@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fisk Wrapped 2026 · Teacher</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  /* FISK WRAPPED DOS PROFESSORES. Mesmo céu de partículas do Wrapped dos alunos, vermelho Fisk como destaque,
+     telas vermelhas (f-verm) e de papel creme (f-claro). Sem métricas de tempo: só o que o professor construiu com as turmas. */
+  :root { --verm:#e3001b; --preto:#121212; --creme:#f4efe4; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { background:#1a1a1a; font-family:Archivo,system-ui,sans-serif; min-height:100vh; display:flex; align-items:center; justify-content:center; gap:32px; padding:24px; color:#fff; }
+  .nota { max-width:320px; color:#cfcfcf; font-size:14px; line-height:1.5; }
+  .nota h1 { font-family:'Archivo Black',system-ui,sans-serif; font-size:24px; color:#fff; margin-bottom:8px; }
+  .nota b { color:#ff6b78; }
+  .modos { display:flex; gap:6px; margin-top:12px; }
+  .modos button { flex:1; border:2px solid var(--verm); background:none; color:#ff6b78; font-weight:900; padding:7px; border-radius:99px; cursor:pointer; font-family:inherit; }
+  .modos button.on { background:var(--verm); color:#fff; }
+  .nota ol { margin:10px 0 0 18px; } .nota li { margin-bottom:5px; }
+
+  .tel { width:360px; height:740px; border-radius:36px; overflow:hidden; position:relative; box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 8px #2b2b2b; user-select:none; cursor:pointer; background:#121212; }
+  #ceu { position:absolute; inset:0; width:100%; height:100%; z-index:0; }
+  #tel:not(.verm):not(.claro) #ceu { filter:brightness(.62) saturate(1.15); }
+  .barras { position:absolute; top:14px; left:14px; right:14px; display:flex; gap:4px; z-index:20; }
+  .barras i { flex:1; height:3px; border-radius:3px; background:rgba(128,128,128,.5); overflow:hidden; }
+  .barras i b { display:block; height:100%; width:0; background:var(--verm); box-shadow:0 0 8px rgba(227,0,27,.8); }
+  #tel.verm .barras i b { background:#fff; }
+  .marca { position:absolute; top:26px; left:16px; z-index:20; font-family:'Archivo Black',system-ui,sans-serif; font-size:12px; letter-spacing:.04em; display:flex; align-items:center; gap:6px; color:#fff; }
+  .marca i { width:14px; height:14px; border-radius:50% 50% 50% 0; background:var(--verm); display:inline-block; }
+  #tel.verm .marca i { background:#fff; }
+  #tel.claro .marca { color:#121212; }
+  .tocando { position:absolute; bottom:14px; left:14px; right:14px; z-index:20; display:flex; align-items:center; gap:10px; background:rgba(18,18,18,.82); color:#fff; border-radius:14px; padding:8px 10px; font-size:12px; backdrop-filter:blur(6px); }
+  .tocando .capa { width:32px; height:32px; border-radius:6px; flex:none; background:radial-gradient(circle at 30% 30%,#ff6b78,#e3001b 55%,#5a0010); display:flex; align-items:center; justify-content:center; font-size:15px; }
+  .tocando b { display:block; font-size:13px; color:#fff !important; background:none !important; padding:0 !important; }
+  .tocando .eq { margin-left:auto; display:flex; gap:2px; align-items:flex-end; height:16px; }
+  .tocando .eq span { width:3px; background:#ff4d5e; animation:eq .8s ease-in-out infinite alternate; }
+  .tocando .eq span:nth-child(2) { animation-delay:.2s; } .tocando .eq span:nth-child(3) { animation-delay:.4s; }
+  .tocando.mudo .eq span { animation:none; height:3px !important; }
+  .tocando button { background:none; border:0; color:#fff; font-size:18px; cursor:pointer; padding:0 2px; }
+  @keyframes eq { from { height:3px; } to { height:16px; } }
+
+  /* a tela: folga de ~110px entre o último bloco e o player */
+  .st { position:absolute; inset:0; padding:78px 24px 124px; display:none; flex-direction:column; overflow:hidden; color:#fff; }
+  .st.on { display:flex; }
+  .st > * { position:relative; z-index:3; }
+  .rod { margin-top:auto; }
+
+  .eti { display:inline-block; align-self:flex-start; font-weight:700; font-size:13px; letter-spacing:.14em; text-transform:uppercase; padding:7px 14px; border-radius:99px;
+         background:var(--verm); color:#fff; border:1px solid rgba(255,255,255,.25); box-shadow:0 0 24px rgba(227,0,27,.55); }
+  .eti.cen { align-self:center; }
+  .h { font-family:'Archivo Black',system-ui,sans-serif; font-size:36px; line-height:1; letter-spacing:-.03em; }
+  .num { font-family:'Archivo Black',system-ui,sans-serif; font-size:84px; line-height:1; letter-spacing:-.05em; margin-top:12px; }
+  .h, .num, .card .grande { background:linear-gradient(100deg,#fff 0%,#ffe1f3 30%,#d4f1ff 55%,#fff4d6 80%,#fff 100%); background-size:220% 100%;
+         -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:brilho 6s linear infinite; filter:drop-shadow(0 2px 12px rgba(0,0,0,.6)); }
+  @keyframes brilho { to { background-position:-220% 0; } }
+  .emo { -webkit-text-fill-color:initial; background:none; filter:none; }
+  .t { font-size:17px; line-height:1.35; font-weight:500; margin-top:12px; }
+  .peq { font-size:13px; font-weight:700; margin-top:6px; }
+  .st p, .st .t, .st .peq, .st li { text-shadow:0 1px 10px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.4); }
+  .st b { color:#ff6b78; }
+
+  /* tela vermelha */
+  .st.f-verm .eti { background:#fff; color:var(--verm); border-color:#fff; box-shadow:0 8px 24px rgba(0,0,0,.25); }
+  .st.f-verm b { color:#fff; background:rgba(0,0,0,.2); padding:0 5px; border-radius:6px; }
+  .st.f-verm p, .st.f-verm .t, .st.f-verm .peq { text-shadow:0 1px 8px rgba(80,0,10,.5); }
+  /* tela de papel creme: texto escuro com sombra suave, nunca branco */
+  .st.f-claro { background:var(--creme); color:#121212; }
+  .st.f-claro::before { content:''; position:absolute; inset:0; z-index:0; opacity:.5; pointer-events:none; background-image:radial-gradient(rgba(0,0,0,.08) 1px, transparent 1px); background-size:4px 4px; }
+  .st.f-claro .h, .st.f-claro .num { background:none; -webkit-text-fill-color:#121212; color:#121212; animation:none; filter:drop-shadow(0 3px 0 rgba(227,0,27,.18)) drop-shadow(0 6px 14px rgba(0,0,0,.12)); }
+  .st.f-claro .num { -webkit-text-fill-color:var(--verm); color:var(--verm); filter:drop-shadow(3px 3px 0 #121212); }
+  .st.f-claro p, .st.f-claro .t, .st.f-claro .peq, .st.f-claro li { text-shadow:0 1px 0 rgba(255,255,255,.8), 0 2px 8px rgba(0,0,0,.08); }
+  .st.f-claro b { color:var(--verm); }
+  .bloco { background:var(--verm); color:#fff; padding:16px 18px; border:4px solid #121212; box-shadow:8px 8px 0 #121212; }
+  .bloco .h, .bloco .num { -webkit-text-fill-color:#fff !important; color:#fff !important; filter:none !important; }
+  .bloco p, .bloco .t { color:#fff; text-shadow:none !important; }
+  .bloco b { color:#fff !important; background:#121212; padding:0 5px; }
+
+  /* entradas */
+  .ent { animation:entra .7s cubic-bezier(.2,.9,.2,1) both; }
+  .d2 { animation-delay:.18s; } .d3 { animation-delay:.36s; } .d4 { animation-delay:.6s; } .d5 { animation-delay:.85s; } .d6 { animation-delay:1.1s; }
+  @keyframes entra { from { opacity:0; transform:translateY(26px); } }
+  .gira { animation:gira 18s linear infinite; transform-box:fill-box; transform-origin:center; }
+  @keyframes gira { to { transform:rotate(360deg); } }
+
+  /* contagem do suspense */
+  .contagem { position:relative; height:180px; margin-top:20px; }
+  .contagem span { position:absolute; left:0; right:0; font-family:'Archivo Black',system-ui,sans-serif; font-size:150px; line-height:180px; color:#fff; opacity:0; text-align:center;
+                   text-shadow:0 0 40px rgba(80,0,10,.6); animation:conta 1.6s forwards; }
+  .contagem span:nth-child(2) { animation-delay:1.6s; } .contagem span:nth-child(3) { animation-delay:3.2s; }
+  @keyframes conta { 0% { opacity:0; transform:scale(2.2); } 25% { opacity:1; transform:scale(1); } 75% { opacity:1; transform:scale(.9); } 100% { opacity:0; transform:scale(.4); } }
+
+  /* monograma do professor (na prévia, sem foto de ninguém) */
+  .mono { position:relative; width:150px; height:150px; margin:0 auto 18px; }
+  .mono .c { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 35% 30%,#ff5a6a,#e3001b 60%,#8a0012); display:flex; align-items:center; justify-content:center;
+             font-family:'Archivo Black',system-ui,sans-serif; font-size:72px; color:#fff; box-shadow:0 0 0 6px #121212, 0 18px 40px rgba(0,0,0,.25); animation:flut 6s ease-in-out infinite; }
+  .mono svg { position:absolute; inset:-16px; width:182px; height:182px; }
+  @keyframes flut { 50% { transform:translateY(-8px) rotate(-3deg); } }
+
+  /* alunos: uma bolinha por aluno */
+  .alunos { display:grid; grid-template-columns:repeat(15,1fr); gap:5px; margin-top:18px; }
+  .alunos i { aspect-ratio:1; border-radius:50%; background:#e3001b; box-shadow:0 0 10px rgba(227,0,27,.7); animation:pop .4s both; }
+  .alunos i.o { background:rgba(255,255,255,.14); box-shadow:none; }
+  @keyframes pop { from { transform:scale(0); } }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
+  .tags span { background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.3); font-weight:900; font-size:12px; padding:5px 10px; border-radius:99px; backdrop-filter:blur(6px); }
+  .tags span:first-child { background:#e3001b; border-color:#e3001b; }
+  .f-claro .tags span { background:#121212; border-color:#121212; color:#fff; }
+  .f-claro .tags span:first-child { background:#e3001b; border-color:#e3001b; }
+
+  /* aniversários: um balão por aluno */
+  .festa { display:flex; flex-wrap:wrap; gap:18px 9px; margin-top:18px; }
+  .festa i { width:22px; height:28px; border-radius:50% 50% 46% 46%; background:#e3001b; position:relative; box-shadow:inset -4px -4px 0 rgba(0,0,0,.15); animation:pop .4s both, boia 3.2s ease-in-out infinite; }
+  .festa i:nth-child(3n+2) { background:#fff; border:2px solid #121212; }
+  .festa i:nth-child(3n) { background:#121212; }
+  .festa i::after { content:''; position:absolute; left:50%; top:100%; width:1px; height:14px; background:#121212; }
+  @keyframes boia { 50% { transform:translateY(-5px) rotate(4deg); } }
+  /* destaque: começo × agora de um aluno */
+  .salto { display:grid; gap:10px; margin-top:20px; }
+  .salto div { display:grid; grid-template-columns:62px 1fr 34px; align-items:center; gap:10px; font-weight:900; font-size:13px; }
+  .salto i { height:16px; border-radius:99px; background:rgba(255,255,255,.14); position:relative; overflow:hidden; }
+  .salto i::before { content:''; position:absolute; inset:0 auto 0 0; width:var(--w); border-radius:99px; background:rgba(255,255,255,.45); transform-origin:left; animation:cresce 1.4s .6s cubic-bezier(.2,.9,.2,1) both; }
+  .salto .ag i::before { background:linear-gradient(90deg,#ff8a95,#e3001b); box-shadow:0 0 14px rgba(227,0,27,.8); }
+  .salto b { color:#fff !important; text-align:right; }
+  .alunos.br i { background:#fff; box-shadow:0 0 10px rgba(255,255,255,.6); }
+  .alunos.br i.o { background:rgba(0,0,0,.2); box-shadow:none; }
+  /* barras por mês */
+  .barras-h { display:flex; align-items:flex-end; gap:10px; height:150px; margin-top:22px; }
+  .barras-h span { flex:1; border-radius:6px 6px 0 0; background:rgba(255,255,255,.35); transform-origin:bottom; animation:sobe .9s cubic-bezier(.2,.9,.2,1) both; position:relative; }
+  .barras-h span.top1 { background:#fff; box-shadow:0 0 18px rgba(255,255,255,.6); }
+  .barras-h span em { position:absolute; top:-20px; left:0; right:0; text-align:center; font-style:normal; font-weight:900; font-size:12px; }
+  .eixo { display:flex; justify-content:space-around; font-size:12px; margin-top:6px; font-weight:900; }
+  @keyframes sobe { from { transform:scaleY(0); } }
+  .pilulas { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .pilulas span { background:rgba(0,0,0,.22); padding:8px 12px; border-radius:99px; font-weight:900; font-size:14px; }
+  .pilulas span b { background:none !important; padding:0 !important; }
+
+  /* anel da presença */
+  .anel { width:220px; height:220px; margin:18px auto 0; position:relative; }
+  .anel svg { width:100%; height:100%; transform:rotate(-90deg); }
+  .anel .arco { stroke-dasharray:597; animation:arco 1.6s .4s cubic-bezier(.2,.9,.2,1) both; }
+  @keyframes arco { from { stroke-dashoffset:597; } }
+  .anel .meio { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+
+  /* palpites */
+  .opcs { display:grid; gap:10px; margin-top:22px; }
+  .opc { display:flex; align-items:center; gap:12px; font:700 17px Archivo,system-ui,sans-serif; color:#fff; text-align:left; padding:14px 16px; border-radius:18px; border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.12); backdrop-filter:blur(10px); cursor:pointer; transition:transform .2s, background .2s; }
+  .opc span { font-size:24px; }
+  .opc:hover { transform:scale(1.02); background:rgba(255,255,255,.2); }
+  .opcs.feito .opc:not(.esc) { opacity:.35; }
+  .opc.esc.certo { background:#16a34a; color:#fff; box-shadow:0 0 30px rgba(34,197,94,.7); border-color:#bbf7d0; }
+  .opc.esc.errado { background:#e3001b; color:#fff; animation:nao .4s; }
+  .opc.esc.meu { background:#fff; color:#121212; box-shadow:0 0 30px rgba(255,255,255,.6); }
+  .opcs.feito .opc.era { opacity:1; border:2px solid #4ade80; box-shadow:0 0 18px rgba(74,222,128,.6); }
+  @keyframes nao { 25% { transform:translateX(-6px) scale(1.04); } 75% { transform:translateX(6px) scale(1.04); } }
+  .dica { margin-top:12px; font-size:13px; font-weight:700; opacity:.85; }
+  .eco { display:inline-block; align-self:flex-start; margin-top:12px; font-size:14px; font-weight:900; padding:7px 12px; border-radius:99px; background:rgba(227,0,27,.85); border:1px solid rgba(255,255,255,.3); color:#fff; text-shadow:none !important; }
+  .f-claro .eco { background:#121212; }
+  .eco:empty { display:none; }
+
+  /* radar das turmas */
+  .radar { width:100%; margin-top:10px; background:rgba(12,6,24,.62); border-radius:26px; padding:8px 4px; backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.18); }
+  .radar text { font:700 13px Archivo,system-ui,sans-serif; fill:#fff; paint-order:stroke; stroke:rgba(0,0,0,.6); stroke-width:3px; }
+  .radar .r-ago { transform-origin:150px 150px; animation:radarIn 1.4s .5s cubic-bezier(.2,1.3,.4,1) both; filter:drop-shadow(0 0 12px rgba(227,0,27,.8)); }
+  @keyframes radarIn { from { transform:scale(.55); opacity:0; } }
+
+  /* evolução por habilidade (papel) */
+  .evo { display:grid; gap:11px; margin-top:16px; }
+  .evo .r { font-weight:900; font-size:13px; text-transform:uppercase; letter-spacing:.05em; }
+  .evo .r div { display:flex; justify-content:space-between; margin-bottom:4px; }
+  .evo .trilho { position:relative; height:14px; background:rgba(18,18,18,.1); border-radius:99px; overflow:hidden; }
+  .evo .antes { position:absolute; inset:0 auto 0 0; background:rgba(18,18,18,.28); border-radius:99px; }
+  .evo .agora { position:absolute; inset:0 auto 0 0; background:linear-gradient(90deg,#ff8a95,#e3001b); border-radius:99px; transform-origin:left; animation:cresce 1.4s .5s cubic-bezier(.2,.9,.2,1) both; }
+  @keyframes cresce { from { transform:scaleX(.35); } }
+
+  /* filmes em tira */
+  .tira { display:grid; margin-top:18px; }
+  .tira .l { display:grid; grid-template-columns:30px 80px 1fr; align-items:center; gap:12px; }
+  .tira .n { font-family:'Archivo Black',system-ui,sans-serif; font-size:28px; opacity:.85; }
+  .tira .p { height:84px; border:3px solid rgba(255,255,255,.5); border-top-width:0; overflow:hidden; }
+  .tira .l:first-child .p { border-top-width:3px; }
+  .tira .p img { width:100%; height:100%; object-fit:cover; display:block; }
+  .tira .nm { justify-self:start; background:rgba(255,255,255,.16); border-radius:8px; font-family:'Archivo Black',system-ui,sans-serif; font-size:14px; padding:5px 9px; line-height:1.2; backdrop-filter:blur(6px); }
+  .tira .nm small { font-family:Archivo,system-ui,sans-serif; font-weight:700; font-size:12px; color:#ffb3bb; }
+
+  /* o disco da música das turmas */
+  .disco { position:relative; width:220px; height:220px; margin:6px auto 0; }
+  .vinil { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle,#111 0 18%,#2a2a2a 18.5% 19.5%,#151515 20% 96%,#3a3a3a 97% 100%);
+           box-shadow:0 0 0 2px rgba(255,255,255,.25), 0 0 44px rgba(227,0,27,.6), 0 14px 30px rgba(0,0,0,.6); animation:entra .8s both; }
+  .vinil .sulcos { position:absolute; inset:0; border-radius:50%; background:repeating-radial-gradient(circle, rgba(255,255,255,.13) 0 1px, transparent 1px 3px); animation:roda 2.4s linear infinite; }
+  .vinil .reflexo { position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,.45) 12%, transparent 18% 50%, rgba(255,90,110,.5) 58%, transparent 66%); mix-blend-mode:screen; }
+  .vinil .selo { position:absolute; top:50%; left:50%; width:78px; height:78px; margin:-39px 0 0 -39px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#ff5a6a,#e3001b 60%,#8a0012);
+                 display:flex; align-items:center; justify-content:center; font:900 10px Archivo,system-ui,sans-serif; letter-spacing:.1em; color:#fff; animation:roda 2.4s linear infinite; }
+  .vinil .furo { position:absolute; top:50%; left:50%; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%; background:#1a1a1a; }
+  @keyframes roda { to { transform:rotate(360deg); } }
+  .notas { position:absolute; left:50%; top:40%; width:0; height:0; }
+  .notas span { position:absolute; font-size:22px; color:#fff; text-shadow:0 0 12px rgba(255,255,255,.8); animation:nota 2.6s ease-out forwards; }
+  .notas span.v { color:#ff4d5e; text-shadow:0 0 14px rgba(227,0,27,.9); }
+  @keyframes nota { 0% { opacity:0; transform:translate(0,0) scale(.5); } 15% { opacity:1; } 100% { opacity:0; transform:translate(var(--dx),-170px) scale(1.25) rotate(var(--rot)); } }
+
+  /* conversações: a linha do semestre, mês a mês, com os temas reais da pasta do Drive */
+  .poster { display:block; width:190px; height:270px; object-fit:cover; margin:26px auto 0; border-radius:10px; box-shadow:0 0 0 4px #fff, 0 0 0 8px #e3001b, 0 24px 60px rgba(0,0,0,.6), 0 0 60px rgba(227,0,27,.5); transform:rotate(-3deg); }
+  .linha { display:grid; gap:9px; margin-top:16px; }
+  .mes { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .mes em { font-style:normal; width:34px; font-weight:900; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:#e3001b; }
+  .mes span { background:#fff; border:2px solid #121212; border-radius:14px 14px 14px 3px; padding:4px 9px; font-weight:900; font-size:12.5px; box-shadow:3px 3px 0 #121212; }
+  .mes span:nth-of-type(even) { background:#e3001b; color:#fff; border-radius:14px 14px 3px 14px; }
+  /* conversações: balões */
+  .baloes { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .baloes span { background:#fff; border:3px solid #121212; border-radius:18px 18px 18px 4px; padding:8px 12px; font-weight:900; font-size:14px; box-shadow:4px 4px 0 #121212; animation:pop .5s both; }
+  .baloes span:nth-child(odd) { background:#e3001b; color:#fff; border-radius:18px 18px 4px 18px; }
+
+  /* documentos: papéis empilhados */
+  .docs { display:grid; gap:10px; margin-top:18px; }
+  .docs div { display:flex; align-items:center; gap:14px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.3); border-radius:16px; padding:12px 14px; backdrop-filter:blur(10px); }
+  .docs .q { font-family:'Archivo Black',system-ui,sans-serif; font-size:30px; min-width:62px; color:#fff; text-shadow:0 0 18px rgba(227,0,27,.9); }
+  .docs .l { font-weight:700; font-size:15px; line-height:1.25; }
+  .docs .l small { display:block; opacity:.75; font-size:12px; }
+
+  /* perfil em cartas */
+  .pilhas { position:relative; height:400px; margin-top:16px; }
+  .pilhas .c { position:absolute; inset:0; border-radius:18px; }
+  .pilhas .c1 { background:rgba(255,200,230,.18); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.25); transform:rotate(-7deg) translate(-10px,10px); }
+  .pilhas .c2 { background:rgba(227,0,27,.35); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.25); transform:rotate(4deg) translate(8px,4px); }
+  .pilhas .c3 { background:rgba(255,255,255,.14); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,.4); box-shadow:0 0 0 2px rgba(227,0,27,.7), 0 0 40px rgba(227,0,27,.35);
+                display:flex; flex-direction:column; align-items:center; text-align:center; padding:22px 18px; }
+  .pilhas .c3 .tags { justify-content:center; }
+  .selo-perfil { font-size:70px; margin-top:4px; filter:drop-shadow(0 0 24px rgba(227,0,27,.8)); }
+
+  /* conquistas (papel) */
+  .medalhas { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+  .medalhas div { background:#fff; border:3px solid #121212; box-shadow:5px 5px 0 #121212; padding:12px 10px; text-align:center; font-weight:900; font-size:13px; line-height:1.25; animation:pop .5s both; }
+  .medalhas div span { display:block; font-size:30px; margin-bottom:4px; }
+  .medalhas div.off { opacity:.35; box-shadow:none; border-style:dashed; }
+
+  /* mensagem da direção */
+  .foto { position:relative; width:180px; height:180px; margin:22px auto 0; }
+  .foto img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:50%; box-shadow:0 0 0 5px #e3001b, 0 0 50px rgba(227,0,27,.6); }
+  .foto svg { position:absolute; inset:-14px; width:208px; height:208px; }
+  .recado { margin-top:20px; padding:16px 18px; border-radius:22px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.35); backdrop-filter:blur(14px); font-size:16px; font-weight:600; line-height:1.4; text-align:center; }
+
+  /* resumo */
+  .card { border-radius:20px; padding:18px; position:relative; overflow:hidden; color:#121212; background:#fff; box-shadow:0 20px 50px rgba(80,0,10,.45); }
+  .card .topo { display:flex; align-items:center; gap:10px; }
+  .card .ini { width:46px; height:46px; border-radius:50%; background:#e3001b; color:#fff; display:flex; align-items:center; justify-content:center; font-family:'Archivo Black',system-ui,sans-serif; font-size:22px; flex:none; }
+  .card .nome { font-family:'Archivo Black',system-ui,sans-serif; font-size:24px; line-height:1; }
+  .card .tipo { display:inline-block; background:#e3001b; color:#fff; font-weight:900; font-size:12px; padding:3px 9px; border-radius:99px; margin-top:4px; }
+  .card .duas { display:grid; grid-template-columns:1fr 1fr; gap:12px 10px; margin-top:16px; font-size:13px; font-weight:700; }
+  .card h4 { font-size:10px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:3px; color:#e3001b; }
+  .card ol { list-style:none; line-height:1.45; } .st .card li { text-shadow:none; }
+  .card .grande { font-family:'Archivo Black',system-ui,sans-serif; font-size:26px; letter-spacing:-.02em; background:none; -webkit-text-fill-color:#121212; animation:none; filter:none; }
+  .card .marca-c { font-family:'Archivo Black',system-ui,sans-serif; font-size:11px; letter-spacing:.1em; color:#e3001b; margin-bottom:10px; }
+  .btn { margin-top:14px; text-align:center; font-weight:900; border-radius:99px; padding:13px; font-size:15px; background:#fff; color:#e3001b; box-shadow:0 10px 30px rgba(80,0,10,.4); }
+
+  /* cortina */
+  .cortina { position:absolute; inset:0; z-index:30; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px; overflow:hidden; }
+  .cortina .lado { position:absolute; top:0; bottom:0; width:50%; background:rgba(10,8,25,.55); backdrop-filter:blur(18px); transition:transform 1.1s cubic-bezier(.7,0,.2,1); }
+  .cortina .lado.e { left:0; } .cortina .lado.d { right:0; }
+  .cortina.abre { pointer-events:none; }
+  .cortina.abre .lado.e { transform:translateX(-102%); } .cortina.abre .lado.d { transform:translateX(102%); }
+  .cortina .meio { position:relative; z-index:2; background:rgba(255,255,255,.1); border:1px solid #e3001b; border-radius:24px; padding:26px 20px; box-shadow:0 0 60px rgba(227,0,27,.45); backdrop-filter:blur(14px); transition:opacity .5s, transform .6s; }
+  .cortina.abre .meio { opacity:0; transform:scale(.9); }
+  .cortina .meio .h { font-size:32px; }
+  .cortina .meio p { color:#ffe1f3; font-weight:700; margin-top:10px; }
+  .cortina .carrega { margin-top:16px; font-size:14px; opacity:.85; }
+  .cortina .carrega.erro { color:#ffd0d6; opacity:1; }
+  .cortina .carrega a { color:#fff; font-weight:900; }
+  .cortina .go { margin-top:18px; display:inline-block; background:#e3001b; color:#fff; font-family:'Archivo Black',system-ui,sans-serif; font-size:17px; padding:14px 24px; border-radius:99px; box-shadow:0 0 30px rgba(227,0,27,.55); animation:pulsa 1.6s ease-in-out infinite; }
+  @keyframes pulsa { 50% { transform:scale(1.06); } }
+
+  /* no celular: o Wrapped ocupa a tela inteira, e o seletor de modo mora na cortina */
+  .modos.cel { display:none; margin-top:16px; }
+  @media (max-width:600px) {
+    body { padding:0; display:block; min-height:0; background:#121212; }
+    .nota { display:none; }
+    .tel { width:100vw; height:100vh; height:100dvh; border-radius:0; box-shadow:none; }
+    .modos.cel { display:flex; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ent, .gira, .barras-h span, .evo .agora, .cortina .go, .mono .c, .vinil .sulcos, .vinil .selo, .anel .arco { animation:none !important; } .contagem span { animation-duration:.01s !important; animation-delay:0s !important; } }
+  .corpo .alunos, .corpo .festa, .corpo .salto, .corpo .anel { margin-top:0; }
+  .card img.mini-capa { width:30px; height:30px; border-radius:50%; animation:none; box-shadow:none; }
+  .f-claro .conteudos b, .f-claro .temas b { text-shadow:none; }
+  .st .temas div, .st .conteudos span, .st .pecas div { text-shadow:none; }
+  .corpo .opcs { gap:14px; }
+  .corpo .opc { min-height:68px; font-size:18px; }
+  .corpo .docs > div { padding:18px 16px; }
+  .corpo .docs .q { font-size:44px; min-width:76px; }
+  .corpo .docs .l { font-size:17px; }
+  .corpo .festa { gap:26px 14px; justify-content:center; }
+  .corpo .festa i { width:34px; height:44px; }
+  .corpo .festa i::after { height:22px; }
+  .corpo .salto div { grid-template-columns:70px 1fr 40px; font-size:16px; }
+  .corpo .salto i { height:26px; }
+  .corpo .pilulas span { font-size:16px; padding:10px 16px; }
+  .corpo .pilhas { height:440px; }
+  .corpo .bloco p { font-size:17px !important; }
+  .corpo .medalhas div { min-height:112px; }
+  .corpo .temas { grid-template-columns:repeat(3,1fr); gap:8px; }
+  .corpo .temas div { grid-template-columns:1fr; text-align:center; padding:8px 6px 9px; gap:2px; border-radius:14px; box-shadow:3px 3px 0 #121212; }
+  .corpo .temas .ic { font-size:34px; }
+  .corpo .temas b { font-size:11.5px; }
+  .corpo .temas small { font-size:9px; }
+  .livros-lic { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .livros-lic div { display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; animation:pop .5s both; }
+  .livros-lic img { width:96px; height:96px; border-radius:50%; box-shadow:0 0 0 3px #121212, 4px 6px 0 #e3001b; }
+  .livros-lic b { font-size:13px; color:#121212 !important; text-shadow:none; }
+  .livros-lic span { background:#e3001b; color:#fff; font-weight:900; font-size:12px; border-radius:99px; padding:3px 10px; }
+  .chips-h { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; }
+  .chips-h span { background:#fff; color:#121212; border:2px solid #121212; border-radius:99px; padding:5px 11px; font-weight:900; font-size:12.5px; box-shadow:3px 3px 0 #121212; text-shadow:none; animation:pop .4s both; }
+  .chips-h span:nth-child(3n+2) { background:#e3001b; color:#fff; }
+  /* ═══ 11/12, rodada 3: a tela inteira é ocupada; o meio de cada story cresce (.corpo) ═══ */
+  .corpo { flex:1; display:flex; flex-direction:column; justify-content:space-evenly; min-height:0; }
+  .corpo > * { position:relative; z-index:3; }
+  .centro { text-align:center; align-items:center; }
+  .livros { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .livros figure { display:flex; flex-direction:column; align-items:center; gap:6px; width:92px; }
+  .livros img { width:84px; height:84px; border-radius:50%; box-shadow:0 0 0 3px #fff, 0 10px 24px rgba(0,0,0,.45); animation:pop .5s both; }
+  .livros figcaption { font-weight:900; font-size:11px; text-align:center; line-height:1.15; }
+  .f-claro .livros img { box-shadow:0 0 0 3px #121212, 4px 6px 0 #e3001b; }
+  .dias { display:grid; grid-template-columns:repeat(14,1fr); gap:4px; }
+  .dias i { aspect-ratio:1; border-radius:3px; background:#fff; box-shadow:0 0 8px rgba(255,255,255,.5); animation:pop .3s both; }
+  .dias i.o { background:rgba(255,255,255,.12); box-shadow:none; }
+  .aneis { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .aneis > div { position:relative; aspect-ratio:1; }
+  .aneis svg { width:100%; height:100%; transform:rotate(-90deg); }
+  .aneis .arco2 { stroke-dasharray:440; animation:arco2 1.6s .5s cubic-bezier(.2,.9,.2,1) both; }
+  @keyframes arco2 { from { stroke-dashoffset:440; } }
+  .aneis .m { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .aneis .m strong { font-family:'Archivo Black',system-ui,sans-serif; font-size:34px; line-height:1; }
+  .aneis .m small { font-weight:900; font-size:11px; text-transform:uppercase; letter-spacing:.06em; margin-top:4px; max-width:100px; }
+  .temas { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .temas div { background:#fff; border:2px solid #121212; border-radius:16px; box-shadow:4px 4px 0 #121212; padding:8px 10px 9px; display:grid; grid-template-columns:40px 1fr; align-items:center; gap:8px; animation:pop .5s both; }
+  .temas div:nth-child(4n+2), .temas div:nth-child(4n+3) { background:#e3001b; color:#fff; }
+  .temas .ic { font-size:30px; line-height:1; text-align:center; filter:drop-shadow(0 3px 0 rgba(0,0,0,.18)); }
+  .temas b { display:block; font-size:13px; line-height:1.15; color:inherit !important; }
+  .temas small { display:block; font-weight:900; font-size:10px; text-transform:uppercase; letter-spacing:.08em; opacity:.7; margin-bottom:1px; }
+  .conteudos { display:grid; gap:12px; }
+  .conteudos .lv { display:grid; grid-template-columns:62px 1fr; gap:12px; align-items:center; }
+  .conteudos .lv img { width:62px; height:62px; border-radius:50%; box-shadow:0 0 0 3px #121212, 3px 4px 0 #e3001b; }
+  .conteudos .chips { display:flex; flex-wrap:wrap; gap:5px; }
+  .conteudos .chips span { background:#fff; border:2px solid #121212; border-radius:99px; padding:3px 9px; font-weight:900; font-size:12px; }
+  .conteudos .chips span:nth-child(3n+1) { background:#e3001b; color:#fff; }
+  .palco-t { position:relative; border-radius:18px; overflow:hidden; padding:26px 16px 18px; background:radial-gradient(ellipse at 50% 0%, rgba(255,240,200,.55), rgba(0,0,0,.25) 60%); border:2px solid rgba(255,255,255,.35); }
+  .palco-t::before, .palco-t::after { content:''; position:absolute; top:0; bottom:0; width:22%; background:repeating-linear-gradient(90deg,#8a0012 0 10px,#b3001a 10px 20px); box-shadow:0 0 30px rgba(0,0,0,.5); }
+  .palco-t::before { left:0; border-radius:0 0 60% 0; } .palco-t::after { right:0; border-radius:0 0 0 60%; }
+  .palco-t > * { position:relative; z-index:2; text-align:center; }
+  .pecas { display:grid; gap:10px; margin:0 14%; }
+  .pecas div { background:rgba(255,255,255,.92); color:#121212; border-radius:12px; padding:8px 10px; box-shadow:0 8px 20px rgba(0,0,0,.3); animation:pop .5s both; }
+  .pecas b { display:block; font-family:'Archivo Black',system-ui,sans-serif; font-size:15px; color:#e3001b !important; background:none !important; padding:0 !important; }
+  .pecas small { font-weight:700; font-size:12px; }
+  .estrelas { font-size:26px; letter-spacing:6px; margin-top:8px; }
+</style>
+</head>
+<body>
+
+<div class="tel" id="tel">
+  <canvas id="ceu" width="720" height="1480"></canvas>
+  <div class="cortina" id="cortina">
+    <div class="lado e"></div><div class="lado d"></div>
+    <div class="meio">
+      <div class="h">O seu Fisk Wrapped 2026 chegou!</div>
+      <p id="cortinaTxt">Um instante.</p>
+      <span class="go" id="go" hidden>Abrir 🎧</span>
+      <p class="carrega" id="carrega">Juntando os números do seu semestre…</p>
+    </div>
+  </div>
+  <div class="barras" id="barras"></div>
+  <div class="marca" id="marca"><i></i>FISK WRAPPED</div>
+  <div class="tocando" id="tocando"><span class="capa">⭐</span><div><b id="musNome">Counting Stars</b><span id="musSub">OneRepublic · a música das suas turmas</span></div><div class="eq"><span></span><span></span><span></span></div><button id="som" title="som">🔊</button></div>
+  <audio id="musica" src="https://portalfisk.com.br/audio/song-program/essentials-2/counting-stars.mp3" crossorigin="anonymous" loop preload="auto"></audio>
+  <div id="telas"></div>
+</div>
+
+<script src="assets/fisk-shared.js?v=82b1d3360e"></script>
+<script src="https://portalfisk.com.br/assets/capas.js"></script>
+<script src="assets/plano-turma/2026-2.js?v=6c10525db8"></script>
+<script src="assets/wrapped/titulos.js?v=aeaf930708"></script>
+<script>
+{
+/* ═══════════════════════════════════════════════════════════════════════
+   O WRAPPED DO PROFESSOR, DESENHADO A PARTIR DE UM OBJETO (W).
+   W vem do backend (rota wrappedProf, WrappedProf.js) e passa pelo adapta(), que traduz ids em títulos.
+   Cada tela é uma função que devolve null quando falta o dado.
+   ═══════════════════════════════════════════════════════════════════════ */
+const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MES_LONGO = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+/* os temas de conversação REAIS do semestre (Drive › 03 - Atividades Comunicativas 2026) e um ícone para cada */
+const TEMAS_2026 = [
+  { m:8,  t:"Let's Get to Know Each Other!", ic:'👋' }, { m:8, t:'The Odyssey', ic:'🏛️' }, { m:8, t:'Job Fair', ic:'💼' },
+  { m:9,  t:'Harry Potter', ic:'⚡' }, { m:9, t:'Rock in Rio 2026', ic:'🎸' },
+  { m:10, t:'Costume Parties', ic:'🎭' }, { m:10, t:'Orion and the Dark', ic:'🌙' },
+  { m:11, t:'Job Interviews', ic:'🤝' }, { m:11, t:'Thanksgiving', ic:'🦃' },
+  { m:12, t:'Christmas', ic:'🎄' }, { m:12, t:'Avengers: Doomsday', ic:'🦸' }
+];
+const PERFIS = {
+  historias: { ic:'🎬', nome:'O Contador de Histórias', op:'Conto histórias com filmes', texto:'As suas turmas aprenderam pela tela: filmes e conversações viraram a sua marca.' },
+  maestro:   { ic:'🎵', nome:'O Maestro', op:'Faço a turma cantar', texto:'Nas suas turmas, o inglês veio cantado: o Song Program foi a sua marca.' },
+  conversa:  { ic:'🗣️', nome:'O Mestre da Conversa', op:'Ponho todo mundo para falar', texto:'Conversação toda semana e Speaking lá em cima: ninguém ficou calado nas suas aulas.' },
+  treinador: { ic:'🎯', nome:'O Treinador', op:'Treino para o checking', texto:'Checkings em dia e notas altas: as suas turmas chegaram preparadas.' },
+  palco:     { ic:'🎭', nome:'O Diretor de Palco', op:'Levo os pequenos ao palco', texto:'Música, história e teatro: os pequenos aprenderam inglês brincando e terminaram o semestre no palco.' },
+  desbravador:{ ic:'🧭', nome:'O Desbravador', op:'', texto:'Primeiro semestre e já levou as turmas para filmes, músicas e conversas. Você abriu caminho!' }
+};
+
+/* AS PEÇAS DE TEATRO DOS KIDS (POP "Projeto Teatro Fisk 2026", aba Cronograma, dezembro de 2026): por professor,
+   pelo primeiro nome da sessão. Turma com dois professores aparece para os dois. */
+const TEATRO = {
+  'NICOLE': [["Santa's Factory", 'seg e qua 9h45'], ["Santa's Factory", 'ter 8h30'], ['The Big Present', 'ter 15h'], ["Santa's Factory", 'sáb 8h'], ['The Big Present', 'qua 13h45']],
+  'JULIA': [['The Big Present', 'qua 15h'], ['The Big Present', 'ter 15h']],
+  'MARIA FERNANDA': [["Santa's Factory", 'qua 15h'], ['The Big Present', 'ter 8h30'], ['Who Will Substitute Santa Claus?', 'ter 15h']],
+  'MAFE': [["Santa's Factory", 'qua 15h'], ['The Big Present', 'ter 8h30'], ['Who Will Substitute Santa Claus?', 'ter 15h']],
+  'MARIA LUIZA': [['The Big Present', 'sáb 8h'], ["Santa's Factory", 'sáb 10h30']],
+  'GUSTAVO': [["Santa's Factory", 'qua 13h45'], ['The Big Present', 'seg e qua 17h30'], ['The Big Present', 'ter 8h30']],
+  'TAMIRES': [['The Big Present', 'ter 8h30'], ['The Big Present', 'sáb 8h'], ['The Big Present', 'sáb 10h30']],
+  'MATHEUS': [["Santa's Factory", 'sáb 8h'], ["Santa's Factory", 'sáb 10h30']]
+};
+const nP = v => String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
+function pecasDe(nome) {
+  const n = nP(nome), k = Object.keys(TEATRO).sort((a, b) => b.length - a.length).find(k => n === k || n.indexOf(k + ' ') === 0);
+  return k ? TEATRO[k].map(([titulo, turma]) => ({ titulo, turma })) : [];
+}
+const titulo = s => String(s || '').toLowerCase().replace(/(^|[\s(\-–])([a-zà-ú])/g, (m, a, b) => a + b.toUpperCase()).replace(/’/g, "'");
+
+/* o que foi ticado no plano da turma (backend: [livro, semana, item]) vira lições por livro, histórias e músicas */
+function kidsDoPlano(marcas) {
+  const P = (window.PLANO_TURMA || {})['2026-2']; if (!P || !marcas || !marcas.length) return {};
+  /* cada bloco do plano conta a SUA história e canta as SUAS músicas: o 4º campo da marca é o livro da turma, que diz o bloco */
+  const lv = x => nP(x).replace(/\s*-\s*/g, ' ').replace(/ BOOK$/, '');
+  const temLivro = (b, book) => (b.semanas || []).some(s => Object.keys(s.livros || {}).some(l => lv(l) === lv(book) || lv(l).indexOf(lv(book)) === 0 || lv(book).indexOf(lv(l)) === 0));
+  const semanasDe = book => { const bs = P.blocos.filter(b => book && temLivro(b, book)); return (bs.length ? bs : P.blocos.slice(0, 1)).reduce((a, b) => a.concat(b.semanas || []), []); };
+  const todas = P.blocos.reduce((a, b) => a.concat(b.semanas || []), []);
+  const nomesMus = (P.musicas && P.musicas['songs kids']) || {};
+  const licoes = {}, hist = [], mus = [];
+  marcas.slice().sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)).forEach(([livro, sem, item, book]) => {
+    if (livro === '*') {
+      const de = item.split(':')[1] || sem, cand = semanasDe(book).filter(s => s.de === de);
+      if (/^story:/.test(item)) cand.forEach(s => { const t = titulo(s.storytelling); if (s.storytelling && hist.indexOf(t) < 0) hist.push(t); });
+      if (/^warmup:/.test(item)) cand.forEach(s => (s.musicas || []).forEach(n => { const m = nomesMus[n] && String(nomesMus[n].nome || '').split(/\s+-\s+|-\s/)[0].trim(); if (m && mus.indexOf(m) < 0) mus.push(m); }));
+      return;
+    }
+    todas.filter(s => s.de === sem).forEach(s => { const L = s.livros && s.livros[livro]; if (L && (L.itens || []).some(it => it.k === item)) (licoes[livro] = licoes[livro] || {})[L.licao] = 1; });
+  });
+  const conteudos = Object.keys(licoes).map(livro => ({ livro: livro.replace(/\s*Book$/, ''), licoes: Object.keys(licoes[livro]).length })).filter(c => c.licoes).sort((a, b) => b.licoes - a.licoes).slice(0, 4);
+  return { conteudos: conteudos.length ? conteudos : null, historias: hist.length ? hist.slice(0, 12) : null, musicasK: mus.length ? mus.slice(0, 8) : null };
+}
+
+/* filmes e músicas: o backend manda ids ('mp:<livro>:<id>'); a mesma obra em várias partes vira uma só, pelo título */
+const IMG = 'https://portalfisk.com.br/assets/img/';
+function obraTop(lista, tipo) {
+  const T = (window.WRAPPED_TITULOS || {})[tipo === 'mp' ? 'filmes' : 'musicas'] || {}, por = {};
+  (lista || []).forEach(x => {
+    const id = String(x.id).split(':').pop(), info = T[id]; if (!info) return;
+    const o = por[info[0]] || (por[info[0]] = { titulo: info[0], artista: tipo === 'sp' ? info[1] : '', alunos: 0, vezes: 0, id, livro: info[tipo === 'mp' ? 1 : 2] });
+    o.alunos = Math.max(o.alunos, x.alunos); o.vezes += x.vezes;
+  });
+  return Object.values(por).sort((a, b) => b.alunos - a.alunos || b.vezes - a.vezes);
+}
+
+const EIXO_NOME = { L:'Listening', R:'Reading', S:'Speaking', W:'Writing', G:'Structure' };
+const ORDEM = ['L', 'S', 'R', 'W', 'G'];   /* a ordem do radar desenhado: Listening, Speaking, Reading, Writing, Structure */
+
+/* o que o backend devolve (WrappedProf.js) vira o W que as telas desenham */
+function adapta(R) {
+  const W = { prof: R.prof, alunos: R.alunos, aulas: R.aulas, presenca: R.presenca };
+  const k = R.prof.kids, novo = R.prof.novo;
+  const mesIni = R.aulas.primeira ? Math.max(8, +R.aulas.primeira.slice(5, 7)) : 8;
+  W.aniv = R.aniv ? Object.assign({}, R.aniv, novo ? { primeiro: mesIni } : {}) : null;
+  /* a média é a do boletim (planilha de notas) quando existe; senão, a dos checkings */
+  W.checkings = R.checkings && R.checkings.aprovadosPct != null
+    ? { aplicados: R.checkings.aplicados, aprovadosPct: R.checkings.aprovadosPct,
+        mediaNotas: R.notas && R.notas.media != null ? R.notas.media : R.checkings.mediaNotas }
+    : null;
+  if (W.checkings && W.checkings.mediaNotas == null) W.checkings = null;
+  if (!k && R.radar) {
+    const ini = ORDEM.map(e => R.radar.inicio[R.radar.eixos.indexOf(e)]), ago = ORDEM.map(e => R.radar.agora[R.radar.eixos.indexOf(e)]);
+    if (ini.every(v => v != null) && ago.every(v => v != null)) {
+      if (novo) W.radar = null; else W.radar = { inicio: ini, agora: ago };
+      W.evo = R.evo ? { maior: EIXO_NOME[R.evo.maior], subiu: R.evo.subiu, turmaTop: novo ? null : R.evo.turmaTop, inicio: ini, agora: ago } : null;
+    }
+  }
+  W.radar = W.radar || null; W.evo = W.evo || null;
+  W.destaque = !k && R.destaque ? { eixo: EIXO_NOME[R.destaque.eixo], de: R.destaque.de, para: R.destaque.para } : null;
+  W.fd = !k && R.fd && R.fd.total ? R.fd : null;
+  const filmes = k ? [] : obraTop(R.filmes, 'mp'), musicas = k ? [] : obraTop(R.musicas, 'sp');
+  W.filme = filmes[0] ? { titulo: filmes[0].titulo, poster: IMG + 'movie-program/' + filmes[0].livro + '/' + filmes[0].id + '-poster.jpg', alunos: filmes[0].alunos, atividades: filmes[0].vezes } : null;
+  W.musica = musicas[0] ? { titulo: musicas[0].titulo, artista: musicas[0].artista, alunos: musicas[0].alunos, concluidas: musicas[0].vezes, segunda: musicas[1] ? musicas[1].titulo : null } : null;
+  W.conversas = !k && R.aulas.dadas ? { desde: mesIni } : null;
+  const d = R.docs || {};
+  W.docs = d.boletins || d.termos || d.experimentais ? { boletins: d.boletins || 0, termos: (d.termos || 0) + (d.segunda || 0), experimentais: d.experimentais || 0 } : null;
+  Object.assign(W, { conteudos: null, historias: null, musicasK: null, pecas: [] });
+  if (k) { Object.assign(W, kidsDoPlano(R.plano && R.plano.marcas)); W.pecas = pecasDe(R.prof.nomeCompleto || R.prof.nome); }
+  if (!W.pecas.length) W.pecas = null;
+  /* o jeito de dar aula: o que mais apareceu no semestre */
+  const sl = R.selos || {}, convN = R.conversas ? R.conversas.n : 0;
+  if (k) W.perfil = 'palco';
+  else if (novo) W.perfil = 'desbravador';
+  else {
+    const pesos = { historias: (filmes[0] ? filmes[0].vezes : 0) + convN * 20, maestro: musicas[0] ? musicas[0].vezes * 1.5 : 0,
+                    conversa: convN * 30 + (R.destaque && R.destaque.eixo === 'S' ? 40 : 0), treinador: (R.checkings ? R.checkings.aplicados : 0) * 3 };
+    W.perfil = Object.keys(pesos).sort((a, b) => pesos[b] - pesos[a])[0];
+  }
+  const tags = [];
+  if (k) { if (W.pecas) tags.push('Teatro'); if (W.musicasK) tags.push('Música'); if (W.historias) tags.push('Histórias'); tags.push('Pequenos'); }
+  else {
+    if (novo) tags.push('Primeiro semestre');
+    if (W.filme) tags.push('Filmes'); if (W.musica) tags.push('Música'); if (convN) tags.push('Conversação');
+    if (W.checkings) tags.push('Checking'); if (W.destaque) tags.push(W.destaque.eixo);
+    if (R.alunos.total >= 60) tags.push('Turmas cheias');
+  }
+  W.tags = tags.slice(0, 4);
+  W.selos = k
+    ? [['📋', 'Aulas registradas no card', R.aulas.dadas > 0], ['🎭', 'Peça de teatro no palco', !!W.pecas], ['🎂', 'Aniversários comemorados', !!R.aniv],
+       ['📚', 'Conteúdos do plano ticados', !!sl.planoEmDia], ['⭐', '100% de presença num mês', !!sl.presencaMes100]].map(([a, b, c]) => [a, b, c ? 1 : 0])
+    : [['📋', 'Aulas registradas no card', R.aulas.dadas > 0], ['🎬', 'Turma 100% no Movie Program', sl.movieTurma], ['✅', 'Turma inteira aprovada no checking', sl.checkingTurma],
+       ['💬', '10 conversações em sala', sl.conversas10], ['📈', 'Todas as turmas cresceram no radar', sl.radarTodas], ['🎵', 'Turma 100% no Song Program', sl.songTurma]].map(([a, b, c]) => [a, b, c ? 1 : 0]);
+  const n = R.prof.nome;
+  W.recado = k ? `${n}, ver os pequenos aprendendo inglês com você foi lindo. Obrigada pelo carinho com cada um deles. Que 2027 venha com ainda mais histórias!`
+    : novo ? `${n}, que alegria ter você com a gente! Neste primeiro semestre você já deixou a sua marca em cada aluno. Em 2027 vamos ainda mais longe, juntos.`
+    : `${n}, obrigada por cada aula deste semestre. Os portais chegaram em agosto e foi você quem deu vida a eles na sala. Que 2027 traga ainda mais histórias!`;
+  return W;
+}
+
+/* ── utilidades ─────────────────────────────────────────────────────── */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
+const fmt = n => Number(n).toLocaleString('pt-BR');
+const dec = n => Number(n).toLocaleString('pt-BR', { minimumFractionDigits:1, maximumFractionDigits:1 });
+const capa = (livro, cls) => (window.FiskCapas && FiskCapas.url(livro)) ? `<img ${cls ? 'class="' + cls + '"' : ''} src="${FiskCapas.url(livro)}" alt="${esc(livro)}">` : '';
+const N = (n, extra) => `<span data-n="${n}"${extra || ''}>0</span>`;
+const SEL = (cls, pal, html, o) => ({ cls, pal, html, ...(o || {}) });
+const pq = s => `<span class="eti ent">${s}</span>`;
+
+/* ── AS TELAS, NA ORDEM DA HISTÓRIA ─────────────────────────────────── */
+const TELAS = [
+  /* abertura */
+  W => SEL('', 'intro1', `<div class="rod" style="margin:auto 0;text-align:center">
+      <p class="peq ent" style="letter-spacing:.3em;text-transform:uppercase;opacity:.85">Agosto → Dezembro</p>
+      <div class="h ent d2" style="font-size:40px;margin-top:14px">Toda sala guarda<br>uma história.</div>
+      <p class="t ent d4" style="margin-top:14px">${W.prof.kids ? 'Este semestre, <b>os seus pequenos</b> escreveram muitas ✨' : 'Este semestre, <b>as suas turmas</b> escreveram muitas ✨'}</p></div>`),
+  W => SEL('f-verm', 'intro3', `<div class="rod" style="margin:auto 0;text-align:center"><div class="h ent" style="font-size:32px">Pronto para ver?</div>
+      <div class="contagem"><span>3</span><span>2</span><span>1</span></div></div>`, { ceu:'vermelho' }),
+  W => SEL('f-claro', 'welcome', `<div class="corpo centro">
+      <div class="mono ent"><svg viewBox="0 0 200 200" class="gira"><circle cx="100" cy="100" r="96" fill="none" stroke="#e3001b" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/></svg><div class="c">${esc(W.prof.nome.charAt(0))}</div></div>
+      <div><div class="h ent d2" style="font-size:32px">Bem-vindo ao<br>seu Fisk Wrapped,<br>Teacher ${esc(W.prof.nome)}!</div>
+      <p class="t ent d3">${W.prof.novo ? 'O seu <b>primeiro semestre</b> na Fisk, contado pelas suas turmas.' : W.prof.kids ? 'O seu semestre com <b>os pequenos</b>, do primeiro "Hello!" ao palco.' : 'O seu semestre na Fisk, contado pelas <b>suas turmas</b>.'}</p></div></div>`),
+
+  /* as turmas em números */
+  W => SEL('', 'alunos', `${pq(W.prof.kids ? 'Os seus pequenos' : 'Os seus alunos')}
+    <div class="corpo">
+      <div><div class="h ent d2" style="font-size:30px">Neste semestre, você acompanhou</div>
+      <div class="num ent d3">${N(W.alunos.total)} <span style="font-size:30px">${W.prof.kids ? 'crianças' : 'alunos'}</span></div></div>
+      <div class="alunos ent d4" data-total="${W.alunos.total}" aria-hidden="true"></div>
+      <p class="t ent d5" style="margin:0">Em <b>${W.alunos.turmas} turmas</b> e <b>${W.alunos.livros.length} livros</b>. Cada bolinha é alguém que aprendeu com você.</p>
+      <div class="livros ent d6">${W.alunos.livros.map(l => `<figure>${capa(l)}<figcaption>${esc(l)}</figcaption></figure>`).join('')}</div>
+    </div>`),
+  W => W.aniv && W.aniv.total ? SEL('f-claro', 'aniv', `${pq('Parabéns pra você')}
+    <div class="corpo">
+      <div><div class="h ent d2" style="font-size:28px">Você celebrou</div>
+      <div class="num ent d3">${N(W.aniv.total)}</div>
+      <div class="h ent d3" style="font-size:28px">aniversários ${W.prof.kids ? 'dos pequenos' : 'de alunos'} 🎂</div></div>
+      <div class="festa ent d4" data-total="${W.aniv.total}" aria-hidden="true"></div>
+      <div class="bloco ent d5"><p class="t" style="margin:0;font-size:15px">${W.aniv.primeiro ? `O primeiro foi em <b>${MES_LONGO[W.aniv.primeiro - 1]}</b>, logo na sua chegada. Bolo e parabéns em inglês!` : `O mês mais festivo foi <b>${MES_LONGO[W.aniv.mesTop - 1]}</b>, com ${W.aniv.mesTopN} aniversários. Haja <i>Happy Birthday</i>!`}</p></div>
+    </div>`) : null,
+  W => { const d = W.aulas.dadas, a = Math.max(10, Math.round(d * .55 / 10) * 10), c = Math.round(d * 1.5 / 10) * 10;
+    return SEL('', 'palpite1', `${pq('Seu palpite')}
+    <div class="corpo"><div class="h ent d2" style="font-size:30px">Quantas aulas você acha que deu desde agosto?</div>
+    <div class="opcs ent d3" style="margin:0"><button class="opc" data-v="a"><span>📘</span>Umas ${a}</button><button class="opc" data-v="b"><span>📗</span>Umas ${Math.round(d / 10) * 10}</button><button class="opc" data-v="c"><span>📕</span>Mais de ${c}</button></div>
+    <p class="dica ent d4">Toque na sua resposta!</p></div>`, { pergunta:'aulas' }); },
+  W => { const max = Math.max(...W.aulas.porMes.map(x => x[1]));
+    return SEL('f-verm', 'aulas', `${pq('Na sala de aula')}
+    <div class="corpo">
+      <div><div class="num ent d2" style="font-size:110px">${N(W.aulas.dadas)}</div>
+      <div class="h ent d3" style="font-size:30px">aulas dadas 📚</div>
+      <span class="eco ent d3" data-eco="aulas" data-certo="b"></span></div>
+      <div><div class="barras-h ent d4" style="height:200px">${W.aulas.porMes.map(([m, n], k) => `<span class="${n === max ? 'top1' : ''}" style="height:${Math.max(4, n / max * 100)}%;animation-delay:${.5 + k * .1}s"><em>${n}</em></span>`).join('')}</div>
+      <div class="eixo">${W.aulas.porMes.map(([m]) => `<span>${MESES[m - 1]}</span>`).join('')}</div></div>
+      <div class="pilulas ent d5" style="margin:0"><span><b>${fmt(W.aulas.presencas)}</b> presenças lançadas</span></div>
+    </div>`, { ceu:'vermelho' }); },
+  W => { const m = W.aulas.minutosAlunos, dias = Math.round(m / 1440);
+    return SEL('', 'minutos', `${pq('Tempo juntos')}
+    <div class="corpo">
+      <div><div class="h ent d2" style="font-size:26px">Somando ${W.prof.kids ? 'todos os pequenos' : 'todos os seus alunos'}, foram</div>
+      <div class="num ent d3" style="font-size:${m >= 100000 ? 66 : 78}px;white-space:nowrap">${N(m)}</div>
+      <div class="h ent d3" style="font-size:26px">minutos de aula com você ⏳</div></div>
+      <div class="dias ent d4" data-total="${dias}" aria-hidden="true"></div>
+      <p class="t ent d5" style="margin:0">São <b>${fmt(Math.round(m / 60))} horas</b>, ou <b>${fmt(dias)} dias inteiros</b> de inglês. Cada quadradinho é um dia.</p>
+    </div>`); },
+  W => SEL('f-claro', 'presenca', `${pq('Sala cheia')}
+    <div class="corpo centro">
+      <div class="anel ent d2" style="margin:0 auto"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="95" fill="none" stroke="rgba(18,18,18,.1)" stroke-width="22"/><circle class="arco" cx="110" cy="110" r="95" fill="none" stroke="#e3001b" stroke-width="22" stroke-linecap="round" style="stroke-dashoffset:${(597 * (1 - W.presenca.pct / 100)).toFixed(0)}"/></svg>
+      <div class="meio"><div class="num" style="font-size:62px;margin:0">${N(W.presenca.pct)}%</div></div></div>
+      <div class="h ent d3" style="font-size:26px">de presença média nas suas turmas</div>
+      <div class="bloco ent d4" style="text-align:left"><p class="t" style="margin:0;font-size:15px">A turma mais assídua: <b>${esc(W.presenca.turmaTop)}</b>, com ${W.presenca.turmaTopPct}% de presença.</p></div>
+    </div>`),
+  W => W.checkings ? SEL('', 'checks', `${pq('Checkings')}
+    <div class="corpo">
+      <div><div class="num ent d2">${N(W.checkings.aplicados)}</div>
+      <div class="h ent d3" style="font-size:28px">checkings aplicados ✅</div></div>
+      <div class="aneis ent d4">
+        <div><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="16"/><circle class="arco2" cx="80" cy="80" r="70" fill="none" stroke="#e3001b" stroke-width="16" stroke-linecap="round" style="stroke-dashoffset:${(440 * (1 - W.checkings.mediaNotas / 10)).toFixed(0)}"/></svg><div class="m"><strong>${dec(W.checkings.mediaNotas)}</strong><small>média das notas</small></div></div>
+        <div><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="16"/><circle class="arco2" cx="80" cy="80" r="70" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" style="stroke-dashoffset:${(440 * (1 - W.checkings.aprovadosPct / 100)).toFixed(0)}"/></svg><div class="m"><strong>${W.checkings.aprovadosPct}%</strong><small>de aprovação</small></div></div>
+      </div>
+      <p class="t ent d5" style="margin:0">Média das notas lançadas no card das suas turmas neste semestre.</p>
+    </div>`) : null,
+
+  /* a evolução dos alunos */
+  W => W.evo ? SEL('', 'palpite2', `${pq('Seu palpite')}
+    <div class="corpo"><div class="h ent d2" style="font-size:30px">Que habilidade mais cresceu nas suas turmas?</div>
+    <div class="opcs ent d3" style="margin:0">${[['Listening','🎧'],['Speaking','🗣️'],['Reading','📖'],['Writing','✍️']].map(([h, i]) => `<button class="opc" data-v="${h}"><span>${i}</span>${h}</button>`).join('')}</div>
+    <p class="dica ent d4">Toque na sua resposta!</p></div>`, { pergunta:'hab' }) : null,
+  W => W.radar ? SEL('', 'radar', `${pq('O radar das turmas')}
+    <div class="corpo"><div class="h ent d2" style="font-size:28px">O inglês das suas turmas ganhou uma nova forma!</div>
+    <svg class="radar ent d3" viewBox="-20 -10 340 320" data-ini="${W.radar.inicio}" data-ago="${W.radar.agora}"></svg>
+    <p class="t ent d4" style="margin:0;font-size:15px"><span style="opacity:.7">- - -</span> os 30 primeiros dias &nbsp; <b>━ agora</b></p></div>`) : null,
+  W => { if (!W.evo) return null; const r = W.radar || W.evo, nomes = ['Listening','Speaking','Reading','Writing','Structure'];
+    return SEL('f-claro', 'evo', `${pq('A evolução')}
+    <div class="corpo">
+      <div><div class="h ent d2" style="font-size:30px">Olha o quanto eles cresceram 📈</div>
+      <p class="peq ent d3">${W.prof.novo ? 'Média das suas turmas: as primeiras semanas com você × hoje' : 'Média das suas turmas: os 30 primeiros dias × hoje'}</p></div>
+      <div class="evo" style="margin:0">${nomes.map((n, k) => `<div class="r ent d${3 + (k >> 1)}"><div><span>${n}</span><span>${r.inicio[k]} → ${r.agora[k]}</span></div><div class="trilho"><i class="antes" style="width:${r.inicio[k]}%"></i><i class="agora" style="width:${r.agora[k]}%"></i></div></div>`).join('')}</div>
+      <div><span class="eco ent d5" data-eco="hab" data-certo="${W.evo.maior}"></span>
+      <p class="t ent d6" style="font-weight:900;font-size:15px">Maior salto: <b>${W.evo.maior}, +${W.evo.subiu} pontos</b>.${W.evo.turmaTop ? ` A turma que mais cresceu foi a <b>${esc(W.evo.turmaTop)}</b>.` : ''}</p></div>
+    </div>`); },
+  W => W.destaque ? SEL('', 'destaque', `${pq('Destaque do semestre')}
+    <div class="corpo">
+      <div><div class="h ent d2" style="font-size:30px">Um aluno seu subiu</div>
+      <div class="num ent d3" style="font-size:120px">+${N(W.destaque.para - W.destaque.de)}</div>
+      <div class="h ent d3" style="font-size:28px">pontos em ${W.destaque.eixo} 🚀</div></div>
+      <div class="salto ent d4" style="margin:0"><div><span>Começo</span><i style="--w:${W.destaque.de}%"></i><b>${W.destaque.de}</b></div><div class="ag"><span>Agora</span><i style="--w:${W.destaque.para}%"></i><b>${W.destaque.para}</b></div></div>
+      <p class="t ent d5" style="margin:0">Sem nomes aqui: ele sabe quem é, e você também. 😉</p>
+    </div>`) : null,
+  W => W.fd ? SEL('f-verm', 'fd', `${pq('Conquistas dos alunos')}
+    <div class="corpo">
+      <div><div class="h ent d2" style="font-size:26px">Os seus alunos ganharam</div>
+      <div class="num ent d3" style="font-size:66px;white-space:nowrap">${N(W.fd.total)} <span style="font-size:30px">F$</span></div></div>
+      <p class="t ent d4" style="margin:0;font-size:19px">E levaram <b>${fmt(W.fd.medalhas)} medalhas</b> para casa${W.fd.lendarias ? `, <b>${W.fd.lendarias}</b> delas Lendárias` : ''}. 🏅</p>
+      <div class="pilulas ent d5" style="margin:0;flex-direction:column;align-items:flex-start"><span>✅ <b>${fmt(W.fd.checkingsAprov)}</b> checkings aprovados</span><span>💰 <b>${W.fd.acima1000}</b> alunos acima de 1.000 F$</span></div>
+    </div>`, { ceu:'vermelho' }) : null,
+
+  /* a cultura nas turmas (adultos e teens) */
+  W => W.filme ? SEL('', 'movies', `<span class="eti cen ent">O filme das suas turmas</span>
+    <div class="corpo centro">
+      <img class="poster ent d2" style="margin:0 auto;width:210px;height:300px" src="${esc(W.filme.poster)}" alt="${esc(W.filme.titulo)}">
+      <div><div class="h ent d3">${esc(W.filme.titulo)}</div>
+      <p class="t ent d4" style="margin-top:6px">O favorito do Movie Program: <b>${W.filme.alunos} alunos</b> fizeram.</p>
+      <p class="peq ent d5" style="opacity:.9">Ao todo, ${fmt(W.filme.atividades)} atividades de filme concluídas pelas suas turmas.</p></div>
+    </div>`) : null,
+  W => W.musica ? SEL('', 'song', `${pq('A trilha sonora')}
+    <div class="corpo">
+      <div class="disco" aria-hidden="true" style="width:250px;height:250px;margin:0 auto"><div class="vinil"><div class="sulcos"></div><div class="reflexo"></div><div class="selo">FISK</div><i class="furo"></i></div><div class="notas"></div></div>
+      <div><div class="h ent d2">${esc(W.musica.titulo)}</div>
+      <p class="t ent d3" style="font-weight:700;margin-top:6px">${esc(W.musica.artista)} · a mais cantada: <b>${W.musica.alunos} alunos</b> completaram.</p>
+      <div class="tags ent d4"><span>${fmt(W.musica.concluidas)} músicas concluídas</span>${W.musica.segunda ? `<span>2º lugar: ${esc(W.musica.segunda)}</span>` : ''}</div></div>
+    </div>`) : null,
+  W => { if (!W.conversas) return null; const ts = TEMAS_2026.filter(t => t.m >= W.conversas.desde);
+    return SEL('f-claro', 'conversa', `${pq('Conversa em sala')}
+    <div class="corpo">
+      <div class="h ent d2" style="font-size:${ts.length > 9 ? 22 : 28}px;margin-top:6px">${ts.length} temas de conversação nas suas aulas</div>
+      <div class="temas ent d3">${ts.map((t, k) => `<div style="animation-delay:${.5 + k * .07}s"><span class="ic">${t.ic}</span><span><small>${MESES[t.m - 1]}</small><b>${esc(t.t)}</b></span></div>`).join('')}</div>
+      <p class="t ent d4" style="margin:0;font-size:15px">${W.conversas.desde <= 8 ? `Do primeiro <b>Let's Get to Know Each Other!</b> ao trailer de <b>Avengers: Doomsday</b>, cada semana teve assunto novo.` : `Da festa à fantasia ao trailer de <b>Avengers: Doomsday</b>, cada semana teve assunto novo.`}</p>
+    </div>`); },
+
+  /* o mundo Kids */
+  W => W.conteudos ? SEL('f-claro', 'kconteudo', `${pq('Livro por livro')}
+    <div class="corpo">
+      <div><div class="h ent d2" style="font-size:30px">${W.conteudos.reduce((t, c) => t + c.licoes, 0)} lições do livro com os pequenos 📚</div></div>
+      <div class="livros-lic">${W.conteudos.map((c, k) => `<div style="animation-delay:${.5 + k * .12}s">${capa(c.livro)}<b>${esc(c.livro)}</b><span>Lição 1 → ${c.licoes}</span></div>`).join('')}</div>
+      <div class="bloco ent d5"><p class="t" style="margin:0">Cada lição com <b>Teacher's Edition</b>, <b>Student's Book</b> e jogo em sala. Cada tique no plano da turma contou.</p></div>
+    </div>`) : null,
+  W => W.historias ? SEL('', 'khist', `${pq('Hora da história')}
+    <div class="corpo centro">
+      <div><div class="num ent d2" style="font-size:110px">${N(W.historias.length)}</div>
+      <div class="h ent d3" style="font-size:28px">histórias contadas em inglês 📖</div></div>
+      <div class="chips-h ent d4">${W.historias.map((h, k) => `<span style="animation-delay:${.6 + k * .06}s">${esc(h)}</span>`).join('')}</div>
+      <p class="t ent d5" style="margin:0">${W.historias.length > 1 ? `De <b>${esc(W.historias[0])}</b> a <b>${esc(W.historias[W.historias.length - 1])}</b>. ` : ''}Era uma vez... em inglês!</p>
+    </div>`) : null,
+  W => W.musicasK ? SEL('', 'kmus', `${pq('A roda de música')}
+    <div class="corpo centro">
+      <div class="disco" aria-hidden="true" style="width:210px;height:210px;margin:0 auto"><div class="vinil"><div class="sulcos"></div><div class="reflexo"></div><div class="selo">FISK</div><i class="furo"></i></div><div class="notas"></div></div>
+      <div class="h ent d2" style="font-size:28px">${W.musicasK.length} músicas na ponta da língua 🎶</div>
+      <div class="chips-h ent d3">${W.musicasK.map((h, k) => `<span style="animation-delay:${.5 + k * .06}s">${esc(h)}</span>`).join('')}</div>
+      <p class="t ent d4" style="margin:0">Da chegada à saída, toda aula teve trilha sonora.</p>
+    </div>`) : null,
+  W => W.pecas && W.pecas.length ? SEL('f-verm', 'teatro', `${pq('No palco!')}
+    <div class="corpo">
+      <div><div class="h ent d2" style="font-size:32px">O semestre terminou com teatro em inglês 🎭</div></div>
+      <div class="palco-t ent d3"><div class="pecas">${W.pecas.map((p, k) => `<div style="animation-delay:${.8 + k * .2}s"><b>${esc(p.titulo)}</b><small>turma de ${esc(p.turma)}</small></div>`).join('')}</div><div class="estrelas">⭐⭐⭐</div></div>
+      <p class="t ent d4" style="margin:0">${W.pecas.length} ${W.pecas.length > 1 ? 'peças' : 'peça'}, muitos aplausos e pequenos atores falando inglês no palco. Bravo!</p>
+    </div>`, { ceu:'vermelho' }) : null,
+
+  /* o seu jeito de dar aula */
+  W => W.docs ? SEL('', 'docs', `${pq('Bastidores')}
+    <div class="corpo">
+      <div class="h ent d2" style="font-size:28px">O que você preparou por trás de cada aula</div>
+      <div class="docs" style="margin:0">
+        <div class="ent d3"><span class="q">${W.docs.boletins}</span><span class="l">boletins gerados<small>um para cada aluno</small></span></div>
+        <div class="ent d4"><span class="q">${W.docs.termos}</span><span class="l">termos e 2nd Chance<small>ninguém ficou para trás</small></span></div>
+        <div class="ent d5"><span class="q">${W.docs.experimentais}</span><span class="l">aulas experimentais<small>portas abertas para alunos novos</small></span></div>
+      </div>
+    </div>`) : null,
+  W => { const ops = W.prof.kids ? ['palco','maestro','historias','conversa'] : ['historias','maestro','conversa','treinador'];
+    return SEL('', 'palpite3', `${pq('Antes de contar...')}
+    <div class="corpo"><div class="h ent d2" style="font-size:30px">Que tipo de professor você foi?</div>
+    <div class="opcs ent d3" style="margin:0">${ops.map(o => `<button class="opc" data-v="${o}"><span>${PERFIS[o].ic}</span>${PERFIS[o].op}</button>`).join('')}</div>
+    <p class="dica ent d4">Sua resposta entra no seu perfil!</p></div>`, { pergunta:'jeito' }); },
+  W => { const p = PERFIS[W.perfil];
+    return SEL('', 'pers', `<div class="h ent" style="font-size:24px;text-align:center">O seu jeito de dar aula</div>
+    <div class="corpo"><div class="pilhas ent d2" style="margin:0">
+      <div class="c c1"></div><div class="c c2"></div>
+      <div class="c c3" style="justify-content:center">
+        <div class="selo-perfil">${p.ic}</div>
+        <div class="h" style="font-size:32px;margin-top:8px">${p.nome}</div>
+        <p class="t" style="font-size:15px;font-weight:700">${p.texto}</p>
+        <span class="eco" data-eco="jeito" data-certo="${W.perfil}" style="align-self:center"></span>
+        <div class="tags">${W.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+      </div></div></div>`); },
+  W => { const n = W.selos.filter(s => s[2]).length;
+    return SEL('f-claro', 'conq', `${pq('Selos do semestre')}
+    <div class="corpo">
+      <div class="h ent d2" style="font-size:28px">${W.prof.novo ? 'Os seus primeiros selos 🏅' : `Você colecionou ${n} selos 🏅`}</div>
+      <div class="medalhas" style="margin:0">${W.selos.map(([ic, nome, ok], k) => `<div class="${ok ? '' : 'off'}" style="animation-delay:${.5 + k * .08}s"><span>${ic}</span>${esc(nome)}</div>`).join('')}</div>
+    </div>`); },
+
+  /* recado da direção e resumo */
+  W => SEL('', 'dir', `<span class="eti cen ent">Uma mensagem da direção</span>
+    <div class="corpo centro">
+      <div class="foto ent d2" style="margin:0 auto"><svg viewBox="0 0 200 200" class="gira"><circle cx="100" cy="100" r="96" fill="none" stroke="#e3001b" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/></svg><img src="assets/wrapped/rita.jpg" alt="Rita, diretora"></div>
+      <div><div class="recado ent d3" style="margin:0">${esc(W.recado)}</div>
+      <p class="ent d4" style="margin-top:14px;font-weight:900;font-size:16px">Rita, diretora da Fisk <span style="color:#ff5a6a">♥</span></p></div>
+    </div>`),
+  W => { const p = PERFIS[W.perfil], kids = W.prof.kids;
+    return SEL('f-verm', 'sum', `<div class="corpo">
+      <div class="card ent">
+        <div class="marca-c">FISK WRAPPED 2026 · PROFESSOR</div>
+        <div class="topo"><div class="ini">${esc(W.prof.nome.charAt(0))}</div><div><div class="nome">Teacher ${esc(W.prof.nome)}</div><span class="tipo">${p.nome} ${p.ic}</span></div></div>
+        <div class="duas">
+          <div><h4>${kids ? 'Crianças' : 'Alunos'}</h4><div class="grande">${W.alunos.total}</div></div>
+          <div><h4>Aulas dadas</h4><div class="grande">${W.aulas.dadas}</div></div>
+          ${kids ? `<div><h4>No palco</h4><ol>${(W.pecas || []).slice(0, 3).map(x => `<li>${esc(x.titulo)}</li>`).join('')}</ol></div><div><h4>Livros</h4><div class="livros" style="justify-content:flex-start;gap:4px">${W.alunos.livros.map(l => capa(l, 'mini-capa')).join('')}</div></div>`
+                 : `<div><h4>Filme das turmas</h4><ol><li>${esc(W.filme ? W.filme.titulo : '')}</li></ol></div><div><h4>Música das turmas</h4><ol><li>${esc(W.musica ? W.musica.titulo : '')}</li></ol></div>`}
+          <div><h4>Minutos juntos</h4><div class="grande">${fmt(W.aulas.minutosAlunos)}</div></div>
+          <div><h4>${kids ? 'Presença' : 'Maior salto'}</h4><div class="grande">${kids ? W.presenca.pct + '%' : W.evo ? W.evo.maior : ''}</div></div>
+        </div>
+      </div>
+      <div><div class="btn ent d2" style="margin:0">Salvar e compartilhar</div>
+      <p class="t ent d3" style="text-align:center;font-size:15px">Até 2027! ❤️</p></div>
+    </div>`, { ceu:'vermelho' }); }
+];
+
+/* ═══ O MOTOR DOS STORIES ═══ */
+const tel = document.getElementById('tel'), barras = document.getElementById('barras'), telas = document.getElementById('telas');
+const cortina = document.getElementById('cortina'), musica = document.getElementById('musica'), tocando = document.getElementById('tocando'), som = document.getElementById('som');
+const st = [], bs = [], DUR = 7000;
+let i = 0, t0 = 0, aberto = false, esperando = false, W = null;
+const palpites = {};
+window.wrappedEstado = () => ({ i, n: st.length, pal: st[i] && st[i].dataset.pal, aberto });
+
+const ceu = (function () {
+  const cv = document.getElementById('ceu'), cx = cv.getContext('2d'), Wd = cv.width, H = cv.height;
+  const PAL = {
+    intro1:{ base:'#0d0a1f', c:['#b9a7ff','#ff9fb0','#a8d8ff','#ffd6a8'], modo:'estrelas' },
+    vermelho:{ base:'#c8001a', c:['#ff1f3a','#e3001b','#ff4a5e','#9e0012'], modo:'redemoinho' },
+    alunos:{ base:'#140f22', c:['#ffc2cf','#c8d4ff','#ffe2c6','#e3c8ff'], modo:'aneis' },
+    minutos:{ base:'#0f1d2b', c:['#9fd8ff','#c8ffe4','#e8d9ff','#a9b8ff'], modo:'flui' },
+    checks:{ base:'#0f2a22', c:['#a8f0c6','#e6ff9e','#9fd8ff','#c8ffe4'], modo:'sobe' },
+    palpite1:{ base:'#1b1033', c:['#b9a7ff','#ffc6a8','#a8f0d8','#ff9fd6'], modo:'flui' },
+    palpite2:{ base:'#0f2a22', c:['#a8f0c6','#e6ff9e','#9fd8ff','#c8ffe4'], modo:'flui' },
+    palpite3:{ base:'#12212a', c:['#c8ffb0','#ffd0e8','#b0e6ff','#fff3b0'], modo:'flui' },
+    palpite4:{ base:'#1b1033', c:['#ffc2cf','#c8d4ff','#ffe2c6','#e3c8ff'], modo:'flui' },
+    radar:{ base:'#120a1e', c:['#ff9fb0','#b9a7ff','#a8d8ff','#ffd1d6'], modo:'aneis' },
+    destaque:{ base:'#0f2a22', c:['#a8f0c6','#ff9fb0','#9fd8ff','#ffe9c2'], modo:'sobe' },
+    movies:{ base:'#17151f', c:['#ffd7a3','#ffb3c7','#b7c4ff','#ffe9c2'], modo:'flui' },
+    song:{ base:'#2b1029', c:['#ff9fd6','#ffc6a8','#d7b8ff','#ffd6ec'], modo:'redemoinho' },
+    khist:{ base:'#1d1430', c:['#ffd7a3','#ffb3c7','#b7c4ff','#ffe9c2'], modo:'flui' },
+    kmus:{ base:'#2b1029', c:['#ff9fd6','#ffc6a8','#d7b8ff','#ffd6ec'], modo:'redemoinho' },
+    docs:{ base:'#0e2030', c:['#9ff0ff','#b9ffd9','#c7c2ff','#d9fbff'], modo:'sobe' },
+    pers:{ base:'#1d1430', c:['#ffb3c7','#b3c7ff','#ffe0b3','#e0c7ff'], modo:'redemoinho' },
+    dir:{ base:'#1e0f18', c:['#ffc2cf','#ffe2c6','#e3c8ff','#ffd6e0'], modo:'redemoinho' },
+    cortina:{ base:'#120c22', c:['#b9a7ff','#ff9fd6','#9fd8ff','#ffd59e'], modo:'flui' }
+  };
+  const hex = h => [1,3,5].map(k => parseInt(h.slice(k,k+2),16));
+  let alvo = PAL.cortina, atual = { base:hex(alvo.base), c:alvo.c.map(hex) }, modo = alvo.modo, t = 0, nivel = 0, an = null, buf = null;
+  const ps = Array.from({ length:260 }, () => ({ x:Math.random()*Wd, y:Math.random()*H, vx:0, vy:0, r:Math.random()*2.6+.6, f:Math.random()*6.28, k:Math.floor(Math.random()*4) }));
+  function ouvido(audio) { try { const ac = new (window.AudioContext||window.webkitAudioContext)(), src = ac.createMediaElementSource(audio); an = ac.createAnalyser(); an.fftSize = 256; buf = new Uint8Array(an.frequencyBinCount); src.connect(an); an.connect(ac.destination); } catch (e) { an = null; } }
+  function batida() { if (an) { an.getByteFrequencyData(buf); let s = 0; for (let k = 0; k < 24; k++) s += buf[k]; return s / (24*255); } return .25 + .2*Math.max(0, Math.sin(t*6.2)); }
+  const mix = (a,b,k) => a.map((v,j) => v + (b[j]-v)*k), rgba = (c,a) => `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+  function quadro() {
+    t += 1/60; nivel += (batida() - nivel) * .15;
+    atual.base = mix(atual.base, hex(alvo.base), .04); atual.c = atual.c.map((c,j) => mix(c, hex(alvo.c[j]), .04));
+    cx.globalCompositeOperation = 'source-over'; cx.filter = 'none'; cx.fillStyle = rgba(atual.base, 1); cx.fillRect(0,0,Wd,H);
+    cx.globalCompositeOperation = 'screen'; cx.filter = 'blur(60px)';
+    { const x = Wd*(.5 + .3*Math.cos(t*.17)), y = H*(.75 + .12*Math.sin(t*.21)), r = Wd*(.38 + nivel*.2); const g = cx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,'rgba(227,0,27,.55)'); g.addColorStop(1,'rgba(227,0,27,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(x,y,r,0,6.283); cx.fill(); }
+    atual.c.forEach((c,j) => { const x = Wd*(.5 + .38*Math.sin(t*.23 + j*1.7)), y = H*(.5 + .36*Math.cos(t*.19 + j*2.3)), r = Wd*(.42 + .08*Math.sin(t*.5+j) + nivel*.25); const g = cx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0, rgba(c,.75)); g.addColorStop(1, rgba(c,0)); cx.fillStyle = g; cx.beginPath(); cx.arc(x,y,r,0,6.283); cx.fill(); });
+    cx.filter = 'none';
+    cx.strokeStyle = 'rgba(227,0,27,.75)'; cx.lineWidth = 3 + nivel*7; cx.shadowColor = 'rgba(227,0,27,.9)'; cx.shadowBlur = 14; cx.beginPath();
+    for (let x = -20; x <= Wd+20; x += 16) { const y = H*.62 + Math.sin(x*.005 + t*.8) * 90 + Math.sin(x*.013 - t*1.3)*24; x < -10 ? cx.moveTo(x,y) : cx.lineTo(x,y); }
+    cx.stroke(); cx.shadowBlur = 0;
+    for (let j = 0; j < 4; j++) { const g = cx.createLinearGradient(0,0,Wd,0); atual.c.forEach((c,q) => g.addColorStop(q/3, rgba(c,.55))); cx.strokeStyle = g; cx.lineWidth = 2 + j*1.2 + nivel*6; cx.beginPath();
+      for (let x = -20; x <= Wd+20; x += 16) { const y = H*(.25 + j*.17) + Math.sin(x*.006 + t*(.6+j*.13) + j) * (60 + 50*Math.sin(t*.3+j)) + Math.sin(x*.017 - t*1.1)*18; x < -10 ? cx.moveTo(x,y) : cx.lineTo(x,y); } cx.stroke(); }
+    const mx = Wd/2, my = H*.45;
+    ps.forEach((p,k) => {
+      if (modo === 'redemoinho') { const dx = p.x-mx, dy = p.y-my, d = Math.hypot(dx,dy)+1; p.vx += (-dy/d)*.09 - dx*.00012; p.vy += (dx/d)*.09 - dy*.00012; }
+      else if (modo === 'sobe') { p.vy -= .035 + nivel*.06; p.vx += Math.sin(t*2 + p.f)*.03; }
+      else if (modo === 'flui') { p.vx += Math.cos(p.y*.004 + t*.7)*.06; p.vy += Math.sin(p.x*.004 + t*.5)*.06; }
+      else if (modo === 'aneis') { const dx = p.x-mx, dy = p.y-my, d = Math.hypot(dx,dy)+1, aR = 120 + (k%5)*90; p.vx += (dx/d)*(aR-d)*.0009 + (-dy/d)*.05; p.vy += (dy/d)*(aR-d)*.0009 + (dx/d)*.05; }
+      else if (modo === 'estrelas') { p.vx *= .9; p.vy += .004; }
+      p.vx *= .97; p.vy *= .97; p.x += p.vx; p.y += p.vy;
+      if (p.y < -10) p.y = H+10; if (p.y > H+10) p.y = -10; if (p.x < -10) p.x = Wd+10; if (p.x > Wd+10) p.x = -10;
+      const br = modo === 'estrelas' ? .35 + .65*Math.abs(Math.sin(t*1.5 + p.f)) : .55 + nivel*.8, r = p.r * (1 + nivel*1.4), v = k % 5 === 0;
+      cx.fillStyle = v ? `rgba(255,60,80,${Math.min(1, br)})` : rgba(mix(atual.c[p.k], [255,255,255], .55), Math.min(1, br));
+      cx.shadowColor = v ? 'rgba(227,0,27,1)' : rgba(atual.c[p.k], .9); cx.shadowBlur = 12; cx.beginPath(); cx.arc(p.x, p.y, r, 0, 6.283); cx.fill();
+    });
+    cx.shadowBlur = 0; cx.globalCompositeOperation = 'overlay'; cx.fillStyle = 'rgba(255,255,255,.03)';
+    for (let k = 0; k < 120; k++) cx.fillRect(Math.random()*Wd, Math.random()*H, 2, 2);
+    requestAnimationFrame(quadro);
+  }
+  requestAnimationFrame(quadro);
+  return { paleta(n) { alvo = PAL[n] || PAL.intro1; modo = alvo.modo; ps.forEach(p => { p.vx += (Math.random()-.5)*6; p.vy += (Math.random()-.5)*6; }); }, ouvido };
+})();
+
+/* desenhos que dependem do tamanho (bolinhas, balões, dias, radar) */
+function bolinhas(c) {
+  const n = +c.dataset.total, on = c.dataset.on == null ? n : +c.dataset.on, cols = n <= 40 ? 10 : 15;
+  c.style.gridTemplateColumns = `repeat(${cols},1fr)`; c.innerHTML = '';
+  for (let k = 0; k < n; k++) { const e = document.createElement('i'); if (k >= on) e.className = 'o'; e.style.animationDelay = (500 + k * 14) + 'ms'; c.appendChild(e); }
+}
+function festa(c) { c.innerHTML = ''; for (let k = 0; k < +c.dataset.total; k++) { const e = document.createElement('i'); e.style.animationDelay = (500 + k*45) + 'ms, ' + (k*170 % 1000) + 'ms'; c.appendChild(e); } }
+function dias(c) { c.style.gridTemplateColumns = `repeat(${+c.dataset.total > 112 ? 20 : 14},1fr)`; const n = +c.dataset.total, tot = Math.min(196, Math.max(70, Math.ceil(n / 14) * 14)); c.innerHTML = ''; for (let k = 0; k < Math.min(tot, Math.max(n, 14)); k++) { const e = document.createElement('i'); if (k >= n) e.className = 'o'; e.style.animationDelay = (400 + k * 6) + 'ms'; c.appendChild(e); } }
+function radar(svg) {
+  const ini = svg.dataset.ini.split(',').map(Number), ago = svg.dataset.ago.split(',').map(Number);
+  const nomes = ['Listening','Speaking','Reading','Writing','Structure'], C = 150, R = 120;
+  const pt = (k, v) => { const a = -Math.PI/2 + k*2*Math.PI/5; return [(C + Math.cos(a)*R*v/100).toFixed(1), (C + Math.sin(a)*R*v/100).toFixed(1)]; };
+  const poly = vs => vs.map((v,k) => pt(k,v).join(',')).join(' ');
+  let s = '';
+  [25,50,75,100].forEach(f => s += `<polygon points="${poly([f,f,f,f,f])}" fill="none" stroke="rgba(255,255,255,.18)"/>`);
+  nomes.forEach((n,k) => { const [x,y] = pt(k,100), [lx,ly] = pt(k,117); s += `<line x1="150" y1="150" x2="${x}" y2="${y}" stroke="rgba(255,255,255,.14)"/><text x="${lx}" y="${+ly+4}" text-anchor="middle">${n}</text>`; });
+  s += `<polygon class="r-ago" points="${poly(ago)}" fill="rgba(227,0,27,.45)" stroke="#ff3b4f" stroke-width="3"/><polygon points="${poly(ini)}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>`;
+  ago.forEach((v,k) => { const [x,y] = pt(k,v); s += `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/>`; });
+  svg.innerHTML = s;
+}
+
+function conta(el) {
+  const alvo = +el.dataset.n, ini = performance.now(), dur = 1300;
+  (function f(now) { const p = Math.min(1, (now - ini) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(Math.round(alvo * e)); if (p < 1) requestAnimationFrame(f); })(ini);
+}
+function emojis(raiz) { raiz.querySelectorAll('.h, .num').forEach(e => { e.innerHTML = e.innerHTML.replace(/(\p{Extended_Pictographic}️?)/gu, '<span class="emo">$1</span>'); }); }
+
+function mostra(n) {
+  i = Math.max(0, Math.min(st.length - 1, n));
+  st.forEach((s, k) => {
+    const on = k === i; s.classList.toggle('on', on);
+    if (!on) return;
+    ceu.paleta(s.dataset.ceu || s.dataset.pal);
+    tel.classList.toggle('claro', s.classList.contains('f-claro'));
+    tel.classList.toggle('verm', s.classList.contains('f-verm'));
+    s.querySelectorAll('.alunos').forEach(bolinhas); s.querySelectorAll('.festa').forEach(festa); s.querySelectorAll('.dias').forEach(dias); s.querySelectorAll('svg.radar').forEach(radar);
+    s.querySelectorAll('.ent,.barras-h span,.evo .agora,.contagem span,.radar .r-ago,.anel .arco,.arco2,.temas div,.pecas div,.medalhas div,.livros img').forEach(e => { e.style.animationName = 'none'; e.offsetHeight; e.style.animationName = ''; });
+    s.querySelectorAll('[data-n]').forEach(conta);
+    esperando = !!s.dataset.pergunta && !palpites[s.dataset.pergunta];
+    s.querySelectorAll('[data-eco]').forEach(e => {
+      const v = palpites[e.dataset.eco];
+      if (!v) { e.textContent = ''; return; }
+      if (e.dataset.eco === 'jeito') e.textContent = v === e.dataset.certo ? '✨ Você disse, e o seu semestre confirma!' : '✨ Você escolheu um lado seu. O semestre mostrou este também!';
+      else e.textContent = v === e.dataset.certo ? '🎯 Acertou!' : '😮 Surpresa! Não era o seu palpite.';
+    });
+  });
+  bs.forEach((b, k) => b.style.width = k < i ? '100%' : '0');
+  t0 = performance.now();
+}
+
+/* monta os stories a partir de W */
+function montar(dados) {
+  W = dados; st.length = 0; bs.length = 0; Object.keys(palpites).forEach(k => delete palpites[k]);
+  telas.innerHTML = TELAS.map(f => { let s = null; try { s = f(W); } catch (e) { console.warn('tela pulada', e); } return s; }).filter(Boolean)
+    .map(s => `<section class="st ${s.cls}" data-pal="${s.pal}"${s.ceu ? ` data-ceu="${s.ceu}"` : ''}${s.pergunta ? ` data-pergunta="${s.pergunta}"` : ''}>${s.html}</section>`).join('');
+  telas.querySelectorAll('.st').forEach(s => { st.push(s); emojis(s); });
+  barras.innerHTML = st.map(() => '<i><b></b></i>').join(''); barras.querySelectorAll('b').forEach(b => bs.push(b));
+  document.getElementById('cortinaTxt').textContent = `Teacher ${W.prof.nome}, vamos rever o seu semestre com ${W.prof.kids ? 'os pequenos' : 'as turmas'}.`;
+  if (W.musica) { document.getElementById('musNome').textContent = W.musica.titulo; document.getElementById('musSub').textContent = W.musica.artista + ' · a música das suas turmas'; }
+  else { document.getElementById('musNome').textContent = 'Counting Stars'; document.getElementById('musSub').textContent = 'OneRepublic · a trilha do Wrapped'; }
+  telas.querySelectorAll('[data-pergunta] .opc').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const sec = b.closest('[data-pergunta]'), caixa = b.parentElement;
+    if (caixa.classList.contains('feito')) return;
+    const k = sec.dataset.pergunta, eco = telas.querySelector('[data-eco="' + k + '"]'), certo = eco && eco.dataset.certo;
+    palpites[k] = b.dataset.v; b.classList.add('esc'); caixa.classList.add('feito');
+    if (k === 'jeito') b.classList.add(b.dataset.v === certo ? 'certo' : 'meu');
+    else if (b.dataset.v === certo) b.classList.add('certo');
+    else { b.classList.add('errado'); const c = caixa.querySelector('[data-v="' + certo + '"]'); if (c) c.classList.add('era'); }
+    setTimeout(() => { esperando = false; mostra(i + 1); }, 1500);
+  }));
+  cortina.classList.remove('abre'); aberto = false; musica.pause();
+  mostra(0);
+}
+window.wrappedMontar = montar;
+
+(function passo(now) {
+  if (aberto && !esperando && bs[i]) { const p = Math.min(1, (now - t0) / DUR); bs[i].style.width = (p * 100) + '%'; if (p >= 1 && i < st.length - 1) mostra(i + 1); }
+  requestAnimationFrame(passo);
+})(performance.now());
+musica.volume = 0;
+function sobeVolume() { (function f() { if (musica.volume < .55) { musica.volume = Math.min(.55, musica.volume + .03); setTimeout(f, 80); } })(); }
+cortina.addEventListener('click', e => {
+  e.stopPropagation(); if (!pronto) return; cortina.classList.add('abre'); aberto = true; mostra(0);
+  if (!ceu._ouviu && location.protocol !== 'file:') { ceu.ouvido(musica); ceu._ouviu = 1; }
+  musica.currentTime = 30; musica.play().then(sobeVolume).catch(() => tocando.classList.add('mudo'));
+});
+som.addEventListener('click', e => { e.stopPropagation(); musica.muted = !musica.muted; som.textContent = musica.muted ? '🔇' : '🔊'; tocando.classList.toggle('mudo', musica.muted); });
+tel.addEventListener('click', e => { if (!aberto) return; const r = tel.getBoundingClientRect(); mostra(i + (e.clientX - r.left > r.width / 3 ? 1 : -1)); });
+setInterval(() => {
+  const sec = st[i]; if (!aberto || !sec || (sec.dataset.pal !== 'song' && sec.dataset.pal !== 'kmus')) return;
+  const box = sec.querySelector('.notas'), n = document.createElement('span');
+  n.textContent = ['♪','♫','♬','♩'][Math.floor(Math.random()*4)]; if (Math.random() < .4) n.className = 'v';
+  n.style.setProperty('--dx', (Math.random()*160 - 80) + 'px'); n.style.setProperty('--rot', (Math.random()*60 - 30) + 'deg'); n.style.fontSize = (16 + Math.random()*16) + 'px';
+  box.appendChild(n); setTimeout(() => n.remove(), 2700);
+}, 380);
+
+/* ── A ABERTURA: a sessão do Hub, o pedido ao servidor e a cortina ──────────
+   A direção que está "vendo como" recebe o Wrapped daquele professor (como no calendário). Sem sessão, o aviso leva ao
+   login. Até WRAPPED_PROF.aberto (no backend) só a direção recebe; o professor vê "ainda não liberado". */
+let pronto = false;
+const carrega = document.getElementById('carrega'), go = document.getElementById('go');
+function falha(msg, login) {
+  carrega.classList.add('erro');
+  carrega.innerHTML = esc(msg) + (login ? ' <a href="index.html">Entrar no Fisk Hub →</a>' : '');
+}
+(function abre() {
+  const s = (typeof fiskSessao === 'function' && fiskSessao()) || null;
+  if (!s || !s.token) return falha('Entre no Fisk Hub para ver o seu Wrapped.', true);
+  let c = null; try { if (s.master) c = JSON.parse(localStorage.getItem('fisk_actas') || 'null'); } catch (e) {}
+  const corpo = { action: 'wrappedProf', token: s.token };
+  if (c && c.name) corpo.como = c.name;
+  if (/[?&]fresco=1/.test(location.search)) corpo.fresco = 1;
+  fiskFetch(FISK_HUB_EP, corpo, { timeoutMs: 90000 }).then(R => {
+    if (!R || R.ok === false) {
+      if (R && R.cod === 'fechado') return falha('O seu Wrapped ainda está sendo preparado. Volte em breve!');
+      return falha((R && R.error) || 'Não consegui abrir agora. Tente de novo.', /Sess/.test(String(R && R.error)));
+    }
+    if (!R.alunos || !R.alunos.total) return falha('Não achei turmas suas neste semestre.');
+    R.prof.nomeCompleto = (c && c.name) || s.name;
+    try { montar(adapta(R)); } catch (e) { console.error('wrapped', e); return falha('Algo deu errado ao montar o seu Wrapped. Avise a coordenação.'); }
+    carrega.hidden = true; go.hidden = false; pronto = true;
+    try { if (typeof fiskRegistrarUso === 'function') fiskRegistrarUso('Fisk Wrapped', 'wrapped'); } catch (e) {}
+  }).catch(e => falha(typeof fiskEhTimeout === 'function' && fiskEhTimeout(e) ? 'O servidor demorou demais. Tente de novo em um minuto.' : 'Sem conexão. Tente de novo.'));
+})();
+window.wrappedVai = k => { mostra(k); t0 = Infinity; return wrappedEstado(); };   /* para conferir tela a tela */
+}
+</script>
+</body>
+</html>

@@ -2368,6 +2368,19 @@
 })();
 
 
+/* ═══ O FISK WRAPPED 2026 DO PROFESSOR (11/12/2026) ═══
+   O card só aparece para a direção vendo o Hub (master ou "ver como") até o Pedro abrir a todos. Para abrir:
+   WRAPPED_SO_DIRECAO = false aqui E WRAPPED_PROF.aberto = true no backend (WrappedProf.js), senão o professor vê o
+   card e a página diz "ainda está sendo preparado". */
+(function () {
+  var WRAPPED_SO_DIRECAO = true;
+  var s = null; try { s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); } catch (e) {}
+  if (!s || !s.token) return;
+  if (WRAPPED_SO_DIRECAO && !s.master && !s.viewingAs) return;
+  var c = document.querySelector('a.card-wrapped'); if (c) c.style.display = '';
+})();
+
+
 /* ═══ O INFORMATIVO DO MÊS NO TOPO DA HOME (Pedro, 26/11/2026) ═══
    O carrossel da TV (informativo-tv.html?embed=1) num bloco que abre e fecha como a Minha semana (aberto da primeira
    vez; a escolha fica por conta, hub:infv:<conta>). O iframe só nasce quando o bloco abre, e o PDF fica guardado no
