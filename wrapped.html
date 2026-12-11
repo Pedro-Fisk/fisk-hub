@@ -933,7 +933,7 @@ function falha(msg, login) {
   if (/[?&]fresco=1/.test(location.search)) corpo.fresco = 1;
   fiskFetch(FISK_HUB_EP, corpo, { timeoutMs: 90000 }).then(R => {
     if (!R || R.ok === false) {
-      if (R && R.cod === 'fechado') return falha('O seu Wrapped ainda está sendo preparado. Volte em breve!');
+      if (R && R.cod === 'fechado') return falha('O Fisk Wrapped não está disponível para você agora.');
       return falha((R && R.error) || 'Não consegui abrir agora. Tente de novo.', /Sess/.test(String(R && R.error)));
     }
     if (!R.alunos || !R.alunos.total) return falha('Não achei turmas suas neste semestre.');
