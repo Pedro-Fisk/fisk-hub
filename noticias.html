@@ -444,7 +444,8 @@ function hojeIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (
 function carregaTurmas() {
   var nome = eu(), sel = $('turma');
   sel.innerHTML = '<option value="">Carregando as turmas…</option>'; st('stTurmas', '');
-  return Promise.all(minhasEscolas().map(function (escola) {
+  /* só a equipe (noticiasEstado.soEquipe, 11/12/2026): quem não é da direção treina na Turma da Equipe Fisk e em mais nenhuma */
+  return Promise.all((SO_EQUIPE ? [] : minhasEscolas()).map(function (escola) {
     return get({ action: 'card', fn: 'profs', escola: escola }).then(function (j) {
       var profs = j.profs || [];
       var aba = profs.find(function (p) { return nP(p) === nP(nome); }) ||
@@ -835,7 +836,7 @@ function nomesNaFrase(frase) {
    ligada (noticiasEstado.revisao, NT_REVISAO no Noticias.js); os textos seguem isso. A coordenação ainda pode tirar do ar
    (revisao-evidencias.html, aba Publicadas), e a evidência volta aqui como "Voltou para ajuste", com o motivo. */
 var REVISAO = true;
-var TESTE = null;   /* a turma de teste da equipe, quando o servidor oferece (noticiasEstado.teste, 11/12/2026) */   /* até o servidor responder; o novo manda false */
+var TESTE = null, SO_EQUIPE = false;   /* a turma de teste da equipe, quando o servidor oferece (noticiasEstado.teste, 11/12/2026) */   /* até o servidor responder; o novo manda false */
 /* ── os eventos da semana: o que a coordenação planejou para esta turma, com o recado aprovado ── */
 var _pedidoEv = 0;
 function carregaEventos() {
@@ -1079,9 +1080,9 @@ if (!token()) {
     if (!r.pode) { $('fechado').hidden = false; return; }
     MAX_FOTOS = r.maxFotos || MAX_FOTOS;
     $('videoBox').hidden = !r.dir;   /* o vídeo fica com a direção até a família conseguir assistir */
-    REVISAO = r.revisao !== false; TESTE = r.teste && r.teste.escola ? r.teste : null; limpaForm();   /* o servidor antigo não manda o campo e AINDA revisa: só o novo (false) tira a revisão */
+    REVISAO = r.revisao !== false; TESTE = r.teste && r.teste.escola ? r.teste : null; SO_EQUIPE = !!(r.soEquipe && TESTE); limpaForm();   /* o servidor antigo não manda o campo e AINDA revisa: só o novo (false) tira a revisão */
     /* a frase de baixo do botão saiu em 11/12/2026: não há aprovação da coordenação (NT_REVISAO = false no servidor) */
-    $('app').hidden = false; $('faixaFechado').hidden = !!r.aberto;
+    $('app').hidden = false; $('faixaFechado').hidden = !!r.aberto || SO_EQUIPE;
     if (r.revisor) { $('btRevisar').hidden = false; $('btRevisar').textContent = 'Revisar evidências' + (r.fila ? ' (' + r.fila + ')' : ''); }
     if (sessao().master) montaVerComo();
     pintaFotos(); pintaTudo(); carregaTurmas();
