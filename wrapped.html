@@ -21,7 +21,7 @@
   .modos button.on { background:var(--verm); color:#fff; }
   .nota ol { margin:10px 0 0 18px; } .nota li { margin-bottom:5px; }
 
-  .tel { width:360px; height:740px; border-radius:36px; overflow:hidden; position:relative; box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 8px #2b2b2b; user-select:none; cursor:pointer; background:#121212; }
+  .tel { width:360px; height:740px; border-radius:36px; overflow:hidden; position:relative; box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 8px #2b2b2b; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:pointer; background:#121212; }
   #ceu { position:absolute; inset:0; width:100%; height:100%; z-index:0; }
   #tel:not(.verm):not(.claro) #ceu { filter:brightness(.62) saturate(1.15); }
   .barras { position:absolute; top:14px; left:14px; right:14px; display:flex; gap:4px; z-index:20; }
@@ -97,6 +97,13 @@
   .mono .c { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 35% 30%,#ff5a6a,#e3001b 60%,#8a0012); display:flex; align-items:center; justify-content:center;
              font-family:'Archivo Black',system-ui,sans-serif; font-size:72px; color:#fff; box-shadow:0 0 0 6px #121212, 0 18px 40px rgba(0,0,0,.25); animation:flut 6s ease-in-out infinite; }
   .mono svg { position:absolute; inset:-16px; width:182px; height:182px; }
+  .mono .c.foto-p { background:#fff center/cover no-repeat; font-size:0; }
+  .card .ini.foto-p { background:#fff center/cover no-repeat; font-size:0; }
+  /* a pausa (Pedro, 11/12/2026): toque no meio pausa e retoma; tocar e segurar congela enquanto o dedo estiver na tela */
+  .pausa-av { position:absolute; top:58px; left:50%; z-index:25; transform:translate(-50%,-8px); opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
+              background:rgba(18,18,18,.82); color:#fff; font-weight:800; font-size:13px; padding:7px 14px; border-radius:99px; backdrop-filter:blur(6px); white-space:nowrap; }
+  #tel.pausado .pausa-av { opacity:1; transform:translate(-50%,0); }
+  #tel.pausado .st.on * { animation-play-state:paused !important; }
   @keyframes flut { 50% { transform:translateY(-8px) rotate(-3deg); } }
 
   /* alunos: uma bolinha por aluno */
@@ -390,6 +397,7 @@
     </div>
   </div>
   <div class="barras" id="barras"></div>
+  <div class="pausa-av" id="pausaAv" aria-live="polite">⏸ Pausado · toque para continuar</div>
   <div class="marca" id="marca"><i></i>FISK WRAPPED</div>
   <div class="tocando" id="tocando"><span class="capa">⭐</span><div><b id="musNome">Counting Stars</b><span id="musSub">OneRepublic · a música das suas turmas</span></div><div class="eq"><span></span><span></span><span></span></div><button id="som" title="som">🔊</button></div>
   <audio id="musica" src="https://portalfisk.com.br/audio/song-program/essentials-2/counting-stars.mp3" crossorigin="anonymous" loop preload="auto"></audio>
@@ -480,12 +488,29 @@ function obraTop(lista, tipo) {
   return Object.values(por).sort((a, b) => b.alunos - a.alunos || b.vezes - a.vezes);
 }
 
+/* as fotos dos professores moram no Portal (as mesmas do Wrapped dos alunos, wrapped/img/prof/); casa pelo nome do login
+   do Hub ou pelo da aba do card. Sem foto: a inicial. */
+const FOTO_BASE = 'https://portalfisk.com.br/wrapped/img/prof/';
+const FOTOS_PROF = [
+  [/^CARLOS ALBERTO\b|^CARLOS CPV$/, '01'], [/^CARLOS$|^CARLOS GALVAO\b/, '14'], [/^ERICK\b/, '02'], [/^JULIA\b/, '03'], [/^CLAUDINEI\b/, '04'],
+  [/^NICOLE\b/, '05'], [/^GABRIEL\b/, '06'], [/^ALEX\b/, '07'], [/^PEDRO MOURA\b/, '08'], [/^MARIA FERNANDA\b/, '09'], [/^TAMIRES\b/, '12'],
+  [/^MARIANA ?G\b|^MARIANA ?TBT\b|^MARIANA GALVAO\b/, '13'], [/^JULIO\b/, '15'], [/^MARIA LUIZA\b/, '22'], [/^MATHEUS\b/, '20'], [/^GUSTAVO\b/, '21']
+];
+function fotoProf(...nomes) {
+  for (const nome of nomes) {
+    const n = String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const r = n && FOTOS_PROF.find(x => x[0].test(n)); if (r) return FOTO_BASE + r[1] + '.jpg';
+  }
+  return '';
+}
+
 const EIXO_NOME = { L:'Listening', R:'Reading', S:'Speaking', W:'Writing', G:'Structure' };
 const ORDEM = ['L', 'S', 'R', 'W', 'G'];   /* a ordem do radar desenhado: Listening, Speaking, Reading, Writing, Structure */
 
 /* o que o backend devolve (WrappedProf.js) vira o W que as telas desenham */
 function adapta(R) {
   const W = { prof: R.prof, alunos: R.alunos, aulas: R.aulas, presenca: R.presenca };
+  W.prof.foto = fotoProf(R.prof.nomeCompleto, R.prof.aba, R.prof.nome);
   const k = R.prof.kids, novo = R.prof.novo;
   const mesIni = R.aulas.primeira ? Math.max(8, +R.aulas.primeira.slice(5, 7)) : 8;
   W.aniv = R.aniv ? Object.assign({}, R.aniv, novo ? { primeiro: mesIni } : {}) : null;
@@ -507,7 +532,7 @@ function adapta(R) {
   W.fd = !k && R.fd && R.fd.total ? R.fd : null;
   const filmes = k ? [] : obraTop(R.filmes, 'mp'), musicas = k ? [] : obraTop(R.musicas, 'sp');
   W.filme = filmes[0] ? { titulo: filmes[0].titulo, poster: IMG + 'movie-program/' + filmes[0].livro + '/' + filmes[0].id + '-poster.jpg', alunos: filmes[0].alunos, atividades: filmes[0].vezes } : null;
-  W.musica = musicas[0] ? { titulo: musicas[0].titulo, artista: musicas[0].artista, alunos: musicas[0].alunos, concluidas: musicas[0].vezes, segunda: musicas[1] ? musicas[1].titulo : null } : null;
+  W.musica = musicas[0] ? { audio: musicas[0].livro ? 'https://portalfisk.com.br/audio/song-program/' + musicas[0].livro + '/' + encodeURIComponent(musicas[0].id) + '.mp3' : '', titulo: musicas[0].titulo, artista: musicas[0].artista, alunos: musicas[0].alunos, concluidas: musicas[0].vezes, segunda: musicas[1] ? musicas[1].titulo : null } : null;
   W.conversas = !k && R.aulas.dadas ? { desde: mesIni } : null;
   const d = R.docs || {};
   W.docs = d.boletins || d.termos || d.experimentais ? { boletins: d.boletins || 0, termos: (d.termos || 0) + (d.segunda || 0), experimentais: d.experimentais || 0 } : null;
@@ -563,7 +588,7 @@ const TELAS = [
   W => SEL('f-verm', 'intro3', `<div class="rod" style="margin:auto 0;text-align:center"><div class="h ent" style="font-size:32px">Pronto para ver?</div>
       <div class="contagem"><span>3</span><span>2</span><span>1</span></div></div>`, { ceu:'vermelho' }),
   W => SEL('f-claro', 'welcome', `<div class="corpo centro">
-      <div class="mono ent"><svg viewBox="0 0 200 200" class="gira"><circle cx="100" cy="100" r="96" fill="none" stroke="#e3001b" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/></svg><div class="c">${esc(W.prof.nome.charAt(0))}</div></div>
+      <div class="mono ent"><svg viewBox="0 0 200 200" class="gira"><circle cx="100" cy="100" r="96" fill="none" stroke="#e3001b" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/></svg><div class="c${W.prof.foto ? ' foto-p' : ''}"${W.prof.foto ? ` style="background-image:url('${W.prof.foto}')"` : ''}>${esc(W.prof.nome.charAt(0))}</div></div>
       <div><div class="h ent d2" style="font-size:32px">Bem-vindo ao<br>seu Fisk Wrapped,<br>Teacher ${esc(W.prof.nome)}!</div>
       <p class="t ent d3">${W.prof.novo ? 'O seu <b>primeiro semestre</b> na Fisk, contado pelas suas turmas.' : W.prof.kids ? 'O seu semestre com <b>os pequenos</b>, do primeiro "Hello!" ao palco.' : 'O seu semestre na Fisk, contado pelas <b>suas turmas</b>.'}</p></div></div>`),
 
@@ -755,7 +780,7 @@ const TELAS = [
     return SEL('f-verm', 'sum', `<div class="corpo">
       <div class="card ent">
         <div class="marca-c">FISK WRAPPED 2026 · PROFESSOR</div>
-        <div class="topo"><div class="ini">${esc(W.prof.nome.charAt(0))}</div><div><div class="nome">Teacher ${esc(W.prof.nome)}</div><span class="tipo">${p.nome} ${p.ic}</span></div></div>
+        <div class="topo"><div class="ini${W.prof.foto ? ' foto-p' : ''}"${W.prof.foto ? ` style="background-image:url('${W.prof.foto}')"` : ''}>${esc(W.prof.nome.charAt(0))}</div><div><div class="nome">Teacher ${esc(W.prof.nome)}</div><span class="tipo">${p.nome} ${p.ic}</span></div></div>
         <div class="duas">
           <div><h4>${kids ? 'Crianças' : 'Alunos'}</h4><div class="grande">${W.alunos.total}</div></div>
           <div><h4>Aulas dadas</h4><div class="grande">${W.aulas.dadas}</div></div>
@@ -774,7 +799,12 @@ const TELAS = [
 const tel = document.getElementById('tel'), barras = document.getElementById('barras'), telas = document.getElementById('telas');
 const cortina = document.getElementById('cortina'), musica = document.getElementById('musica'), tocando = document.getElementById('tocando'), som = document.getElementById('som');
 const st = [], bs = [], DUR = 7000;
-let i = 0, t0 = 0, aberto = false, esperando = false, W = null;
+let i = 0, t0 = 0, aberto = false, esperando = false, W = null, pausado = false, pausaEm = 0;
+function pausa(on) {
+  if (on === pausado) return;
+  if (on) pausaEm = performance.now(); else t0 += performance.now() - pausaEm;
+  pausado = on; tel.classList.toggle('pausado', on);
+}
 const palpites = {};
 window.wrappedEstado = () => ({ i, n: st.length, pal: st[i] && st[i].dataset.pal, aberto });
 
@@ -869,6 +899,7 @@ function conta(el) {
 function emojis(raiz) { raiz.querySelectorAll('.h, .num').forEach(e => { e.innerHTML = e.innerHTML.replace(/(\p{Extended_Pictographic}️?)/gu, '<span class="emo">$1</span>'); }); }
 
 function mostra(n) {
+  pausado = false; tel.classList.remove('pausado');
   i = Math.max(0, Math.min(st.length - 1, n));
   st.forEach((s, k) => {
     const on = k === i; s.classList.toggle('on', on);
@@ -899,6 +930,12 @@ function montar(dados) {
   telas.querySelectorAll('.st').forEach(s => { st.push(s); emojis(s); });
   barras.innerHTML = st.map(() => '<i><b></b></i>').join(''); barras.querySelectorAll('b').forEach(b => bs.push(b));
   document.getElementById('cortinaTxt').textContent = `Teacher ${W.prof.nome}, vamos rever o seu semestre com ${W.prof.kids ? 'os pequenos' : 'as turmas'}.`;
+  /* a faixa que toca é a música das turmas (antes o nome trocava e o som seguia Counting Stars); sem o arquivo, volta à reserva */
+  if (W.musica && W.musica.audio) {
+    const reserva = musica.src;
+    musica.addEventListener('error', function volta() { musica.removeEventListener('error', volta); musica.src = reserva; document.getElementById('musNome').textContent = 'Counting Stars'; document.getElementById('musSub').textContent = 'OneRepublic · a trilha do Wrapped'; });
+    musica.src = W.musica.audio; musica.load();
+  }
   if (W.musica) { document.getElementById('musNome').textContent = W.musica.titulo; document.getElementById('musSub').textContent = W.musica.artista + ' · a música das suas turmas'; }
   else { document.getElementById('musNome').textContent = 'Counting Stars'; document.getElementById('musSub').textContent = 'OneRepublic · a trilha do Wrapped'; }
   telas.querySelectorAll('[data-pergunta] .opc').forEach(b => b.addEventListener('click', e => {
@@ -918,7 +955,7 @@ function montar(dados) {
 window.wrappedMontar = montar;
 
 (function passo(now) {
-  if (aberto && !esperando && bs[i]) { const p = Math.min(1, (now - t0) / DUR); bs[i].style.width = (p * 100) + '%'; if (p >= 1 && i < st.length - 1) mostra(i + 1); }
+  if (aberto && !esperando && !pausado && bs[i]) { const p = Math.min(1, (now - t0) / DUR); bs[i].style.width = (p * 100) + '%'; if (p >= 1 && i < st.length - 1) mostra(i + 1); }
   requestAnimationFrame(passo);
 })(performance.now());
 musica.volume = 0;
@@ -929,7 +966,27 @@ cortina.addEventListener('click', e => {
   musica.currentTime = 30; musica.play().then(sobeVolume).catch(() => tocando.classList.add('mudo'));
 });
 som.addEventListener('click', e => { e.stopPropagation(); musica.muted = !musica.muted; som.textContent = musica.muted ? '🔇' : '🔊'; tocando.classList.toggle('mudo', musica.muted); });
-tel.addEventListener('click', e => { if (!aberto) return; const r = tel.getBoundingClientRect(); mostra(i + (e.clientX - r.left > r.width / 3 ? 1 : -1)); });
+/* toque: terço esquerdo volta, terço direito avança, o meio pausa e retoma. Tocar e segurar congela até soltar. */
+let segura = null, segurou = false, segPausou = false;
+tel.addEventListener('pointerdown', e => {
+  if (!aberto || e.button > 0 || e.target.closest('button,a,.opc')) return;
+  segurou = false; clearTimeout(segura);
+  segura = setTimeout(() => { segurou = true; segPausou = !pausado; if (segPausou) pausa(true); }, 260);
+});
+const solta = () => { clearTimeout(segura); if (segurou && segPausou) pausa(false); segPausou = false; };
+tel.addEventListener('pointerup', solta); tel.addEventListener('pointercancel', solta); tel.addEventListener('pointerleave', solta);
+tel.addEventListener('contextmenu', e => { if (aberto) e.preventDefault(); });
+tel.addEventListener('click', e => {
+  if (!aberto) return;
+  if (segurou) { segurou = false; return; }
+  const r = tel.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+  if (x < 1 / 3) mostra(i - 1); else if (x > 2 / 3) mostra(i + 1); else pausa(!pausado);
+});
+document.addEventListener('keydown', e => {
+  if (!aberto) return;
+  if (e.key === ' ') { e.preventDefault(); pausa(!pausado); }
+  else if (e.key === 'ArrowRight') mostra(i + 1); else if (e.key === 'ArrowLeft') mostra(i - 1);
+});
 setInterval(() => {
   const sec = st[i]; if (!aberto || !sec || (sec.dataset.pal !== 'song' && sec.dataset.pal !== 'kmus')) return;
   const box = sec.querySelector('.notas'), n = document.createElement('span');
