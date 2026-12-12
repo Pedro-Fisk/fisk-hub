@@ -85,6 +85,33 @@
   .gira { animation:gira 18s linear infinite; transform-box:fill-box; transform-origin:center; }
   @keyframes gira { to { transform:rotate(360deg); } }
 
+  /* PRÊMIO DE EXCELÊNCIA FISK (Pedro, 11/12/2026): três stories dourados, o mesmo nos dois Wrapped */
+  .st.f-ouro { background:radial-gradient(circle at 50% 36%, rgba(150,90,0,.5), rgba(60,20,0,.25) 45%, rgba(0,0,0,0) 72%); }
+  .st.f-ouro .eti { background:linear-gradient(90deg,#c9971f,#ffe08a,#c9971f); color:#3a1d05; border-color:#ffe08a; box-shadow:0 0 26px rgba(255,200,80,.6); }
+  .st.f-ouro b { color:#ffd56b; }
+  .st.f-ouro .h { background:linear-gradient(100deg,#fff6d6 0%,#ffd56b 30%,#fff 50%,#f0b83a 70%,#fff6d6 100%); background-size:220% 100%; -webkit-background-clip:text; background-clip:text; }
+  .st.f-ouro p, .st.f-ouro .t { text-shadow:0 1px 10px rgba(40,15,0,.8); }
+  .premio-palco { position:relative; width:230px; height:250px; margin:0 auto; }
+  .premio-raios { position:absolute; left:50%; top:46%; width:560px; height:560px; margin:-280px 0 0 -280px; border-radius:50%; pointer-events:none;
+                  background:repeating-conic-gradient(rgba(255,214,107,.3) 0 7deg, rgba(255,214,107,0) 7deg 18deg); animation:gira 22s linear infinite;
+                  -webkit-mask:radial-gradient(circle,#000 18%,transparent 66%); mask:radial-gradient(circle,#000 18%,transparent 66%); }
+  .taca { position:relative; display:block; width:100%; height:100%; filter:drop-shadow(0 0 28px rgba(255,196,70,.65)) drop-shadow(0 14px 20px rgba(0,0,0,.45)); }
+  .premio-palco .taca { animation:tacaSobe 1.2s cubic-bezier(.2,.9,.2,1) both, tacaFlut 4s ease-in-out 1.2s infinite; }
+  @keyframes tacaSobe { from { transform:translateY(60px) scale(.5); opacity:0; } }
+  @keyframes tacaFlut { 50% { transform:translateY(-8px) rotate(-1.5deg); } }
+  .taca .lustro { animation:lustro 3.2s ease-in-out infinite; }
+  @keyframes lustro { 0%,60%,100% { transform:translateX(-130px); } 30% { transform:translateX(150px); } }
+  .faisca { position:absolute; color:#fff3c4; font-size:22px; text-shadow:0 0 12px #ffd56b; animation:faisca 2.4s ease-in-out infinite; pointer-events:none; }
+  @keyframes faisca { 0%,100% { transform:scale(.2) rotate(0deg); opacity:0; } 50% { transform:scale(1) rotate(90deg); opacity:1; } }
+  .anos { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; align-items:end; }
+  .anos > div { text-align:center; animation:pop .6s cubic-bezier(.2,1.4,.4,1) both; }
+  .anos .taca { height:auto; aspect-ratio:200/240; }
+  .anos > div:last-child .taca { filter:drop-shadow(0 0 22px rgba(255,214,107,.95)) drop-shadow(0 10px 14px rgba(0,0,0,.4)); transform:scale(1.12); transform-origin:bottom; }
+  .anos b { display:block; font-family:'Archivo Black',system-ui,sans-serif; font-size:19px; color:#ffe08a; background:none; padding:0; margin-top:6px; }
+  .anos small { display:block; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; opacity:.9; margin-top:2px; }
+  .selo-legado { align-self:center; display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border-radius:99px; border:1.5px solid #ffd56b; background:rgba(60,25,0,.45); font-weight:900; font-size:14px; color:#ffe08a; box-shadow:0 0 30px rgba(255,200,80,.35); }
+  @media (prefers-reduced-motion: reduce) { .premio-raios, .premio-palco .taca, .taca .lustro, .faisca { animation:none !important; } }
+
   /* contagem do suspense */
   .contagem { position:relative; height:180px; margin-top:20px; }
   .contagem span { position:absolute; left:0; right:0; font-family:'Archivo Black',system-ui,sans-serif; font-size:150px; line-height:180px; color:#fff; opacity:0; text-align:center;
@@ -384,6 +411,11 @@
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="wrOuro" x1="0" x2="1"><stop offset="0" stop-color="#8a5a06"/><stop offset=".3" stop-color="#ffe7a0"/><stop offset=".5" stop-color="#f4c443"/><stop offset=".75" stop-color="#d49a1c"/><stop offset="1" stop-color="#7a4d04"/></linearGradient>
+  <linearGradient id="wrOuroV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#c78d12"/></linearGradient>
+  <clipPath id="wrCopa"><path d="M52 26 H148 V66 Q148 124 100 138 Q52 124 52 66 Z"/></clipPath>
+</defs></svg>
 <div class="tel" id="tel">
   <canvas id="ceu" width="720" height="1480"></canvas>
   <div class="cortina" id="cortina">
@@ -576,6 +608,19 @@ const dec = n => Number(n).toLocaleString('pt-BR', { minimumFractionDigits:1, ma
 const capa = (livro, cls) => (window.FiskCapas && FiskCapas.url(livro)) ? `<img ${cls ? 'class="' + cls + '"' : ''} src="${FiskCapas.url(livro)}" alt="${esc(livro)}">` : '';
 const N = (n, extra) => `<span data-n="${n}"${extra || ''}>0</span>`;
 const SEL = (cls, pal, html, o) => ({ cls, pal, html, ...(o || {}) });
+/* o troféu dourado do Prêmio de Excelência, em SVG (os degradês moram no <svg> escondido do topo do <body>) */
+const TACA = ano => `<svg class="taca" viewBox="0 0 200 240" aria-hidden="true">
+  <path d="M54 36 H24 Q14 36 16 50 Q22 96 66 108" fill="none" stroke="url(#wrOuro)" stroke-width="11" stroke-linecap="round"/>
+  <path d="M146 36 H176 Q186 36 184 50 Q178 96 134 108" fill="none" stroke="url(#wrOuro)" stroke-width="11" stroke-linecap="round"/>
+  <path d="M52 26 H148 V66 Q148 124 100 138 Q52 124 52 66 Z" fill="url(#wrOuro)"/>
+  <ellipse cx="100" cy="26" rx="48" ry="7" fill="url(#wrOuroV)"/>
+  <g clip-path="url(#wrCopa)"><rect class="lustro" x="40" y="10" width="26" height="150" fill="#fff" opacity=".45" transform="skewX(-18)"/></g>
+  <path d="M100 52 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2 z" fill="#fff6d0" opacity=".9"/>
+  <rect x="90" y="136" width="20" height="30" fill="url(#wrOuro)"/>
+  <path d="M66 166 H134 L142 190 H58 Z" fill="url(#wrOuro)"/>
+  <rect x="48" y="190" width="104" height="30" rx="5" fill="#3b1e06" stroke="url(#wrOuro)" stroke-width="3"/>
+  ${ano ? `<text x="100" y="211" text-anchor="middle" font-family="Archivo Black,system-ui,sans-serif" font-size="17" fill="#ffd56b">${ano}</text>` : `<text x="100" y="210" text-anchor="middle" font-family="Archivo Black,system-ui,sans-serif" font-size="13" letter-spacing="2" fill="#ffd56b">FISK</text>`}
+</svg>`;
 const pq = s => `<span class="eti ent">${s}</span>`;
 
 /* ── AS TELAS, NA ORDEM DA HISTÓRIA ─────────────────────────────────── */
@@ -769,6 +814,28 @@ const TELAS = [
       <div class="medalhas" style="margin:0">${W.selos.map(([ic, nome, ok], k) => `<div class="${ok ? '' : 'off'}" style="animation-delay:${.5 + k * .08}s"><span>${ic}</span>${esc(nome)}</div>`).join('')}</div>
     </div>`); },
 
+  /* o Prêmio de Excelência Fisk: três stories */
+  W => SEL('f-ouro', 'premio', `<span class="eti cen ent">Prêmio de Excelência</span>
+    <div class="corpo centro">
+      <div class="premio-palco ent d2"><div class="premio-raios"></div>${TACA('2026')}
+        <i class="faisca" style="left:-6px;top:30px">✦</i><i class="faisca" style="right:-4px;top:70px;animation-delay:.8s">✦</i><i class="faisca" style="left:20px;bottom:30px;animation-delay:1.5s;font-size:15px">✦</i><i class="faisca" style="right:24px;top:0;animation-delay:2s;font-size:14px">✦</i></div>
+      <div><div class="h ent d3" style="font-size:30px">A escola que mais forma alunos de inglês no Brasil</div>
+      <p class="t ent d4">Em 2026, a <b>Fisk Caçapava</b> recebeu da franqueadora o Prêmio de Excelência. 🏆</p></div>
+    </div>`, { ceu:'premio' }),
+  W => SEL('f-ouro', 'premio', `<span class="eti cen ent">4 anos seguidos</span>
+    <div class="corpo centro">
+      <div><div class="h ent d2" style="font-size:34px">Quatro anos.<br>Quatro prêmios.</div></div>
+      <div class="anos">${[['2023','Caçapava'],['2024','Caçapava'],['2025','Taubaté'],['2026','Caçapava']].map(([a, e], k) => `<div style="animation-delay:${.6 + k * .35}s">${TACA('')}<b>${a}</b><small>${e}</small></div>`).join('')}</div>
+      <p class="t ent d6">É o <b>quarto ano consecutivo</b> que a nossa equipe é premiada pela franqueadora.</p>
+    </div>`, { ceu:'premio' }),
+  W => SEL('f-ouro', 'premio', `<span class="eti cen ent">Um legado de sucesso</span>
+    <div class="corpo centro">
+      <div class="premio-palco ent d2" style="width:170px;height:190px"><div class="premio-raios" style="width:420px;height:420px;margin:-210px 0 0 -210px"></div>${TACA('')}</div>
+      <div><div class="h ent d3" style="font-size:32px">Esse troféu também é seu.</div>
+      <p class="t ent d4">${W.prof.kids ? 'Cada pequeno que aprendeu com você' : 'Cada aluno que se formou'} passou por uma sala como a sua. Compartilhamos com você esse <b>legado de sucesso</b>, construído aula a aula.</p></div>
+      <span class="selo-legado ent d5">🏆 Obrigada por fazer parte</span>
+    </div>`, { ceu:'premio' }),
+
   /* recado da direção e resumo */
   W => SEL('', 'dir', `<span class="eti cen ent">Uma mensagem da direção</span>
     <div class="corpo centro">
@@ -804,6 +871,9 @@ function pausa(on) {
   if (on === pausado) return;
   if (on) pausaEm = performance.now(); else t0 += performance.now() - pausaEm;
   pausado = on; tel.classList.toggle('pausado', on);
+  /* a música para junto (Pedro, 11/12/2026) e volta só se foi a pausa que parou */
+  if (on) { if (!musica.paused) { musica.pause(); musica._pausaStory = 1; } }
+  else if (musica._pausaStory) { musica._pausaStory = 0; musica.play().catch(() => {}); }
 }
 const palpites = {};
 window.wrappedEstado = () => ({ i, n: st.length, pal: st[i] && st[i].dataset.pal, aberto });
@@ -828,6 +898,7 @@ const ceu = (function () {
     kmus:{ base:'#2b1029', c:['#ff9fd6','#ffc6a8','#d7b8ff','#ffd6ec'], modo:'redemoinho' },
     docs:{ base:'#0e2030', c:['#9ff0ff','#b9ffd9','#c7c2ff','#d9fbff'], modo:'sobe' },
     pers:{ base:'#1d1430', c:['#ffb3c7','#b3c7ff','#ffe0b3','#e0c7ff'], modo:'redemoinho' },
+    premio:{ base:'#1f0f02', c:['#ffd56b','#fff1b8','#f0b83a','#ffe7a0'], modo:'sobe' },
     dir:{ base:'#1e0f18', c:['#ffc2cf','#ffe2c6','#e3c8ff','#ffd6e0'], modo:'redemoinho' },
     cortina:{ base:'#120c22', c:['#b9a7ff','#ff9fd6','#9fd8ff','#ffd59e'], modo:'flui' }
   };
@@ -899,7 +970,7 @@ function conta(el) {
 function emojis(raiz) { raiz.querySelectorAll('.h, .num').forEach(e => { e.innerHTML = e.innerHTML.replace(/(\p{Extended_Pictographic}️?)/gu, '<span class="emo">$1</span>'); }); }
 
 function mostra(n) {
-  pausado = false; tel.classList.remove('pausado');
+  if (pausado) pausa(false);
   i = Math.max(0, Math.min(st.length - 1, n));
   st.forEach((s, k) => {
     const on = k === i; s.classList.toggle('on', on);
