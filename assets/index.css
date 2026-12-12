@@ -449,3 +449,30 @@ html.hub-sino :is(#prat-em-aula, #prat-documentos, #prat-outras) .prat-grid > .c
   html.hub-sino :is(#prat-documentos, #prat-outras) .prat-grid{ display:grid; gap:1.25rem; }
   html.hub-sino :is(#prat-documentos, #prat-outras) .prat-grid::before{ display:none; }
 }
+
+/* O CARD DO FISK WRAPPED 2026 (Pedro, 11/12/2026: "aurora Fisk vermelha escura e um glow ao redor"): vale para todos os
+   professores (não só fk-novo), com a pílula "Novo" à mostra. A aurora é o ::before borrado andando devagar. */
+html main.grid a.card.card-wrapped{ position: relative; overflow: hidden; isolation: isolate; border: 1px solid rgba(255,90,110,.55) !important;
+  background: linear-gradient(150deg, #1c0006, #3d000c 55%, #5a0012) !important; color: #fff;
+  box-shadow: 0 0 0 1px rgba(227,0,27,.35), 0 0 22px 4px rgba(227,0,27,.45), 0 10px 30px rgba(60,0,10,.45);
+  animation: fkWrGlow 3.2s ease-in-out infinite; }
+html main.grid a.card.card-wrapped::before{ content: ''; position: absolute; inset: -30%; z-index: -1; pointer-events: none; filter: blur(28px); opacity: .9;
+  background: radial-gradient(40% 35% at 25% 30%, rgba(227,0,27,.85), transparent 70%),
+              radial-gradient(35% 40% at 75% 65%, rgba(255,70,95,.55), transparent 70%),
+              radial-gradient(45% 30% at 55% 15%, rgba(140,0,25,.9), transparent 70%),
+              radial-gradient(30% 30% at 20% 85%, rgba(255,140,90,.35), transparent 70%);
+  animation: fkWrAurora 14s ease-in-out infinite alternate; }
+html main.grid a.card.card-wrapped::after{ content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.07), transparent 40%); }
+html main.grid a.card.card-wrapped h2, html main.grid a.card.card-wrapped p{ color: #fff !important; }
+html main.grid a.card.card-wrapped h2{ text-shadow: 0 2px 10px rgba(0,0,0,.35); }
+html main.grid a.card.card-wrapped p{ opacity: .9; }
+html main.grid a.card.card-wrapped .icon{ background: rgba(255,255,255,.14) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+html main.grid a.card.card-wrapped .card-pilula{ display: inline-block; position: absolute; top: 14px; right: 14px; font: 900 .68rem var(--font-body, inherit);
+  letter-spacing: .06em; text-transform: uppercase; color: #b0001a; background: #fff; border-radius: 999px; padding: 3px 10px; box-shadow: 0 0 12px rgba(255,255,255,.45); }
+html main.grid a.card.card-wrapped:hover{ transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255,90,110,.6), 0 0 34px 8px rgba(227,0,27,.6), 0 14px 34px rgba(60,0,10,.5); }
+@keyframes fkWrGlow{ 0%, 100%{ box-shadow: 0 0 0 1px rgba(227,0,27,.35), 0 0 18px 3px rgba(227,0,27,.38), 0 10px 30px rgba(60,0,10,.45); }
+  50%{ box-shadow: 0 0 0 1px rgba(255,80,100,.55), 0 0 32px 8px rgba(227,0,27,.6), 0 10px 30px rgba(60,0,10,.45); } }
+@keyframes fkWrAurora{ 0%{ transform: translate(-6%, -4%) rotate(0deg) scale(1); } 50%{ transform: translate(5%, 4%) rotate(12deg) scale(1.08); }
+  100%{ transform: translate(-3%, 6%) rotate(-8deg) scale(1.02); } }
+@media (prefers-reduced-motion: reduce){ html main.grid a.card.card-wrapped, html main.grid a.card.card-wrapped::before{ animation: none; } }
