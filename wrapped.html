@@ -565,7 +565,7 @@ function adapta(R) {
   const n = R.prof.nome;
   W.recado = k ? `${n}, ver os pequenos aprendendo inglês com você foi lindo. Obrigada pelo carinho com cada um deles. Que 2027 venha com ainda mais histórias!`
     : novo ? `${n}, que alegria ter você com a gente! Neste primeiro semestre você já deixou a sua marca em cada aluno. Em 2027 vamos ainda mais longe, juntos.`
-    : `${n}, obrigada por cada aula deste semestre. Os portais chegaram em agosto e foi você quem deu vida a eles na sala. Que 2027 traga ainda mais histórias!`;
+    : `${n}, obrigada por cada aula deste semestre. Cada conquista das suas turmas tem um pouco de você: a sua dedicação e o seu cuidado fizeram diferença de verdade na vida dos seus alunos. Que 2027 traga ainda mais histórias!`;
   return W;
 }
 
@@ -772,9 +772,9 @@ const TELAS = [
   /* recado da direção e resumo */
   W => SEL('', 'dir', `<span class="eti cen ent">Uma mensagem da direção</span>
     <div class="corpo centro">
-      <div class="foto ent d2" style="margin:0 auto"><svg viewBox="0 0 200 200" class="gira"><circle cx="100" cy="100" r="96" fill="none" stroke="#e3001b" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/></svg><img src="assets/wrapped/rita.jpg" alt="Rita, diretora"></div>
+      <div class="foto ent d2" style="margin:0 auto"><svg viewBox="0 0 200 200" class="gira"><circle cx="100" cy="100" r="96" fill="none" stroke="#e3001b" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/></svg><img src="assets/wrapped/rita.jpg" alt="Rita"></div>
       <div><div class="recado ent d3" style="margin:0">${esc(W.recado)}</div>
-      <p class="ent d4" style="margin-top:14px;font-weight:900;font-size:16px">Rita, diretora da Fisk <span style="color:#ff5a6a">♥</span></p></div>
+      <p class="ent d4" style="margin-top:14px;font-weight:900;font-size:16px">Rita <span style="color:#ff5a6a">♥</span></p></div>
     </div>`),
   W => { const p = PERFIS[W.perfil], kids = W.prof.kids;
     return SEL('f-verm', 'sum', `<div class="corpo">
