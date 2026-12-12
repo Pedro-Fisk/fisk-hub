@@ -270,6 +270,28 @@
   .cortina .go { margin-top:18px; display:inline-block; background:#e3001b; color:#fff; font-family:'Archivo Black',system-ui,sans-serif; font-size:17px; padding:14px 24px; border-radius:99px; box-shadow:0 0 30px rgba(227,0,27,.55); animation:pulsa 1.6s ease-in-out infinite; }
   @keyframes pulsa { 50% { transform:scale(1.06); } }
 
+  /* a cortina VIVA enquanto carrega (Pedro, 11/12/2026: "partículas se movimentando, mostrando que não travou; logos
+     da Fisk, itens gráficos"): pontinhos, balões da Fisk e notas subindo, o quadro respirando e o texto trocando.
+     Tudo some quando a cortina abre; parado para quem pede movimento reduzido. */
+  .cort-fx { position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden; transition:opacity .7s; }
+  .cortina.abre .cort-fx { opacity:0; } .cortina.abre .cort-fx > * { animation-play-state:paused; }
+  .cort-fx > * { position:absolute; bottom:-120px; will-change:transform; animation:wrSobe linear infinite; }
+  .cort-fx .pt { border-radius:50%; background:#fff; box-shadow:0 0 8px rgba(255,255,255,.9); }
+  .cort-fx .pt.r { background:#ff4d63; box-shadow:0 0 10px rgba(255,40,70,.95); }
+  .cort-fx .pt.o { background:#ffd27a; box-shadow:0 0 10px rgba(255,200,90,.9); }
+  .cort-fx .lg { width:58px; filter:drop-shadow(0 0 16px rgba(227,0,27,.75)); }
+  .cort-fx .gl { font-size:26px; line-height:1; color:#ff5c70; text-shadow:0 0 14px rgba(227,0,27,.85); }
+  @keyframes wrSobe { 0% { transform:translate(0,0) rotate(0deg); opacity:0; } 10% { opacity:var(--op,.9); } 85% { opacity:var(--op,.9); }
+    100% { transform:translate(var(--dx,0px),-1750px) rotate(var(--rot,0deg)); opacity:0; } }
+  .cortina:not(.abre) .meio { animation:wrRespira 2.4s ease-in-out infinite; }
+  @keyframes wrRespira { 0%,100% { box-shadow:0 0 40px rgba(227,0,27,.35); border-color:#e3001b; } 50% { box-shadow:0 0 90px rgba(227,0,27,.75), 0 0 0 4px rgba(227,0,27,.18); border-color:#ff4d63; } }
+  .cortina .carrega:not(.erro):not([hidden]) { display:flex; align-items:center; justify-content:center; gap:10px; }
+  .cortina .carrega:not(.erro)::before { content:''; flex:none; width:16px; height:16px; border-radius:50%; border:2.5px solid rgba(255,255,255,.25); border-top-color:#fff; border-right-color:#ff4d63; animation:wrGira .8s linear infinite; }
+  @keyframes wrGira { to { transform:rotate(360deg); } }
+  .cortina .carrega .msg { transition:opacity .35s; }
+  .cortina .carrega .msg.sai { opacity:0; }
+  @media (prefers-reduced-motion: reduce) { .cort-fx { display:none; } .cortina .meio, .cortina .carrega::before { animation:none !important; } }
+
   /* no celular: o Wrapped ocupa a tela inteira, e o seletor de modo mora na cortina */
   .modos.cel { display:none; margin-top:16px; }
   @media (max-width:600px) {
@@ -359,11 +381,12 @@
   <canvas id="ceu" width="720" height="1480"></canvas>
   <div class="cortina" id="cortina">
     <div class="lado e"></div><div class="lado d"></div>
+    <div class="cort-fx" id="cortFx" aria-hidden="true"></div>
     <div class="meio">
       <div class="h">O seu Fisk Wrapped 2026 chegou!</div>
       <p id="cortinaTxt">Um instante.</p>
       <span class="go" id="go" hidden>Abrir 🎧</span>
-      <p class="carrega" id="carrega">Juntando os números do seu semestre…</p>
+      <p class="carrega" id="carrega"><span class="msg" id="carregaMsg">Juntando os números do seu semestre…</span></p>
     </div>
   </div>
   <div class="barras" id="barras"></div>
@@ -920,6 +943,46 @@ setInterval(() => {
    login. Até WRAPPED_PROF.aberto (no backend) só a direção recebe; o professor vê "ainda não liberado". */
 let pronto = false;
 const carrega = document.getElementById('carrega'), go = document.getElementById('go');
+/* a cortina viva: partículas, balões da Fisk e itens gráficos subindo, e a frase do carregamento trocando */
+(function cortinaViva() {
+  const fx = document.getElementById('cortFx'); if (!fx) return;
+  const R = (a, b) => a + Math.random() * (b - a);
+  function poe(el, dur, atraso) {
+    el.style.left = R(-4, 96) + '%';
+    el.style.setProperty('--dx', R(-80, 80).toFixed(0) + 'px');
+    el.style.setProperty('--rot', R(-200, 200).toFixed(0) + 'deg');
+    el.style.animationDuration = dur.toFixed(1) + 's';
+    el.style.animationDelay = (-atraso).toFixed(1) + 's';   /* atraso negativo: já começa com a tela cheia */
+    fx.appendChild(el);
+  }
+  for (let i = 0; i < 80; i++) {
+    const p = document.createElement('i'), t = R(2, 7);
+    p.className = 'pt' + (i % 3 === 1 ? ' r' : i % 5 === 0 ? ' o' : '');
+    p.style.width = p.style.height = t.toFixed(1) + 'px';
+    p.style.setProperty('--op', R(.45, 1).toFixed(2));
+    const d = R(7, 15); poe(p, d, R(0, d));
+  }
+  for (let i = 0; i < 8; i++) {
+    const l = document.createElement('img'); l.className = 'lg'; l.alt = ''; l.src = 'assets/fisk-logo-balao-360.png';
+    l.style.width = R(40, 74).toFixed(0) + 'px'; l.style.setProperty('--op', R(.55, .9).toFixed(2));
+    const d = R(12, 20); poe(l, d, R(0, d));
+  }
+  const GL = ['♪', '♫', '★', '✦', '🎧', '🎁', '✨', '♥'];
+  for (let i = 0; i < 18; i++) {
+    const g = document.createElement('span'); g.className = 'gl'; g.textContent = GL[i % GL.length];
+    g.style.fontSize = R(16, 34).toFixed(0) + 'px'; g.style.setProperty('--op', R(.5, .95).toFixed(2));
+    const d = R(9, 17); poe(g, d, R(0, d));
+  }
+  const FRASES = ['Juntando os números do seu semestre…', 'Contando as suas aulas…', 'Somando a presença das turmas…',
+    'Procurando os aniversários…', 'Escolhendo a música das suas turmas…', 'Revendo os filmes e as músicas dos alunos…',
+    'Quase lá! Semestre bom dá trabalho para contar.'];
+  const msg = document.getElementById('carregaMsg'); let k = 0;
+  const tim = setInterval(() => {
+    if (pronto || carrega.classList.contains('erro') || !msg || !msg.isConnected) return clearInterval(tim);
+    msg.classList.add('sai');
+    setTimeout(() => { k = Math.min(k + 1, FRASES.length - 1); msg.textContent = FRASES[k]; msg.classList.remove('sai'); }, 350);
+  }, 2600);
+})();
 function falha(msg, login) {
   carrega.classList.add('erro');
   carrega.innerHTML = esc(msg) + (login ? ' <a href="index.html">Entrar no Fisk Hub →</a>' : '');
