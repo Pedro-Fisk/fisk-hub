@@ -442,6 +442,8 @@
          (AVATAR_ABRE_EM) saiu em 31/10/2026 (auditoria de 30/10, B8): ela escondia o card de quem está sem escola na _profs. */
       function normPiloto(v){ return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
       function updateToolLinks(){
+        /* o card do Wrapped decide de novo a cada login e a cada "ver como" (o login não recarrega a página) */
+        try{ if (window.fiskWrappedCard) window.fiskWrappedCard(); }catch(e){}
         var sv0 = saved(), th = document.querySelector('a.card-turmahoje');
         /* A MINHA AULA É DE TODOS desde 17/09/2026; a trava do lançamento (datas por escola e o piloto) saiu em
            31/10/2026 (auditoria de 30/10, M5): ela escondia o card em silêncio de quem está sem escola na _profs.
@@ -2376,14 +2378,23 @@
   /* ABERTO A TODOS em 11/12/2026 (ok do Pedro) até WRAPPED_ATE, menos quem está em WRAPPED_FORA (o backend recusa o
      mesmo: WRAPPED_PROF.ate e WRAPPED_PROF.fora). A direção vendo o Hub vê sempre. */
   var WRAPPED_SO_DIRECAO = false, WRAPPED_ATE = '2026-12-31', WRAPPED_FORA = ['maria luiza'];
-  var s = null; try { s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); } catch (e) {}
-  if (!s || !s.token) return;
-  var direcao = s.master || s.viewingAs;
-  var nome = String(s.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
-  var hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
-  var fora = WRAPPED_FORA.some(function (f) { return nome === f || nome.indexOf(f + ' ') === 0; });
-  if (!direcao && (WRAPPED_SO_DIRECAO || fora || hoje > WRAPPED_ATE)) return;
-  var c = document.querySelector('a.card-wrapped'); if (c) c.style.display = '';
+  /* uma função, chamada aqui E pelo updateToolLinks: quem entra pela tela de login não recarrega a página, e o card
+     ficava escondido até o F5 (Pedro no perfil do Claudinei, 11/12/2026) */
+  function decide() {
+    var c = document.querySelector('a.card-wrapped'); if (!c) return;
+    var s = null; try { s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); } catch (e) {}
+    var mostra = false;
+    if (s && s.token) {
+      var direcao = s.master || s.viewingAs;
+      var nome = String(s.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+      var hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+      var fora = WRAPPED_FORA.some(function (f) { return nome === f || nome.indexOf(f + ' ') === 0; });
+      mostra = !!direcao || !(WRAPPED_SO_DIRECAO || fora || hoje > WRAPPED_ATE);
+    }
+    c.style.display = mostra ? '' : 'none';
+  }
+  window.fiskWrappedCard = decide;
+  decide();
 })();
 
 
