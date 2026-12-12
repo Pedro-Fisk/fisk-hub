@@ -450,29 +450,42 @@ html.hub-sino :is(#prat-em-aula, #prat-documentos, #prat-outras) .prat-grid > .c
   html.hub-sino :is(#prat-documentos, #prat-outras) .prat-grid::before{ display:none; }
 }
 
-/* O CARD DO FISK WRAPPED 2026 (Pedro, 11/12/2026: "aurora Fisk vermelha escura e um glow ao redor"): vale para todos os
+/* O CARD DO FISK WRAPPED 2026 (Pedro, 11/12/2026: "aurora Fisk vermelha escura e um glow ao redor"; depois "mais chamativo, com partículas flutuantes e o fade em movimento"): vale para todos os
    professores (não só fk-novo), com a pílula "Novo" à mostra. A aurora é o ::before borrado andando devagar. */
 html main.grid a.card.card-wrapped{ position: relative; overflow: hidden; isolation: isolate; border: 1px solid rgba(255,90,110,.55) !important;
-  background: linear-gradient(150deg, #1c0006, #3d000c 55%, #5a0012) !important; color: #fff;
+  background: linear-gradient(120deg, #160005, #4a000e 25%, #8a0016 45%, #2a0008 65%, #6e0012 85%, #1c0006) !important; background-size: 300% 300% !important; color: #fff;
   box-shadow: 0 0 0 1px rgba(227,0,27,.35), 0 0 22px 4px rgba(227,0,27,.45), 0 10px 30px rgba(60,0,10,.45);
-  animation: fkWrGlow 3.2s ease-in-out infinite; }
+  animation: fkWrGlow 2.6s ease-in-out infinite, fkWrFade 9s ease-in-out infinite; }
 html main.grid a.card.card-wrapped::before{ content: ''; position: absolute; inset: -30%; z-index: -1; pointer-events: none; filter: blur(28px); opacity: .9;
   background: radial-gradient(40% 35% at 25% 30%, rgba(227,0,27,.85), transparent 70%),
               radial-gradient(35% 40% at 75% 65%, rgba(255,70,95,.55), transparent 70%),
               radial-gradient(45% 30% at 55% 15%, rgba(140,0,25,.9), transparent 70%),
               radial-gradient(30% 30% at 20% 85%, rgba(255,140,90,.35), transparent 70%);
-  animation: fkWrAurora 14s ease-in-out infinite alternate; }
+  animation: fkWrAurora 8s ease-in-out infinite alternate; }
+/* as partículas flutuando para cima: três camadas de pontinhos (branco, rosa e dourado) em velocidades diferentes,
+   apagando nas bordas pela máscara */
 html main.grid a.card.card-wrapped::after{ content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(255,255,255,.07), transparent 40%); }
+  background-image: radial-gradient(circle, rgba(255,255,255,.95) 1.3px, transparent 2px), radial-gradient(circle, rgba(255,160,180,.9) 2.2px, transparent 3px),
+    radial-gradient(circle, rgba(255,214,120,.95) 1.6px, transparent 2.3px), radial-gradient(circle, rgba(255,255,255,.7) 3px, transparent 4px),
+    radial-gradient(circle, rgba(255,255,255,.9) 1px, transparent 1.6px), radial-gradient(circle, rgba(255,120,140,.8) 1.8px, transparent 2.6px),
+    radial-gradient(circle, rgba(255,230,170,.85) 2.4px, transparent 3.2px);
+  background-size: 97px 113px, 131px 89px, 73px 149px, 157px 127px, 61px 83px, 109px 167px, 89px 101px;
+  background-position: 0 0, 40px 20px, 15px 70px, 90px 35px, 30px 50px, 70px 90px, 55px 10px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
+  animation: fkWrParticulas 18s linear infinite, fkWrPisca 2.8s ease-in-out infinite; }
 html main.grid a.card.card-wrapped h2, html main.grid a.card.card-wrapped p{ color: #fff !important; }
 html main.grid a.card.card-wrapped h2{ text-shadow: 0 2px 10px rgba(0,0,0,.35); }
-html main.grid a.card.card-wrapped p{ opacity: .9; }
+html main.grid a.card.card-wrapped p{ opacity: .95; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
 html main.grid a.card.card-wrapped .icon{ background: rgba(255,255,255,.14) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
 html main.grid a.card.card-wrapped .card-pilula{ display: inline-block; position: absolute; top: 14px; right: 14px; font: 900 .68rem var(--font-body, inherit);
   letter-spacing: .06em; text-transform: uppercase; color: #b0001a; background: #fff; border-radius: 999px; padding: 3px 10px; box-shadow: 0 0 12px rgba(255,255,255,.45); }
 html main.grid a.card.card-wrapped:hover{ transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255,90,110,.6), 0 0 34px 8px rgba(227,0,27,.6), 0 14px 34px rgba(60,0,10,.5); }
 @keyframes fkWrGlow{ 0%, 100%{ box-shadow: 0 0 0 1px rgba(227,0,27,.35), 0 0 18px 3px rgba(227,0,27,.38), 0 10px 30px rgba(60,0,10,.45); }
   50%{ box-shadow: 0 0 0 1px rgba(255,80,100,.55), 0 0 32px 8px rgba(227,0,27,.6), 0 10px 30px rgba(60,0,10,.45); } }
+@keyframes fkWrFade{ 0%, 100%{ background-position: 0% 50%; } 50%{ background-position: 100% 50%; } }
+@keyframes fkWrParticulas{ from{ background-position: 0 0, 40px 20px, 15px 70px, 90px 35px, 30px 50px, 70px 90px, 55px 10px; }
+  to{ background-position: 0 -452px, 40px -514px, 15px -228px, 90px -219px, 30px -614px, 70px -244px, 55px -394px; } }   /* cada camada anda um número inteiro de ladrilhos (4, 6, 2, 2, 8, 2, 4): o laço não pula; pontos em grades de tamanhos diferentes, para não parecer quadriculado */
+@keyframes fkWrPisca{ 0%, 100%{ opacity: .75; } 50%{ opacity: 1; } }
 @keyframes fkWrAurora{ 0%{ transform: translate(-6%, -4%) rotate(0deg) scale(1); } 50%{ transform: translate(5%, 4%) rotate(12deg) scale(1.08); }
   100%{ transform: translate(-3%, 6%) rotate(-8deg) scale(1.02); } }
-@media (prefers-reduced-motion: reduce){ html main.grid a.card.card-wrapped, html main.grid a.card.card-wrapped::before{ animation: none; } }
+@media (prefers-reduced-motion: reduce){ html main.grid a.card.card-wrapped, html main.grid a.card.card-wrapped::before, html main.grid a.card.card-wrapped::after{ animation: none; } }
