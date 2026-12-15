@@ -150,16 +150,17 @@
   #pqEd textarea{ width: 100%; border: 2px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; font: inherit; resize: vertical; box-sizing: border-box; }
   #pqEd textarea.q{ min-height: 52px; font-weight: 700; } #pqEd textarea.m, #pqEd textarea.s{ min-height: 38px; font-size: .9rem; }
   #pqEd .pqq label{ display: block; font-size: .78rem; font-weight: 700; color: #64748b; margin: 4px 0 2px; }
-  #pqEd .pqq .bt{ display: flex; flex-direction: column; gap: 4px; }
-  #pqEd .pqq .bt button, #pqEd .mais{ border: 2px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 9px; padding: 4px 9px; font: 800 .9rem system-ui; cursor: pointer; }
-  #pqEd .pqq .bt button:disabled{ opacity: .3; cursor: default; }
+  #pqEd .pqq .pqbt{ display: flex; flex-direction: column; gap: 4px; }
+  #pqEd textarea{ overflow: hidden; }
+  #pqEd .pqq .pqbt button, #pqEd .mais{ border: 2px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 9px; padding: 4px 9px; font: 800 .9rem system-ui; cursor: pointer; }
+  #pqEd .pqq .pqbt button:disabled{ opacity: .3; cursor: default; }
   #pqEd .mais{ border-style: dashed; padding: 8px 14px; }
   #pqEd .poucas{ color: #b45309; font-size: .85rem; font-weight: 700; margin-left: 8px; }
   #pqEd .pe{ position: sticky; bottom: 0; background: inherit; display: flex; gap: 8px; justify-content: flex-end; align-items: center; padding: 12px 0 16px; margin-top: 12px; border-top: 1px solid #e2e8f0; }
   #pqEd .pe button{ border: 0; border-radius: 999px; padding: 10px 20px; background: #1d3a8a; color: #fff; font-weight: 800; cursor: pointer; } #pqEd .pe button.claro{ background: #e2e8f0; color: #0f172a; } #pqEd .pe button.orig{ background: none; color: #b91c1c; text-decoration: underline; padding: 10px 6px; }
   #pqEd .pe button:disabled{ opacity: .5; cursor: default; }
   #pqEd .msg{ margin-right: auto; font-weight: 700; color: #64748b; }
-  body.theme-dark #pqEd .cx{ background: #1e293b; color: #e2e8f0; } body.theme-dark #pqEd textarea, body.theme-dark #pqEd .pqq .bt button, body.theme-dark #pqEd .mais{ background: #0f172a; color: #e2e8f0; border-color: #334155; } body.theme-dark #pqEd .pqq{ border-color: #334155; }
+  body.theme-dark #pqEd .cx{ background: #1e293b; color: #e2e8f0; } body.theme-dark #pqEd textarea, body.theme-dark #pqEd .pqq .pqbt button, body.theme-dark #pqEd .mais{ background: #0f172a; color: #e2e8f0; border-color: #334155; } body.theme-dark #pqEd .pqq{ border-color: #334155; }
   #capa .pqselo{ display: inline-flex; gap: 6px; align-items: center; background: #fef3c7; color: #92400e; border-radius: 999px; padding: 5px 12px; font-weight: 800; font-size: .88rem; margin-top: 8px; }
   #notasDir .pqd{ border-left: 4px solid #f59e0b; padding: 4px 10px; margin: 6px 0; } #notasDir .pqd ol{ margin: 4px 0 0; padding-left: 20px; } #notasDir .pqd .pt{ font-weight: 800; color: #64748b; margin-top: 4px; }
   #feedProf .cx{ background: #fff; color: #0f172a; border-radius: 20px; padding: 22px 26px; width: min(94vw, 720px); max-height: 90vh; overflow-y: auto; font: 500 1rem/1.4 system-ui, sans-serif; text-align: left; }
@@ -832,7 +833,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       tCrono: 'Cronômetro do Pair Work', xCrono: ' Cronômetro',
       pqBt: '✏️ Ajustar perguntas', pqSelo: '✏️ Com as suas perguntas', pqTit: '✏️ Ajustar as perguntas', pqSub: 'Só você vê esta versão, em todas as suas turmas. O arquivo da atividade não muda, e a direção vê o que foi ajustado.',
       pqParte: 'Parte {n}', pqConversa: 'Perguntas da conversa', pqAval: 'Avaliação (fim da aula)', pqPerg: 'Pergunta', pqModelo: 'Respostas-modelo (uma por linha, opcional)', pqFrases: 'Frases para opinar (uma por linha, opcional)',
-      pqMais: '+ Pergunta', pqSobe: 'Subir', pqDesce: 'Descer', pqApaga: 'Apagar', pqPoucas: 'Menos de 3 perguntas: o slide fica vazio.', pqSalvar: 'Salvar', pqCancelar: 'Cancelar', pqOriginal: '↺ Voltar ao original',
+      pqMais: '+ Pergunta', pqSobe: 'Subir', pqDesce: 'Descer', pqApaga: 'Apagar', pqPoucas: 'Menos de 3 perguntas: o combinado é 3 ou 4 por slide.', pqSalvar: 'Salvar', pqCancelar: 'Cancelar', pqOriginal: '↺ Voltar ao original',
       pqOrigConf: 'Voltar às perguntas originais? As suas mudanças nesta atividade se perdem.', pqSalvando: 'Salvando…', pqOk: '✓ Salvo.', pqErro: 'Não salvou ({e}). Tente de novo.', pqSemMud: 'Nada mudou.', pqAula: 'Finalize a aula ao vivo antes de ajustar as perguntas.', pqVazia: 'Escreva a pergunta ou apague o quadro vazio.',
       tFeed: 'Seu feedback sobre esta atividade (só a direção vê)', xFeed: ' Feedback', fpTit: '📝 Como foi esta atividade?', fpSub: 'Seu feedback vai só para a direção. Ajuda a melhorar as próximas.',
       fpNota: 'Nota para a atividade (0 a 10)', fpBom: '👍 O que funcionou', fpMau: '🔧 O que melhorar', fpCom: 'Comentário (opcional)', fpComPh: 'O que a turma achou, o que você mudaria, ideias...',
@@ -918,7 +919,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       tCrono: 'Pair Work timer', xCrono: ' Timer',
       pqBt: '✏️ Edit questions', pqSelo: '✏️ With your questions', pqTit: '✏️ Edit the questions', pqSub: 'Only you see this version, in all your classes. The activity file does not change, and the management can see what was edited.',
       pqParte: 'Part {n}', pqConversa: 'Conversation questions', pqAval: 'Evaluation (end of class)', pqPerg: 'Question', pqModelo: 'Model answers (one per line, optional)', pqFrases: 'Opinion starters (one per line, optional)',
-      pqMais: '+ Question', pqSobe: 'Move up', pqDesce: 'Move down', pqApaga: 'Delete', pqPoucas: 'Fewer than 3 questions: the slide looks empty.', pqSalvar: 'Save', pqCancelar: 'Cancel', pqOriginal: '↺ Back to the original',
+      pqMais: '+ Question', pqSobe: 'Move up', pqDesce: 'Move down', pqApaga: 'Delete', pqPoucas: 'Fewer than 3 questions: the rule is 3 or 4 per slide.', pqSalvar: 'Save', pqCancelar: 'Cancel', pqOriginal: '↺ Back to the original',
       pqOrigConf: 'Go back to the original questions? Your changes to this activity will be lost.', pqSalvando: 'Saving…', pqOk: '✓ Saved.', pqErro: 'Not saved ({e}). Try again.', pqSemMud: 'Nothing changed.', pqAula: 'Finish the live class before editing the questions.', pqVazia: 'Write the question or delete the empty box.',
       tFeed: 'Your feedback on this activity (only the management sees it)', xFeed: ' Feedback', fpTit: '📝 How did this activity go?', fpSub: 'Your feedback goes only to the management. It helps improve the next ones.',
       fpNota: 'Score for the activity (0 to 10)', fpBom: '👍 What worked', fpMau: '🔧 What to improve', fpCom: 'Comment (optional)', fpComPh: 'What the class thought, what you would change, ideas...',
@@ -997,7 +998,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       tCrono: 'Cronómetro del Pair Work', xCrono: ' Cronómetro',
       pqBt: '✏️ Ajustar preguntas', pqSelo: '✏️ Con tus preguntas', pqTit: '✏️ Ajustar las preguntas', pqSub: 'Solo tú ves esta versión, en todos tus grupos. El archivo de la actividad no cambia, y la dirección ve lo que se ajustó.',
       pqParte: 'Parte {n}', pqConversa: 'Preguntas de la conversación', pqAval: 'Evaluación (fin de la clase)', pqPerg: 'Pregunta', pqModelo: 'Respuestas modelo (una por línea, opcional)', pqFrases: 'Frases para opinar (una por línea, opcional)',
-      pqMais: '+ Pregunta', pqSobe: 'Subir', pqDesce: 'Bajar', pqApaga: 'Borrar', pqPoucas: 'Menos de 3 preguntas: la diapositiva queda vacía.', pqSalvar: 'Guardar', pqCancelar: 'Cancelar', pqOriginal: '↺ Volver al original',
+      pqMais: '+ Pregunta', pqSobe: 'Subir', pqDesce: 'Bajar', pqApaga: 'Borrar', pqPoucas: 'Menos de 3 preguntas: lo acordado es 3 o 4 por diapositiva.', pqSalvar: 'Guardar', pqCancelar: 'Cancelar', pqOriginal: '↺ Volver al original',
       pqOrigConf: '¿Volver a las preguntas originales? Tus cambios en esta actividad se pierden.', pqSalvando: 'Guardando…', pqOk: '✓ Guardado.', pqErro: 'No se guardó ({e}). Intenta de nuevo.', pqSemMud: 'Nada cambió.', pqAula: 'Finaliza la clase en vivo antes de ajustar las preguntas.', pqVazia: 'Escribe la pregunta o borra el cuadro vacío.',
       tFeed: 'Tu opinión sobre esta actividad (solo la dirección la ve)', xFeed: ' Opinión', fpTit: '📝 ¿Cómo fue esta actividad?', fpSub: 'Tu opinión va solo a la dirección. Ayuda a mejorar las próximas.',
       fpNota: 'Nota para la actividad (0 a 10)', fpBom: '👍 Lo que funcionó', fpMau: '🔧 Lo que mejorar', fpCom: 'Comentario (opcional)', fpComPh: 'Qué le pareció a la clase, qué cambiarías, ideas...',
@@ -2347,19 +2348,21 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   /* troca o deck pelas perguntas novas, no slide em que estava */
   function pqRemonta() {
     var o = cmComAjuste(); cmLicao = o.lesson || null; deck = deckDe(o); deckFoto = deckDe(o); paginas = []; et = 0; $('palco').innerHTML = '';
-    ci = Math.min(ci, deck.slides.length - 1); capaSel = Math.min(capaSel, deck.slides.length - 1); capa();
+    ci = Math.max(0, Math.min(capaSel, deck.slides.length - 1)); capa();   /* a capa fica no slide que estava escolhido */
   }
   function pqLinhas(t) { return String(t || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean); }
   function pqQ(x, comFrases) {
     return '<div class="pqq"><span class="n"></span><div><textarea class="q" maxlength="300" aria-label="' + esc(T('pqPerg')) + '">' + esc(x.q || '') + '</textarea>' +
       '<label>' + esc(T('pqModelo')) + '</label><textarea class="m" maxlength="600">' + esc((x.m || []).join('\n')) + '</textarea>' +
       (comFrases || (x.s && x.s.length) ? '<label>' + esc(T('pqFrases')) + '</label><textarea class="s" maxlength="300">' + esc((x.s || []).join('\n')) + '</textarea>' : '') +
-      '</div><div class="bt"><button type="button" data-pq="sobe" title="' + esc(T('pqSobe')) + '" aria-label="' + esc(T('pqSobe')) + '">↑</button><button type="button" data-pq="desce" title="' + esc(T('pqDesce')) + '" aria-label="' + esc(T('pqDesce')) + '">↓</button><button type="button" data-pq="apaga" title="' + esc(T('pqApaga')) + '" aria-label="' + esc(T('pqApaga')) + '">🗑</button></div></div>';
+      '</div><div class="pqbt"><button type="button" data-pq="sobe" title="' + esc(T('pqSobe')) + '" aria-label="' + esc(T('pqSobe')) + '">↑</button><button type="button" data-pq="desce" title="' + esc(T('pqDesce')) + '" aria-label="' + esc(T('pqDesce')) + '">↓</button><button type="button" data-pq="apaga" title="' + esc(T('pqApaga')) + '" aria-label="' + esc(T('pqApaga')) + '">🗑</button></div></div>';
   }
   function pqBloco(chave, tit, lista, comFrases, minimo) {
     return '<section data-bloco="' + chave + '" data-min="' + (minimo ? 1 : 0) + '"><h3>' + esc(tit) + '<span class="poucas" hidden>' + esc(T('pqPoucas')) + '</span></h3><div class="qs">' +
       lista.map(function (x) { return pqQ(x, comFrases); }).join('') + '</div><button type="button" class="mais" data-pq="mais">' + esc(T('pqMais')) + '</button></section>';
   }
+  /* cada caixa do tamanho do texto: duas respostas-modelo não ficam escondidas atrás da barra de rolagem */
+  function pqCresce(el) { [].forEach.call(el ? [el] : $('pqEdCx').querySelectorAll('textarea'), function (t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; }); }
   function pqNumera() {
     [].forEach.call($('pqEdCx').querySelectorAll('section'), function (sec) {
       var qs = sec.querySelectorAll('.pqq');
@@ -2378,7 +2381,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     h += '<div class="pe"><span class="msg" id="pqMsg" aria-live="polite"></span>' + (pqAtual ? '<button type="button" class="orig" data-pq="original">' + esc(T('pqOriginal')) + '</button>' : '') +
       '<button type="button" class="claro" data-pq="fecha">' + esc(T('pqCancelar')) + '</button><button type="button" data-pq="salva" id="pqSalva">' + esc(T('pqSalvar')) + '</button></div>';
     pqEstado = { partes: ex.partes, frases: frases };
-    $('pqEdCx').innerHTML = h; pqNumera(); $('pqEd').hidden = false; $('pqEdCx').scrollTop = 0;
+    $('pqEdCx').innerHTML = h; pqNumera(); $('pqEd').hidden = false; $('pqEdCx').scrollTop = 0; pqCresce();
     if (aula) { $('pqMsg').textContent = T('pqAula'); $('pqSalva').disabled = true; }
   }
   /* o que está na tela → { partes, conversa, aval } no formato do conversa-ajuste.js; null se há quadro sem pergunta */
@@ -2429,6 +2432,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     }
     pqNumera();
   });
+  $('pqEd').addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') pqCresce(e.target); });
   $('pqEd').addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') $('pqEd').hidden = true; });
   /* ── O FEEDBACK DO PROFESSOR (Pedro, 06/12/2026: "um espaço para o professor dar feedback sobre a atividade, tipo o do
      aluno, que só ele veria [a direção]"). Botão 📝 no rodapé, e o formulário se oferece sozinho ao sair da apresentação
