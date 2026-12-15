@@ -1413,6 +1413,9 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   function isoDia(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
   function semDoDia(di) { return ((dados && dados.semanas) || []).filter(function (x) { return x.ini && x.ini <= di && di <= x.fim; })[0]; }
   function semDoMes(a, m) { var ini = a + '-' + p2(m) + '-01', fim = a + '-' + p2(m) + '-31'; return ((dados && dados.semanas) || []).filter(function (x) { return x.ini && x.ini <= fim && x.fim >= ini; }); }
+  /* o mês está INTEIRO na faixa? (uma semana que só encosta nele, como "29/03 a 03/04" para abril, não basta: a faixa
+     tem de chegar à última semana do mês, a que começa do dia 22 em diante ou atravessa para o mês seguinte) */
+  function mesInteiro(a, m) { var ym = a + '-' + p2(m); return ((dados && dados.semanas) || []).some(function (x) { return x.ini && ((x.ini >= ym + '-22' && x.ini.slice(0, 7) === ym) || (x.ini.slice(0, 7) === ym && x.fim.slice(0, 7) > ym)); }); }
   /* o mês da semana aberta é o do meio dela ("30 de janeiro a 6 de fevereiro" → fevereiro) */
   function miniRef() {
     var sel = ((dados && dados.semanas) || []).filter(function (x) { return x.id === semanaId; })[0], d = new Date();
@@ -1459,7 +1462,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       /* o mês já está na faixa: só rola até a 1ª semana dele; senão, busca (espera o clique parar, para não pedir mês a mês) */
       clearTimeout(miniT);
       var ja = semDoMes(miniA, miniM);
-      if (ja.length) { var bt = $('sems').querySelector('[data-sem="' + ja[0].id + '"]'); if (bt) semMostra(bt); return; }
+      if (ja.length && mesInteiro(miniA, miniM)) { var bt = $('sems').querySelector('[data-sem="' + ja[0].id + '"]'); if (bt) semMostra(bt); return; }
       miniT = setTimeout(function () { carregaMes(miniA + '-' + p2(miniM), ''); }, 450);
       return;
     }
