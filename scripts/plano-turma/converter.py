@@ -41,6 +41,15 @@ DRIVE = sys.argv[sys.argv.index('--drive') + 1] if '--drive' in sys.argv else os
     '~/Library/CloudStorage/GoogleDrive-pedro.diretor@fiskpersonalizado.com/Shared drives/Arquivos Pedagógicos - Professores')
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SAIDA = os.path.join(AQUI, '..', '..', 'assets', 'plano-turma', SEM + '.js')
+if '--saida' in sys.argv: SAIDA = sys.argv[sys.argv.index('--saida') + 1]
+# O ANO NOVO A PARTIR DO DOCUMENTO DO ANO PASSADO (Pedro, 14/12/2026: "os livros continuam os mesmos, sempre de primeiro
+# semestre e sempre de segundo"). --semanas-de 2027-02-01 troca as datas do documento pelas segundas-feiras seguidas a
+# partir dessa, NA ORDEM dos slides (o documento de 2026 tem semana copiada com a data errada); --primeiro-dia
+# 2027-01-30 adianta o começo da primeira semana (o sábado da volta). --sem-livro "Teens Elementary 1" ignora um livro
+# que saiu da escada.
+SEMANAS_DE = sys.argv[sys.argv.index('--semanas-de') + 1] if '--semanas-de' in sys.argv else None
+PRIMEIRO_DIA = sys.argv[sys.argv.index('--primeiro-dia') + 1] if '--primeiro-dia' in sys.argv else None
+SEM_LIVRO = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == '--sem-livro']
 
 def norm(s):
     s = unicodedata.normalize('NFD', str(s or '')).encode('ascii', 'ignore').decode()
@@ -48,37 +57,40 @@ def norm(s):
 
 # ── os livros: rótulo no documento → nome no card ───────────────────────────
 LIVROS = [
-    (r'mw\s*blue|magic\s*way\s*blue', 'Magic Way Blue Book'),
-    (r'mw\s*green|magic\s*way\s*green', 'Magic Way Green Book'),
-    (r'mw\s*yellow|magic\s*way\s*yellow', 'Magic Way Yellow Book'),
-    (r'mw\s*red|magic\s*way\s*red', 'Magic Way Red Book'),
-    (r'hello\s*a\b', 'Playground Hello A'),
-    (r'hello\s*b\b', 'Playground Hello B'),
-    (r'see[\s-]*saw', 'Playground See-Saw'),
-    (r'slide\b', 'Playground Slide'),
-    (r'merry[\s-]*go[\s-]*round', 'Playground Merry-Go-Round'),
+    (r'mw\s*blue|mwb|magic\s*way\s*blue', 'Magic Way Blue Book'),
+    (r'mw\s*green|mwg|magic\s*way\s*green', 'Magic Way Green Book'),
+    (r'mw\s*yellow|mwy|magic\s*way\s*yellow', 'Magic Way Yellow Book'),
+    (r'mw\s*red|mwr|magic\s*way\s*red', 'Magic Way Red Book'),
+    (r'(?:pg\s*)?(?:hello\s*a|h\.\s*a\.?)\b|pha\b', 'Playground Hello A'),
+    (r'(?:pg\s*)?(?:hello\s*b|h\.\s*b\.?)\b|phb\b', 'Playground Hello B'),
+    (r'(?:pg\s*)?see[\s-]*saw', 'Playground See-Saw'),
+    (r'(?:pg\s*)?slide\b', 'Playground Slide'),
+    (r'(?:pg\s*)?merry[\s-]*go[\s-]*round', 'Playground Merry-Go-Round'),
     (r'play\s*maze|maze\b', 'Playground Maze'),
-    (r'f?fun\s*at\s*home', 'Fun At Home'),
+    (r'(?:pg\s*)?f?fun\s*at\s*home', 'Fun At Home'),
     (r'f?fun\s*at\s*school', 'Fun At School'),
-    (r'teens\s*connect\s*1\b', 'Teens Connect 1'),
-    (r'teens\s*connect\s*2\b', 'Teens Connect 2'),
+    (r'(?:teens\s*)?connect\s*1\b', 'Teens Connect 1'),
+    (r'(?:teens\s*)?connect\s*2\b', 'Teens Connect 2'),
     (r'teens\s*connect\s*3\b', 'Teens Connect 3'),
     (r'teens\s*connect\s*4\b', 'Teens Connect 4'),
-    (r'teens\s*elem\.?(entary)?\s*1\b', 'Teens Elementary 1'),
+    (r'teens\s*ele?m\.?(e?n?tary)?\s*1\b', 'Teens Elementary 1'),
     (r'teens\s*elem\.?(entary)?\s*2\b', 'Teens Elementary 2'),
     (r'seahorse|sea\s*horse', None),          # descontinuado
 ]
 RX_LIVRO = re.compile(r'^\s*(' + '|'.join('(?:%s)' % p for p, _ in LIVROS) + r')\s*[:\-–]?\s*', re.I)
 def livroDe(rotulo):
     for p, nome in LIVROS:
-        if re.fullmatch(r'\s*(?:%s)\s*' % p, rotulo, re.I): return nome or '-'
+        if re.fullmatch(r'\s*(?:%s)\s*' % p, rotulo, re.I): return '-' if (not nome or nome in SEM_LIVRO) else nome
     return None
 
-MESES = {'jan': 1, 'fev': 2, 'mar': 3, 'abr': 4, 'mai': 5, 'jun': 6, 'jul': 7, 'ago': 8, 'set': 9, 'out': 10, 'nov': 11, 'dez': 12}
+MESES = {'jan': 1, 'fev': 2, 'mar': 3, 'abr': 4, 'mai': 5, 'jun': 6, 'jul': 7, 'ago': 8, 'set': 9, 'out': 10, 'nov': 11, 'dez': 12,
+         'feb': 2, 'apr': 4, 'may': 5, 'aug': 8, 'sep': 9, 'oct': 10, 'dec': 12}
 def datasDe(titulo):
     """'1 a 7 DE AGOSTO', '31 DE AGOSTO A 5 DE SETEMBRO', 'SÁB 1 DE AGOSTO' → (de, ate) ISO."""
     t = norm(titulo)
     toks = re.findall(r'(\d{1,2})|([a-z]{3,})', t)
+    if toks and toks[0][1][:3] in MESES and SEMANAS_DE:
+        return '2000-01-01', '2000-01-01'   # "February, 2-7": a data verdadeira vem da ordem (--semanas-de)
     dias, pend = [], []
     for n, w in toks:
         if n: pend.append(int(n))
@@ -104,6 +116,22 @@ ROTULOS = [('semana', r'^(week|s[aá]b\b|seg\b|ter\b|qua\b|qui\b|sex\b)'), ('war
            ('comunicativa', r'^communicative'), ('storytelling', r'^storytelling'), ('material', r'^material'),
            ('livros', r'^book\s*activities|^no\s*book\s*activities'), ('games', r'^games'),
            ('aniversario', r'^birthday')]
+# O MODELO DO 1º SEMESTRE (lido em 14/12/2026): os rótulos ("Week:", "Warm up & Songs:", "Book", "Games & Extras"...)
+# são caixas SEPARADAS do conteúdo, e o conteúdo é achado pela altura no slide. As faixas abaixo (em cm, do topo) são
+# as do modelo; a data da semana é a caixa solta no alto ("February, 2-7   FIRST WEEK").
+FAIXAS = [('semana', -9, 1.45), ('warmup', 1.45, 2.9), ('comunicativa', 2.9, 5.0), ('livros', 5.0, 10.9),
+          ('games', 10.9, 15.6), ('storytelling', 15.6, 16.95), ('material', 16.95, 99)]
+RX_ROTULO_SOLTO = re.compile(r'^\s*(week\s*:?|warm\s*up\b.*|conversation\b.*|storytelling\s*:?|material\b\s*(?:needed\s*:?)?|book|games\s*&?\s*(?:extras)?)\s*$', re.I | re.S)
+def porFaixas(cs):
+    out = {}
+    for y, t in cs:
+        if RX_ROTULO_SOLTO.match(re.sub(r'\s+', ' ', t)): continue
+        for k, y0, y1 in FAIXAS:
+            if y0 <= y < y1: out.setdefault(k, []).append(t.strip()); break
+    partes = {k: ('\n'.join(v) if k in ('semana', 'warmup') else k.upper() + ':\n' + '\n'.join(v)) for k, v in out.items()}
+    if 'semana' in partes: partes['semana'] = partes['semana'].split('\n')[0]
+    return partes
+
 def rotuloDe(txt):
     t = txt.strip()
     for k, rx in ROTULOS:
@@ -245,8 +273,9 @@ blocos, bloco = [], None
 for s in pres.slides:
     bx = caixas(s)
     tudo = ' '.join(t for _, _, t in bx)
-    if re.search(r'PLANEJAMENTO DE AULAS', tudo, re.I) and len(bx) <= 2:
+    if re.search(r'PLANEJAMENTO\s+DE\s+AULAS', tudo, re.I) and len(bx) <= 2:
         titulo = re.sub(r'\s+', ' ', tudo).strip()
+        if SEM_LIVRO: titulo = re.sub(r'\s*(?:/|,|\be\b)?\s*(?:%s)\s*' % '|'.join(re.escape(x) for x in SEM_LIVRO), ' ', titulo, flags=re.I).strip()
         bloco = {'titulo': titulo, 'teens': 'TEENS' in titulo.upper(), 'semanas': []}
         blocos.append(bloco); continue
     if bloco is None: continue
@@ -260,17 +289,22 @@ for s in pres.slides:
         for y, t in cs:
             k = rotuloDe(t.strip())
             if k and k not in partes: partes[k] = t
+        if norm(partes.get('semana', '')).rstrip(':') == 'week': partes = porFaixas(cs)
         if 'semana' not in partes: continue
         titulo = partes['semana'].strip().split('\n')[0]
         if 'modelo' in norm(titulo) or 'day + month' in norm(titulo): continue
         de, ate = datasDe(titulo)
         if not de: continue
-        sem = {'titulo': re.sub(r'\s+', ' ', titulo).strip(' -–'), 'de': de, 'ate': ate}
+        sem = {'titulo': re.sub(r'\s+', ' ', titulo).strip(' -–'), 'de': de, 'ate': ate, '_ordem': len(bloco['semanas'])}
         if 'warmup' in partes:
             w = re.sub(r'^\s*(warm\s*up\s*/?\s*)?songs?\s*:?\s*', '', partes['warmup'].strip(), flags=re.I).strip().rstrip(':').strip()
             sem['warmup'] = w
             semUrl = re.sub(r'https?://\S+', ' ', w)
             sem['musicas'] = [] if bloco['teens'] else [int(n) for n in re.findall(r'(?:^|\+|\n)\s*(\d{1,2})\s*[-.]', semUrl)]
+            if not sem['musicas'] and not bloco['teens'] and re.fullmatch(r'[\d\s+ae,]+', semUrl.strip()):
+                # o 1º semestre escreve só os números: "1 a 7 + 10 e 11"
+                for x, y in re.findall(r'(\d{1,2})(?:\s*a\s*(\d{1,2}))?', semUrl):
+                    sem['musicas'] += list(range(int(x), int(y or x) + 1))
             sem['links'] = re.findall(r'https?://\S+', w)
         for k in ('comunicativa', 'storytelling', 'material'):
             if k in partes:
@@ -305,6 +339,28 @@ for s in pres.slides:
         sem['livros'] = livros
         bloco['semanas'].append(sem)
 
+MESES_PT = ['', 'JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO']
+# os feriados do ano novo, que o documento do ano passado não tem (as notas de feriado dele caem em outros dias)
+FERIADOS = {2027: [('2027-02-08', 'Carnaval 08 e 09'), ('2027-03-26', 'Sexta-feira Santa 26'), ('2027-04-14', 'Caçapava: aniversário da cidade 14'),
+                   ('2027-04-21', 'Tiradentes 21'), ('2027-05-01', 'Dia do Trabalho 01 (sábado)'), ('2027-05-27', 'Corpus Christi 27'),
+                   ('2027-06-24', 'Caçapava: São João 24'), ('2027-07-09', 'Revolução Constitucionalista 09')]}
+def tituloSemana(de, ate):
+    a, b = dt.date.fromisoformat(de), dt.date.fromisoformat(ate)
+    t = 'WEEK – %02d a %02d DE %s' % (a.day, b.day, MESES_PT[b.month]) if a.month == b.month else \
+        'WEEK – %02d DE %s A %02d DE %s' % (a.day, MESES_PT[a.month], b.day, MESES_PT[b.month])
+    fs = [n for d, n in FERIADOS.get(a.year, []) if de <= d <= ate]
+    return t + (' (FERIADO: %s)' % '; '.join(fs) if fs else '')
+if SEMANAS_DE:
+    seg0 = dt.date.fromisoformat(SEMANAS_DE)
+    for b in blocos:
+        for s in b['semanas']:
+            seg = seg0 + dt.timedelta(days=7 * s['_ordem'])
+            s['tituloOriginal'] = s['titulo']
+            s['de'] = (dt.date.fromisoformat(PRIMEIRO_DIA) if (PRIMEIRO_DIA and s['_ordem'] == 0) else seg).isoformat()
+            s['ate'] = (seg + dt.timedelta(days=5)).isoformat()
+            s['titulo'] = tituloSemana(s['de'], s['ate'])
+for b in blocos:
+    for s in b['semanas']: s.pop('_ordem', None)
 for b in blocos:
     b['semanas'].sort(key=lambda s: (s['de'], s['ate']))
     b['livros'] = sorted({n for s in b['semanas'] for n in s['livros']})
