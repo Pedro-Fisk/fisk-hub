@@ -120,6 +120,10 @@
   .agora small{ display: block; color: #64748b; font-weight: 700; }
   .agora .ok{ margin-left: auto; color: var(--verde2); background: #e3f4ef; border-radius: 99px; padding: .45rem .95rem; font-size: .88rem; cursor: pointer; border: 0; font-weight: 900; font-family: inherit; }
   .agora .ok.nao{ color: #b45309; background: #fef3c7; }
+  .agora .ok.tira .o-tira{ display: none; }
+  .agora .ok.tira:hover, .agora .ok.tira:focus-visible{ color: #b91c1c; background: #fee2e2; outline: none; }
+  .agora .ok.tira:hover .o-sim, .agora .ok.tira:focus-visible .o-sim{ display: none; }
+  .agora .ok.tira:hover .o-tira, .agora .ok.tira:focus-visible .o-tira{ display: inline; }
   .aviso-sem{ background: #fef3c7; color: #92400e; border-radius: 12px; padding: .55rem .9rem; font-weight: 800; margin-bottom: .9rem; }
   h3.sub{ font: 900 1.15rem var(--font-heading, inherit); margin: 1.3rem 0 .75rem; }
   .tabs{ display: flex; gap: .55rem; flex-wrap: wrap; margin-bottom: .4rem; }
@@ -843,7 +847,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       mista: 'turma mista', aulaAgora: 'Aula agora: ', proxAula: 'Próxima aula: ',
       dicaMista: 'As ACs sugeridas para cada nível estão destacadas: escolha a da turma', dicaUma: 'A AC sugerida está destacada abaixo',
       dicaLista: 'As atividades desta semana estão abaixo', semAula: 'Sem aula agora',
-      guardar: '📥 Guardar a semana neste computador', guardada: '✓ Semana guardada neste computador', guardando: '📥 Guardando… {a} de {b}',
+      guardar: '📥 Guardar a semana neste computador', guardada: '✓ Semana guardada neste computador', tirar: '🗑️ Tirar a semana deste computador', tirando: '🗑️ Tirando…', tirada: 'A semana saiu deste computador', guardando: '📥 Guardando… {a} de {b}',
       naoDeu: '📥 Não deu: tente de novo', vazio: 'Nenhuma atividade nesta semana ainda.',
       sugN: '⭐ Sugerida · {n} alunos de {nivel}', sug1: '⭐ Sugerida para esta turma', desta: '📚 Desta semana', principal: '⭐ Atividade principal',
       ajTit: 'Ajustar a atividade (direção)', ajRenomear: 'Nome da atividade', ajSalvar: 'Salvar', ajNoDrive: 'No Drive:', ajNivel: 'Nível',
@@ -930,7 +934,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       mista: 'mixed class', aulaAgora: 'Class now: ', proxAula: 'Next class: ',
       dicaMista: 'The suggested CAs for each level are highlighted: pick the one for your class', dicaUma: 'The suggested CA is highlighted below',
       dicaLista: 'This week\'s activities are below', semAula: 'No class right now',
-      guardar: '📥 Save this week on this computer', guardada: '✓ Week saved on this computer', guardando: '📥 Saving… {a} of {b}',
+      guardar: '📥 Save this week on this computer', guardada: '✓ Week saved on this computer', tirar: '🗑️ Remove this week from this computer', tirando: '🗑️ Removing…', tirada: 'This week was removed from this computer', guardando: '📥 Saving… {a} of {b}',
       naoDeu: '📥 That didn\'t work: try again', vazio: 'No activities for this week yet.',
       sugN: '⭐ Suggested · {n} {nivel} students', sug1: '⭐ Suggested for this class', desta: '📚 This week', principal: '⭐ Main activity',
       ajTit: 'Adjust this activity (management)', ajRenomear: 'Activity name', ajSalvar: 'Save', ajNoDrive: 'On Drive:', ajNivel: 'Level',
@@ -1010,7 +1014,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       mista: 'clase mixta', aulaAgora: 'Clase ahora: ', proxAula: 'Próxima clase: ',
       dicaMista: 'Las AC sugeridas para cada nivel están destacadas: elige la de tu clase', dicaUma: 'La AC sugerida está destacada abajo',
       dicaLista: 'Las actividades de esta semana están abajo', semAula: 'Sin clase ahora',
-      guardar: '📥 Guardar la semana en esta computadora', guardada: '✓ Semana guardada en esta computadora', guardando: '📥 Guardando… {a} de {b}',
+      guardar: '📥 Guardar la semana en esta computadora', guardada: '✓ Semana guardada en esta computadora', tirar: '🗑️ Quitar la semana de esta computadora', tirando: '🗑️ Quitando…', tirada: 'La semana salió de esta computadora', guardando: '📥 Guardando… {a} de {b}',
       naoDeu: '📥 No funcionó: intenta de nuevo', vazio: 'Todavía no hay actividades esta semana.',
       sugN: '⭐ Sugerida · {n} alumnos de {nivel}', sug1: '⭐ Sugerida para esta clase', desta: '📚 De esta semana', principal: '⭐ Actividad principal',
       ajTit: 'Ajustar la actividad (dirección)', ajRenomear: 'Nombre de la actividad', ajSalvar: 'Guardar', ajNoDrive: 'En el Drive:', ajNivel: 'Nivel',
@@ -1529,7 +1533,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     });
     $('corpo').className = 'corpo' + (VIS.modo === 'compacto' ? ' v-compacto' : VIS.modo === 'lista' ? ' v-lista' : '') + (VIS.mini ? '' : ' v-semmini');
     $('corpo').innerHTML = h;
-    $('bOff').onclick = guardarSemana;
+    $('bOff').onclick = offClique;
     marcaOffline(); observaMiniaturas(); ajustaTitulos();
   }
 
@@ -1929,7 +1933,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     caches.open(CACHE).then(function (c) {
       var prontos = todos().filter(function (i) { return i.pronto; });
       return Promise.all(prontos.map(function (it) { return c.match(chaveCache(it)).then(function (r) { [].forEach.call(document.querySelectorAll('[data-off="' + it.id + '"]'), function (e) { e.hidden = !r; }); return !!r; }); }))
-        .then(function (rs) { var b = $('bOff'); if (!b) return; if (rs.length && rs.every(Boolean)) { b.textContent = T('guardada'); b.className = 'ok'; } else { b.textContent = T('guardar'); b.className = 'ok nao'; } });
+        .then(function (rs) { var b = $('bOff'); if (!b || b.disabled) return; offBotao(b, rs.length && rs.every(Boolean)); });
     }).catch(function () {});
   }
 
@@ -2218,7 +2222,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     return caches.open(CACHE).then(function (c) {
       return c.match(k).then(function (r) {
         if (r) return r.text().then(parse);
-        return baixa().then(function (t) { return c.put(k, new Response(t, { headers: { 'Content-Type': 'application/json' } })).then(function () { return parse(t); }, function () { return parse(t); }); });
+        return baixa().then(function (t) { if (naoGuardar()) return parse(t); return c.put(k, new Response(t, { headers: { 'Content-Type': 'application/json' } })).then(function () { return parse(t); }, function () { return parse(t); }); });
       });
     });
   }
@@ -2238,24 +2242,59 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       return c.match(k).then(function (r) {
         if (r) return r.arrayBuffer().then(function (ab) { return new Uint8Array(ab); });
         return baixa().then(function (u) {
+          if (naoGuardar()) return u;
           c.keys().then(function (ks) { ks.forEach(function (q) { if (q.url.indexOf(location.origin + '/__conversa/' + it.id + '/') === 0 && q.url !== k) c.delete(q); }); }).catch(function () {});
           return c.put(k, new Response(u.slice(), { headers: { 'Content-Type': 'application/pdf' } })).then(function () { return u; }, function () { return u; });
         });
       });
     });
   }
+  /* O BOTÃO VAI E VOLTA (Pedro, 15/12/2026: "se eu clicasse nesse mesmo botão de novo, ele dessalvaria"): guardada, a
+     semana mostra "✓ Semana guardada" e, com o mouse em cima, "🗑️ Tirar a semana deste computador". Tirar apaga as
+     atividades da semana do cache e marca a semana como "não guardar" neste computador: sem a marca, as miniaturas
+     baixariam tudo de novo na próxima visita (o Hub guarda sozinho o que abre). Guardar de novo tira a marca. */
+  var CH_SEMGUARDA = 'conv:semGuardar';
+  function semGuardaLista() { try { return JSON.parse(localStorage.getItem(CH_SEMGUARDA) || '[]') || []; } catch (e) { return []; } }
+  function semGuardaPoe(id, sim) {
+    var l = semGuardaLista().filter(function (x) { return x !== id; }); if (sim) l.push(id);
+    try { localStorage.setItem(CH_SEMGUARDA, JSON.stringify(l.slice(-30))); } catch (e) {}
+  }
+  function naoGuardar() { return !!semanaId && semGuardaLista().indexOf(semanaId) > -1; }
+  function offBotao(b, guardadaJa) {
+    b.dataset.guardada = guardadaJa ? '1' : '';
+    b.className = guardadaJa ? 'ok tira' : 'ok nao';
+    b.innerHTML = guardadaJa ? '<span class="o-sim">' + esc(T('guardada')) + '</span><span class="o-tira">' + esc(T('tirar')) + '</span>' : esc(T('guardar'));
+    b.title = guardadaJa ? T('tirar') : '';
+  }
+  function offClique() { var b = $('bOff'); if (!b || b.disabled) return; if (b.dataset.guardada) tirarSemana(); else guardarSemana(); }
+  function tirarSemana() {
+    var b = $('bOff'); if (!dados || !window.caches) return;
+    var ids = {}; todos().forEach(function (it) { ids[it.id] = 1; });
+    b.disabled = true; b.textContent = T('tirando');
+    semGuardaPoe(semanaId, true);
+    caches.open(CACHE).then(function (c) {
+      return c.keys().then(function (ks) {
+        var pre = location.origin + '/__conversa/';
+        return Promise.all(ks.filter(function (q) { return q.url.indexOf(pre) === 0 && ids[decodeURIComponent(q.url.slice(pre.length).split('/')[0])]; }).map(function (q) { return c.delete(q); }));
+      });
+    }).then(function () {
+      [].forEach.call(document.querySelectorAll('[data-off]'), function (e) { e.hidden = true; });
+      b.disabled = false; offBotao(b, false); b.textContent = T('tirada');
+      setTimeout(function () { if (!b.disabled && !b.dataset.guardada) b.textContent = T('guardar'); }, 2200);
+    }).catch(function () { b.disabled = false; b.textContent = T('naoDeu'); });
+  }
   /* guardar a semana inteira neste computador (o Hub já faz isso sozinho ao abrir; este botão força agora) */
   function guardarSemana() {
     var b = $('bOff'); if (!dados || !window.caches) return;
     var prontos = todos().filter(function (i) { return i.pronto && i.origem !== 'acervo' && i.origem !== 'buddy' && i.origem !== 'countries' && i.origem !== 'everyday' && i.origem !== 'youtubers'; }), feitos = 0;   /* o acervo não desce inteiro */
-    b.disabled = true;
+    b.disabled = true; semGuardaPoe(semanaId, false);
     fiskGuardarPaginaOffline('conversacao.html').then(function () {
       var cadeia = Promise.resolve();
       prontos.forEach(function (it) {
         cadeia = cadeia.then(function () { return obter(it).catch(function () {}); }).then(function () { feitos++; b.textContent = T('guardando', { a: feitos, b: prontos.length }); });
       });
       return cadeia;
-    }).then(function () { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} b.disabled = false; marcaOffline(); })
+    }).then(function () { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} b.disabled = false; offBotao(b, true); marcaOffline(); })
       .catch(function () { b.disabled = false; b.textContent = T('naoDeu'); });
   }
 
