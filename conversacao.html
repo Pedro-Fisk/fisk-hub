@@ -80,6 +80,37 @@
   .sem .tag{ position: absolute; top: -10px; right: 12px; background: #fde047; color: #3b0764; font-weight: 900; font-size: .66rem; letter-spacing: .06em; padding: 3px 9px; border-radius: 99px; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
   .sem.on{ box-shadow: 0 0 0 3px #fde047, 0 10px 24px rgba(0,0,0,.18); opacity: 1; }
   .pontos{ display: flex; gap: 6px; justify-content: center; margin-top: 4px; min-height: 8px; }
+  /* O MINIMÊS NO CANTO DIREITO (Pedro, 15/12/2026: "o mesmo mini calendário do Calendário da Equipe, para o professor
+     navegar entre os meses"). As setas dele folheiam os meses e trazem as semanas do mês para a faixa; clicar num dia
+     abre a semana daquele dia. A semana aberta é a faixa branca; hoje tem o contorno amarelo; dia sem semana fica apagado. */
+  /* MINIMÊS À ESQUERDA (Pedro, 15/12/2026): ao lado dele, uma linha só com o mês e as setas à esquerda e os três botões
+     juntos à direita (Hoje, Atualizar, Todas as semanas), a faixa das semanas embaixo; a coluna tem a altura do minimês */
+  .cab-in{ display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 0 1.2rem; align-items: stretch; }
+  .cab-esq{ min-width: 0; display: flex; flex-direction: column; }
+  .cab-esq .sems{ flex: 1; align-content: center; margin-top: .55rem; }
+  .cab-top{ display: flex; align-items: center; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; }
+  .cab-top .mes{ justify-self: auto; gap: .45rem; }
+  .cab-top #semMes{ order: 3; width: auto; text-align: left; margin-left: .25rem; }   /* as duas setas juntas antes do título: não mudam de lugar com o tamanho do mês */
+  .cab-dir .hoje-btn{ font-size: .9rem; padding: .5rem .95rem; border: 1.5px solid #fde047; }
+  .minim{ background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.3); border-radius: 18px; padding: .5rem .55rem .45rem; color: #fff; font: 800 .78rem var(--font-body, inherit); transition: opacity .2s ease; }
+  .minim.busca{ opacity: .6; cursor: progress; }
+  .mm-cab{ display: flex; align-items: center; justify-content: space-between; margin-bottom: .2rem; }
+  .mm-cab b{ font: 900 .95rem var(--font-heading, inherit); }
+  .mm-cab button{ width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(255,255,255,.16); color: #fff; font: 900 1rem/1 var(--font-body, inherit); cursor: pointer; }
+  .mm-cab button:hover{ background: rgba(255,255,255,.3); }
+  .mm-g{ display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; text-align: center; }
+  .mm-g i{ font-style: normal; opacity: .75; font-size: .66rem; padding: 1px 0 2px; }
+  .mm-g button, .mm-g span{ border: 0; background: transparent; color: #fff; font: inherit; padding: 3px 0; min-height: 21px; }
+  .mm-g button{ cursor: pointer; opacity: .45; border-radius: 8px; }
+  .mm-g button.tem{ opacity: 1; }
+  .mm-g button:hover{ background: rgba(255,255,255,.24); }
+  .mm-g button.sel{ background: #fff; color: #4c1d95; opacity: 1; border-radius: 0; }
+  .mm-g button.sel.s-i{ border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+  .mm-g button.sel.s-f{ border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+  .mm-g button.hj{ box-shadow: inset 0 0 0 2px #fde047; border-radius: 8px; }
+  .mm-aviso{ margin-top: .3rem; font-size: .7rem; text-align: center; opacity: .95; }
+  .mm-aviso:empty{ display: none; }
+  @media (max-width: 900px){ .cab-in{ grid-template-columns: 1fr; } .minim{ order: 2; width: 100%; max-width: 320px; justify-self: center; margin-top: .5rem; box-sizing: border-box; } }
   .pontos i{ width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.4); cursor: pointer; }
   .pontos i.on{ width: 22px; border-radius: 6px; background: #fff; }
   .corpo{ padding: 1.2rem 1.4rem 1.6rem; }
@@ -328,7 +359,7 @@
     main.conv{ margin-top: 20px; padding: 0 12px; }
     .cab{ padding: 1rem; } .corpo{ padding: 1rem; }
     .sems{ grid-auto-columns: 78%; }
-    .cab-top{ grid-template-columns: 1fr 1fr; } .cab-top .mes{ grid-column: 1 / -1; grid-row: 1; } #semMes{ width: 11em; font-size: 1rem; white-space: normal; }
+    .cab-top{ flex-direction: column; align-items: stretch; } .cab-top .mes{ justify-content: center; } .cab-dir{ justify-content: center; } .cab-top #semMes{ font-size: 1rem; white-space: normal; }
     .agora .ok{ margin-left: 0; }
     /* celular: cada atividade numa linha compacta, a miniatura pequena à esquerda (Pedro, 28/11/2026) */
     .grade{ grid-template-columns: 1fr; gap: 12px; }
@@ -727,13 +758,14 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   <main class="conv">
     <div class="jan">
       <div class="cab">
+       <div class="cab-in"><div class="minim" id="miniMes" aria-label="Calendário do mês"></div><div class="cab-esq">
         <div class="cab-top">
-          <button type="button" class="hoje-btn" id="semHoje" title="Voltar para a semana de hoje" data-i18n="hoje" data-i18n-title="hojeTit">● Hoje</button>
           <div class="mes"><button type="button" class="seta" id="semAnt" aria-label="Semanas anteriores" data-i18n-aria="semAnt">‹</button><span id="semMes" data-i18n="semanasTit">💬 Semanas</span><button type="button" class="seta" id="semProx" aria-label="Próximas semanas" data-i18n-aria="semProx">›</button></div>
-          <span class="cab-dir"><button type="button" class="pill" id="bAtualiza" data-i18n="atualizar" data-i18n-title="atualizarTit" title="Buscar de novo no Drive as atividades desta semana">↻ Atualizar</button><button type="button" class="pill" id="bPastas" data-i18n="todasSem">📁 Todas as semanas</button></span>
+          <span class="cab-dir"><button type="button" class="hoje-btn" id="semHoje" title="Voltar para a semana de hoje" data-i18n="hoje" data-i18n-title="hojeTit">● Hoje</button><button type="button" class="pill" id="bAtualiza" data-i18n="atualizar" data-i18n-title="atualizarTit" title="Buscar de novo no Drive as atividades desta semana">↻ Atualizar</button><button type="button" class="pill" id="bPastas" data-i18n="todasSem">📁 Todas as semanas</button></span>
         </div>
         <div class="sems" id="sems"></div>
         <div class="pontos" id="semPontos"></div>
+       </div></div>
       </div>
       <div class="corpo" id="corpo"><div class="espera"><i></i> <span data-i18n="buscando">Buscando as atividades da semana…</span></div></div>
     </div>
@@ -803,6 +835,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     pt: {
       docTit: 'Conversação da semana, FISK', heroTit: 'Conversações', heroSub: 'As ACs (Atividades Comunicativas) previstas para cada semana',
       voltarHub: 'Voltar ao Fisk Hub', hoje: '● Hoje', hojeTit: 'Voltar para a semana de hoje', semAnt: 'Semanas anteriores', semProx: 'Próximas semanas',
+      miniAnt: 'Mês anterior', miniProx: 'Próximo mês', miniDia: 'Abrir a semana deste dia', miniVazio: 'Nenhuma semana com atividades neste mês.', miniErro: 'Não consegui buscar esse mês.',
       semanas: 'Semanas', semanasTit: '💬 Semanas', todasSem: '📁 Todas as semanas', atualizar: '↻ Atualizar', atualizarTit: 'Buscar de novo no Drive as atividades desta semana', atualizando: 'Atualizando…', atualizado: '✓ Atualizado', emDia: '✓ Já estava em dia', buscando: 'Buscando as atividades da semana…',
       erroBusca: 'Não consegui buscar as atividades ({e}).', tentar: '↻ Tentar de novo', tagHoje: 'HOJE', ponHoje: ' · hoje',
       ativ1: '{n} atividade', ativN: '{n} atividades', nenhumaAinda: 'nenhuma atividade ainda', semana: 'Semana {n}', outras: 'Outras',
@@ -889,6 +922,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     en: {
       docTit: 'Conversation of the week, FISK', heroTit: 'Conversations', heroSub: 'The communicative activities (CAs) planned for each week',
       voltarHub: 'Back to Fisk Hub', hoje: '● Today', hojeTit: 'Back to this week', semAnt: 'Previous weeks', semProx: 'Next weeks',
+      miniAnt: 'Previous month', miniProx: 'Next month', miniDia: 'Open this day\'s week', miniVazio: 'No weeks with activities this month.', miniErro: 'I couldn\'t load that month.',
       semanas: 'Weeks', semanasTit: '💬 Weeks', todasSem: '📁 All weeks', atualizar: '↻ Refresh', atualizarTit: 'Look in the Drive again for this week\'s activities', atualizando: 'Refreshing…', atualizado: '✓ Updated', emDia: '✓ Already up to date', buscando: 'Loading this week\'s activities…',
       erroBusca: 'I couldn\'t load the activities ({e}).', tentar: '↻ Try again', tagHoje: 'TODAY', ponHoje: ' · today',
       ativ1: '{n} activity', ativN: '{n} activities', nenhumaAinda: 'no activities yet', semana: 'Week {n}', outras: 'Other',
@@ -968,6 +1002,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     es: {
       docTit: 'Conversación de la semana, FISK', heroTit: 'Conversaciones', heroSub: 'Las AC (actividades comunicativas) previstas para cada semana',
       voltarHub: 'Volver al Fisk Hub', hoje: '● Hoy', hojeTit: 'Volver a la semana actual', semAnt: 'Semanas anteriores', semProx: 'Próximas semanas',
+      miniAnt: 'Mes anterior', miniProx: 'Mes siguiente', miniDia: 'Abrir la semana de este día', miniVazio: 'No hay semanas con actividades este mes.', miniErro: 'No pude cargar ese mes.',
       semanas: 'Semanas', semanasTit: '💬 Semanas', todasSem: '📁 Todas las semanas', atualizar: '↻ Actualizar', atualizarTit: 'Buscar de nuevo en el Drive las actividades de esta semana', atualizando: 'Actualizando…', atualizado: '✓ Actualizado', emDia: '✓ Ya estaba al día', buscando: 'Buscando las actividades de la semana…',
       erroBusca: 'No pude cargar las actividades ({e}).', tentar: '↻ Intentar de nuevo', tagHoje: 'HOY', ponHoje: ' · hoy',
       ativ1: '{n} actividad', ativN: '{n} actividades', nenhumaAinda: 'ninguna actividad todavía', semana: 'Semana {n}', outras: 'Otras',
@@ -1075,21 +1110,26 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
 
   var dados = null, semanaId = '', registro = null, CH_LISTA = 'conv:semana:';
+  /* o mês que o professor escolheu no minimês ("2027-04"); vazio = as semanas em volta de hoje, como sempre. Vai junto em
+     todo pedido, senão a semana clicada na faixa não estaria na lista que o servidor monta. */
+  var mesCtx = '';
 
   /* ── a lista: topo com as semanas, a faixa "Agora", o destaque e as outras ── */
   /* a lista de uma semana; se a rede falhar, tenta de novo uma vez antes de cair no que ficou guardado (27/11/2026:
      o Pedro viu "Failed to fetch" ao tocar na semana anterior) */
-  function buscaSemana(id, tentativa) {
-    return fiskFetch(FISK_HUB_EP, { action: 'conversaSemana', token: s.token, semanaId: id || '' }, { timeoutMs: 60000 })
+  function chaveMes(dia) { return 'mes:' + mesCtx + ':' + (dia || ''); }
+  function buscaSemana(id, tentativa, dia) {
+    var mes = mesCtx, chave = id || (mes ? chaveMes(dia) : 'atual');
+    return fiskFetch(FISK_HUB_EP, { action: 'conversaSemana', token: s.token, semanaId: id || '', mes: mes, dia: dia || '' }, { timeoutMs: 60000 })
       .then(function (j) {
         if (!j || !j.ok) throw new Error((j && (j.error || j.erro)) || T('naoVeio'));
         j._em = Date.now();
-        try { localStorage.setItem(CH_LISTA + (id || 'atual'), JSON.stringify(j)); if (j.semana) localStorage.setItem(CH_LISTA + j.semana.id, JSON.stringify(j)); } catch (e) {}
+        try { localStorage.setItem(CH_LISTA + chave, JSON.stringify(j)); if (j.semana) localStorage.setItem(CH_LISTA + j.semana.id, JSON.stringify(j)); } catch (e) {}
         return j;
       })
       .catch(function (e) {
         if (tentativa) throw e;
-        return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return buscaSemana(id, 1); });
+        return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return buscaSemana(id, 1, dia); });
       });
   }
   function pedeSemana(id) {
@@ -1278,7 +1318,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   function csemTiraAcento(x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function nivelDe(it) { return (it.niveis || []).filter(function (n) { return /Teens|Basic|Intermediate|Advanced|Todos/.test(n); })[0] || ''; }
   function perfilDe(it) { return (it.niveis || []).filter(function (n) { return /Jovens|Adultos/.test(n); })[0] || ''; }
-  var EM = { Kids: '🧸', Basic: '🌱', Intermediate: '🚀', Advanced: '🏆', Teens: '⭐', Todos: '🌍' };
+  /* sem ícone de estágio nas etiquetas (Pedro, 15/12/2026: nada de ⭐ Teens, 🌱 Basic, 🚀 Intermediate, 🏆 Advanced): só o nome do nível */
   /* "Semana 3 - de 14 a 20 de novembro" → { n: 'Semana 3', d: '14 a 20 de novembro' } */
   function partesSemana(nome) { var m = String(nome).match(/^(Semana\s*\d+)\s*[-–]\s*(?:de\s+)?(.*?)(\s*\(.*\))?$/i); return m ? { n: m[1], d: m[2] } : { n: nome, d: '' }; }
 
@@ -1331,6 +1371,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     else { box.scrollLeft = antes; var sel = box.querySelector('.sem.on'); if (sel && !semVisivel(sel)) semMostra(sel, true); }
     box.style.scrollBehavior = '';
     semIndicadores();
+    desenhaMini();
   }
   function semCel() { return window.matchMedia && matchMedia('(max-width: 640px)').matches; }
   function semVisivel(b) { var c = $('sems').getBoundingClientRect(), r = b.getBoundingClientRect(); return r.left >= c.left - 2 && r.right <= c.right + 2; }
@@ -1358,10 +1399,76 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   $('semPontos').addEventListener('click', function (e) { var i = e.target.closest('[data-pg]'); if (i) { var b = $('sems'); b.scrollLeft = +i.dataset.pg * b.clientWidth; } });
   $('bAtualiza').onclick = atualizaSemana;
   $('semHoje').onclick = function () {
-    var h = semanaAtual(); if (!h) return;
+    miniA = miniM = null; miniAviso('');
+    var h = semanaAtual();
+    if (!h) { if (mesCtx) { mesCtx = ''; carregaLista(''); } return; }   /* folheando outro mês: volta às semanas de hoje */
     semMostra($('sems').querySelector('[data-sem="' + h.id + '"]'));
-    if (h.id !== semanaId) carregaLista(h.id);
+    if (h.id !== semanaId) carregaLista(h.id); else desenhaMini();
   };
+  /* ── O MINIMÊS (Pedro, 15/12/2026) ── as datas de cada semana vêm do servidor (ini/fim); a semana aberta é a faixa
+     branca, hoje tem o contorno amarelo e o dia sem semana fica apagado. miniA/miniM nulos = acompanha a semana aberta. */
+  var miniA = null, miniM = null, miniT = 0;
+  var DIAS_SEM = { pt: ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'], en: ['S', 'M', 'T', 'W', 'T', 'F', 'S'], es: ['D', 'L', 'M', 'M', 'J', 'V', 'S'] };
+  function p2(n) { return ('0' + n).slice(-2); }
+  function isoDia(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+  function semDoDia(di) { return ((dados && dados.semanas) || []).filter(function (x) { return x.ini && x.ini <= di && di <= x.fim; })[0]; }
+  function semDoMes(a, m) { var ini = a + '-' + p2(m) + '-01', fim = a + '-' + p2(m) + '-31'; return ((dados && dados.semanas) || []).filter(function (x) { return x.ini && x.ini <= fim && x.fim >= ini; }); }
+  /* o mês da semana aberta é o do meio dela ("30 de janeiro a 6 de fevereiro" → fevereiro) */
+  function miniRef() {
+    var sel = ((dados && dados.semanas) || []).filter(function (x) { return x.id === semanaId; })[0], d = new Date();
+    if (sel && sel.ini) { d = new Date(sel.ini + 'T12:00:00'); d.setDate(d.getDate() + 3); }
+    return [d.getFullYear(), d.getMonth() + 1];
+  }
+  function miniAviso(t) { var a = $('mmAviso'); if (a) a.textContent = t || ''; }
+  function desenhaMini() {
+    var el = $('miniMes'); if (!el) return;
+    var aviso = $('mmAviso') ? $('mmAviso').textContent : '';
+    var r = miniA ? [miniA, miniM] : miniRef(), ano = r[0], mes = r[1], hj = isoDia(new Date());
+    var sel = ((dados && dados.semanas) || []).filter(function (x) { return x.id === semanaId; })[0];
+    var pula = new Date(ano, mes - 1, 1).getDay(), n = new Date(ano, mes, 0).getDate();
+    var h = '<div class="mm-cab"><button type="button" data-m="-1" aria-label="' + esc(T('miniAnt')) + '">‹</button><b>' + esc(mesCap(mes - 1)) + (ano !== new Date().getFullYear() ? ' ' + ano : '') + '</b><button type="button" data-m="1" aria-label="' + esc(T('miniProx')) + '">›</button></div><div class="mm-g">';
+    (DIAS_SEM[L] || DIAS_SEM.pt).forEach(function (l) { h += '<i>' + l + '</i>'; });
+    for (var k = 0; k < pula; k++) h += '<span></span>';
+    for (var d = 1; d <= n; d++) {
+      var di = ano + '-' + p2(mes) + '-' + p2(d), w = (pula + d - 1) % 7, x = semDoDia(di), noSel = sel && sel.ini && di >= sel.ini && di <= sel.fim;
+      var c = (x ? 'tem' : '') + (noSel ? ' sel' + (di === sel.ini || w === 0 ? ' s-i' : '') + (di === sel.fim || w === 6 ? ' s-f' : '') : '') + (di === hj ? ' hj' : '');
+      h += '<button type="button" data-d="' + di + '" class="' + c + '" title="' + esc(x ? rotNomeSemana(x.nome) : T('miniDia')) + '">' + d + '</button>';
+    }
+    for (var v = pula + n; v < 42; v++) h += '<span aria-hidden="true"></span>';
+    el.innerHTML = h + '</div><div class="mm-aviso" id="mmAviso" role="status">' + esc(aviso) + '</div>';
+  }
+  /* um mês que não está na faixa: pede ao servidor as semanas dele (e dos vizinhos) e abre a do dia, ou a 1ª do mês */
+  function carregaMes(mes, dia) {
+    var antes = mesCtx, vez = ++vezLista; mesCtx = mes; miniAviso('');
+    var g = guardada(chaveMes(dia));
+    if (g && g.semana && g.idiomas && (g.semanas || []).length) { delete g._offline; aplica(g); }
+    $('miniMes').classList.add('busca');
+    buscaSemana('', 0, dia).then(function (j) {
+      if (vez !== vezLista) return;
+      if (j.vazio || !(j.semanas || []).length) { mesCtx = antes; miniAviso(T('miniVazio')); return; }
+      if (!g || semCarimbo(j) !== semCarimbo(g)) aplica(j);
+      vizinhas();
+    }).catch(function () { if (vez === vezLista) { mesCtx = antes; miniAviso(T('miniErro')); } })
+      .then(function () { if (vez === vezLista) $('miniMes').classList.remove('busca'); });
+  }
+  $('miniMes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-m]');
+    if (b) {
+      var r = miniA ? [miniA, miniM] : miniRef(), t = r[0] * 12 + r[1] - 1 + (+b.dataset.m);
+      miniA = Math.floor(t / 12); miniM = t % 12 + 1; miniAviso(''); desenhaMini();
+      /* o mês já está na faixa: só rola até a 1ª semana dele; senão, busca (espera o clique parar, para não pedir mês a mês) */
+      clearTimeout(miniT);
+      var ja = semDoMes(miniA, miniM);
+      if (ja.length) { var bt = $('sems').querySelector('[data-sem="' + ja[0].id + '"]'); if (bt) semMostra(bt); return; }
+      miniT = setTimeout(function () { carregaMes(miniA + '-' + p2(miniM), ''); }, 450);
+      return;
+    }
+    var d = e.target.closest('[data-d]'); if (!d) return;
+    clearTimeout(miniT); miniAviso('');
+    var x = semDoDia(d.dataset.d);
+    if (x) { semMostra($('sems').querySelector('[data-sem="' + x.id + '"]')); if (x.id !== semanaId) carregaLista(x.id); return; }
+    carregaMes(d.dataset.d.slice(0, 7), d.dataset.d);
+  });
   function turmaBase() { var t = typeof fiskTurmaDeAgora === 'function' ? fiskTurmaDeAgora(s) : null, agora = !!t; if (!t && typeof fiskTurmaProxima === 'function') t = fiskTurmaProxima(s); if (t) t.agora = agora; return t; }
   /* A ATIVIDADE DA TURMA: mesmo idioma, mesmo nível (Teens sem atividade própria → Basic Jovens) e o mesmo perfil.
      TURMA MISTA (Pedro, 28/11/2026, opção A): um destaque por nível que tem 2 ou mais alunos (fiskPerfilDaTurma.niveis),
@@ -1748,7 +1855,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     var cor = es ? (n === 'Advanced' ? 'n-es-adv' : 'n-es') : 'n-' + n, tg = es ? T('espanhol') : (n === 'Todos' ? T('todosNiveis') : (n || T('atividade')).toUpperCase());
     var dir = es ? (nivelExtenso(n) || '') : rotPerfil(pf);
     return '<div class="rec' + (sug ? ' sug' : '') + '" data-rec="' + esc(it.id) + '"' + (podeAjustar(it) && ehDaSemana(it) ? ' draggable="true"' : '') + '>' + (sug ? '<span class="sug-tag">' + esc(sug) + '</span>' : '') +
-      '<div class="capa ' + esc(cor) + '"><span class="e">' + (es ? '🌍' : (EM[n] || '💬')) + '</span><span class="tg">' + esc(tg) + '</span>' + (dir ? '<span class="pf' + (es ? '' : ' pf-' + esc(pf)) + '">' + esc(dir) + '</span>' : '') +
+      '<div class="capa ' + esc(cor) + '">' + (es ? '<span class="e">🌍</span>' : '') + '<span class="tg">' + esc(tg) + '</span>' + (dir ? '<span class="pf' + (es ? '' : ' pf-' + esc(pf)) + '">' + esc(dir) + '</span>' : '') +
       (podeAjustar(it) ? '<button type="button" class="mais' + (it.ajuste ? ' ajustada' : '') + '" data-mais="' + esc(it.id) + '" title="' + esc(T('ajTit')) + '" aria-label="' + esc(T('ajTit')) + '">⋮</button>' : '') + '</div>' +
       '<div class="th" data-th="' + esc(it.id) + '" title="' + esc(it.nome) + '">' + (it.pronto ? '<span class="carrega"><i></i> ' + esc(T('prepMini')) + '</span>' : '<span class="carrega">' + esc(T('emPrep')) + '</span>') +
       '<span class="l" title="' + esc(T('slideAnt')) + '">‹</span><span class="r" title="' + esc(T('slideProx')) + '">›</span><span class="cnt" hidden></span></div>' +
@@ -2072,7 +2179,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       if (x < w * 0.2) miniPagina(t, it, p - 1); else if (x > w * 0.8) miniPagina(t, it, p + 1); else abre(it.id);
     }
   });
-  $('sems').addEventListener('click', function (e) { var b = e.target.closest('[data-sem]'); if (b && b.dataset.sem !== semanaId) carregaLista(b.dataset.sem); });
+  $('sems').addEventListener('click', function (e) { var b = e.target.closest('[data-sem]'); if (b && b.dataset.sem !== semanaId) { miniA = miniM = null; miniAviso(''); carregaLista(b.dataset.sem); } });
   /* todas as semanas: as pastas por mês, como no Drive */
   $('bPastas').addEventListener('click', function () {
     if (!dados) return;
