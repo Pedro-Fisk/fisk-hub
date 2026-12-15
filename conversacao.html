@@ -139,6 +139,30 @@
   /* O FEEDBACK DO PROFESSOR (Pedro, 06/12/2026): o formulário por cima da TV, só a direção lê */
   #feedProf{ position: fixed; inset: 0; z-index: 72; background: rgba(8,12,24,.8); display: flex; align-items: center; justify-content: center; }
   #feedProf[hidden]{ display: none; }
+  /* AS PERGUNTAS DO PROFESSOR (14/12/2026) */
+  #pqEd{ position: fixed; inset: 0; z-index: 72; background: rgba(8,12,24,.8); display: flex; align-items: center; justify-content: center; }
+  #pqEd[hidden]{ display: none; }
+  #pqEd .cx{ background: #fff; color: #0f172a; border-radius: 20px; padding: 22px 26px 0; width: min(96vw, 860px); max-height: 92vh; overflow-y: auto; font: 500 1rem/1.4 system-ui, sans-serif; text-align: left; }
+  #pqEd h2{ margin: 0 0 2px; } #pqEd .sub{ color: #64748b; margin: 0 0 6px; font-size: .9rem; }
+  #pqEd h3{ margin: 18px 0 8px; font-size: 1rem; color: #1d3a8a; display: flex; gap: 8px; align-items: baseline; } #pqEd h3 small{ color: #64748b; font-weight: 600; }
+  #pqEd .pqq{ display: grid; grid-template-columns: 26px 1fr auto; gap: 6px 10px; align-items: start; border: 2px solid #e2e8f0; border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+  #pqEd .pqq .n{ font-weight: 900; color: #64748b; padding-top: 8px; text-align: center; }
+  #pqEd textarea{ width: 100%; border: 2px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; font: inherit; resize: vertical; box-sizing: border-box; }
+  #pqEd textarea.q{ min-height: 52px; font-weight: 700; } #pqEd textarea.m, #pqEd textarea.s{ min-height: 38px; font-size: .9rem; }
+  #pqEd .pqq label{ display: block; font-size: .78rem; font-weight: 700; color: #64748b; margin: 4px 0 2px; }
+  #pqEd .pqq .pqbt{ display: flex; flex-direction: column; gap: 4px; }
+  #pqEd textarea{ overflow: hidden; }
+  #pqEd .pqq .pqbt button, #pqEd .mais{ border: 2px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 9px; padding: 4px 9px; font: 800 .9rem system-ui; cursor: pointer; }
+  #pqEd .pqq .pqbt button:disabled{ opacity: .3; cursor: default; }
+  #pqEd .mais{ border-style: dashed; padding: 8px 14px; }
+  #pqEd .poucas{ color: #b45309; font-size: .85rem; font-weight: 700; margin-left: 8px; }
+  #pqEd .pe{ position: sticky; bottom: 0; background: inherit; display: flex; gap: 8px; justify-content: flex-end; align-items: center; padding: 12px 0 16px; margin-top: 12px; border-top: 1px solid #e2e8f0; }
+  #pqEd .pe button{ border: 0; border-radius: 999px; padding: 10px 20px; background: #1d3a8a; color: #fff; font-weight: 800; cursor: pointer; } #pqEd .pe button.claro{ background: #e2e8f0; color: #0f172a; } #pqEd .pe button.orig{ background: none; color: #b91c1c; text-decoration: underline; padding: 10px 6px; }
+  #pqEd .pe button:disabled{ opacity: .5; cursor: default; }
+  #pqEd .msg{ margin-right: auto; font-weight: 700; color: #64748b; }
+  body.theme-dark #pqEd .cx{ background: #1e293b; color: #e2e8f0; } body.theme-dark #pqEd textarea, body.theme-dark #pqEd .pqq .pqbt button, body.theme-dark #pqEd .mais{ background: #0f172a; color: #e2e8f0; border-color: #334155; } body.theme-dark #pqEd .pqq{ border-color: #334155; }
+  #capa .pqselo{ display: inline-flex; gap: 6px; align-items: center; background: #fef3c7; color: #92400e; border-radius: 999px; padding: 5px 12px; font-weight: 800; font-size: .88rem; margin-top: 8px; }
+  #notasDir .pqd{ border-left: 4px solid #f59e0b; padding: 4px 10px; margin: 6px 0; } #notasDir .pqd ol{ margin: 4px 0 0; padding-left: 20px; } #notasDir .pqd .pt{ font-weight: 800; color: #64748b; margin-top: 4px; }
   #feedProf .cx{ background: #fff; color: #0f172a; border-radius: 20px; padding: 22px 26px; width: min(94vw, 720px); max-height: 90vh; overflow-y: auto; font: 500 1rem/1.4 system-ui, sans-serif; text-align: left; }
   #feedProf h2{ margin: 0 0 2px; } #feedProf .sub{ color: #64748b; margin: 0 0 12px; font-size: .9rem; } #feedProf h3{ margin: 14px 0 6px; font-size: .98rem; }
   #feedProf .notas{ display: grid; grid-template-columns: repeat(11, 1fr); gap: 5px; }
@@ -731,6 +755,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   <div id="qrFone" hidden><div class="cx"><h2 data-i18n="foneTit">📱 Controle pelo celular</h2><p data-i18n="foneP">Abra a câmera do seu celular e aponte para o código.</p><div class="qr" id="qrImg"></div><p id="qrTxt" style="font-size:.85rem" data-i18n="preparando">Preparando…</p><button type="button" id="qrFecha" data-i18n="fechar">Fechar</button></div></div>
   <div id="qrAula" hidden><div class="cx"><div class="bolhas" aria-hidden="true"><i style="left:5%;top:5%">💬</i><i style="right:6%;top:8%;animation-delay:.8s">🎉</i><img class="logo" src="assets/fisk-logo-balao-360.png" alt="" style="left:2.5%;top:33%"><i style="left:8%;top:64%;animation-delay:1.6s">✨</i><i style="right:7%;top:50%;animation-delay:2.2s">💬</i></div><span class="chip" data-i18n="aulaChip">AO VIVO</span><h2 data-i18n="aulaH2">Bora conversar! 📱</h2><p data-i18n="aulaP">Abra a câmera, aponte para o código e siga os slides junto com a turma.</p><div class="qr" id="qrAulaImg"></div><p class="cod" id="qrAulaCod"></p><p id="qrAulaTxt" style="font-size:.9rem" data-i18n="preparando">Preparando…</p><div class="linha"><button type="button" id="aulaFd" hidden title="Vale para a aula inteira: 20 por acerto e 5 por responder, no Portal do Aluno de quem entrou pelo card ou está logado" data-i18n-title="tFd">💰 Jogo vale Fisk Dólares: SIM</button><button type="button" id="aulaAval" title="O que a turma respondeu no slide de avaliação, com os comentários (sem nome de aluno)" data-i18n="aval" data-i18n-title="tAval">📝 Avaliações</button><button type="button" id="aulaCopia" title="Para a turma online: cole no chat do Google Meet e cada aluno abre numa aba" data-i18n="copia" data-i18n-title="tCopia">📋 Copiar o link para o chat</button></div><div class="linha pe"><button type="button" id="qrAulaFecha" data-i18n="fechar">Fechar</button><button type="button" class="fim" id="aulaFim" data-i18n="aulaFim">✓ Finalizar aula e fazer a chamada</button><button type="button" class="fim" id="aulaChamada" hidden data-i18n="aulaChamada">🎁 Chamada e prêmios</button></div></div></div>
   <div id="aulaPlacar" hidden aria-live="polite"></div>
+  <div id="pqEd" hidden role="dialog" aria-modal="true" aria-labelledby="pqEdTit"><div class="cx" id="pqEdCx"></div></div>
   <div id="feedProf" hidden role="dialog" aria-modal="true" aria-labelledby="feedProfTit"><div class="cx" id="feedProfCx"></div></div>
   <div id="notasDir" hidden role="dialog" aria-modal="true" aria-labelledby="notasDirTit"><div class="cx" id="notasDirCx"></div></div>
   <div id="chamada" hidden><div class="cx"><h2 data-i18n="chTit">🎁 Quem estava na aula?</h2><p id="chamadaSub"></p><div id="chamadaTurma"></div><div class="nomes" id="chamadaNomes"></div><div class="res" id="chamadaRes" hidden></div><div class="linha"><button type="button" class="ok" id="chamadaOk">✓ Confirmar e dar os prêmios</button><button type="button" id="chamadaFecha" data-i18n="chAgoraNao">Agora não</button></div></div></div>
@@ -753,6 +778,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
 
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
 <script src="assets/tema-slides.js?v=065e308371"></script>
+<script src="assets/conversa-ajuste.js?v=c07d6bb38a"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -805,10 +831,14 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       tCheia: 'Tela cheia (F)', xCheia: ' Tela cheia', tFone: 'Usar o celular como controle remoto', xFone: ' Controlar pelo celular',
       tSorteio: 'Sortear um aluno ou formar duplas, com os nomes da turma de agora', xSorteio: ' Sorteio',
       tCrono: 'Cronômetro do Pair Work', xCrono: ' Cronômetro',
+      pqBt: '✏️ Ajustar perguntas', pqSelo: '✏️ Com as suas perguntas', pqTit: '✏️ Ajustar as perguntas', pqSub: 'Só você vê esta versão, em todas as suas turmas. O arquivo da atividade não muda, e a direção vê o que foi ajustado.',
+      pqParte: 'Parte {n}', pqConversa: 'Perguntas da conversa', pqAval: 'Avaliação (fim da aula)', pqPerg: 'Pergunta', pqModelo: 'Respostas-modelo (uma por linha, opcional)', pqFrases: 'Frases para opinar (uma por linha, opcional)',
+      pqMais: '+ Pergunta', pqSobe: 'Subir', pqDesce: 'Descer', pqApaga: 'Apagar', pqPoucas: 'Menos de 3 perguntas: o combinado é 3 ou 4 por slide.', pqSalvar: 'Salvar', pqCancelar: 'Cancelar', pqOriginal: '↺ Voltar ao original',
+      pqOrigConf: 'Voltar às perguntas originais? As suas mudanças nesta atividade se perdem.', pqSalvando: 'Salvando…', pqOk: '✓ Salvo.', pqErro: 'Não salvou ({e}). Tente de novo.', pqSemMud: 'Nada mudou.', pqAula: 'Finalize a aula ao vivo antes de ajustar as perguntas.', pqVazia: 'Escreva a pergunta ou apague o quadro vazio.',
       tFeed: 'Seu feedback sobre esta atividade (só a direção vê)', xFeed: ' Feedback', fpTit: '📝 Como foi esta atividade?', fpSub: 'Seu feedback vai só para a direção. Ajuda a melhorar as próximas.',
       fpNota: 'Nota para a atividade (0 a 10)', fpBom: '👍 O que funcionou', fpMau: '🔧 O que melhorar', fpCom: 'Comentário (opcional)', fpComPh: 'O que a turma achou, o que você mudaria, ideias...',
       fpEnviar: 'Enviar', fpDepois: 'Agora não', fpEnviando: 'Enviando…', fpOk: '✓ Enviado. Obrigado!', fpVazio: 'Dê uma nota ou marque alguma coisa.', fpErro: 'Não enviou. Tente de novo.',
-      ndProfs: '📝 Feedback dos professores', ndProfN: 'prof.',
+      ndProfs: '📝 Feedback dos professores', ndProfN: 'prof.', ndPqLista: '✏️ Perguntas que os professores reescreveram', ndPqParte: 'Parte {n}', ndPqConversa: 'Conversa', ndPqAval: 'Avaliação', ndPqChip: '✏️ {n}',
       tFrases: 'Banco de frases: uma coluna ao lado do slide (os alunos também veem no celular)', xFrases: ' Frases', bancoErro: 'Não consegui abrir o banco de frases. Confira a internet.',
       tAlunos: 'Os alunos acompanham no celular os cliques que você já mostrou', xAlunos: ' Alunos', tSair: 'Voltar à abertura (Esc)',
       foneTit: '📱 Controle pelo celular', foneP: 'Abra a câmera do seu celular e aponte para o código.', preparando: 'Preparando…',
@@ -887,6 +917,10 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       tCheia: 'Full screen (F)', xCheia: ' Full screen', tFone: 'Use your phone as a remote control', xFone: ' Phone remote',
       tSorteio: 'Pick a student or make pairs from the current class list', xSorteio: ' Random pick',
       tCrono: 'Pair Work timer', xCrono: ' Timer',
+      pqBt: '✏️ Edit questions', pqSelo: '✏️ With your questions', pqTit: '✏️ Edit the questions', pqSub: 'Only you see this version, in all your classes. The activity file does not change, and the management can see what was edited.',
+      pqParte: 'Part {n}', pqConversa: 'Conversation questions', pqAval: 'Evaluation (end of class)', pqPerg: 'Question', pqModelo: 'Model answers (one per line, optional)', pqFrases: 'Opinion starters (one per line, optional)',
+      pqMais: '+ Question', pqSobe: 'Move up', pqDesce: 'Move down', pqApaga: 'Delete', pqPoucas: 'Fewer than 3 questions: the rule is 3 or 4 per slide.', pqSalvar: 'Save', pqCancelar: 'Cancel', pqOriginal: '↺ Back to the original',
+      pqOrigConf: 'Go back to the original questions? Your changes to this activity will be lost.', pqSalvando: 'Saving…', pqOk: '✓ Saved.', pqErro: 'Not saved ({e}). Try again.', pqSemMud: 'Nothing changed.', pqAula: 'Finish the live class before editing the questions.', pqVazia: 'Write the question or delete the empty box.',
       tFeed: 'Your feedback on this activity (only the management sees it)', xFeed: ' Feedback', fpTit: '📝 How did this activity go?', fpSub: 'Your feedback goes only to the management. It helps improve the next ones.',
       fpNota: 'Score for the activity (0 to 10)', fpBom: '👍 What worked', fpMau: '🔧 What to improve', fpCom: 'Comment (optional)', fpComPh: 'What the class thought, what you would change, ideas...',
       fpEnviar: 'Send', fpDepois: 'Not now', fpEnviando: 'Sending…', fpOk: '✓ Sent. Thank you!', fpVazio: 'Give a score or tick something.', fpErro: 'Not sent. Try again.',
@@ -962,6 +996,10 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       tCheia: 'Pantalla completa (F)', xCheia: ' Pantalla completa', tFone: 'Usar el celular como control remoto', xFone: ' Control desde el celular',
       tSorteio: 'Sortear un alumno o formar parejas con los nombres de la clase actual', xSorteio: ' Sorteo',
       tCrono: 'Cronómetro del Pair Work', xCrono: ' Cronómetro',
+      pqBt: '✏️ Ajustar preguntas', pqSelo: '✏️ Con tus preguntas', pqTit: '✏️ Ajustar las preguntas', pqSub: 'Solo tú ves esta versión, en todos tus grupos. El archivo de la actividad no cambia, y la dirección ve lo que se ajustó.',
+      pqParte: 'Parte {n}', pqConversa: 'Preguntas de la conversación', pqAval: 'Evaluación (fin de la clase)', pqPerg: 'Pregunta', pqModelo: 'Respuestas modelo (una por línea, opcional)', pqFrases: 'Frases para opinar (una por línea, opcional)',
+      pqMais: '+ Pregunta', pqSobe: 'Subir', pqDesce: 'Bajar', pqApaga: 'Borrar', pqPoucas: 'Menos de 3 preguntas: lo acordado es 3 o 4 por diapositiva.', pqSalvar: 'Guardar', pqCancelar: 'Cancelar', pqOriginal: '↺ Volver al original',
+      pqOrigConf: '¿Volver a las preguntas originales? Tus cambios en esta actividad se pierden.', pqSalvando: 'Guardando…', pqOk: '✓ Guardado.', pqErro: 'No se guardó ({e}). Intenta de nuevo.', pqSemMud: 'Nada cambió.', pqAula: 'Finaliza la clase en vivo antes de ajustar las preguntas.', pqVazia: 'Escribe la pregunta o borra el cuadro vacío.',
       tFeed: 'Tu opinión sobre esta actividad (solo la dirección la ve)', xFeed: ' Opinión', fpTit: '📝 ¿Cómo fue esta actividad?', fpSub: 'Tu opinión va solo a la dirección. Ayuda a mejorar las próximas.',
       fpNota: 'Nota para la actividad (0 a 10)', fpBom: '👍 Lo que funcionó', fpMau: '🔧 Lo que mejorar', fpCom: 'Comentario (opcional)', fpComPh: 'Qué le pareció a la clase, qué cambiarías, ideas...',
       fpEnviar: 'Enviar', fpDepois: 'Ahora no', fpEnviando: 'Enviando…', fpOk: '✓ Enviado. ¡Gracias!', fpVazio: 'Da una nota o marca algo.', fpErro: 'No se envió. Inténtalo de nuevo.',
@@ -1482,13 +1520,14 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     x.notas.forEach(function (v) { aulas[v.a || v.tu] = v.tu || '?'; });
     var tus = {}; Object.keys(aulas).forEach(function (k) { tus[aulas[k]] = 1; });
     return { n: ns.length, media: ns.length ? Math.round(soma * 10 / ns.length) / 10 : null, dist: dist, aulas: Object.keys(aulas).length, turmas: Object.keys(tus).filter(function (t) { return t !== '?'; }),
-      temas: x.notas.filter(function (v) { return v.s; }), coms: x.notas.filter(function (v) { return v.c; }), ultima: x.notas.length ? x.notas[0].t : 0, profs: x.profs || [] };
+      temas: x.notas.filter(function (v) { return v.s; }), coms: x.notas.filter(function (v) { return v.c; }), ultima: x.notas.length ? x.notas[0].t : 0, profs: x.profs || [], ajustes: x.ajustes || [] };
   }
   function notaHtml(it) {
     var x = DIR && NOTAS[it.id]; if (!x) return '';
-    var r = notaResumo(x); if (!r.n && !r.temas.length && !r.profs.length) return '';
-    var txt = r.n ? T(r.n === 1 ? 'ndChip1' : 'ndChipN', { m: dec(r.media), n: r.n }) : r.temas.length ? '💡 ' + r.temas.length : '📝 ' + r.profs.length;
-    return '<button type="button" class="uso nota" data-notasdir="' + esc(it.id) + '" title="' + esc(T('ndChipTit')) + '">' + esc(txt) + (r.n && r.temas.length ? ' · 💡 ' + r.temas.length : '') + ((r.n || r.temas.length) && r.profs.length ? ' · 📝 ' + r.profs.length : '') + '</button>';
+    var r = notaResumo(x); if (!r.n && !r.temas.length && !r.profs.length && !r.ajustes.length) return '';
+    var txt = r.n ? T(r.n === 1 ? 'ndChip1' : 'ndChipN', { m: dec(r.media), n: r.n }) : r.temas.length ? '💡 ' + r.temas.length : r.profs.length ? '📝 ' + r.profs.length : '';
+    var pq = r.ajustes.length ? T('ndPqChip', { n: r.ajustes.length }) : '';
+    return '<button type="button" class="uso nota" data-notasdir="' + esc(it.id) + '" title="' + esc(T('ndChipTit')) + '">' + esc(txt) + (r.n && r.temas.length ? ' · 💡 ' + r.temas.length : '') + ((r.n || r.temas.length) && r.profs.length ? ' · 📝 ' + r.profs.length : '') + (pq ? (txt ? ' · ' : '') + esc(pq) : '') + '</button>';
   }
   function notaTxtNorm(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9ñ]+/g, ' ').trim(); }
   /* os temas iguais (sem contar maiúscula, acento e pontuação) viram um só, com quantas vezes e em quais turmas */
@@ -1520,6 +1559,14 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       if (r.profs.length) h += '<h3>' + esc(T('ndProfs')) + '</h3>' + r.profs.map(function (v) {
         return '<div class="prof">' + (v.n != null ? '<b>⭐ ' + v.n + '/10</b> · ' : '') + '<b>' + esc(v.p) + '</b>' + (v.tu ? ' · ' + esc(v.tu) : '') + ' · ' + esc(diaMes(v.t)) +
           (v.f.length ? '<br><span class="ok">👍</span> ' + esc(v.f.join(', ')) : '') + (v.m.length ? '<br><span class="mau">🔧</span> ' + esc(v.m.join(', ')) : '') + (v.c ? '<br>' + esc(v.c) : '') + '</div>';
+      }).join('');
+      /* as perguntas que os professores reescreveram (14/12/2026): a versão de cada um, parte por parte */
+      if (r.ajustes.length) h += '<h3>' + esc(T('ndPqLista')) + '</h3>' + r.ajustes.map(function (v) {
+        var ol = function (l) { return '<ol>' + l.map(function (q) { return '<li>' + esc(q.q) + (q.m && q.m.length ? ' <small>(' + esc(q.m.join(' / ')) + ')</small>' : '') + '</li>'; }).join('') + '</ol>'; }, b = '';
+        (v.aj.partes || []).forEach(function (l, i) { if (l) b += '<div class="pt">' + esc(T('ndPqParte', { n: i + 1 })) + '</div>' + ol(l); });
+        if (v.aj.conversa) b += '<div class="pt">' + esc(T('ndPqConversa')) + '</div>' + ol(v.aj.conversa);
+        if (v.aj.aval) b += '<div class="pt">' + esc(T('ndPqAval')) + '</div>' + ol(v.aj.aval);
+        return '<div class="pqd"><b>' + esc(v.p) + '</b> · ' + esc(diaMes(v.t)) + b + '</div>';
       }).join('');
       h += '<h3>' + esc(T('ndTemas')) + '</h3>' + notaTemasHtml(r.temas);
       if (r.coms.length) h += '<h3>' + esc(T('ndComs')) + '</h3>' + r.coms.map(function (v) {
@@ -2082,9 +2129,13 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     var cf0 = $('capaFundo'); if (cf0) { cf0.classList.remove('on'); cf0.style.backgroundImage = ''; }
     $('capaCorpo').innerHTML = '<div class="espera"><i></i> ' + esc(T('abrindo', { x: atual.nome })) + '</div>';
     history.replaceState(null, '', '?id=' + encodeURIComponent(id) + (semanaId ? '&semana=' + encodeURIComponent(semanaId) : ''));
-    deck = null; cmLicao = null; nivelAula = ''; bancoFecha();
+    deck = null; cmLicao = null; cmOrig = null; pqAtual = null; nivelAula = ''; bancoFecha();
     if (atual.tipo === 'cm') {
-      obterCm(atual).then(function (o) {
+      var abrindo = atual;
+      Promise.all([obterCm(atual), pqLer(atual)]).then(function (par) {
+        if (atual !== abrindo) return;
+        var o = par[0]; cmOrig = o; pqAtual = par[1];
+        o = cmComAjuste();
         cmLicao = o.lesson || null; deck = deckDe(o); deckFoto = deckDe(o); paginas = []; ci = 0; et = 0; $('palco').innerHTML = '';
         vozLingua = o.lesson && o.lesson.language === 'spanish' ? 'es' : 'en'; vozCache = {}; nivelAula = o.lesson ? String(o.lesson.levelKey || o.lesson.coverLevel || '') : ''; vozDoCm(o); vozArqCarrega(atual).then(vozAntecipa);
         aulaBotao();
@@ -2125,11 +2176,13 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       (atual.origem === 'acervo' ? '<p class="sub">' + esc(T('doAcervo', { a: atual.autor || '' })) + '</p><div class="notaAc" id="notaAc"></div>'
         : semanaCerta() ? '' : '<p class="aviso ruim" style="margin-top:.8rem">' + esc(T('naoDaSemana')) + '</p>') +
       '<div><button type="button" class="comeca" id="comeca">' + esc(T('cheiaComeca')) + '</button></div>' +
-      '<div class="linha"><button type="button" class="sec" id="semCheia">' + esc(T('semCheia')) + '</button><button type="button" class="sec" id="bVolta">' + esc(T('voltaLista')) + '</button></div>' +
+      '<div class="linha"><button type="button" class="sec" id="semCheia">' + esc(T('semCheia')) + '</button>' + (deck && cmOrig ? '<button type="button" class="sec" id="bAjusta">' + esc(T('pqBt')) + '</button>' : '') + '<button type="button" class="sec" id="bVolta">' + esc(T('voltaLista')) + '</button></div>' +
+      (deck && pqAtual ? '<div><span class="pqselo">' + esc(T('pqSelo')) + '</span></div>' : '') +
       '<p class="dica">' + T('dicaTec') + '</p>';
     salaEstado();
     if (atual.origem === 'acervo') notaAcervo();
     $('comeca').onclick = function () { comecar(true); }; $('semCheia').onclick = function () { comecar(false); }; $('bVolta').onclick = volta;
+    if ($('bAjusta')) $('bAjusta').onclick = pqAbre;
     capaMinis();
   }
   /* as miniaturas: a escolhida (capaSel) é a que aparece na capinha e onde o Começar abre. Voltando da aula (Esc), já
@@ -2271,6 +2324,116 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   }
   $('bFrases').onclick = function (e) { e.stopPropagation(); if ($('banco').hidden) bancoAbre(); else bancoFecha(); };
   $('banco').addEventListener('click', function (e) { e.stopPropagation(); });
+  /* ── AS PERGUNTAS DO PROFESSOR (Pedro, 14/12/2026: "o professor poder editar as perguntas das atividades que já estão
+     criadas"). O .cmjson do Drive não muda: o professor guarda no servidor da aula ao vivo (api/aula.js, ajusteLer e
+     ajusteSalvar) só as listas que reescreveu, e aqui elas entram na lição antes do desenhista montar os slides
+     (assets/conversa-ajuste.js). Vale para todas as turmas dele; a direção vê no painel das notas. Uma cópia fica no
+     aparelho, para a TV sem internet abrir com as perguntas dele. */
+  var cmOrig = null, pqAtual = null, pqEstado = null;
+  function pqChave(it) { return 'conv_aj_' + it.id; }
+  function pqLer(it) {
+    if (!it || it.tipo !== 'cm' || !window.FiskAjuste) return Promise.resolve(null);
+    var local = null; try { local = JSON.parse(localStorage.getItem(pqChave(it)) || 'null'); } catch (e) {}
+    if (!s || !s.token) return Promise.resolve(local);
+    return aulaApi({ op: 'ajusteLer', token: s.token, item: it.id }, 3500).then(function (r) {
+      if (!r || !r.ok) return local;
+      try { if (r.ajuste) localStorage.setItem(pqChave(it), JSON.stringify(r.ajuste)); else localStorage.removeItem(pqChave(it)); } catch (e) {}
+      return r.ajuste || null;
+    }, function () { return local; });
+  }
+  function cmComAjuste() {
+    if (!cmOrig || !pqAtual) return cmOrig;
+    return Object.assign({}, cmOrig, { lesson: FiskAjuste.aplica(cmOrig.lesson, pqAtual) });
+  }
+  /* troca o deck pelas perguntas novas, no slide em que estava */
+  function pqRemonta() {
+    var o = cmComAjuste(); cmLicao = o.lesson || null; deck = deckDe(o); deckFoto = deckDe(o); paginas = []; et = 0; $('palco').innerHTML = '';
+    ci = Math.max(0, Math.min(capaSel, deck.slides.length - 1)); capa();   /* a capa fica no slide que estava escolhido */
+  }
+  function pqLinhas(t) { return String(t || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function pqQ(x, comFrases) {
+    return '<div class="pqq"><span class="n"></span><div><textarea class="q" maxlength="300" aria-label="' + esc(T('pqPerg')) + '">' + esc(x.q || '') + '</textarea>' +
+      '<label>' + esc(T('pqModelo')) + '</label><textarea class="m" maxlength="600">' + esc((x.m || []).join('\n')) + '</textarea>' +
+      (comFrases || (x.s && x.s.length) ? '<label>' + esc(T('pqFrases')) + '</label><textarea class="s" maxlength="300">' + esc((x.s || []).join('\n')) + '</textarea>' : '') +
+      '</div><div class="pqbt"><button type="button" data-pq="sobe" title="' + esc(T('pqSobe')) + '" aria-label="' + esc(T('pqSobe')) + '">↑</button><button type="button" data-pq="desce" title="' + esc(T('pqDesce')) + '" aria-label="' + esc(T('pqDesce')) + '">↓</button><button type="button" data-pq="apaga" title="' + esc(T('pqApaga')) + '" aria-label="' + esc(T('pqApaga')) + '">🗑</button></div></div>';
+  }
+  function pqBloco(chave, tit, lista, comFrases, minimo) {
+    return '<section data-bloco="' + chave + '" data-min="' + (minimo ? 1 : 0) + '"><h3>' + esc(tit) + '<span class="poucas" hidden>' + esc(T('pqPoucas')) + '</span></h3><div class="qs">' +
+      lista.map(function (x) { return pqQ(x, comFrases); }).join('') + '</div><button type="button" class="mais" data-pq="mais">' + esc(T('pqMais')) + '</button></section>';
+  }
+  /* cada caixa do tamanho do texto: duas respostas-modelo não ficam escondidas atrás da barra de rolagem */
+  function pqCresce(el) { [].forEach.call(el ? [el] : $('pqEdCx').querySelectorAll('textarea'), function (t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; }); }
+  function pqNumera() {
+    [].forEach.call($('pqEdCx').querySelectorAll('section'), function (sec) {
+      var qs = sec.querySelectorAll('.pqq');
+      [].forEach.call(qs, function (q, i) { q.querySelector('.n').textContent = i + 1; q.querySelector('[data-pq="sobe"]').disabled = !i; q.querySelector('[data-pq="desce"]').disabled = i === qs.length - 1; });
+      sec.querySelector('.poucas').hidden = !(sec.dataset.min === '1' && qs.length < 3);
+    });
+  }
+  function pqAbre() {
+    if (!cmOrig || !window.FiskAjuste) return;
+    var L = cmComAjuste().lesson, ex = FiskAjuste.extrai(L), niv = String(L.levelKey || L.coverLevel || '').toLowerCase();
+    var frases = /inter|adv|avanz/.test(niv);
+    var h = '<h2 id="pqEdTit">' + esc(T('pqTit')) + '</h2><p class="sub">' + esc(titulo(atual)) + '</p><p class="sub">' + esc(T('pqSub')) + '</p>';
+    if (ex.partes) ex.partes.forEach(function (p, i) { if (!p.so) h += pqBloco('p' + i, T('pqParte', { n: i + 1 }) + ' · ' + p.titulo, p.lista, frases, true); });
+    else h += pqBloco('c', T('pqConversa'), ex.conversa || [], frases, false);
+    h += pqBloco('a', T('pqAval'), ex.aval, false, false);
+    h += '<div class="pe"><span class="msg" id="pqMsg" aria-live="polite"></span>' + (pqAtual ? '<button type="button" class="orig" data-pq="original">' + esc(T('pqOriginal')) + '</button>' : '') +
+      '<button type="button" class="claro" data-pq="fecha">' + esc(T('pqCancelar')) + '</button><button type="button" data-pq="salva" id="pqSalva">' + esc(T('pqSalvar')) + '</button></div>';
+    pqEstado = { partes: ex.partes, frases: frases };
+    $('pqEdCx').innerHTML = h; pqNumera(); $('pqEd').hidden = false; $('pqEdCx').scrollTop = 0; pqCresce();
+    if (aula) { $('pqMsg').textContent = T('pqAula'); $('pqSalva').disabled = true; }
+  }
+  /* o que está na tela → { partes, conversa, aval } no formato do conversa-ajuste.js; null se há quadro sem pergunta */
+  function pqLeTela() {
+    var out = {}, vazia = false;
+    [].forEach.call($('pqEdCx').querySelectorAll('section'), function (sec) {
+      var l = [].map.call(sec.querySelectorAll('.pqq'), function (q) {
+        var o = { q: q.querySelector('.q').value.replace(/\s+/g, ' ').trim(), m: pqLinhas(q.querySelector('.m').value) }, st = q.querySelector('.s');
+        if (st) o.s = pqLinhas(st.value);
+        if (!o.q && (o.m.length || (o.s && o.s.length))) vazia = true;
+        return o;
+      }).filter(function (x) { return x.q; });
+      var b = sec.dataset.bloco;
+      if (b === 'a') out.aval = l; else if (b === 'c') out.conversa = l;
+      else { out.partes = out.partes || pqEstado.partes.map(function (p) { return p.lista; }); out.partes[+b.slice(1)] = l; }
+    });
+    return vazia ? null : out;
+  }
+  function pqGrava(aj) {
+    var msg = $('pqMsg'), b = $('pqSalva'), it = atual;
+    b.disabled = true; msg.textContent = T('pqSalvando');
+    aulaApi({ op: 'ajusteSalvar', token: s.token, item: it.id, titulo: titulo(it), ajuste: aj }, 20000).then(function (r) {
+      if (!r || !r.ok) throw new Error((r && r.error) || 'x');
+      try { if (aj) localStorage.setItem(pqChave(it), JSON.stringify(aj)); else localStorage.removeItem(pqChave(it)); } catch (e) {}
+      if (atual !== it) return;
+      pqAtual = aj; msg.textContent = T('pqOk');
+      setTimeout(function () { $('pqEd').hidden = true; pqRemonta(); }, 500);
+    }).catch(function (x) { b.disabled = false; msg.textContent = T('pqErro', { e: x && x.message && x.message !== 'x' ? x.message : '…' }); });
+  }
+  document.body.appendChild($('pqEd'));
+  $('pqEd').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var t = e.target.closest('[data-pq]'), q = e.target.closest('.pqq');
+    if (e.target === $('pqEd') || (t && t.dataset.pq === 'fecha')) { $('pqEd').hidden = true; return; }
+    if (!t) return;
+    var a = t.dataset.pq;
+    if (a === 'sobe' && q.previousElementSibling) q.parentNode.insertBefore(q, q.previousElementSibling);
+    else if (a === 'desce' && q.nextElementSibling) q.parentNode.insertBefore(q.nextElementSibling, q);
+    else if (a === 'apaga') q.remove();
+    else if (a === 'mais') { var sec = t.closest('section'), d = document.createElement('div'); d.innerHTML = pqQ({}, pqEstado.frases && sec.dataset.bloco !== 'a'); var nq = d.firstChild; sec.querySelector('.qs').appendChild(nq); nq.querySelector('.q').focus(); }
+    else if (a === 'original') { if (confirm(T('pqOrigConf'))) pqGrava(null); return; }
+    else if (a === 'salva') {
+      var ed = pqLeTela(); if (!ed) { $('pqMsg').textContent = T('pqVazia'); return; }
+      var aj = FiskAjuste.diff(cmOrig.lesson, ed);
+      if (!aj && !pqAtual) { $('pqMsg').textContent = T('pqSemMud'); return; }
+      if (aj && pqAtual && JSON.stringify(aj) === JSON.stringify(pqAtual)) { $('pqEd').hidden = true; return; }
+      pqGrava(aj); return;
+    }
+    pqNumera();
+  });
+  $('pqEd').addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') pqCresce(e.target); });
+  $('pqEd').addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') $('pqEd').hidden = true; });
   /* ── O FEEDBACK DO PROFESSOR (Pedro, 06/12/2026: "um espaço para o professor dar feedback sobre a atividade, tipo o do
      aluno, que só ele veria [a direção]"). Botão 📝 no rodapé, e o formulário se oferece sozinho ao sair da apresentação
      depois do último slide (uma vez por atividade por dia). Vai ao portal (api/aula.js, op feedbackProf); a direção lê no
@@ -2660,6 +2823,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
      no celular. Um resumo curto do conteúdo e do número de cliques entra no nome. */
   function aulaVersao() {
     var tx = ''; try { tx = JSON.stringify(deck || '') + '|' + aulaTotal(); } catch (e) { tx = String(aulaTotal()); }
+    if (deck && pqAtual) tx += '|aj' + JSON.stringify(pqAtual);   /* as perguntas do professor: as imagens da aula são outras */
     var h = 5381; for (var k = 0; k < tx.length; k++) h = ((h << 5) + h + tx.charCodeAt(k)) | 0;
     return (h >>> 0).toString(36);
   }
