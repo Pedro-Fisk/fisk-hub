@@ -195,7 +195,7 @@
 
   /* ══ OS SEIS VISUAIS (Pedro, 05/12/2026: "sem tantos emojis, com outra fonte, outra disposição dos itens e, quando tiver
      imagens e ícones, outra estética"; os seis aprovados no mesmo dia, para rodar entre as atividades NOVAS).
-     design.visual = 'revista' | 'suico' | 'pop' | 'cinema' | 'caderno' | 'suave' (e os três TED, mais abaixo: 'ted-palco' | 'ted-faixa' | 'ted-citacao') troca a cara do deck inteiro: paleta e
+     design.visual = 'revista' | 'suico' | 'pop' | 'cinema' | 'caderno' | 'suave' (e os três TED, mais abaixo: 'ted-palco' | 'ted-faixa' | 'ted-citacao'; e, de 15/12/2026, 'tube' (YouTubers) e 'galaxia' (Star Wars)) troca a cara do deck inteiro: paleta e
      fontes do visual (as da receita ficam de lado), ícones de traço fino em SVG embutido (nada de emoji colorido nem de
      Fluent de enfeite), as fotos no tratamento do visual e o logo oficial da FISK (o balão) no canto inferior direito de
      TODO slide, com o canto reservado: o conteúdo para antes de y 930 (ou de x 1640). As fotos saem de L.posteres (o
@@ -602,11 +602,243 @@
     return V;
   };
   VISUAIS['ted-citacao'] = FAB['ted-citacao']();
+  /* ══ TUBE (Pedro, 15/12/2026: a série YouTubers refeita do zero, "preserve o skeuomorfismo de parecer que é uma tela
+     do YouTube, mas pode criar do seu próprio jeito"). O site de vídeo no modo escuro: a barra de cima com o logo da
+     série, a busca e o sino; embaixo, a barra do player, que anda com a aula (o vermelho avança pelo tipo do slide); a
+     capa é a página do vídeo (o player, o canal com o Subscribe e a coluna "Up next" com as partes da aula); as perguntas
+     viram comentários, com avatar, @ e os botões de curtir, e as respostas-modelo, respostas ao comentário; as colunas
+     de foto viram um Short em pé. design.cores = { c1?: o vermelho, busca?: o texto da busca, canal?: o nome do canal }.
+     Nada da marca do YouTube: o logo é o nome da série ("YouTubers") ao lado de um botão de play genérico. ══════════ */
+  ICV.joinha = '<path d="M7 10v10H4V10z"/><path d="M7 10l4-7c1.2 0 2 .9 2 2v4h5.2a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 16.9 20H7"/>';
+  ICV.busca = '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>';
+  ICV.sino = '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>';
+  ICV.menu = '<path d="M4 7h16M4 12h16M4 17h16"/>';
+  ICV.mic = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>';
+  ICV.prox = '<path d="M6 6v12l8.5-6z"/><path d="M18 6v12"/>';
+  ICV.tela = '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>';
+  ICV.engrenagem = '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>';
+  ICV.compartilhar = '<path d="M14 5l6 6-6 6"/><path d="M20 11H11a7 7 0 0 0-7 7"/>';
+  FAB.tube = function (cs) {
+    cs = cs || {};
+    var BG = '#0F0F0F', K = '#F1F1F1', M = '#AAAAAA', CD = '#272727', LN = '#3F3F3F', A = cs.c1 || '#FF0033', AZ = '#3EA6FF', R0 = 'Roboto';
+    var busca = String(cs.busca || 'english conversation practice'), canal = String(cs.canal || 'Fisk Conversation');
+    var PROG = { capa: .02, objetivos: .07, divisor: .12, vocabulario: .18, introducao: .25, personagens: .3, video: .34, parte: .4, conversa: .52, enquete: .6, simulacao: .62, dinamica: .66, chave: .68, audio: .7, jogo: .78, revisao: .88, avaliacao: .94, fechamento: 1 };
+    var COR_AV = ['#E8663D', '#1E9E8F', '#7E57C2', '#2F80ED', '#D6457A', '#7CB342', '#E0A400', '#8D6E63'];
+    var NOMES = ['alex.talks', 'bia_learns', 'caio.speaks', 'duda.daily', 'enzo_english', 'fefe.fluent', 'gabi.chats', 'heitor.en', 'isa_studies', 'joao.vlogs', 'kaka.reads', 'lia.loves.english'];
+    var playF = function (s, cor) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" style="display:block;flex:none"><path d="M8 5.5v13l10.5-6.5z" fill="' + (cor || '#fff') + '"/></svg>'; };
+    function marca(s) {
+      return '<div style="display:flex;align-items:center;gap:' + Math.round(s * .3) + 'px"><div style="width:' + Math.round(s * 1.42) + 'px;height:' + s + 'px;border-radius:' + Math.round(s * .3) + 'px;background:' + A + ';display:flex;align-items:center;justify-content:center">' + playF(Math.round(s * .7)) + '</div>' +
+        '<span style="font:700 ' + Math.round(s * .95) + 'px/1 ' + R0 + ';letter-spacing:-.045em;color:#fff">YouTubers</span></div>';
+    }
+    function tempo(f) { var t = Math.round(f * 20 * 60); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+    function barra(f, y, comControles) {   /* a barra do player: o vermelho até f, a bolinha, e (nos slides grandes) os botões */
+      return '<div style="' + caixaV(0, y, 1920, 8) + 'background:rgba(255,255,255,.22)"></div><div style="' + caixaV(0, y, Math.round(1920 * f), 8) + 'background:' + A + '"></div>' +
+        '<div style="' + caixaV(Math.round(1920 * f) - 11, y - 7, 22, 22) + 'border-radius:50%;background:' + A + '"></div>' +
+        (comControles ? '<div style="position:absolute;left:40px;top:' + (y + 18) + 'px;display:flex;align-items:center;gap:34px;color:#fff;font:500 30px/1 ' + R0 + '">' + playF(40) + svgI('prox', 36, '#fff', 2) + svgI('som', 38, '#fff', 2) +
+          '<span>' + tempo(f) + ' / 20:00</span></div>' : '');
+    }
+    var V = { t: 'Roboto', b: 'Roboto', kt: .56, kb: .5, escuro: true, qPeso: 500, rPeso: 400, rPre: '', raioVid: 24, raio: '18px',
+      gf: ['Roboto:ital,wght@0,400;0,500;0,700;0,900;1,400'],
+      fotoIntro: [150, 140, 560, 780],
+      p: { fundo: BG, fundo2: CD, prim: K, sec: A, dest: A, txt: K }, c: { txt: K, acc: A, accT: '#FF5470', mut: M, card: CD },
+      fundo: function (tipo) {
+        var grande = /^(capa|divisor|parte|fechamento)$/.test(tipo);
+        var topo = '<div style="' + caixaV(0, 0, 1920, 56) + 'background:' + BG + ';border-bottom:1px solid #222"></div>' +
+          '<div style="position:absolute;left:30px;top:14px">' + svgI('menu', 28, '#fff', 2) + '</div><div style="position:absolute;left:86px;top:13px">' + marca(30) + '</div>' +
+          '<div style="' + caixaV(640, 8, 560, 40) + 'border:1px solid #303030;border-radius:20px 0 0 20px;background:#121212;display:flex;align-items:center;padding:0 22px;font:400 22px/1 ' + R0 + ';color:#9A9A9A;white-space:nowrap;overflow:hidden">' + esc(busca) + '</div>' +
+          '<div style="' + caixaV(1200, 8, 76, 40) + 'border:1px solid #303030;border-left:0;border-radius:0 20px 20px 0;background:#222;display:flex;align-items:center;justify-content:center">' + svgI('busca', 24, '#fff', 2) + '</div>' +
+          '<div style="' + caixaV(1292, 8, 40, 40) + 'border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center">' + svgI('mic', 22, '#fff', 2) + '</div>' +
+          '<div style="position:absolute;left:1790px;top:13px">' + svgI('sino', 30, '#fff', 2) + '</div><div style="' + caixaV(1846, 10, 36, 36) + 'border-radius:50%;background:#C2185B;color:#fff;font:500 20px/36px ' + R0 + ';text-align:center">F</div>';
+        return { css: 'background:' + BG + ';', html: topo + (tipo === 'capa' ? '' : grande && tipo !== 'fechamento' ? barra(PROG[tipo] || .5, 1000, true) : barra(PROG[tipo] || .5, 1072, false)) };
+      },
+      kick: function (t, cor) { return '<div style="display:flex;align-items:center;gap:14px;font:500 28px/1.2 ' + R0 + ';color:' + (cor || M) + '"><span style="flex:none;width:14px;height:14px;border-radius:50%;background:' + A + '"></span><span>' + esc(t) + '</span></div>'; },
+      tit: function (t, s) { return '<div style="font:700 ' + s + 'px/1.12 ' + R0 + ';letter-spacing:-.01em;color:' + K + '">' + esc(t) + '</div>'; },
+      /* a foto vira um Short: em pé, de canto redondo, com os botões de curtir e compartilhar do lado */
+      foto: function (u, x, y, w, h) {
+        var mx = Math.max(24, Math.round(w * .06)), x1 = x + mx, y1 = Math.max(y, 0) + 80, w1 = w - 2 * mx, h1 = Math.min(h, 1080 - Math.max(y, 0)) - 150, bt = function (ic, n) {
+          return '<div style="display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font:500 22px/1 ' + R0 + '"><div style="width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center">' + ic + '</div>' + n + '</div>'; };
+        return '<div style="' + caixaV(x1, y1, w1, h1) + 'border-radius:26px;overflow:hidden;background:#000;box-shadow:0 18px 50px rgba(0,0,0,.6)">' + imV(u, 'inset:0;width:100%;height:100%') +
+          '<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,rgba(0,0,0,0) 32%)"></div>' +
+          '<div style="position:absolute;right:16px;bottom:30px;display:flex;flex-direction:column;gap:18px">' + bt(svgI('joinha', 32, '#fff', 2), '12K') + bt(svgI('fala', 32, '#fff', 2), '348') + bt(svgI('compartilhar', 32, '#fff', 2), 'Share') + '</div>' +
+          '<div style="position:absolute;left:22px;bottom:30px;display:flex;align-items:center;gap:12px;font:500 24px/1 ' + R0 + ';color:#fff"><span style="width:40px;height:40px;border-radius:50%;background:' + A + ';display:flex;align-items:center;justify-content:center">' + playF(22) + '</span>@' + esc(canal.replace(/\s+/g, '').toLowerCase()) + '</div></div>';
+      },
+      num: function (n, i, s) { return '<span style="flex:none;min-width:' + Math.round(s * 2.4) + 'px;font:500 ' + s + 'px/1 ' + R0 + ';color:' + AZ + '">' + tempo(Math.min(.98, n * .06)) + '</span>'; },
+      cel: function () { return { css: 'background:' + CD + ';border-radius:18px;padding:20px 26px;', cor: K, tc: M, ti: '' }; }, gap: '24px 28px',
+      op: function () { return 'background:' + CD + ';border:2px solid ' + LN + ';border-radius:999px;'; },
+      quadro: 'background:' + CD + ';border-radius:24px;',
+      modo: 'col', qPad: 104, qW: 122, qGap: 14,
+      resp: function (r0, s) { return '<div style="display:flex;gap:14px;align-items:baseline;margin-top:10px;font:400 ' + s + 'px/1.3 ' + R0 + ';color:#CFCFCF"><span style="flex:none;color:' + AZ + ';font-weight:500">↳</span><span>' + esc(r0) + '</span></div>'; },
+      qItem: function (n, j, txt) {
+        var nome = NOMES[(n - 1) % NOMES.length], cor = COR_AV[(n - 1) % COR_AV.length], gostei = [214, 87, 1200, 56, 342, 19, 98, 640][(n - 1) % 8];
+        return '<div style="display:flex;gap:28px;padding:6px 0">' +
+          '<div style="flex:none;width:94px;height:94px;border-radius:50%;background:' + cor + ';color:#fff;font:500 46px/94px ' + R0 + ';text-align:center">' + nome.charAt(0).toUpperCase() + '</div>' +
+          '<div style="min-width:0;flex:1"><div style="font:500 28px/1.2 ' + R0 + ';color:' + M + ';margin-bottom:8px"><span style="color:' + K + '">@' + nome + '</span>&nbsp; ' + ((n * 3) % 11 + 1) + ' days ago</div>' + txt +
+          '<div style="display:flex;align-items:center;gap:30px;margin-top:12px;font:500 26px/1 ' + R0 + ';color:' + M + '">' + svgI('joinha', 30, M, 1.8) + '<span style="margin-left:-18px">' + (gostei >= 1000 ? (gostei / 1000).toFixed(1) + 'K' : gostei) + '</span>' +
+          '<span style="display:block;transform:rotate(180deg)">' + svgI('joinha', 30, M, 1.8) + '</span><span style="color:' + K + '">Reply</span></div></div></div>';
+      },
+      capa: function (o) {
+        var cartao = function (t, sub, u, y, k) {
+          return '<div style="position:absolute;left:1300px;top:' + y + 'px;width:560px;display:flex;gap:18px">' +
+            '<div style="position:relative;flex:none;width:250px;height:141px;border-radius:12px;overflow:hidden;background:' + CD + '">' + (u ? imV(u, 'inset:0;width:100%;height:100%') : '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">' + svgI(k, 64, M, 1.6) + '</div>') +
+            '<span style="position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.8);color:#fff;font:500 20px/1 ' + R0 + ';padding:4px 7px;border-radius:5px">' + ['3:20', '6:45', '4:10', '2:30'][y % 4] + '</span></div>' +
+            '<div style="min-width:0"><div style="font:500 28px/1.25 ' + R0 + ';color:' + K + '">' + esc(t) + '</div><div style="font:400 22px/1.3 ' + R0 + ';color:' + M + ';margin-top:8px">' + esc(canal) + '<br>' + esc(sub) + '</div></div></div>';
+        };
+        var tags = [o.conv].concat(o.tags || []).filter(Boolean).map(function (t) { return '#' + String(t).replace(/[^\wÀ-ÿ+]/g, ''); }).join(' ');
+        return '<div style="' + caixaV(60, 96, 1200, 675) + 'border-radius:24px;overflow:hidden;background:#000">' + (o.foto ? imV(o.foto, 'inset:0;width:100%;height:100%') : '') +
+          '<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75) 0%,rgba(0,0,0,0) 30%)"></div>' +
+          '<div style="position:absolute;left:50%;top:50%;margin:-62px 0 0 -88px;width:176px;height:124px;border-radius:34px;background:' + A + ';display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.5)">' + playF(82) + '</div>' +
+          '<div style="' + caixaV(0, 627, 1200, 6) + 'background:rgba(255,255,255,.25)"></div><div style="' + caixaV(0, 627, 40, 6) + 'background:' + A + '"></div>' +
+          '<div style="position:absolute;left:28px;top:644px;display:flex;align-items:center;gap:30px;color:#fff;font:500 24px/1 ' + R0 + '">' + playF(30) + svgI('prox', 28, '#fff', 2) + svgI('som', 28, '#fff', 2) + '<span>0:00 / 20:00</span></div>' +
+          '<div style="position:absolute;right:28px;top:642px;display:flex;align-items:center;gap:28px">' + '<span style="border:2px solid #fff;border-radius:4px;color:#fff;font:700 16px/1 ' + R0 + ';padding:3px 5px">CC</span>' + svgI('engrenagem', 30, '#fff', 1.8) + svgI('tela', 30, '#fff', 2) + '</div></div>' +
+          '<div style="position:absolute;left:66px;top:792px;width:1190px;font:500 26px/1.2 ' + R0 + ';color:' + AZ + '">' + esc(tags) + '</div>' +
+          '<div style="position:absolute;left:62px;top:828px;width:1200px;font:700 ' + Math.min(58, tamT(o.tit, 58, 1200, .5)) + 'px/1.15 ' + R0 + ';color:' + K + ';max-height:136px;overflow:hidden">' + esc(o.tit) + '</div>' +
+          '<div style="position:absolute;left:62px;top:972px;display:flex;align-items:center;gap:20px">' +
+          '<span style="width:64px;height:64px;border-radius:50%;background:' + A + ';display:flex;align-items:center;justify-content:center">' + playF(34) + '</span>' +
+          '<div><div style="font:500 30px/1.2 ' + R0 + ';color:' + K + '">' + esc(canal) + ' <span style="color:' + M + '">✓</span></div><div style="font:400 22px/1.2 ' + R0 + ';color:' + M + '">' + esc(cs.sub || 'English teacher on YouTube') + '</div></div>' +
+          '<span style="margin-left:22px;background:#fff;color:#0F0F0F;font:500 28px/1 ' + R0 + ';padding:16px 30px;border-radius:999px">Subscribe</span>' +
+          '<span style="margin-left:14px;background:' + CD + ';color:#fff;font:500 26px/1 ' + R0 + ';padding:14px 26px;border-radius:999px;display:flex;align-items:center;gap:12px">' + svgI('joinha', 30, '#fff', 1.8) + '24K</span></div>' +
+          '<div style="position:absolute;left:1300px;top:96px;display:flex;gap:12px">' + ['All', 'English', 'Pronunciation'].map(function (c, i) { return '<span style="font:500 24px/1 ' + R0 + ';padding:12px 20px;border-radius:12px;background:' + (i ? CD : '#fff') + ';color:' + (i ? '#fff' : '#0F0F0F') + '">' + c + '</span>'; }).join('') + '</div>' +
+          cartao('Important words you need', 'Up next · 4.1K views', o.foto2, 180, 'livro') + cartao('Pair work: talk about it!', '12K views · 1 day ago', '', 350, 'fala') +
+          cartao('Language Game: can you get 100%?', '8.7K views · 3 days ago', '', 520, 'trofeu') + cartao('How did the class go?', '2K views · 1 week ago', '', 690, 'estrela');
+      },
+      divisor: function (o) {
+        if (o.ico === 'coracao') return '<div style="position:absolute;left:0;right:0;top:56px;bottom:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">' +
+          '<div style="font:500 30px/1.2 ' + R0 + ';color:' + M + '">' + esc(o.kick) + '</div>' + '<div style="margin-top:26px">' + V.tit(o.tit, tamT(o.tit, 120, 1500, .56)) + '</div>' +
+          '<div style="display:flex;gap:26px;margin-top:56px;align-items:center"><span style="background:#fff;color:#0F0F0F;font:500 44px/1 ' + R0 + ';padding:24px 52px;border-radius:999px;display:flex;align-items:center;gap:18px">' + svgI('sino', 44, '#0F0F0F', 2) + 'Subscribe</span>' +
+          '<span style="background:' + CD + ';color:#fff;font:500 40px/1 ' + R0 + ';padding:22px 44px;border-radius:999px;display:flex;align-items:center;gap:18px">' + svgI('joinha', 46, '#fff', 1.8) + 'Like</span></div></div>';
+        /* capítulo: miniatura desenhada com um ícone, nunca a foto (Pedro, 15/12/2026: "não precisa ter a cara dela o tempo todo") */
+        var GR = [['#3EA6FF', '#1E3A8A'], ['#FF4D6D', '#7A0019'], ['#22C55E', '#14532D'], ['#A855F7', '#3B0764'], ['#FF8A3D', '#7C2D12']][GX.t++ % 5];   /* cor nova a cada capítulo */
+        GR[2] = /pair|part|parte|conversa/i.test(o.kick || '') ? 'fala' : ['livro', 'estrela', 'trofeu', 'fala'][(o.k || 0) % 4];
+        if (o.k !== undefined) return '<div style="' + caixaV(140, 200, 960, 540) + 'border-radius:24px;overflow:hidden;background:linear-gradient(135deg,' + GR[0] + ',' + GR[1] + ')">' +
+          '<div style="position:absolute;right:-90px;top:-90px;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.08)"></div><div style="position:absolute;left:-60px;bottom:-120px;width:360px;height:360px;border-radius:50%;background:rgba(0,0,0,.14)"></div>' +
+          '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">' + (o.k === 4 ? playF(200) : svgI(GR[2], 230, '#fff', 1.4)) + '</div>' +
+          '<span style="position:absolute;right:16px;bottom:16px;background:rgba(0,0,0,.8);color:#fff;font:500 26px/1 ' + R0 + ';padding:6px 10px;border-radius:6px">' + tempo(PROG.parte) + '</span></div>' +
+          '<div style="position:absolute;left:1170px;right:110px;top:56px;bottom:120px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) + '<div style="margin-top:26px">' + V.tit(o.tit, tamT(o.tit, 112, 640, .56)) + '</div>' +
+          '<div style="margin-top:30px;font:400 28px/1.3 ' + R0 + ';color:' + M + '">' + esc(canal) + ' · Chapter ' + ((o.k || 0) + 1) + '</div></div>';
+        return '<div style="position:absolute;left:200px;right:200px;top:56px;bottom:120px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' +
+          '<div style="width:196px;height:138px;border-radius:38px;background:' + A + ';display:flex;align-items:center;justify-content:center;margin-bottom:44px">' + playF(90) + '</div>' + V.kick(o.kick) +
+          '<div style="margin-top:24px">' + V.tit(o.tit, tamT(o.tit, 140, 1500, .56)) + '</div></div>';
+      }
+    };
+    return V;
+  };
+  VISUAIS.tube = FAB.tube();
+  /* ══ GALÁXIA (Pedro, 15/12/2026, o trailer de Star Wars: Starfighter: "estética muito bonita, com muitos pôsteres...
+     imagens do universo, estrelas... nada infantilizado, chique"). O céu fundo de estrelas (fixas: a mesma semente dá
+     o mesmo céu em todo slide) com duas nebulosas apagadas, Jost em caixa alta e bem espaçada (a letra dos cartazes),
+     um dourado pálido em filetes finos, cantoneiras nos slides grandes e pôsteres com moldura fina e brilho. Sem logo
+     de filme: as imagens são as da atividade. design.cores = { c1?: o dourado }. ══════════════════════════════════ */
+  var GX = { base: '', n: 0, m: 0, t: 0 };   /* o visual galaxia lê daqui a base do Hub (montar) e a roda das nebulosas */
+  FAB.galaxia = function (cs) {
+    cs = cs || {};
+    var BG = '#04060C', K = '#F3EEE2', M = '#A8A396', A = cs.c1 || '#E3C16F', LN = 'rgba(227,193,111,.30)', JO = 'Jost';
+    /* as nebulosas são fotos do Webb e do Hubble (NASA, domínio público) servidas pelo Hub: cada slide grande pega a
+       próxima da roda, e os de conteúdo levam uma bem apagada num canto (Pedro, 15/12/2026: "mais cósmico, imagens
+       do universo preenchendo o espaço") */
+    var NEB = ['carina', 'orion', 'andromeda', 'helix'], neb = function (n) { return GX.base + 'assets/visuais/galaxia/' + n + '.jpg'; };
+    var ceu = (function () {   /* 300 estrelas fixas, em quatro tamanhos e três brilhos */
+      var h = 7, rnd = function () { h = (h * 16807) % 2147483647; return h / 2147483647; }, g = [];
+      for (var i = 0; i < 300; i++) {
+        var x = (rnd() * 100).toFixed(2), y = (rnd() * 100).toFixed(2), r = rnd(), s = r > .97 ? 3.4 : r > .88 ? 2.4 : r > .6 ? 1.6 : 1.1, c = ['255,255,255', '205,220,255', '255,236,200'][Math.floor(rnd() * 3)], a = (.3 + rnd() * .7).toFixed(2);
+        g.push('radial-gradient(' + s + 'px ' + s + 'px at ' + x + '% ' + y + '%,rgba(' + c + ',' + a + ') 50%,transparent 100%)');
+      }
+      return g.concat(['radial-gradient(ellipse 900px 520px at 84% 16%,rgba(70,120,230,.34),transparent 70%)', 'radial-gradient(ellipse 800px 500px at 8% 96%,rgba(210,140,70,.16),transparent 70%)', 'radial-gradient(ellipse 1100px 700px at 40% 60%,rgba(40,80,190,.22),transparent 70%)']).join(',');
+    })();
+    /* estrelas grandes com halo e raios, poucas, só nos slides grandes */
+    var brilho = function (x, y, s) { return '<div style="position:absolute;left:' + (x - s * 2) + 'px;top:' + (y - s * 2) + 'px;width:' + s * 4 + 'px;height:' + s * 4 + 'px;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(200,220,255,.5) ' + Math.round(s * .35) + 'px,transparent ' + s * 2 + 'px)"></div>' +
+      '<div style="position:absolute;left:' + (x - s * 3) + 'px;top:' + (y - .5) + 'px;width:' + s * 6 + 'px;height:1px;background:linear-gradient(to right,transparent,rgba(255,255,255,.8),transparent)"></div>' +
+      '<div style="position:absolute;left:' + (x - .5) + 'px;top:' + (y - s * 3) + 'px;width:1px;height:' + s * 6 + 'px;background:linear-gradient(transparent,rgba(255,255,255,.8),transparent)"></div>'; };
+    var canto = function (x, y, rx, ry) { return '<div style="' + caixaV(x, y, 46, 46) + 'border-' + (ry ? 'bottom' : 'top') + ':1.5px solid ' + A + ';border-' + (rx ? 'right' : 'left') + ':1.5px solid ' + A + ';opacity:.8"></div>'; };
+    var estrela4 = function (s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" style="display:block;flex:none"><path d="M12 1.5l1.6 8.9 8.9 1.6-8.9 1.6L12 22.5l-1.6-8.9L1.5 12l8.9-1.6z" fill="' + A + '"/></svg>'; };
+    var orbita = function (x, y, w, h, rot) { return '<div style="' + caixaV(x, y, w, h) + 'border:1px solid rgba(227,193,111,.22);border-radius:50%;transform:rotate(' + rot + 'deg)"></div>'; };
+    /* o sabre de luz: cabo de metal e lâmina de núcleo branco com halo colorido (azul, ou vermelho de vez em quando) */
+    var NE = '#4FB3FF', VM = '#FF3B3B';
+    var sabre = function (w, cor, alto) { alto = alto || 12;
+      return '<div style="display:flex;align-items:center;flex:none"><div style="width:' + Math.round(alto * 9) + 'px;height:' + Math.round(alto * 1.9) + 'px;border-radius:3px;background:linear-gradient(#E9EDF2,#8A929C 45%,#4A5058 55%,#B9C0C8);box-shadow:inset ' + Math.round(alto * 2) + 'px 0 0 -' + Math.round(alto * 1.4) + 'px #222"></div>' +
+        '<div style="width:' + w + 'px;height:' + alto + 'px;border-radius:0 ' + alto + 'px ' + alto + 'px 0;background:#fff;box-shadow:0 0 ' + Math.round(alto * .8) + 'px #fff,0 0 ' + Math.round(alto * 2.2) + 'px ' + cor + ',0 0 ' + Math.round(alto * 5) + 'px ' + cor + ',0 0 ' + Math.round(alto * 11) + 'px ' + cor + '"></div></div>'; };
+    var linha = function (larg, cor) { return '<div style="margin:40px 0 38px">' + sabre(larg + 380, cor || NE) + '</div>'; };
+    /* o salto para o hiperespaço: raios azuis saindo do centro, apagados no meio */
+    var hiper = function (op) { var m = 'radial-gradient(circle at 50% 50%,transparent 0,transparent 140px,#000 520px)';
+      return '<div style="position:absolute;inset:0;opacity:' + (op || .8) + ';background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(150,200,255,0) 0deg,rgba(150,200,255,.55) .35deg,rgba(60,120,255,.18) .7deg,rgba(150,200,255,0) 1.3deg,rgba(150,200,255,0) 2.1deg);-webkit-mask-image:' + m + ';mask-image:' + m + '"></div>' +
+        '<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(170,215,255,.35) 0,rgba(40,90,200,.18) 30%,transparent 65%)"></div>'; };
+    var V = { t: 'Jost', b: 'Jost', kt: .74, kb: .5, maiusc: true, escuro: true, qPeso: 500, rPeso: 400, rPre: '', raioVid: 2,
+      gf: ['Jost:ital,wght@0,300;0,400;0,500;0,600;1,400'],
+      fotoIntro: [0, 0, 780, 1080],
+      p: { fundo: BG, fundo2: '#0D111C', prim: K, sec: A, dest: A, txt: K }, c: { txt: K, acc: A, accT: A, mut: M, card: '#0D111C' },
+      fundo: function (tipo) {
+        var grande = /^(capa|divisor|parte|fechamento)$/.test(tipo), html = '';
+        if (grande) html = canto(40, 40, 0, 0) + canto(1834, 40, 1, 0) + canto(40, 994, 0, 1) + brilho(1480, 150, 9) + brilho(330, 880, 6) + brilho(1700, 760, 5);
+        else {   /* conteúdo: uma nebulosa apagada que se dissolve no céu, alternando o canto */
+          var n = GX.m++, dir = n % 2;
+          html = '<img alt="" src="' + neb(NEB[n % NEB.length]) + '" style="position:absolute;' + (dir ? 'left:-180px' : 'right:-180px') + ';top:-140px;width:1240px;height:820px;object-fit:cover;opacity:.62;' +
+            '-webkit-mask-image:radial-gradient(ellipse 55% 55% at ' + (dir ? '35%' : '65%') + ' 40%,#000 0%,rgba(0,0,0,.45) 45%,transparent 80%);mask-image:radial-gradient(ellipse 55% 55% at ' + (dir ? '35%' : '65%') + ' 40%,#000 0%,rgba(0,0,0,.45) 45%,transparent 80%)">' +
+            '<div style="' + caixaV(0, 0, 1920, 1080) + 'background:linear-gradient(to bottom,rgba(4,6,12,.05),rgba(4,6,12,.4))"></div>';
+        }
+        return { css: 'background-color:' + BG + ';background-image:' + ceu + ';', html: html };
+      },
+      kick: function (t, cor) { return '<div style="font:500 26px/1.3 ' + JO + ';letter-spacing:.5em;text-transform:uppercase;color:' + (cor || A) + '">' + esc(t) + '</div>'; },
+      tit: function (t, s) { return '<div style="font:500 ' + s + 'px/1.06 ' + JO + ';letter-spacing:.1em;text-transform:uppercase;color:' + K + ';text-shadow:0 0 18px rgba(120,190,255,.55),0 0 46px rgba(60,140,255,.35),0 2px 30px rgba(0,0,0,.6)">' + esc(t) + '</div>'; },
+      foto: function (u, x, y, w, h) {
+        var lado = x <= 0 ? 'right' : 'left', borda = x <= 0 ? x + w - 1 : x;
+        return imV(u, caixaV(x, y, w, h)) + '<div style="' + caixaV(x, y, w, h) + 'background:linear-gradient(to ' + lado + ',rgba(4,6,12,0) 0%,rgba(4,6,12,.04) 70%,rgba(4,6,12,.92) 100%)"></div>' +
+          '<div style="' + caixaV(borda, y + 60, 1.5, h - 120) + 'background:linear-gradient(transparent,' + A + ',transparent)"></div>';
+      },
+      num: function (n, i, s) { return '<span style="flex:none;width:' + Math.round(s * 1.5) + 'px;font:300 ' + s + 'px/1 ' + JO + ';letter-spacing:.04em;color:' + A + '">' + (n < 10 ? '0' : '') + n + '</span>'; },
+      cel: function () { return { css: 'background:rgba(10,18,40,.62);border:1.5px solid rgba(110,190,255,.7);box-shadow:0 0 16px rgba(70,160,255,.45),inset 0 0 22px rgba(70,160,255,.12);border-radius:6px;padding:20px 26px;', cor: K, tc: M, ti: '' }; }, gap: '24px 30px',
+      op: function () { return 'background:rgba(10,18,40,.7);border:1.5px solid rgba(110,190,255,.75);box-shadow:0 0 16px rgba(70,160,255,.45);border-radius:6px;'; },
+      quadro: 'background:rgba(10,18,40,.6);border:1.5px solid rgba(110,190,255,.6);box-shadow:0 0 18px rgba(70,160,255,.35);border-radius:6px;',
+      modo: 'col', qPad: 46, qW: 130, qGap: 0,
+      qItem: function (n, j, txt) { return '<div style="display:flex;gap:34px;padding:20px 0 22px;border-bottom:1px solid rgba(110,190,255,.35);box-shadow:0 10px 12px -12px rgba(80,170,255,.8)">' + V.num(n, j, 64) + '<div style="min-width:0">' + txt + '</div></div>'; },
+      capa: function (o) {
+        GX.n = 0;
+        var tags = (o.tags || []).map(function (x) { return '<span style="border:1px solid ' + LN + ';background:rgba(4,6,12,.5);color:' + K + ';padding:10px 22px;font:500 24px/1 ' + JO + ';letter-spacing:.3em;text-transform:uppercase">' + esc(x) + '</span>'; }).join('');
+        var texto = function (larg) { return V.kick(o.conv) + linha(160) + V.tit(o.tit, tamT(o.tit, 118, larg, .74)) + (o.sub ? '<div style="font:400 38px/1.4 ' + JO + ';color:' + M + ';margin-top:30px">' + esc(o.sub) + '</div>' : '') +
+          '<div style="margin-top:46px;display:flex;gap:16px">' + tags + '</div>'; };
+        var fundoNeb = imV(neb('carina'), caixaV(0, 0, 1920, 1080) + 'opacity:.75') + '<div style="' + caixaV(0, 0, 1920, 1080) + 'background:linear-gradient(to right,rgba(4,6,12,.94) 0%,rgba(4,6,12,.7) 45%,rgba(4,6,12,.25) 100%)"></div>' +
+          '<div style="' + caixaV(0, 0, 1920, 1080) + 'background:linear-gradient(to bottom,rgba(4,6,12,.6) 0%,rgba(4,6,12,0) 30%,rgba(4,6,12,0) 70%,rgba(4,6,12,.8) 100%)"></div>' + orbita(-300, 520, 1600, 700, -8);
+        if (o.foto) return fundoNeb + '<div style="' + caixaV(1150, 80, 620, 920) + 'box-shadow:0 0 60px rgba(80,170,255,.45),0 0 160px rgba(60,140,255,.3),0 40px 90px rgba(0,0,0,.7)"></div>' + imV(o.foto, caixaV(1150, 80, 620, 920)) +
+          '<div style="' + caixaV(1130, 60, 660, 960) + 'border:1px solid ' + LN + '"></div>' + brilho(1130, 60, 7) +
+          '<div style="position:absolute;left:150px;width:900px;top:0;bottom:40px;display:flex;flex-direction:column;justify-content:center">' + texto(900) + '</div>';
+        return fundoNeb + '<div style="position:absolute;left:200px;right:200px;top:0;bottom:40px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + texto(1500) + '</div>';
+      },
+      divisor: function (o) {
+        var n = GX.n++, nb = neb(NEB[(n + 1) % NEB.length]);
+        /* fechamento: a curva da Terra vista da Estação Espacial, com o título no céu */
+        if (o.ico === 'coracao') return imV(neb('aurora'), caixaV(0, 300, 1920, 1080) + 'object-position:center 40%') + '<div style="' + caixaV(0, 0, 1920, 1080) + 'background:linear-gradient(to bottom,' + BG + ' 0%,rgba(4,6,12,.7) 30%,rgba(4,6,12,0) 60%)"></div>' +
+          '<div style="position:absolute;left:200px;right:200px;top:150px;display:flex;flex-direction:column;align-items:center;text-align:center">' + V.kick(o.kick) +
+          '<div style="display:flex;align-items:center;gap:20px;margin:34px 0"><div style="height:1px;width:120px;background:linear-gradient(to left,' + A + ',transparent)"></div>' + estrela4(26) + '<div style="height:1px;width:120px;background:linear-gradient(to right,' + A + ',transparent)"></div></div>' +
+          V.tit(o.tit, tamT(o.tit, 130, 1500, .74)) + '</div>';
+        var neb0 = imV(nb, caixaV(0, 0, 1920, 1080) + 'opacity:.8'), titulo = function (x, w, s) { return '<div style="position:absolute;left:' + x + 'px;width:' + w + 'px;top:0;bottom:80px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) + linha(110, n % 4 === 3 ? VM : NE) + V.tit(o.tit, tamT(o.tit, s, w, .74)) + '</div>'; };
+        if (!o.foto) return hiper(.9) + '<div style="' + caixaV(0, 0, 1920, 1080) + 'background:radial-gradient(ellipse 45% 40% at 50% 50%,rgba(4,6,12,.55),rgba(4,6,12,0))"></div>' +
+          '<div style="position:absolute;left:200px;right:200px;top:0;bottom:60px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + V.kick(o.kick) +
+          '<div style="display:flex;align-items:center;gap:20px;margin:34px 0"><div style="height:1px;width:120px;background:linear-gradient(to left,' + A + ',transparent)"></div>' + estrela4(26) + '<div style="height:1px;width:120px;background:linear-gradient(to right,' + A + ',transparent)"></div></div>' + V.tit(o.tit, tamT(o.tit, 140, 1500, .74)) + '</div>';
+        var escuro = '<div style="' + caixaV(0, 0, 1920, 1080) + 'background:linear-gradient(to right,rgba(4,6,12,.92) 0%,rgba(4,6,12,.55) 45%,rgba(4,6,12,.15) 100%)"></div>';
+        switch (n % 3) {
+          case 0:   /* a cena numa escotilha redonda, com anel dourado e órbita, sobre a nebulosa */
+            return neb0 + escuro + orbita(1000, 120, 860, 860, 0) + orbita(880, 300, 1120, 480, -14) +
+              '<div style="' + caixaV(1080, 200, 700, 700) + 'border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #CFE9FF,0 0 14px 4px ' + NE + ',0 0 50px 10px rgba(79,179,255,.6),0 0 160px rgba(60,140,255,.4)">' + imV(o.foto, 'inset:0;width:100%;height:100%') + '</div>' +
+              brilho(1100, 260, 8) + titulo(150, 840, 120);
+          case 1:   /* a cena em painel alto, emoldurado, à esquerda; o título à direita */
+            return neb0 + '<div style="' + caixaV(0, 0, 1920, 1080) + 'background:linear-gradient(to left,rgba(4,6,12,.92) 0%,rgba(4,6,12,.55) 45%,rgba(4,6,12,.2) 100%)"></div>' +
+              '<div style="' + caixaV(150, 110, 640, 860) + 'box-shadow:0 0 0 2px #FFD9D9,0 0 16px 4px ' + VM + ',0 0 60px 8px rgba(255,59,59,.45),0 40px 90px rgba(0,0,0,.7)"></div>' + imV(o.foto, caixaV(150, 110, 640, 860)) +
+              '<div style="' + caixaV(130, 90, 680, 900) + 'border:1px solid ' + LN + '"></div>' + brilho(810, 990, 6) + titulo(930, 850, 116);
+          default:  /* a cena larga, em faixa de cinema, com a nebulosa em cima e embaixo */
+            return neb0 + '<div style="' + caixaV(0, 0, 1920, 1080) + 'background:rgba(4,6,12,.35)"></div>' +
+              '<div style="' + caixaV(0, 470, 1920, 470) + 'box-shadow:0 0 80px rgba(0,0,0,.8)"></div>' + imV(o.foto, caixaV(0, 470, 1920, 470) + 'object-position:center 30%') +
+              '<div style="' + caixaV(0, 466, 1920, 5) + 'background:#fff;box-shadow:0 0 6px #fff,0 0 18px ' + NE + ',0 0 44px ' + NE + '"></div><div style="' + caixaV(0, 938, 1920, 5) + 'background:#fff;box-shadow:0 0 6px #fff,0 0 18px ' + VM + ',0 0 44px ' + VM + '"></div>' +
+              '<div style="position:absolute;left:150px;right:150px;top:110px;height:330px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) + linha(90) + V.tit(o.tit, tamT(o.tit, 112, 1600, .74)) + '</div>';
+        }
+      }
+    };
+    return V;
+  };
+  VISUAIS.galaxia = FAB.galaxia();
   function visualCom(vis, cores) { return cores && typeof cores === 'object' && !Array.isArray(cores) ? FAB[vis](cores) : VISUAIS[vis]; }
   function visualDe(d) { return d && !d.pele && typeof d.visual === 'string' && VISUAIS.hasOwnProperty(d.visual) ? d.visual : ''; }
 
   function montar(lesson, design, opts) {
     opts = opts || {};
+    GX.base = opts.base || ''; GX.n = 0; GX.m = 0; GX.t = 0;
     var base = opts.base || '', L = lesson || {}, r = receita(design), p = r.paleta, T = r.fontes.titulo, B = r.fontes.corpo;
     injetaCss(r, base);
     var MAD = r.moldura === 'madeira' && !(design && design.pele), SELO = seloDe(L, design, base), V = r.visual ? visualCom(r.visual, design && design.cores) : null;
@@ -794,12 +1026,13 @@
       var C = V.c, X0 = 140, X1 = 1780, Y1 = 930;   /* a área do conteúdo; abaixo de 930 (à direita de 1640) é do logo */
       if (L.jogoTitulo) rot = Object.assign({}, rot, { jogo: String(L.jogoTitulo) });   /* o nome do jogo da aula (ex.: Comprehension Check), como no deck sem visual */
       var pool = [], visto = {};
-      Object.keys(L.imagens || {}).forEach(function (k) { var u = imgDe('#' + k); if (u && !visto[u]) { visto[u] = 1; pool.push(u); } });
+      Object.keys(L.imagens || {}).forEach(function (k) { var u = imgDe('#' + k); if (u && !visto[u] && !(/^data:/.test(u) && u.length < 40000)) { visto[u] = 1; pool.push(u); } });
       var nF = 0, fotoAula = function () { return pool.length ? pool[nF++ % pool.length] : ''; };
       var maiusc = function (t) { return V.maiusc ? String(t).toUpperCase() : String(t); };
       var nomeAula = String(L.coverTitle || L.topic || '');
       var nivelPerfil = [L.coverLevel, L.perfil].filter(Boolean).join(' · ');
       var conv = es ? 'Conversación' : 'Conversation';
+      /* (o pool acima pula os rostos redondos, que são de 260 px e ficariam borrados num slide inteiro) */
       /* o logo do TED nos três visuais TED (Pedro, 05/12/2026, ciente da política de marca do TED): grande na capa, pequeno
          no canto de cima à direita dos outros slides (nunca no canto do balão da FISK) */
       var tedLogo = /^ted-/.test(r.visual) ? base + 'assets/marcas/ted-logo.svg' : '';
@@ -946,7 +1179,7 @@
           '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:370px;bottom:' + (1080 - Y1) + 'px;display:flex;gap:34px;justify-content:center;align-items:stretch">' +
           ops.map(function (o, i) { var u2 = o.img ? imgDe(o.img) : '', cl = V.cel(i);
             return '<button type="button" class="ft-op ft-voto" data-n="0" style="width:' + larg + 'px;border:0;background:transparent;border-radius:0;' + cl.css + 'margin:0;color:' + cl.cor + ';display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;font-family:inherit;cursor:pointer">' +
-              (u2 ? '<div style="position:relative;width:200px;height:200px;border-radius:50%;overflow:hidden;flex:none">' + imV(u2, 'inset:0;width:100%;height:100%') + '</div>' : '<div style="font:700 130px/1 ' + TTv + ';color:' + cl.cor + ';opacity:.85">' + 'ABCD'.charAt(i) + '</div>') +
+              (u2 ? '<div style="position:relative;width:260px;height:260px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 3px ' + (cl.cor === C.txt ? C.acc : cl.cor) + '">' + imV(u2, 'inset:0;width:100%;height:100%') + '</div>' : '<div style="font:700 130px/1 ' + TTv + ';color:' + cl.cor + ';opacity:.85">' + 'ABCD'.charAt(i) + '</div>') +
               '<div style="font:600 42px/1.15 ' + BBv + ';text-align:center">' + esc(o.texto || '') + '</div>' +
               '<div style="width:100%;height:18px;background:rgba(127,127,127,.22);overflow:hidden;border-radius:9px"><div class="ft-voto-barra" style="height:100%;width:0;background:' + (cl.cor === C.txt ? C.acc : cl.cor) + ';transition:width .3s"></div></div>' +
               '<div class="ft-voto-n" style="font:700 64px/1 ' + TTv + '">0</div></button>'; }).join('') + '</div>');
