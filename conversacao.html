@@ -286,14 +286,15 @@
   .capa .mais{ margin-left: 4px; flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(255,255,255,.22); color: inherit; font: 900 1.15rem/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; }
   .capa .mais:hover, .capa .mais:focus-visible{ background: rgba(255,255,255,.4); outline: none; }
   .capa .mais.ajustada{ box-shadow: 0 0 0 2px #fde047; }
-  /* a estrela de favoritar (15/12/2026): vazia e discreta; marcada, amarela */
-  .capa .fav{ margin-left: auto; flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(255,255,255,.22); color: inherit; font: 900 1.05rem/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; transition: transform .15s ease, background .15s ease; }
-  .capa .fav:hover, .capa .fav:focus-visible{ background: rgba(255,255,255,.4); outline: none; }
-  .capa .fav:active{ transform: scale(.88); }
-  .capa .fav.on{ color: #facc15; background: rgba(15,23,42,.35); text-shadow: 0 0 6px rgba(250,204,21,.55); }
-  .capa .fav + .mais{ margin-left: 4px; }
-  .capa .pf ~ .fav{ margin-left: 6px; }
-  .v-compacto .capa .fav{ width: 24px; height: 24px; font-size: .95rem; }
+  /* a estrela de favoritar (15/12/2026): ao lado direito do ▶ Começar (Pedro, 15/12: na faixa colorida ela desalinhava
+     os cartões e escondia o ⋮ da direção); vazia e cinza, marcada fica amarela */
+  .rod .fav{ flex: none; width: 36px; height: 36px; border: 1.5px solid #e2e8f0; border-radius: 12px; background: #fff; color: #94a3b8; font: 900 1.15rem/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; transition: transform .15s ease, background .15s ease, color .15s ease, border-color .15s ease; }
+  .rod .fav:hover, .rod .fav:focus-visible{ border-color: #facc15; color: #eab308; outline: none; }
+  .rod .fav:active{ transform: scale(.9); }
+  .rod .fav.on{ color: #eab308; background: #fef9c3; border-color: #fde047; }
+  body.theme-dark .rod .fav{ background: #0f172a; border-color: #475569; color: #94a3b8; }
+  body.theme-dark .rod .fav.on{ background: #422006; border-color: #a16207; color: #facc15; }
+  .v-compacto .rod .fav{ width: 31px; height: 31px; font-size: 1rem; border-radius: 10px; }
   .fav-aviso{ position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: #0f172a; color: #fff; font-weight: 800; padding: .6rem 1rem; border-radius: 99px; box-shadow: 0 8px 24px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; z-index: 9999; }
   .fav-aviso.on{ opacity: 1; transform: translate(-50%, 0); }
   .capa .tg + .mais{ margin-left: auto; }
@@ -1928,13 +1929,13 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     var dir = es ? (nivelExtenso(n) || '') : rotPerfil(pf);
     return '<div class="rec' + (sug ? ' sug' : '') + '" data-rec="' + esc(it.id) + '"' + (podeAjustar(it) && ehDaSemana(it) ? ' draggable="true"' : '') + '>' + (sug ? '<span class="sug-tag">' + esc(sug) + '</span>' : '') +
       '<div class="capa ' + esc(cor) + '">' + (es ? '<span class="e">🌍</span>' : '') + '<span class="tg">' + esc(tg) + '</span>' + (dir ? '<span class="pf' + (es ? '' : ' pf-' + esc(pf)) + '">' + esc(dir) + '</span>' : '') +
-      (it.pronto ? '<button type="button" class="fav' + (ehFav(it.id) ? ' on' : '') + '" data-fav="' + esc(it.id) + '" title="' + esc(T(ehFav(it.id) ? 'favTirar' : 'favPor')) + '" aria-label="' + esc(T(ehFav(it.id) ? 'favTirar' : 'favPor')) + '" aria-pressed="' + ehFav(it.id) + '">' + (ehFav(it.id) ? '★' : '☆') + '</button>' : '') +
       (podeAjustar(it) ? '<button type="button" class="mais' + (it.ajuste ? ' ajustada' : '') + '" data-mais="' + esc(it.id) + '" title="' + esc(T('ajTit')) + '" aria-label="' + esc(T('ajTit')) + '">⋮</button>' : '') + '</div>' +
       '<div class="th" data-th="' + esc(it.id) + '" title="' + esc(it.nome) + '">' + (it.pronto ? '<span class="carrega"><i></i> ' + esc(T('prepMini')) + '</span>' : '<span class="carrega">' + esc(T('emPrep')) + '</span>') +
       '<span class="l" title="' + esc(T('slideAnt')) + '">‹</span><span class="r" title="' + esc(T('slideProx')) + '">›</span><span class="cnt" hidden></span></div>' +
       '<div class="inf"><b title="' + esc(titulo(it)) + '">' + esc(titulo(it)) + '</b>' + usoHtml(it) + notaHtml(it) + (it.criadaNaSemana ? '<span class="dica">' + esc(T('criarMinha')) + '</span>' : '') +
       (it.origem === 'acervo' ? '<span class="dica">' + esc(T('por', { a: it.autor || '' })) + (+it.notas ? ' · ★ ' + dec(+it.nota || 0) + ' (' + (+it.notas) + ' ' + esc(+it.notas === 1 ? T('nota1') : T('notaN')) + ')' : ' · ' + esc(T('semNotaAinda'))) + '</span>' : '') +
       '<div class="rod">' + (it.pronto ? '<button type="button" class="bt" data-abre="' + esc(it.id) + '">' + esc(T('comecar')) + '</button>' : '') +
+      (it.pronto ? '<button type="button" class="fav' + (ehFav(it.id) ? ' on' : '') + '" data-fav="' + esc(it.id) + '" title="' + esc(T(ehFav(it.id) ? 'favTirar' : 'favPor')) + '" aria-label="' + esc(T(ehFav(it.id) ? 'favTirar' : 'favPor')) + '" aria-pressed="' + ehFav(it.id) + '">' + (ehFav(it.id) ? '★' : '☆') + '</button>' : '') +
       (it.pronto ? '<span class="off" data-off="' + esc(it.id) + '" hidden>' + esc(T('off')) + '</span>' : '<span class="prep">' + esc(T('emPrep')) + '</span>') + '</div></div></div>';
   }
   /* ── A SEMANA DO "FAÇA VOCÊ MESMO" (Pedro, 05/12/2026) ──
