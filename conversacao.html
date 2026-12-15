@@ -1318,7 +1318,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   function csemTiraAcento(x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function nivelDe(it) { return (it.niveis || []).filter(function (n) { return /Teens|Basic|Intermediate|Advanced|Todos/.test(n); })[0] || ''; }
   function perfilDe(it) { return (it.niveis || []).filter(function (n) { return /Jovens|Adultos/.test(n); })[0] || ''; }
-  var EM = { Kids: '🧸', Basic: '🌱', Intermediate: '🚀', Advanced: '🏆', Teens: '⭐', Todos: '🌍' };
+  /* sem ícone de estágio nas etiquetas (Pedro, 15/12/2026: nada de ⭐ Teens, 🌱 Basic, 🚀 Intermediate, 🏆 Advanced): só o nome do nível */
   /* "Semana 3 - de 14 a 20 de novembro" → { n: 'Semana 3', d: '14 a 20 de novembro' } */
   function partesSemana(nome) { var m = String(nome).match(/^(Semana\s*\d+)\s*[-–]\s*(?:de\s+)?(.*?)(\s*\(.*\))?$/i); return m ? { n: m[1], d: m[2] } : { n: nome, d: '' }; }
 
@@ -1855,7 +1855,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     var cor = es ? (n === 'Advanced' ? 'n-es-adv' : 'n-es') : 'n-' + n, tg = es ? T('espanhol') : (n === 'Todos' ? T('todosNiveis') : (n || T('atividade')).toUpperCase());
     var dir = es ? (nivelExtenso(n) || '') : rotPerfil(pf);
     return '<div class="rec' + (sug ? ' sug' : '') + '" data-rec="' + esc(it.id) + '"' + (podeAjustar(it) && ehDaSemana(it) ? ' draggable="true"' : '') + '>' + (sug ? '<span class="sug-tag">' + esc(sug) + '</span>' : '') +
-      '<div class="capa ' + esc(cor) + '"><span class="e">' + (es ? '🌍' : (EM[n] || '💬')) + '</span><span class="tg">' + esc(tg) + '</span>' + (dir ? '<span class="pf' + (es ? '' : ' pf-' + esc(pf)) + '">' + esc(dir) + '</span>' : '') +
+      '<div class="capa ' + esc(cor) + '">' + (es ? '<span class="e">🌍</span>' : '') + '<span class="tg">' + esc(tg) + '</span>' + (dir ? '<span class="pf' + (es ? '' : ' pf-' + esc(pf)) + '">' + esc(dir) + '</span>' : '') +
       (podeAjustar(it) ? '<button type="button" class="mais' + (it.ajuste ? ' ajustada' : '') + '" data-mais="' + esc(it.id) + '" title="' + esc(T('ajTit')) + '" aria-label="' + esc(T('ajTit')) + '">⋮</button>' : '') + '</div>' +
       '<div class="th" data-th="' + esc(it.id) + '" title="' + esc(it.nome) + '">' + (it.pronto ? '<span class="carrega"><i></i> ' + esc(T('prepMini')) + '</span>' : '<span class="carrega">' + esc(T('emPrep')) + '</span>') +
       '<span class="l" title="' + esc(T('slideAnt')) + '">‹</span><span class="r" title="' + esc(T('slideProx')) + '">›</span><span class="cnt" hidden></span></div>' +
