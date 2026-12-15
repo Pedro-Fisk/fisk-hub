@@ -1,9 +1,9 @@
-/* GERADO por scripts/plano-turma/juntar.py (k1.pptx + k2.pptx + t.pptx). É a SEMENTE do semestre: o plano que vale é o do servidor
+/* GERADO por scripts/plano-turma/juntar.py (1- KIDS Seahorse até 2o ano.pptx + 2-  KIDS 3o e 4o anos.pptx + 3- TEENS - 2025.pptx, 1º semestre de 2026). É a SEMENTE do semestre: o plano que vale é o do servidor
    (rota planoTurma), editado pela direção no Portal da Direção até 2027-01-30. */
 window.PLANO_TURMA = window.PLANO_TURMA || {};
 window.PLANO_TURMA["2027-1"] = {
  "semestre": "2027-1",
- "fonte": "k1.pptx + k2.pptx + t.pptx",
+ "fonte": "Planejamentos do 1º semestre de 2026 (Kids até 2º ano, Kids 3º e 4º ano, Teens)",
  "gerado": "2026-12-14",
  "inicio": "2027-01-30",
  "blocos": [

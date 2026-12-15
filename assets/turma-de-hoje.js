@@ -3006,8 +3006,20 @@ function montaNotaKids(box, a) {
    atividade UMA vez para o bloco inteiro (PlanoTurma.js no backend, aba
    _planoTurma). PILOTO: só as turmas abaixo, e a direção (master) em qualquer
    turma que tenha livro no plano. */
-var PLANO_TURMA_SEM = '2026-2';
-var PLANO_TURMA_V = '20261027a';
+/* O SEMESTRE PELA DATA (14/12/2026): o 1º de 2027 entra no dia 2 de janeiro, antes da volta (30/01), para a direção
+   conferir o plano que a coordenação editou. ?plano=2027-1 na URL força um semestre (a direção confere antes). */
+var PLANO_TURMA_SEMS = [['2027-01-02', '2027-1'], ['0000-00-00', '2026-2']];
+var PLANO_TURMA_SEM = (function () {
+  var f = ''; try { f = (new URLSearchParams(location.search).get('plano') || ''); } catch (e) {}
+  if (/^\d{4}-[12]$/.test(f)) return f;
+  var hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+  return PLANO_TURMA_SEMS.filter(function (x) { return hoje >= x[0]; })[0][1];
+})();
+var PLANO_TURMA_V = '20261214a';
+/* O PLANO EDITÁVEL (Pedro, 14/12/2026): desde 2027 a coordenação ajusta o plano no Portal da Direção até o semestre
+   começar (PlanoTurma-editavel.js, rota planoTurmaPlano). O arquivo assets/plano-turma/<sem>.js vira a SEMENTE: vale
+   enquanto ninguém gravou e quando o servidor não responde. A versão do servidor fica 6 h guardada no aparelho. */
+var PLANO_TURMA_EDITAVEL = { '2027-1': 1 };
 var PLANO_TURMA_PILOTO = [
   { escola: 'Caçapava', turma: /kids\s*multilevel\s*\(at[eé]\s*2º\s*ano\)\s*-\s*3ª\s*8h30/i },
   { escola: 'Taubaté', turma: /^teens\s*connect\s*2\s*-\s*3ª\s*15h/i }
@@ -3031,14 +3043,38 @@ function ptInicioTurma() { return ptEhPiloto() ? PT_INICIO : PT_LANCA; }
 function ptSemanaSemAtraso(sp) { return ptEhPiloto() ? sp.ate < PT_INICIO : sp.de < PT_LANCA; }
 var ptEstado = null;
 var ptCarregando = null;
-function ptCarregaDados() {
+var ptDoServidor = null;
+function ptSemente() {
   if (window.PLANO_TURMA && window.PLANO_TURMA[PLANO_TURMA_SEM]) return Promise.resolve(window.PLANO_TURMA[PLANO_TURMA_SEM]);
-  if (!ptCarregando) ptCarregando = new Promise(function (res) {
+  return new Promise(function (res) {
     var sc = document.createElement('script');
     sc.src = 'assets/plano-turma/' + PLANO_TURMA_SEM + '.js?v=' + PLANO_TURMA_V;
     sc.onload = function () { res((window.PLANO_TURMA || {})[PLANO_TURMA_SEM] || null); };
-    sc.onerror = function () { ptCarregando = null; res(null); };
+    sc.onerror = function () { res(null); };
     document.head.appendChild(sc);
+  });
+}
+/* a versão da direção: { v, plano } do aparelho (até 6 h) ou do servidor; null = vale a semente */
+function ptServidor() {
+  if (!PLANO_TURMA_EDITAVEL[PLANO_TURMA_SEM]) return Promise.resolve(null);
+  var ck = 'pt:plano:' + PLANO_TURMA_SEM, g = null;
+  try { g = JSON.parse(localStorage.getItem(ck) || 'null'); } catch (e) {}
+  if (g && g._em && Date.now() - g._em < 6 * 3600e3) return Promise.resolve(g.plano ? g : null);
+  var s = sessao(); if (!s || !s.token || typeof FISK_HUB_EP === 'undefined') return Promise.resolve(g && g.plano ? g : null);
+  return fiskFetch(FISK_HUB_EP, { action: 'planoTurmaPlano', token: s.token, sem: PLANO_TURMA_SEM }, { timeoutMs: 20000 }).then(function (j) {
+    if (!j || !j.ok) return g && g.plano ? g : null;
+    var r = { v: j.v || 0, plano: j.plano || null, _em: Date.now() };
+    try { localStorage.setItem(ck, JSON.stringify(r)); } catch (e) {}
+    return r.plano ? r : null;
+  }).catch(function () { return g && g.plano ? g : null; });
+}
+function ptCarregaDados() {
+  if (ptDoServidor) return Promise.resolve(ptDoServidor);
+  if (!ptCarregando) ptCarregando = Promise.all([ptSemente(), ptServidor()]).then(function (r) {
+    var P = r[1] && r[1].plano ? r[1].plano : r[0];
+    if (P && r[1] && r[1].plano) { P.musicas = P.musicas || (r[0] && r[0].musicas) || {}; P.materiais = P.materiais || (r[0] && r[0].materiais) || {}; ptDoServidor = P; }
+    if (!P) ptCarregando = null;
+    return P || null;
   });
   return ptCarregando;
 }
@@ -3064,6 +3100,8 @@ function planoTurmaMonta(escola, turma) {
     document.body.classList.add('pt-ativo');
     $('legenda').hidden = true;
     ptDesenha(); pintaFila(); desenharTurma();
+    /* a pasta Kids e Teens da semana chega pela rota da conversação: lida, o plano se redesenha com as orientações */
+    convLer().then(function (d) { if (d && d.kidsTeens && ptEstado && ptEstado.turma === turma) ptDesenha(); });
     reenviaPendentesAntigos();
     post({ action: 'planoTurmaLe', escola: escola, turma: turma }).then(function (r) {
       if (!ptEstado || ptEstado.turma !== turma) return;
@@ -3191,7 +3229,12 @@ function ptDesenha() {
     if (s.warmup || musTxt) moms += ptMomento('m-warm', '🎵', 'Warm-up', (musTxt || esc(String(s.warmup || '').replace(/https?:\/\/\S+/g, '').trim())) + (links ? '\n' + links : '') + ptQuando('*', 'warmup:' + s.de), ptTick('*', 'warmup:' + s.de, s.de));
     if (s.storytelling) moms += ptMomento('m-story', '📖', 'Storytelling', esc(s.storytelling) + (s.storytellingArq && s.storytellingArq.id ? '\n' + ptLink(ptDrive(s.storytellingArq.id), '📄 Reading Activity') : '') + ptQuando('*', 'story:' + s.de), ptTick('*', 'story:' + s.de, s.de));
     var comPasta = s.comunicativaPasta && s.comunicativaPasta.id && (s.comunicativaPasta.arquivos || []).length ? ptLink(ptPasta(s.comunicativaPasta.id), '📁 atividades da semana') : '';
-    if (s.comunicativa || comPasta) moms += ptMomento('m-com', '💬', 'Atividade comunicativa', esc(s.comunicativa || '') + (s.comunicativa && comPasta ? '\n' : '') + comPasta + ptQuando('*', 'com:' + s.de), ptTick('*', 'com:' + s.de, s.de));
+    /* A PASTA KIDS E TEENS DA SEMANA (Pedro, 14/12/2026): as orientações por escrito da coordenação aparecem aqui por
+       extenso, e as atividades dela como link; vêm da mesma rota da conversação (convSemana), só para a semana de hoje */
+    var kt = !off && convSemana && convSemana.kidsTeens ? convSemana.kidsTeens : null, ktTxt = '';
+    if (kt) ktTxt = (kt.orientacoes || []).map(function (o) { return '<b>' + esc(o.nome) + '</b>\n' + esc(o.texto || ''); }).join('\n\n') +
+      (kt.itens || []).map(function (it) { return '\n' + ptLink('conversacao.html?id=' + encodeURIComponent(it.id) + (convSemana.semana ? '&semana=' + encodeURIComponent(convSemana.semana.id) : ''), '💬 ' + convTitulo(it.nome)); }).join('');
+    if (s.comunicativa || comPasta || ktTxt) moms += ptMomento('m-com', '💬', 'Atividade comunicativa', esc(s.comunicativa || '') + (s.comunicativa && (comPasta || ktTxt) ? '\n' : '') + comPasta + (comPasta && ktTxt ? '\n' : '') + ktTxt + ptQuando('*', 'com:' + s.de), ptTick('*', 'com:' + s.de, s.de));
     if (s.geral) moms += ptMomento('m-geral', '📚', 'Livro nesta semana', esc(s.geral));
     if (s.material) moms += ptMomento('m-mat', '🧺', 'Material da semana', ptMaterial(s.material));
     html += moms ? '<div class="pt-momentos">' + moms + '</div>' : '<div class="pt-nada" style="text-align:center">Nada além do livro nesta semana.</div>';
