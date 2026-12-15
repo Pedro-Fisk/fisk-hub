@@ -25,6 +25,10 @@
   .al.visitante{ outline: 3px dashed #7c3aed; outline-offset: -3px; }
   .al .visita{ font-size: .78rem; font-weight: 800; color: #7c3aed; background: #f1ebff; border-radius: 99px; padding: .15rem .6rem; }
   .al .tirar{ font: inherit; font-size: .8rem; border: 1px solid #c9d4e8; background: #fff; border-radius: 99px; padding: .15rem .6rem; cursor: pointer; }
+  /* dupla matrícula (14/12/2026): trocar o curso do cartão, e o livro em destaque na lista da busca */
+  .al .troca-curso{ font: inherit; font-size: .8rem; font-weight: 800; color: #fff; background: #7c3aed; border: 0; border-radius: 99px; padding: .2rem .7rem; cursor: pointer; }
+  .al .troca-curso:hover{ background: #6d28d9; }
+  .busca-al .curso2{ font-size: .75rem; font-weight: 800; color: #7c3aed; background: #f1ebff; border-radius: 99px; padding: .05rem .5rem; margin-left: .3rem; }
   .resumo{ display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .2rem 0 .6rem; font-size: .84rem; color: var(--gray); }
   .resumo b{ color: var(--black); }
 
