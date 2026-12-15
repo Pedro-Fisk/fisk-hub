@@ -1127,13 +1127,35 @@ function juntaVisitantes() {
     if (!estado.alunos.some(function (a) { return a.raf === v.raf; })) estado.alunos.push(v);
   });
 }
+/* DUPLA MATRÍCULA (14/12/2026, Marina Bueno Lopes: Inmediato 3 com o Carlos e In Focus com o Leonardo). A busca
+   devolvia só a 1ª matrícula, e no plantão o professor nunca chegava ao planner do outro curso. Agora a busca manda
+   `mats` (todas as matrículas do RAF): a lista mostra um botão por curso, e o cartão do aluno trazido ganha o botão
+   de trocar de curso. A tela guarda UM cartão por RAF (estado.dados é por RAF), então trocar de curso SUBSTITUI o
+   cartão, nunca soma dois. */
+function matsDe(al) { return (al && al.mats && al.mats.length) ? al.mats : (al ? [{ turma: al.turma, book: al.book, escola: al.escola, prof: al.prof }] : []); }
+function comCurso(al, m) { return Object.assign({}, al, { turma: m.turma, book: m.book, escola: m.escola || al.escola, prof: m.prof || al.prof, mats: matsDe(al) }); }
+function mesmoLivro(x, y) { return String(x || '').trim().toLowerCase() === String(y || '').trim().toLowerCase(); }
+function trocarCursoVisitante(a, m) {
+  var al = comCurso({ name: a.nome, raf: a.raf, mats: a.mats }, m);
+  estado.visitantes = estado.visitantes.filter(function (v) { return v.raf !== a.raf; });
+  estado.alunos = estado.alunos.filter(function (x) { return !(x.visitante && x.raf === a.raf); });
+  delete estado.dados[a.raf];   /* o planner do curso anterior não pode pintar o cartão do novo */
+  trazerAluno(al);
+}
 function trazerAluno(al) {
   $('achadosAluno').hidden = true; $('qAluno').value = '';
   var rafN = function (v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
-  var ja = estado.alunos.some(function (a) { return rafN(a.raf) === rafN(al.raf); });
-  if (ja) { var c = document.querySelector('.al[data-raf="' + al.raf + '"]'); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } toast(al.name + ' já está na tela.'); return; }
+  var na = estado.alunos.filter(function (a) { return rafN(a.raf) === rafN(al.raf); })[0];
+  if (na && !mesmoLivro(na.book, al.book)) {
+    /* o mesmo aluno, no outro curso: o visitante troca de curso; o aluno DA TURMA fica como está (é o curso desta turma) */
+    if (na.visitante) { trocarCursoVisitante(na, { turma: al.turma, book: al.book, escola: al.escola, prof: al.prof }); return; }
+    var c0 = document.querySelector('.al[data-raf="' + al.raf + '"]'); if (c0) c0.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast(al.name + ' já está na tela pelo ' + (na.book || 'curso desta turma') + ', o curso desta turma. O planner de ' + (al.book || 'outro curso') + ' abre na turma de ' + (al.prof || 'lá') + ' ou no plantão.');
+    return;
+  }
+  if (na) { var c = document.querySelector('.al[data-raf="' + al.raf + '"]'); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } toast(al.name + ' já está na tela.'); return; }
   if (!al.book) { toast('⚠️ ' + al.name + ' está sem livro na lista de matrículas.'); return; }
-  var v = { nome: al.name, raf: al.raf, book: al.book, turma: al.turma, visitante: true, _pos: 1000 + estado.visitantes.length };
+  var v = { nome: al.name, raf: al.raf, book: al.book, turma: al.turma, mats: matsDe(al), visitante: true, _pos: 1000 + estado.visitantes.length };
   status('🔄 Lendo o planner de ' + al.name + '…');
   estado.dados = estado.dados || {};
   Promise.all([
@@ -1150,6 +1172,14 @@ function trazerAluno(al) {
     var c = document.querySelector('.al[data-raf="' + al.raf + '"]'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }).catch(function (e) { status(''); toast('⚠️ Não consegui abrir o planner de ' + al.name + ' (' + e.message + ').'); });
 }
+/* o botão de trocar de curso no cartão: só no aluno trazido pela busca (o da turma é do curso da turma) */
+function botoesCurso(a) {
+  if (!a.visitante || !a.mats || a.mats.length < 2) return '';
+  return a.mats.map(function (m, i) {
+    if (mesmoLivro(m.book, a.book)) return '';
+    return '<button type="button" class="troca-curso" data-curso="' + i + '" title="Este aluno também faz ' + esc(m.book || 'outro curso') + (m.prof ? ' com ' + esc(m.prof) : '') + '. Troca o planner do cartão.">⇄ Ver o planner de ' + esc(m.book || 'outro curso') + '</button>';
+  }).join('');
+}
 function tirarVisitante(raf) {
   tutRegistra({ raf: raf }, 'desfaz');   /* puxou o aluno errado: a linha que o Portal lançou no Diário sai */
   estado.visitantes = estado.visitantes.filter(function (v) { return v.raf !== raf; });
@@ -1162,10 +1192,14 @@ function tirarVisitante(raf) {
     if (q.value.trim() !== termo) return;
     box.hidden = false;
     if (!lista.length) { box.innerHTML = '<div class="vazio">Nenhum aluno com esse nome ou RAF.</div>'; return; }
-    box.innerHTML = lista.map(function (a, i) {
-      return '<button type="button" data-i="' + i + '"><b>' + esc(a.name) + '</b><small>' + esc(a.raf) + ' · ' + esc(a.book || 'sem livro') + (a.turma ? ' · ' + esc(a.turma) : '') + '</small></button>';
+    /* um botão por CURSO: quem faz inglês e espanhol aparece duas vezes, cada uma com o seu livro e professor */
+    var itens = [];
+    lista.forEach(function (a) { var ms = matsDe(a); ms.forEach(function (m) { itens.push(ms.length > 1 ? comCurso(a, m) : a); }); });
+    box.innerHTML = itens.map(function (a, i) {
+      var dois = a.mats && a.mats.length > 1;
+      return '<button type="button" data-i="' + i + '"><b>' + esc(a.name) + (dois ? ' <span class="curso2">' + esc(a.book || 'sem livro') + '</span>' : '') + '</b><small>' + esc(a.raf) + ' · ' + esc(a.book || 'sem livro') + (dois && a.prof ? ' · prof. ' + esc(a.prof) : '') + (a.turma ? ' · ' + esc(a.turma) : '') + '</small></button>';
     }).join('');
-    box._lista = lista;
+    box._lista = itens;
   }
   q.addEventListener('input', function () {
     clearTimeout(timer);
@@ -1841,7 +1875,7 @@ function cartaoAluno(a) {
   var aniv = anivSemanaCalendario(a), anivHoje = aniv && anivEhHoje(a);
   if (aniv) card.classList.add('aniv');
   cab.innerHTML = '<span class="mover"><button type="button" class="arrasta" aria-label="Arrastar ' + esc(a.nome) + ' para outra posição" title="Segure e arraste para mudar a ordem">⠿</button><button type="button" class="sobe" aria-label="Subir ' + esc(a.nome) + '" title="Subir uma posição">↑</button><button type="button" class="desce" aria-label="Descer ' + esc(a.nome) + '" title="Descer uma posição">↓</button></span><span class="nome">' + (aniv ? '🎂 ' : '') + esc(a.nome) + '</span>' + rafTag(a) +
-    (aniv ? '<span class="ak-aniv' + (anivHoje ? ' hoje' : '') + '">🎉 ' + (anivHoje ? 'Aniversário HOJE!' : 'Aniversário ' + esc(aniv)) + '</span>' : '') + (a.visitante ? '<span class="visita" title="Aluno trazido pela busca">' + (estado.plantao ? 'plantão' : 'de outra turma') + (a.turma ? ' · ' + esc(String(a.turma).split('\n')[0]) : '') + '</span><button type="button" class="tirar" data-tirar="' + esc(a.raf) + '">Tirar da tela</button>' : '') + capaNaLinha(a) + '<span class="livro' + (plano ? ' cor' : '') + '">' + esc(a.book || '') + '</span>' +
+    (aniv ? '<span class="ak-aniv' + (anivHoje ? ' hoje' : '') + '">🎉 ' + (anivHoje ? 'Aniversário HOJE!' : 'Aniversário ' + esc(aniv)) + '</span>' : '') + (a.visitante ? '<span class="visita" title="Aluno trazido pela busca">' + (estado.plantao ? 'plantão' : 'de outra turma') + (a.turma ? ' · ' + esc(String(a.turma).split('\n')[0]) : '') + '</span><button type="button" class="tirar" data-tirar="' + esc(a.raf) + '">Tirar da tela</button>' : '') + botoesCurso(a) + capaNaLinha(a) + '<span class="livro' + (plano ? ' cor' : '') + '">' + esc(a.book || '') + '</span>' +
     (estado.prioridade ? '' : plan ? '<span class="pill nv-' + esc(plan.nivel || 'emdia') + '">' + esc(nivelRot[plan.nivel] || plan.nivel || '') + '</span>' : (estado.plano ? '<span class="pill fora">fora do roteiro</span>' : '')) +
     (estado.prioridade && a._rank ? '<span class="pill prio nv-' + esc(a._prio.nivel) + '" title="' + esc(prioMotivo(a._prio)) + '">⚡ ' + a._rank + 'º · ' + esc(prioMotivo(a._prio)) + '</span>' : '') +
     seloRisco(a) +
@@ -1854,6 +1888,7 @@ function cartaoAluno(a) {
     (plano ? '<button type="button" class="pill aguia" data-aba title="O plano de curso inteiro, numa aba nova do navegador">🦅 Ver planner completo ↗</button>' : '');
   card.appendChild(cab);
   var btTirar = cab.querySelector('[data-tirar]'); if (btTirar) btTirar.addEventListener('click', function () { tirarVisitante(a.raf); });
+  cab.querySelectorAll('[data-curso]').forEach(function (b) { b.addEventListener('click', function () { var m = (a.mats || [])[+b.dataset.curso]; if (m) trocarCursoVisitante(a, m); }); });
   /* o planner completo abre sempre numa aba nova (Pedro, 16/09/2026) */
   var btAba = cab.querySelector('[data-aba]');
   if (btAba) btAba.addEventListener('click', function () { abrirEmOutraAba(a); });
