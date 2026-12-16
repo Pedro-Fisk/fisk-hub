@@ -461,6 +461,9 @@
         }
         var cmet = document.querySelector('a.card-corretor');
         if (cmet) cmet.style.display = (sv0 && (CORRETOR_ABERTO || sv0.master || sv0.director || CORRETOR_PILOTO.some(function(n){ return normPiloto(sv0.name) === normPiloto(n); }))) ? '' : 'none';
+        /* o gravador dos vídeos de explicação (15/12/2026): só a direção e o Alex; o servidor também confere (Gravador.js) */
+        var cgr = document.getElementById('chip-gravador');
+        if (cgr) cgr.style.display = (sv0 && (sv0.master || sv0.director || /^alex\b/i.test(String(sv0.name || '').trim()))) ? '' : 'none';
         var cnt = document.querySelector('a.card-noticias');
         if (cnt){
           /* "Em breve" para os professores (Pedro, 16/11/2026): o card aparece cinza, sem link; só a direção entra.
