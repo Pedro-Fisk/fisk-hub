@@ -29,22 +29,34 @@ function escolher(m,c){if(m)modo=m;if(c){cor=c;if(modo==='cursor'||modo==='nada'
  c.addEventListener('pointerdown',e=>{if(e.button||!comSlide()||(modo!=='some'&&modo!=='fica'))return;c.setPointerCapture(e.pointerId);traco={cor,p:[pontoDe(e)],fim:0,fixo:modo==='fica'}});
  const solta=()=>{if(!traco)return;const r=traco;traco=null;if(r.p.length<2)return;r.p=endireitar(r.p);if(!r.fixo)r.fim=performance.now()+DURA+SOME;riscos.push(r);if(r.fixo)anotar()};c.addEventListener('pointerup',solta);c.addEventListener('pointercancel',solta)}
 
+/* ---------- plano de fundo ---------- */
+function daCamera(){try{return Fundo.quadro(video)}catch(e){Fundo.usar('');$('fundo').value='';avisar('O plano de fundo parou e a câmera voltou ao normal: '+e.message);return video}}
+/* banco à parte, para não mexer no banco onde ficam as gravações */
+const meuFundo=(()=>{const abre=()=>new Promise((ok,no)=>{const r=indexedDB.open('gravador-fisk-fundo',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}),faz=async(m,f)=>{const b=await abre();try{return await new Promise((ok,no)=>{const x=b.transaction('img',m),q=f(x.objectStore('img'));x.oncomplete=()=>ok(q.result);x.onerror=x.onabort=()=>no(x.error)})}finally{b.close()}};return{ler:()=>faz('readonly',o=>o.get('fundo')),por:b=>faz('readwrite',o=>o.put(b,'fundo'))}})();
+async function trocarFundo(v){const s=$('fundo'),dica=$('fundoTxt');try{if(v==='nova'){$('arqFundo').click();s.value=Fundo.tipo;return}
+  let i=null;if(v&&v!=='desfoque'){if(v==='minha'){const b=await meuFundo.ler();if(!b)throw Error('escolha a sua imagem de novo');i=await createImageBitmap(b)}else i=await carrega(`gravador/fundo/${v}.webp`)}
+  if(v)dica.textContent='Preparando o plano de fundo. Na primeira vez pode levar alguns segundos…';s.disabled=true;await Fundo.usar(v,i);s.value=v;localStorage.gravFundo=v;lentos=0;dica.textContent=v?'Confira o contorno na imagem antes de gravar. Luz de frente ajuda.':''}
+ catch(e){Fundo.usar('');s.value='';dica.textContent='';avisar('Não deu para usar o plano de fundo: '+e.message)}finally{s.disabled=!!gravacao}}
+/* se o computador não dá conta: primeiro recorta um quadro sim, outro não; se ainda engasgar, volta para a câmera normal */
+let lentos=0,tq=performance.now(),cq=0;
+function ritmo(){cq++;const a=performance.now();if(a-tq<1000)return;const fps=cq*1000/(a-tq);tq=a;cq=0;if(!Fundo.ligado||document.hidden){lentos=0;return}lentos=fps<24?lentos+1:0;if(lentos<3)return;lentos=0;if(Fundo.cada===1){Fundo.cada=2;return}Fundo.usar('');$('fundo').value='';avisar('Este computador não está dando conta do plano de fundo. A câmera voltou ao normal para o vídeo não engasgar.')}
+
 /* ---------- desenho ---------- */
-function cobrir(v,x,y,w,h,zoom=1,desl=0){const vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;const e=Math.max(w/vw,h/vh)*zoom,sw=w/e,sh=h/e,sx=(vw-sw)/2+desl*(vw-sw)/2;g.drawImage(v,sx,(vh-sh)/2,sw,sh,x,y,w,h)}
+function cobrir(v,x,y,w,h,zoom=1,desl=0){const vw=v.videoWidth||v.width,vh=v.videoHeight||v.height;if(!vw)return;const e=Math.max(w/vw,h/vh)*zoom,sw=w/e,sh=h/e,sx=(vw-sw)/2+desl*(vw-sw)/2;g.drawImage(v,sx,(vh-sh)/2,sw,sh,x,y,w,h)}
 function fundoSlide(){const q=licao&&licao.img[passo];if(!q)return;const a=antes===null?1:Math.min(1,(performance.now()-tFade)/FADE);
  if(a<1&&licao.img[antes])g.drawImage(licao.img[antes],0,0,W,H);g.globalAlpha=a;g.drawImage(q,0,0,W,H);g.globalAlpha=1;if(a>=1)antes=null}
 function desenhar(){
  g.fillStyle='#10182a';g.fillRect(0,0,W,H);
  if(vinheta&&vinheta.ativa)g.drawImage(vin,0,0,W,H);
- else if(cena==='cam')cobrir(video,0,0,W,H);
- else{fundoSlide();pintarRiscos();if(cena==='lado'){const j=JANELA;g.save();g.beginPath();g.roundRect(j.x,j.y,j.w,j.h,j.r);g.clip();g.fillStyle='#25324a';g.fillRect(j.x,j.y,j.w,j.h);cobrir(video,j.x,j.y,j.w,j.h,+$('zoom').value,+$('desl').value);g.restore()}pintarPonteiro()}
+ else if(cena==='cam')cobrir(daCamera(),0,0,W,H);
+ else{fundoSlide();pintarRiscos();if(cena==='lado'){const j=JANELA;g.save();g.beginPath();g.roundRect(j.x,j.y,j.w,j.h,j.r);g.clip();g.fillStyle='#25324a';g.fillRect(j.x,j.y,j.w,j.h);cobrir(daCamera(),j.x,j.y,j.w,j.h,+$('zoom').value,+$('desl').value);g.restore()}pintarPonteiro()}
  if(trans){const i=Math.floor((performance.now()-trans.t0)*30/1000);if(i>=trans.corte&&!trans.feito){trans.feito=true;trans.trocar()}
   if(i>=trans.imgs.length)trans=null;else g.drawImage(trans.imgs[i],0,0,W,H)}
  if(gravando()){const t=performance.now();gravacao.ms+=t-gravacao.u;gravacao.u=t;const s=Math.floor(gravacao.ms/1000);$('tempo').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 }
 // relógio num worker: não desacelera quando a aba fica atrás de outra janela
 const rel=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000/30)'])));
-let quadro=0;rel.onmessage=()=>{desenhar();if(++quadro%3===0)medir()};
+let quadro=0;rel.onmessage=()=>{desenhar();ritmo();if(++quadro%3===0)medir()};
 const buf=new Float32Array(2048);let silencio=0;
 function medir(){analise.getFloatTimeDomainData(buf);let p=0;for(const v of buf)p=Math.max(p,Math.abs(v));const db=20*Math.log10(p||1e-6);$('vu').style.width=Math.max(0,Math.min(100,(db+60)/60*100))+'%';$('vu').style.background=p>.97?'#cc0a0a':'';
  if(micStream){$('vutxt').textContent=p>.97?'Muito alto: abaixe o volume.':db<-50?'Fale para testar o som.':'Som chegando.';silencio=db<-60?silencio+1:0;if(silencio===80&&gravando())avisar('O microfone está sem som há alguns segundos. Confira a entrada escolhida.')}}
@@ -65,7 +77,7 @@ async function ligarMic(id){const n=await navigator.mediaDevices.getUserMedia({a
 async function listar(){const d=await navigator.mediaDevices.enumerateDevices();for(const [s,k,st] of [['cam','videoinput',camStream],['mic','audioinput',micStream]]){const a=st&&st.getTracks()[0].getSettings().deviceId;$(s).replaceChildren(...d.filter(x=>x.kind===k).map((x,i)=>new Option(x.label||`${k==='videoinput'?'Câmera':'Microfone'} ${i+1}`,x.deviceId,false,x.deviceId===a)))}}
 /* trava das fontes: escolhe antes de gravar; só libera no meio se a câmera ou o microfone cair */
 const tentar=async f=>{try{await f();await listar();avisar('')}catch(e){avisar(e.name==='NotAllowedError'?'O navegador bloqueou o acesso. Clique no cadeado ao lado do endereço e permita câmera e microfone.':e.name==='NotReadableError'?'Essa câmera ou microfone está em uso por outro programa (Meet, OBS, Zoom). Feche e tente de novo.':'Não deu para ligar: '+e.message)}};
-async function ligar(){await ac.resume();await tentar(async()=>{await ligarCam(localStorage.gravCam);await ligarMic(localStorage.gravMic)});if(!camStream||!micStream){delete localStorage.gravCam;delete localStorage.gravMic}}
+async function ligar(){const primeira=!camStream;await ac.resume();await tentar(async()=>{await ligarCam(localStorage.gravCam);await ligarMic(localStorage.gravMic)});if(!camStream||!micStream){delete localStorage.gravCam;delete localStorage.gravMic}if(primeira&&camStream&&localStorage.gravFundo&&!Fundo.tipo)await trocarFundo(localStorage.gravFundo)}
 navigator.mediaDevices.addEventListener('devicechange',listar);
 
 /* ---------- gravação: cada pedaço vai para o disco assim que fica pronto ---------- */
@@ -98,7 +110,7 @@ function pausar(){if(!gravacao||vinheta||revisao||contando)return;const r=gravac
 async function terminar(){const G=gravacao;if(!G||G.fim||contando)return;G.fim=true;await pararTrecho();fecharRevisao();G.reg.completa=true;G.reg.ms=G.ms;await salvarReg(G.reg);G.fluxo.getVideoTracks().forEach(t=>t.stop());gravacao=null;vinheta=null;trava&&trava.release();botoes();await mostrar();baixar(G.id)}
 async function encerrar(){if(!gravacao||vinheta||trans||revisao||contando)return;if(gravacao.r.state==='paused')pausar();vin.currentTime=0;vinheta={ativa:false};botoes();
  transitar(()=>{vinheta.ativa=true;cena='cam';passo=0;antes=null;marcar();painel();tocar('vinheta');vin.play();vin.onended=()=>setTimeout(terminar,250)})}
-function botoes(){const r=gravacao&&gravacao.r&&gravacao.r.state;$('palco').classList.toggle('rec',r==='recording');$('rec').innerHTML=(r==='recording'?'❚❚ Pausar':r==='paused'?'● Continuar':'● Gravar')+'<kbd>R</kbd>';$('rec').disabled=!!revisao||!!vinheta;$('fim').disabled=!r||!!vinheta||!!revisao;$('para').disabled=!gravacao||!!vinheta;$('rever').hidden=!gravacao||!!revisao||!TIPO.includes('mp4');$('rever').disabled=!!vinheta;$('licao').disabled=!!gravacao;$('cam').disabled=$('mic').disabled=$('liga').disabled=$('ruido').disabled=!!gravacao;$('estado').textContent=revisao?'Revendo':r==='recording'?'Gravando':r==='paused'?'Pausado':'Pronto'}
+function botoes(){const r=gravacao&&gravacao.r&&gravacao.r.state;$('palco').classList.toggle('rec',r==='recording');$('rec').innerHTML=(r==='recording'?'❚❚ Pausar':r==='paused'?'● Continuar':'● Gravar')+'<kbd>R</kbd>';$('rec').disabled=!!revisao||!!vinheta;$('fim').disabled=!r||!!vinheta||!!revisao;$('para').disabled=!gravacao||!!vinheta;$('rever').hidden=!gravacao||!!revisao||!TIPO.includes('mp4');$('rever').disabled=!!vinheta;$('licao').disabled=!!gravacao;$('cam').disabled=$('mic').disabled=$('liga').disabled=$('ruido').disabled=$('fundo').disabled=!!gravacao;$('estado').textContent=revisao?'Revendo':r==='recording'?'Gravando':r==='paused'?'Pausado':'Pronto'}
 
 /* ---------- emenda: o MP4 gravado é uma fila de fragmentos, cada um começando numa imagem completa. Cortar é deixar
    fragmentos de fora; emendar é acertar o relógio (tfdt) dos fragmentos do trecho seguinte. Nada é recomprimido. ---------- */
@@ -165,7 +177,7 @@ async function mostrar(){const e=await navigator.storage.estimate();$('espaco').
 
 /* ---------- comandos ---------- */
 document.querySelectorAll('[data-cena]').forEach(b=>b.onclick=()=>irCena(b.dataset.cena));document.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>escolher(b.dataset.modo));document.querySelectorAll('[data-cor]').forEach(b=>b.onclick=()=>escolher('',b.dataset.cor));$('apaga').onclick=apagarRiscos;escolher('cursor');
-$('vai').onclick=()=>ir(1);$('volta').onclick=()=>ir(-1);$('rec').onclick=()=>gravacao?pausar():iniciar();$('fim').onclick=encerrar;$('rever').onclick=rever;$('toca').onclick=tocarPrevia;$('daqui').onclick=recomecar;$('desfaz').onclick=desfazer;$('linha').oninput=e=>irMarca(+e.target.value);$('menos5').onclick=()=>revisao&&irMarca(marcaEm(Math.max(0,(revisao.i?revisao.marcas[revisao.i-1].t:0)-5)));$('previa').ontimeupdate=()=>{const v=$('previa');if(revisao&&revisao.marcas&&!v.paused){$('linha').value=marcaEm(v.currentTime);$('linhaAgora').textContent=mmss(v.currentTime)}};$('previa').onended=()=>revisao&&irMarca(revisao.marcas.length);$('para').onclick=terminar;$('liga').onclick=ligar;
+$('vai').onclick=()=>ir(1);$('volta').onclick=()=>ir(-1);$('rec').onclick=()=>gravacao?pausar():iniciar();$('fim').onclick=encerrar;$('rever').onclick=rever;$('fundo').onchange=e=>trocarFundo(e.target.value);$('arqFundo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{(await createImageBitmap(f)).close();await meuFundo.por(f);await trocarFundo('minha')}catch(x){console.warn(x);avisar('Não consegui abrir essa imagem. Use uma foto JPG ou PNG.')}};$('toca').onclick=tocarPrevia;$('daqui').onclick=recomecar;$('desfaz').onclick=desfazer;$('linha').oninput=e=>irMarca(+e.target.value);$('menos5').onclick=()=>revisao&&irMarca(marcaEm(Math.max(0,(revisao.i?revisao.marcas[revisao.i-1].t:0)-5)));$('previa').ontimeupdate=()=>{const v=$('previa');if(revisao&&revisao.marcas&&!v.paused){$('linha').value=marcaEm(v.currentTime);$('linhaAgora').textContent=mmss(v.currentTime)}};$('previa').onended=()=>revisao&&irMarca(revisao.marcas.length);$('para').onclick=terminar;$('liga').onclick=ligar;
 $('cam').onchange=e=>tentar(async()=>{await ligarCam(e.target.value);localStorage.gravCam=e.target.value});$('mic').onchange=e=>tentar(async()=>{await ligarMic(e.target.value);localStorage.gravMic=e.target.value});
 $('ruido').onchange=()=>micStream&&tentar(()=>ligarMic($('mic').value));$('ganho').oninput=e=>ganho.gain.value=+e.target.value;$('ouvir').onchange=e=>ouvir.gain.value=e.target.checked?1:0;$('licao').onchange=e=>abrirLicao(e.target.value).catch(x=>avisar(x.message));
 document.addEventListener('change',e=>e.target.blur());document.addEventListener('click',e=>{const b=e.target.closest('button');b&&b.blur()});
