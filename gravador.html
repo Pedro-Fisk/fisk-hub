@@ -6,7 +6,7 @@ header{background:var(--azul);color:#fff;padding:12px 20px;display:flex;gap:16px
 main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16px;max-width:1700px;margin:auto}
 @media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
 .palco{position:relative;background:#000;border-radius:12px;overflow:hidden}.palco.rec{outline:4px solid var(--verm)}canvas{display:block;width:100%;aspect-ratio:16/9}
-#conta{position:absolute;inset:0;display:none;place-items:center;font-size:140px;font-weight:800;color:#fff;background:#0007}
+button.cor{width:40px;height:40px;padding:0;border-radius:50%;background:var(--c);border:4px solid #fff;box-shadow:0 0 0 1px var(--linha)}button.cor[aria-pressed=true]{box-shadow:0 0 0 3px var(--azul)}#previa{position:absolute;inset:0;width:100%;height:100%;display:none;background:#000}[hidden]{display:none!important}#revisao{margin-top:12px;border:2px solid var(--azul)}.lt{display:flex;gap:10px;align-items:center;font:600 14px ui-monospace,monospace}button.verm{background:var(--verm);border-color:var(--verm);color:#fff}#conta{position:absolute;inset:0;display:none;place-items:center;font-size:140px;font-weight:800;color:#fff;background:#0007}
 .barra{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 button{font:inherit;font-weight:600;border:1px solid var(--linha);background:#fff;color:var(--tinta);border-radius:10px;padding:10px 14px;cursor:pointer}button:hover{border-color:var(--azul)}button:disabled{opacity:.45;cursor:default}
 button.on{background:var(--azul);color:#fff}#rec{background:var(--verm);border-color:var(--verm);color:#fff}kbd{font:12px ui-monospace,monospace;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-left:6px;opacity:.75}
@@ -19,10 +19,17 @@ label{display:block;font-size:13px;margin:8px 0 3px}select,input[type=range]{wid
 </style></head><body>
 <header><a href="index.html" style="color:#fff">← Portal</a><h1>Gravador de aulas</h1><span id="estado">Carregando…</span></header>
 <main><section><div id="aviso" role="alert"></div>
-<div class="palco" id="palco"><canvas id="tela" width="1920" height="1080"></canvas><div id="conta"></div></div>
+<div class="palco" id="palco"><canvas id="tela" width="1920" height="1080"></canvas><video id="previa" playsinline></video><div id="conta"></div></div>
 <div class="barra"><button data-cena="cam">Só câmera<kbd>1</kbd></button><button data-cena="lado">Câmera + slide<kbd>2</kbd></button><button data-cena="slide">Só slide<kbd>3</kbd></button>
 <button id="volta" aria-label="Voltar">◀</button><button id="vai">Avançar ▶<kbd>espaço</kbd></button><span id="pos"></span></div>
-<div class="barra"><button id="rec">● Gravar<kbd>R</kbd></button><button id="fim" disabled>Encerrar com a vinheta<kbd>F</kbd></button><button id="para" disabled>Parar sem vinheta</button><span id="tempo">00:00</span></div>
+<div class="barra"><button data-modo="cursor">Cursor<kbd>C</kbd></button><button data-modo="some">Risco que some<kbd>S</kbd></button><button data-modo="fica">Risco que fica<kbd>D</kbd></button>
+<button class="cor" data-cor="vermelho" style="--c:#e01818" aria-label="Vermelho" title="Vermelho"></button><button class="cor" data-cor="azul" style="--c:#1664e0" aria-label="Azul" title="Azul"></button><button class="cor" data-cor="marca" style="--c:#ffd400" aria-label="Marca-texto amarelo" title="Marca-texto"></button>
+<button id="apaga">Apagar riscos<kbd>X</kbd></button><button data-modo="nada">Sem cursor</button></div>
+<div class="barra"><button id="rec">● Gravar<kbd>R</kbd></button><button id="fim" disabled>Encerrar com a vinheta<kbd>F</kbd></button><button id="rever" hidden>Errei: rever e regravar<kbd>V</kbd></button><button id="para" disabled>Parar sem vinheta</button><span id="tempo">00:00</span></div>
+<div class="cx" id="revisao" hidden><h2>Escolha o ponto de onde quer recomeçar</h2>
+<div class="lt"><span id="linhaAgora">00:00</span><input id="linha" type="range" min="0" step="1" aria-label="Ponto do vídeo"><span id="linhaFim">00:00</span></div>
+<div class="barra"><button id="menos5">◀ 5 segundos</button><button id="toca">▶ Assistir</button><button id="daqui" class="verm">● Recomeçar daqui</button><button id="desfaz" hidden>↩ Desfazer o último corte</button></div>
+<small>Tudo que vem depois desse ponto sai do vídeo. O slide e a cena voltam junto.</small></div>
 <div class="cx" style="margin-top:12px"><h2>O que falar neste slide</h2><div id="notas"></div></div></section>
 <aside><div class="cx"><h2>Lição</h2><select id="licao" aria-label="Lição"></select></div>
 <div class="cx"><h2>Câmera e microfone</h2><button id="liga">Ligar câmera e microfone</button>
@@ -34,4 +41,4 @@ label{display:block;font-size:13px;margin:8px 0 3px}select,input[type=range]{wid
 <div class="cx"><h2>Próximo</h2><img id="prox" alt="Próximo quadro"></div>
 <div class="cx"><h2>Gravações neste computador</h2><small id="espaco"></small><div id="lista"></div></div></aside></main>
 <script src="assets/fisk-shared.js?v=82b1d3360e"></script>
-<script src="assets/gravador.js?v=779c2ed426"></script></body></html>
+<script src="assets/gravador.js?v=2c2e941a1b"></script></body></html>
