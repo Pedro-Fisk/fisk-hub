@@ -1041,6 +1041,9 @@
     var REPORT_F = es ? ['Mi compañero/a piensa que ...', 'Los dos estamos de acuerdo en que ...', 'No estamos de acuerdo sobre ...', 'Lo más sorprendente fue ...']
       : ['My partner thinks that ...', 'We both agree that ...', 'We disagree about ...', 'The most surprising thing was ...'];
     var REPORT_T = es ? 'Cuéntale a la clase' : 'Report back', REPORT_K = es ? 'Cuenta lo que tu pareja dijo' : 'Tell the class what your partner said';
+    /* o apoio ao aluno (L.apoio; a explicação está junto do vocabulário, mais abaixo): vale no desenho por tema, nos visuais e na pele
+       das Buddy Talks; aqui em cima porque o montaV() roda antes */
+    var AP = L.apoio && !cp && !vida ? L.apoio : null;
     function montaV() {
       var C = V.c, X0 = 140, X1 = 1780, Y1 = 930;   /* a área do conteúdo; abaixo de 930 (à direita de 1640) é do logo */
       if (L.jogoTitulo) rot = Object.assign({}, rot, { jogo: String(L.jogoTitulo) });   /* o nome do jogo da aula (ex.: Comprehension Check), como no deck sem visual */
@@ -1085,7 +1088,8 @@
       if (voc.length) {
         divisorV(rot.iw, nomeAula, fotoAula(), 0, 'livro');
         var porV = 9; porV = Math.ceil(voc.length / Math.ceil(voc.length / porV));
-        for (var vb = 0; vb < voc.length; vb += porV) (function (lote) {
+        if (AP && voc.some(function (v) { return imgDe(v.imagem); })) for (var vf = 0; vf < voc.length; vf += 4) novoV('vocabulario', cab(rot.iw) + vocabAP(voc.slice(vf, vf + 4), 260));
+        else for (var vb = 0; vb < voc.length; vb += porV) (function (lote) {
           var cols = lote.length <= 4 ? 2 : 3, fil = Math.ceil(lote.length / cols), larg = (X1 - X0 - 40 * (cols - 1)) / cols - 120, alt = Math.floor((Y1 - TOPO - (fil - 1) * 30) / fil);
           novoV('vocabulario', cab(rot.iw) + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + TOPO + 'px;display:grid;grid-template-columns:repeat(' + cols + ',minmax(0,1fr));grid-auto-rows:' + alt + 'px;gap:' + V.gap + '">' + lote.map(function (v, i) {
             var cl = V.cel(i), maior = Math.max.apply(null, String(v.word).split(/\s+/).map(function (x) { return x.length; }));
@@ -1179,7 +1183,13 @@
         if (!conv0.length) return n0;
         var cortes = cortar(conv0, 4), de3 = cortar(conv0, 3);
         if (cortes.some(function (g) { return g.length > 3 && degrau(g) > 3; }) && !de3.some(function (g) { return g.length < 3; })) cortes = de3;
+        if (AP) cortes = cortar(conv0, 4);
         cortes.forEach(function (g) {
+          if (AP) {
+            novoV('conversa', conversaAP(g, n0, r.escuro ? alfa(p.fundo, 0.92) : 'rgba(255,255,255,.96)', frasesV));
+            slides[slides.length - 1].ajuda = [].concat.apply([], g.map(function (q) { return q.ajuda || []; }));
+            n0 += g.length; return;
+          }
           var d = DEGRAUS[degrau(g)], gr = grade(g);
           var itens = g.map(function (q, j) {
             var txt = '<div style="font:' + V.qPeso + ' ' + d[0] + 'px/1.2 ' + BBv + '">' + esc(q.question) + '</div>' + (q.modelAnswers || []).map(function (r0) {
@@ -1193,21 +1203,23 @@
         return n0;
       }
       function enqueteV(EQ) {
-        var ops = EQ.opcoes.slice(0, 4), larg = ops.length === 4 ? 340 : 420;
+        var ops = EQ.opcoes.slice(0, 4), larg = AP ? (ops.length === 4 ? 324 : 400) : ops.length === 4 ? 340 : 420;
         novoV('enquete', cab(es ? '¡Vota!' : 'Class vote!') + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + (TOPO - 20) + 'px;font:' + V.qPeso + ' 52px/1.2 ' + BBv + '">' + esc(EQ.pergunta || '') + '</div>' +
-          '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:370px;bottom:' + (1080 - Y1) + 'px;display:flex;gap:34px;justify-content:center;align-items:stretch">' +
+          '<div style="position:absolute;left:' + (AP ? 56 : X0) + 'px;right:' + (AP ? 452 : X0) + 'px;top:370px;bottom:' + (1080 - Y1) + 'px;display:flex;gap:' + (AP ? 28 : 34) + 'px;justify-content:center;align-items:stretch">' +
           ops.map(function (o, i) { var u2 = o.img ? imgDe(o.img) : '', cl = V.cel(i);
             return '<button type="button" class="ft-op ft-voto" data-n="0" style="width:' + larg + 'px;border:0;background:transparent;border-radius:0;' + cl.css + 'margin:0;color:' + cl.cor + ';display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;font-family:inherit;cursor:pointer">' +
               (u2 ? '<div style="position:relative;width:260px;height:260px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 3px ' + (cl.cor === C.txt ? C.acc : cl.cor) + '">' + imV(u2, 'inset:0;width:100%;height:100%') + '</div>' : '<div style="font:700 130px/1 ' + TTv + ';color:' + cl.cor + ';opacity:.85">' + 'ABCD'.charAt(i) + '</div>') +
               '<div style="font:600 42px/1.15 ' + BBv + ';text-align:center">' + esc(o.texto || '') + '</div>' +
               '<div style="width:100%;height:18px;background:rgba(127,127,127,.22);overflow:hidden;border-radius:9px"><div class="ft-voto-barra" style="height:100%;width:0;background:' + (cl.cor === C.txt ? C.acc : cl.cor) + ';transition:width .3s"></div></div>' +
               '<div class="ft-voto-n" style="font:700 64px/1 ' + TTv + '">0</div></button>'; }).join('') + '</div>');
+        slides[slides.length - 1].ajuda = EQ.ajuda;
         slides[slides.length - 1].enquete = { pergunta: EQ.pergunta || '', opcoes: ops.map(function (o) { return o.texto || ''; }) };
       }
       function dinamicaV(DN) {
-        var tD = tamLista(DN.passos, 1500 - 140, Y1 - TOPO - 20, 56);
+        var tD = tamLista(DN.passos, (AP ? 1310 : 1500) - 140, Y1 - TOPO - 20, 56);
         novoV('dinamica', cab(DN.titulo || (es ? 'Dinámica' : 'Group challenge'), DN.minutos ? DN.minutos + (es ? ' min para prepararse' : ' min to prepare') : '') +
-          '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + TOPO + 'px">' + lista(DN.passos, tD) + '</div>');
+          '<div style="position:absolute;left:' + X0 + 'px;right:' + (AP ? 470 : X0) + 'px;top:' + TOPO + 'px">' + lista(DN.passos, tD) + '</div>');
+        slides[slides.length - 1].ajuda = DN.ajuda;
       }
       var CHVv = (L.chaveamento && (L.chaveamento.itens || []).length >= 4) ? L.chaveamento : null, chvF = false;
       var PTv = Array.isArray(L.conversaPartes) ? L.conversaPartes.filter(function (x) { return x && ((x.perguntas || []).length || x.enquete || x.dinamica || x.simulacao); }) : [];
@@ -1322,6 +1334,7 @@
       var fFim = posterDe('fechamento') || (pool.length ? pool[(pool.length > 2 ? 2 : 0)] : '');
       novoV('fechamento', V.divisor({ tit: rot.fim, kick: nomeAula, foto: fFim, k: 3, ico: 'coracao' }) +
         (L.creditos ? '<div style="position:absolute;left:' + X0 + 'px;right:300px;bottom:30px;font:400 20px/1.35 ' + BBv + ';color:' + C.mut + '"><span style="background:' + V.p.fundo + ';padding:4px 10px;opacity:.92">' + (es ? 'Imágenes: ' : 'Images: ') + esc(String(L.creditos).slice(0, 400)) + '</span></div>' : ''));
+      poePalavras();
       slides.forEach(function (s) { s.es = es; ligar(s); });
       poeSelo(slides, SELO, true);
       poeLogo(slides, base, LOGO_VIS);
@@ -1416,10 +1429,46 @@
        - o 🔊 em cada pergunta toca só a pergunta, nunca os modelos de resposta;
        - question.imagem ("#id", data:image ou https; lista de 2 quando a pergunta compara) mostra a foto da pergunta;
        - vocabulary[].imagem: 4 palavras por slide, com a foto ao lado (a tradução continua num clique separado). */
-    var AP = L.apoio && !pele && !cp && !vida ? L.apoio : null;
     function somP(txt, tam, estilo) {
       return '<button type="button" class="ft-ouvir" data-ouvir="' + esc(txt) + '" title="' + (es ? 'Escuchar' : 'Listen') + '" style="flex:none;width:' + tam + 'px;height:' + tam + 'px;border-radius:50%;border:0;cursor:pointer;background:' + p.prim + ';color:' + sobrePrim + ';display:flex;align-items:center;justify-content:center;padding:0;' + (estilo || '') + '">' +
         '<svg viewBox="0 0 24 24" width="' + Math.round(tam * .56) + '" height="' + Math.round(tam * .56) + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>';
+    }
+    /* as perguntas com o apoio, nos três desenhos (tema, visuais e Buddy Talks); frases = quem desenha os começos de frase */
+    function conversaAP(grupo, n0, fundoCard, frases) {
+      var altC = Math.floor((996 - 14 * (grupo.length - 1)) / grupo.length), temCartao = AP.palavras !== false;
+      var util = function (q) { var nf = fotosQ(q).length; return (temCartao ? 1412 : 1644) - 180 - (nf ? (nf > 1 ? 404 : 300) : 0); };
+      var conta = function (q, tq, tr) { return Math.ceil(String(q.question).length * tq * .49 / util(q)) * tq * 1.15 + (q.modelAnswers || []).reduce(function (a, x) { return a + Math.ceil(String(x).length * tr * .49 / (util(q) - 30)) * tr * 1.2 + 4; }, 0) + 40; };
+      /* a letra desce só se a pergunta com os modelos não couber na altura do cartão */
+      var tams = grupo.map(function (q) { var t = [50, 38]; while (conta(q, t[0], t[1]) > altC && t[0] > 44) { t[0] -= 2; t[1] -= 1; } return t; });
+      /* os começos de frase em etiquetas também ocupam linhas: se o grupo todo passar da altura do slide, todas descem juntas */
+      var etiq = function (q, tr) { var fs = (q.starters || []).filter(Boolean).slice(0, 3), x = 0, l = 1; if (temFollow(q)) fs = fs.concat(['💬 ' + FOLLOW]); if (!fs.length) return 0;
+        fs.forEach(function (f) { var w = String(f).length * tr * .42 + 60; if (x && x + w > util(q)) { l++; x = 0; } x += w; }); return l * (tr * .96 + 28) + 8; };
+      var temEt = grupo.some(function (q) { return etiq(q, 38) > 0; });
+      var soma = function () { return grupo.reduce(function (a, q, j) { return a + Math.max(Math.min(altC, 200), conta(q, tams[j][0], tams[j][1]) + etiq(q, tams[j][1])); }, 14 * (grupo.length - 1)); };
+      while (temEt && soma() > 996 && tams.some(function (t) { return t[0] > 36; })) { var mx = Math.max.apply(null, tams.map(function (t) { return t[0]; })); tams.forEach(function (t) { if (t[0] === mx) { t[0] -= 1; t[1] = Math.max(28, t[1] - 1); } }); }
+      return '<div style="position:absolute;left:56px;right:' + (temCartao ? 452 : 220) + 'px;top:48px;bottom:36px;display:flex;flex-direction:column;justify-content:center;gap:14px">' + grupo.map(function (q, j) {
+            var fs = fotosQ(q), ms = (q.modelAnswers || []), tq = tams[j][0], tr = tams[j][1];
+            return '<div data-e="' + (j + 1) + '" class="ft-off" style="display:flex;gap:22px;align-items:stretch;min-height:' + Math.min(altC, 200) + 'px;background:' + fundoCard + ';border-radius:28px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.10)' + (r.escuro ? ';border:2px solid rgba(255,255,255,.10)' : '') + '">' +
+              '<div style="flex:none;width:84px;margin:16px 0 14px 20px;display:flex;flex-direction:column;align-items:center;gap:12px"><span style="width:76px;height:76px;border-radius:24px;background:' + p.dest + ';color:' + sobreDest + ';font:800 46px \'' + T + '\';display:flex;align-items:center;justify-content:center">' + (n0 + j + 1) + '</span>' + (AP.som === false ? '' : somP(q.question, 64)) + '</div>' +
+              '<div style="flex:1;min-width:0;padding:14px 18px 14px 0;align-self:center"><div style="font-size:' + tq + 'px;font-weight:800;line-height:1.15">' + esc(q.question) + '</div>' +
+              (ms.length ? '<ul style="list-style:none;margin:8px 0 0;padding:0;font-size:' + tr + 'px;font-weight:600;line-height:1.2">' + ms.map(function (x) { return '<li style="display:flex;gap:14px;margin-top:4px"><span style="color:' + p.dest + ';flex:none">•</span><span style="opacity:.85">' + esc(x) + '</span></li>'; }).join('') + '</ul>' : '') + frases(q, tr, p.dest) + '</div>' +
+              (fs.length ? '<div style="flex:none;width:' + (fs.length > 1 ? 404 : 300) + 'px;display:flex;gap:4px">' + fs.map(function (u, k) { return '<div style="flex:1;background:url(&quot;' + esc(u) + '&quot;) ' + (q.fundo ? 'bottom/100% auto no-repeat,linear-gradient(90deg,' + (function (c) { return esc(c[0]) + ' 50%,' + esc(c[1] || c[0]) + ' 50%)'; })(String([].concat(q.fundo)[k] || '#fff').split('|')) : esc([].concat(q.foco || 'center')[k] || 'center') + '/cover no-repeat') + '"></div>'; }).join('') + '</div>' : '') + '</div>'; }).join('') + '</div>';
+    }
+    function vocabAP(lote, dir) {
+      /* as 9 palavras das Buddy Talks, num slide só, em três fileiras de três (o quadrado de 9), com a cena menor */
+      if (lote.length === 9) return '<div style="position:absolute;left:130px;right:' + dir + 'px;top:215px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px">' + lote.map(function (v, i) {
+          var u = imgDe(v.imagem), maior = Math.max.apply(null, String(v.word).split(/\s+/).map(function (x) { return x.length; }));
+          return '<div data-carta="' + (i + 1) + '" style="position:relative;display:flex;height:250px;background:' + cartao + ';border-radius:26px;border:4px solid ' + p.sec + ';overflow:hidden;cursor:pointer">' +
+            (u ? '<div style="flex:none;width:228px;background:url(&quot;' + esc(u) + '&quot;) ' + esc(v.foco || 'center') + '/cover no-repeat"></div>' : '') +
+            '<div style="flex:1;min-width:0;padding:44px 10px 0 18px;display:flex;align-items:center"><div style="font:800 ' + Math.max(32, Math.min(54, Math.floor(236 / (.66 * maior)))) + 'px/1.1 \'' + T + '\';color:' + p.prim + '">' + esc(v.word) + '</div></div>' +
+            somP(v.word, 60, 'position:absolute;right:12px;top:12px;') + '</div>'; }).join('') + '</div>';
+      return '<div style="position:absolute;left:130px;right:' + dir + 'px;top:215px;display:grid;grid-template-columns:1fr 1fr;gap:28px">' + lote.map(function (v, i) {
+          var u = imgDe(v.imagem), maior = Math.max.apply(null, String(v.word).split(/\s+/).map(function (x) { return x.length; }));
+          return '<div data-carta="' + (i + 1) + '" style="position:relative;display:flex;height:378px;background:' + cartao + ';border-radius:30px;border:4px solid ' + p.sec + ';overflow:hidden;cursor:pointer">' +
+            (u ? '<div style="flex:none;width:370px;background:url(&quot;' + esc(u) + '&quot;) ' + esc(v.foco || 'center') + '/cover no-repeat"></div>' : '') +
+            '<div style="flex:1;min-width:0;padding:30px 26px;display:flex;flex-direction:column;justify-content:center"><div style="font:800 ' + Math.max(38, Math.min(String(v.word).length > 12 ? 56 : 66, Math.floor(320 / (.68 * maior)))) + 'px/1.1 \'' + T + '\';color:' + p.prim + '">' + esc(v.word) + '</div>' +
+            (String(v.translation || '').trim() ? '<div data-e="' + (i + 1) + '" class="ft-trad ft-off" style="font-size:40px;font-weight:700;line-height:1.15;margin-top:16px;color:' + p.txt + '">' + esc(v.translation) + '</div>' : '') +
+            '</div>' + somP(v.word, 68, 'position:absolute;right:16px;top:16px;') + '</div>'; }).join('') + '</div>';
     }
     function fotosQ(q) { return (AP ? [].concat(q.imagem || []) : []).map(imgDe).filter(Boolean).slice(0, 2); }
     function poePalavras() {
@@ -1432,7 +1481,7 @@
         /* as palavras DESTE slide (Pedro, 15/12/2026): 4 ou 5 que ajudam a responder; moram em cada pergunta (question.ajuda), na enquete ou na dinâmica */
         var doSlide = (s0.ajuda || []).map(function (w) { return String(w || '').trim(); }).filter(function (w, i, a) { return w && a.indexOf(w) === i && ws.indexOf(w) < 0; }).slice(0, 6), cheio = ws.length + doSlide.length > 9;
         var c = document.createElement('div'); c.className = 'ft-palavras';
-        c.style.cssText = (doSlide.length ? 'top:84px;' : '') + 'background:' + (r.escuro ? p.fundo2 || p.fundo : '#ffffff') + ';border-color:' + p.prim;
+        c.style.cssText = (V && /^ted-/.test(r.visual) ? 'top:124px;' : doSlide.length ? 'top:84px;' : '') + 'background:' + (r.escuro ? p.fundo2 || p.fundo : '#ffffff') + ';border-color:' + p.prim;
         c.innerHTML = '<button type="button" class="ft-pal-seta" title="' + (es ? 'Mostrar u ocultar las palabras' : 'Show or hide the words') + '" style="background:' + p.prim + ';color:' + sobrePrim + '"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg><span>' + (es ? 'Palabras' : 'Words') + '</span></button>' +
           '<div class="ft-pal-tit" style="color:' + p.prim + ';font-family:\'' + T + '\'">' + (es ? 'Palabras útiles' : 'Helpful Words') + '</div>' +
           ws.map(botao).join('') +
@@ -1460,7 +1509,7 @@
           '<div style="font:800 96px/1.1 \'' + B + '\';color:' + vida.dest + '">' + esc(nt.titulo || '') + '</div>' +
           '<div style="font:600 58px/1.4 \'' + B + '\';margin-top:40px">' + esc(nt.texto || '').replace(/ · /g, '<br>') + '</div></div>');
       });
-    } else if (voc.length && pele) {
+    } else if (voc.length && pele && !AP) {
       /* a lista do PowerPoint: duas colunas, a palavra em branco e o som em azul; o 🔊 toca a palavra */
       var metade = Math.ceil(voc.length / 2), colV = function (lst) { return '<div>' + lst.map(function (v) {
         return '<div style="display:flex;align-items:center;gap:22px;margin-bottom:' + (voc.length > 10 ? 18 : 30) + 'px">' + (L.semVoz ? '' : '<button type="button" class="ft-ouvir" data-ouvir="' + esc(v.word) + '" title="Ouvir" style="flex:none;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;background:#c1121f;color:#fff;font-size:28px;line-height:1">🔊</button>') +
@@ -1474,27 +1523,29 @@
       /* UM SLIDE SÓ, QUADRADO DE 9 (Pedro, 05/12/2026: "dois slides com quatro blocos não; cabe tudo num slide, um quadrado
          dividido em nove"): 3 colunas x 3 fileiras. Passou de 9 palavras, divide por igual (12 viram 6 + 6). */
       var comFoto = AP && voc.some(function (v) { return imgDe(v.imagem); });
-      if (comFoto) for (var vf = 0; vf < voc.length; vf += 4) (function (lote) {
-        novo('vocabulario', h2(rot.iw) + '<div style="position:absolute;left:130px;right:230px;top:215px;display:grid;grid-template-columns:1fr 1fr;gap:28px">' + lote.map(function (v, i) {
-          var u = imgDe(v.imagem), maior = Math.max.apply(null, String(v.word).split(/\s+/).map(function (x) { return x.length; }));
-          return '<div data-carta="' + (i + 1) + '" style="position:relative;display:flex;height:378px;background:' + cartao + ';border-radius:30px;border:4px solid ' + p.sec + ';overflow:hidden;cursor:pointer">' +
-            (u ? '<div style="flex:none;width:370px;background:url(&quot;' + esc(u) + '&quot;) ' + esc(v.foco || 'center') + '/cover no-repeat"></div>' : '') +
-            '<div style="flex:1;min-width:0;padding:30px 26px;display:flex;flex-direction:column;justify-content:center"><div style="font:800 ' + Math.max(38, Math.min(String(v.word).length > 12 ? 56 : 66, Math.floor(335 / (.6 * maior)))) + 'px/1.1 \'' + T + '\';color:' + p.prim + '">' + esc(v.word) + '</div>' +
-            (String(v.translation || '').trim() ? '<div data-e="' + (i + 1) + '" class="ft-trad ft-off" style="font-size:40px;font-weight:700;line-height:1.15;margin-top:16px;color:' + p.txt + '">' + esc(v.translation) + '</div>' : '') +
-            '</div>' + somP(v.word, 68, 'position:absolute;right:16px;top:16px;') + '</div>'; }).join('') + '</div>');
-      })(voc.slice(vf, vf + 4));
+      var porF = voc.length === 9 && !voc.some(function (v) { return String(v.translation || '').trim(); }) ? 9 : 4;
+      if (comFoto) for (var vf = 0; vf < voc.length; vf += porF) (function (lote) {
+        novo('vocabulario', h2(rot.iw) + vocabAP(lote, 230));
+      })(voc.slice(vf, vf + porF));
       var porV = 9; porV = Math.ceil(voc.length / Math.ceil(voc.length / porV));
       if (!comFoto) for (var vb = 0; vb < voc.length; vb += porV) (function (lote) {
+      /* três fileiras com palavras de duas ou três linhas passavam do pé do slide (Gatto, Español Avanzado): só nesse caso tudo encolhe junto */
+      var cabeV = function (k) { var h = 0, lin = function (t, f, larg) { var x = 0, n = 1; String(t).split(/\s+/).forEach(function (w) { var lw = w.length * f; if (x && x + lw > larg) { n++; x = 0; } x += lw + f * .5; }); return n; };
+        for (var f = 0; f < lote.length; f += cols) h += Math.max((porV > 6 ? 200 : 230) * k, Math.max.apply(null, lote.slice(f, f + cols).map(function (v) {
+          var mw = Math.max.apply(null, String(v.word).split(/\s+/).map(function (x) { return x.length; })), tw = Math.max(30, Math.min(58, Math.floor(335 / (0.72 * mw)))) * k, tt = 42 * k;
+          return 56 + lin(v.word, tw * .66, 327) * tw * 1.1 + (String(v.translation || '').trim() ? 10 + lin(v.translation, tt * .52, 393) * tt * 1.36 : 0); }))) + 24;
+        return h - 24 <= 860; };
+      var kV = 1; while (kV > .65 && !cabeV(kV)) kV -= .05;
       novo('vocabulario', h2(rot.iw) + '<div style="position:absolute;left:250px;right:250px;top:240px;display:grid;grid-template-columns:repeat(' + cols + ',minmax(0,1fr));gap:24px">' + lote.map(function (v, i) {
         var maior = Math.max.apply(null, String(v.word).split(/\s+/).map(function (x) { return x.length; }));
         /* PRONÚNCIA (27/11/2026): o 🔊 do canto toca a palavra em voz neural (FiskTema.aoOuvir, como no ouça e escolha) */
-        return '<div data-carta="' + (i + 1) + '" style="position:relative;background:' + cartao + ';border-radius:26px;padding:24px 28px;border:4px solid ' + p.sec + ';cursor:pointer;min-height:' + (porV > 6 ? 200 : 230) + 'px">' +
+        return '<div data-carta="' + (i + 1) + '" style="position:relative;background:' + cartao + ';border-radius:26px;padding:24px 28px;border:4px solid ' + p.sec + ';cursor:pointer;min-height:' + Math.round((porV > 6 ? 200 : 230) * kV) + 'px">' +
           '<button type="button" class="ft-ouvir" data-ouvir="' + esc(v.word) + '" title="Ouvir" style="position:absolute;right:14px;top:14px;width:62px;height:62px;border-radius:50%;border:0;cursor:pointer;background:' + p.dest + ';color:' + sobreDest + ';font-size:30px;line-height:1">🔊</button>' +
           /* a largura útil do cartão (coluna menos o respiro e o 🔊) sobre a largura média da letra grossa (0,72 em): com 0,6 e
              270 px a Montserrat real passava da borda (o PDF de 28/11/2026 mostrou) */
-          '<div style="padding-right:66px;overflow-wrap:anywhere;font:800 ' + Math.max(30, Math.min(58, Math.floor(335 / (0.72 * maior)))) + 'px/1.1 \'' + T + '\';color:' + p.prim + '">' + esc(v.word) + '</div>' +   /* 66 px: o 🔊 do canto não cobre a palavra */
+          '<div style="padding-right:66px;overflow-wrap:anywhere;font:800 ' + Math.round(Math.max(30, Math.min(58, Math.floor(335 / (0.72 * maior)))) * kV) + 'px/1.1 \'' + T + '\';color:' + p.prim + '">' + esc(v.word) + '</div>' +   /* 66 px: o 🔊 do canto não cobre a palavra */
           /* sem tradução (as listas de pronúncia das Buddy Talks), sem o clique de revelar: seria um clique para nada */
-          (String(v.translation || '').trim() ? '<div data-e="' + (i + 1) + '" class="ft-trad ft-off" style="font-size:42px;font-weight:700;margin-top:10px;color:' + legivel(p.dest, r.escuro ? p.fundo : '#ffffff') + '">' + esc(v.translation) + '</div>' : '') + '</div>'; }).join('') + '</div>');
+          (String(v.translation || '').trim() ? '<div data-e="' + (i + 1) + '" class="ft-trad ft-off" style="font-size:' + Math.round(42 * kV) + 'px;font-weight:700;margin-top:10px;color:' + legivel(p.dest, r.escuro ? p.fundo : '#ffffff') + '">' + esc(v.translation) + '</div>' : '') + '</div>'; }).join('') + '</div>');
       })(voc.slice(vb, vb + porV));
       slides[slides.length - 1].vocab = voc.map(function (v) { return String(v.word || '').trim(); }).filter(Boolean);
     }
@@ -1638,24 +1689,14 @@
               (q.modelAnswers || []).map(function (r) { return '<div style="font:500 ' + tamR + 'px/1.3 \'' + B + '\';margin-top:8px;color:' + vida.dest + '">' + esc(r) + '</div>'; }).join('') + frasesT(q, tamR, vida.dest) + '</div></div>'; }).join('') + '</div>');
           n0 += grupo.length; return;
         }
-        if (pele) {   /* as Buddy Talks: a pergunta em branco e a resposta embaixo, sem cartão nem número, como no PowerPoint */
+        if (pele && !AP) {   /* as Buddy Talks: a pergunta em branco e a resposta embaixo, sem cartão nem número, como no PowerPoint */
           novo('conversa', '<div style="position:absolute;left:120px;right:260px;top:70px;bottom:60px;display:flex;flex-direction:column;justify-content:center">' + grupo.map(function (q, j) {
             return '<div data-e="' + (j + 1) + '" class="ft-off" style="margin-bottom:' + (cheio ? 40 : 56) + 'px;color:#fff"><div style="font:600 ' + (tamQ + 4) + 'px/1.2 \'' + B + '\'">' + esc(q.question) + '</div>' +
               (q.modelAnswers || []).map(function (r) { return '<div style="font:500 ' + tamR + 'px/1.3 \'' + B + '\';margin-top:10px;opacity:.9">' + esc(r) + '</div>'; }).join('') + frasesT(q, tamR, '#fff') + '</div>'; }).join('') + '</div>');
           n0 += grupo.length; return;
         }
         if (AP) {   /* com o apoio: o cartão de palavras mora à direita (1480 em diante), o 🔊 e a foto dentro de cada pergunta */
-          var altC = Math.floor((996 - 14 * (grupo.length - 1)) / grupo.length), temCartao = AP.palavras !== false;
-          novo('conversa', '<div style="position:absolute;left:56px;right:' + (temCartao ? 452 : 220) + 'px;top:48px;bottom:36px;display:flex;flex-direction:column;justify-content:center;gap:14px">' + grupo.map(function (q, j) {
-            var fs = fotosQ(q), ms = (q.modelAnswers || []), util = (temCartao ? 1412 : 1644) - 180 - (fs.length ? (fs.length > 1 ? 404 : 300) : 0);
-            /* a letra desce só se a pergunta com os modelos não couber na altura do cartão */
-            var tq = 50, tr = 38, conta = function () { return Math.ceil(String(q.question).length * tq * .49 / util) * tq * 1.15 + ms.reduce(function (a, x) { return a + Math.ceil(String(x).length * tr * .49 / (util - 30)) * tr * 1.2 + 4; }, 0) + 40; };
-            while (conta() > altC && tq > 44) { tq -= 2; tr -= 1; }
-            return '<div data-e="' + (j + 1) + '" class="ft-off" style="display:flex;gap:22px;align-items:stretch;min-height:' + Math.min(altC, 200) + 'px;background:' + fundoCard + ';border-radius:28px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.10)' + (r.escuro ? ';border:2px solid rgba(255,255,255,.10)' : '') + '">' +
-              '<div style="flex:none;width:84px;margin:16px 0 14px 20px;display:flex;flex-direction:column;align-items:center;gap:12px"><span style="width:76px;height:76px;border-radius:24px;background:' + p.dest + ';color:' + sobreDest + ';font:800 46px \'' + T + '\';display:flex;align-items:center;justify-content:center">' + (n0 + j + 1) + '</span>' + (AP.som === false ? '' : somP(q.question, 64)) + '</div>' +
-              '<div style="flex:1;min-width:0;padding:14px 18px 14px 0;align-self:center"><div style="font-size:' + tq + 'px;font-weight:800;line-height:1.15">' + esc(q.question) + '</div>' +
-              (ms.length ? '<ul style="list-style:none;margin:8px 0 0;padding:0;font-size:' + tr + 'px;font-weight:600;line-height:1.2">' + ms.map(function (x) { return '<li style="display:flex;gap:14px;margin-top:4px"><span style="color:' + p.dest + ';flex:none">•</span><span style="opacity:.85">' + esc(x) + '</span></li>'; }).join('') + '</ul>' : '') + frasesT(q, tr, p.dest) + '</div>' +
-              (fs.length ? '<div style="flex:none;width:' + (fs.length > 1 ? 404 : 300) + 'px;display:flex;gap:4px">' + fs.map(function (u, k) { return '<div style="flex:1;background:url(&quot;' + esc(u) + '&quot;) ' + (q.fundo ? 'bottom/100% auto no-repeat,linear-gradient(90deg,' + (function (c) { return esc(c[0]) + ' 50%,' + esc(c[1] || c[0]) + ' 50%)'; })(String([].concat(q.fundo)[k] || '#fff').split('|')) : esc([].concat(q.foco || 'center')[k] || 'center') + '/cover no-repeat') + '"></div>'; }).join('') + '</div>' : '') + '</div>'; }).join('') + '</div>');
+          novo('conversa', conversaAP(grupo, n0, fundoCard, frasesT));
           slides[slides.length - 1].ajuda = [].concat.apply([], grupo.map(function (q) { return q.ajuda || []; }));
           n0 += grupo.length; return;
         }
@@ -1790,11 +1831,13 @@
         if (pt.simulacao) fazSimulacao(pt.simulacao);
         var DN = pt.dinamica;
         if (DN && (DN.passos || []).length) {
+          /* com o cartão de palavras a lista fica mais estreita: a letra desce só se os passos não couberem */
+          var kD = 1; if (AP && !MAD) while (kD > .7 && DN.passos.reduce(function (a, ps) { var t = (String(ps).length > 90 ? 50 : 58) * kD; return a + Math.max(86, Math.ceil(String(ps).length * t * .53 / 1230) * t * 1.2) + 36; }, 0) > 830) kD -= .04;
           novo('dinamica', h2(DN.titulo || (es ? 'Dinámica' : 'Group challenge')) +
             (DN.minutos ? '<div style="position:absolute;right:120px;top:70px">' + chip('⏱ ' + DN.minutos + (es ? ' min para prepararse' : ' min to prepare'), p.dest, sobreDest) + '</div>' : '') +
             '<div style="position:absolute;' + (MAD ? 'left:200px;right:200px;top:225px' : AP ? 'left:110px;right:470px;top:230px' : 'left:250px;right:250px;top:250px') + '">' + DN.passos.map(function (ps, k) {
               var tq = MAD ? 72 : 86;   /* no pergaminho cada passo ganha borda e respiro: letra um pouco menor para os 5 passos caberem */
-              return '<div data-e="' + (k + 1) + '" class="ft-off" style="display:flex;gap:24px;align-items:center;margin-bottom:' + (MAD ? '16px;padding:10px 22px;' + PAP : '36px') + '"><span style="flex:none;width:' + tq + 'px;height:' + tq + 'px;border-radius:24px;background:' + p.dest + ';color:' + sobreDest + ';font:800 ' + (MAD ? 42 : 50) + 'px \'' + T + '\';display:flex;align-items:center;justify-content:center">' + (k + 1) + '</span><span style="font-size:' + (MAD ? (String(ps).length > 90 ? 44 : 50) : String(ps).length > 90 ? 50 : 58) + 'px;font-weight:800;line-height:1.2">' + esc(ps) + '</span></div>'; }).join('') + '</div>', false, false);
+              return '<div data-e="' + (k + 1) + '" class="ft-off" style="display:flex;gap:24px;align-items:center;margin-bottom:' + (MAD ? '16px;padding:10px 22px;' + PAP : '36px') + '"><span style="flex:none;width:' + tq + 'px;height:' + tq + 'px;border-radius:24px;background:' + p.dest + ';color:' + sobreDest + ';font:800 ' + (MAD ? 42 : 50) + 'px \'' + T + '\';display:flex;align-items:center;justify-content:center">' + (k + 1) + '</span><span style="font-size:' + (MAD ? (String(ps).length > 90 ? 44 : 50) : Math.round((String(ps).length > 90 ? 50 : 58) * kD)) + 'px;font-weight:800;line-height:1.2">' + esc(ps) + '</span></div>'; }).join('') + '</div>', false, false);
           slides[slides.length - 1].ajuda = DN.ajuda;
         }
         if (CHV && +CHV.parte === pi + 1) { fazChave(CHV); chvFeito = true; }
