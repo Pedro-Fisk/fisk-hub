@@ -171,6 +171,7 @@
     css = document.createElement('style');
     css.textContent = '.ft-s{width:1920px;height:1080px;position:relative;overflow:hidden;box-sizing:border-box;transform-origin:0 0}' +
       '.ft-s *{box-sizing:border-box}.ft-s [data-e]{transition:opacity .22s cubic-bezier(.23,1,.32,1),transform .22s cubic-bezier(.23,1,.32,1)}.ft-s [data-e].ft-off{opacity:0;transform:translateY(10px)}' +
+      '.ft-s .ft-palavras{position:absolute;right:26px;top:150px;width:356px;z-index:9;border:5px solid;border-radius:30px;padding:22px 18px 18px;box-shadow:0 14px 34px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.23,1,.32,1)}.ft-s .ft-pal-fechado{transform:translateX(383px)}.ft-s .ft-pal-seta{position:absolute;left:-56px;top:50%;margin-top:-92px;width:54px;height:184px;border:0;border-radius:22px 0 0 22px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0}.ft-s .ft-pal-seta span{writing-mode:vertical-rl;font:800 28px/1 inherit;font-size:28px;font-weight:800}.ft-s .ft-pal-fechado .ft-pal-seta svg{transform:rotate(180deg)}.ft-s .ft-pal-tit{font-size:36px;font-weight:800;line-height:1.1;margin:0 8px 12px}.ft-s .ft-pal-w{display:block;width:100%;text-align:left;background:transparent;border:0;border-top:2px solid rgba(127,127,127,.22);padding:12px 8px;font-weight:700;line-height:1.15;cursor:pointer}.ft-s .ft-pal-fechado>:not(.ft-pal-seta){visibility:hidden}' +
       '.ft-s .ft-trad.ft-off{opacity:0;transform:none}.ft-s .ft-ico{position:absolute;filter:drop-shadow(0 10px 16px rgba(0,0,0,.18));pointer-events:none}' +
       '.ft-s .ft-op{cursor:pointer;transition:transform .15s,background .25s,border-color .25s}.ft-s .ft-op:hover{transform:translateY(-4px)}' +
       '.ft-s .ft-op.ft-certa{background:#31A889 !important;color:#fff !important;border-color:#31A889 !important;box-shadow:0 0 0 12px rgba(49,168,137,.25)}' +
@@ -1391,6 +1392,38 @@
       });
     }
     var voc = L.vocabulary || [];
+    /* O APOIO AO ALUNO (Pedro, 15/12/2026, depois da consultoria: "eu preciso que o aluno fale, com o apoio na tela"). Só liga
+       com L.apoio = { palavras: 'aberto' | 'fechado' | false, som: true }, atividade por atividade:
+       - o CARTÃO DE PALAVRAS flutua à direita no Pair Work (sem tradução; o toque na palavra toca o som; a setinha recolhe);
+       - o 🔊 em cada pergunta toca só a pergunta, nunca os modelos de resposta;
+       - question.imagem ("#id", data:image ou https; lista de 2 quando a pergunta compara) mostra a foto da pergunta;
+       - vocabulary[].imagem: 4 palavras por slide, com a foto ao lado (a tradução continua num clique separado). */
+    var AP = L.apoio && !pele && !cp && !vida ? L.apoio : null;
+    function somP(txt, tam, estilo) {
+      return '<button type="button" class="ft-ouvir" data-ouvir="' + esc(txt) + '" title="' + (es ? 'Escuchar' : 'Listen') + '" style="flex:none;width:' + tam + 'px;height:' + tam + 'px;border-radius:50%;border:0;cursor:pointer;background:' + p.prim + ';color:' + sobrePrim + ';display:flex;align-items:center;justify-content:center;padding:0;' + (estilo || '') + '">' +
+        '<svg viewBox="0 0 24 24" width="' + Math.round(tam * .56) + '" height="' + Math.round(tam * .56) + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>';
+    }
+    function fotosQ(q) { return (AP ? [].concat(q.imagem || []) : []).map(imgDe).filter(Boolean).slice(0, 2); }
+    function poePalavras() {
+      var ws = (L.vocabulary || []).map(function (v) { return String(v.word || '').trim(); }).filter(Boolean).slice(0, 9);
+      if (!AP || AP.palavras === false || !ws.length) return;
+      var aberto = AP.palavras !== 'fechado', todos = [];
+      function aplica() { todos.forEach(function (c) { c.classList.toggle('ft-pal-fechado', !aberto); c.querySelector('.ft-pal-seta').setAttribute('aria-expanded', String(aberto)); }); }
+      slides.forEach(function (s0) {
+        if (!/^(conversa|enquete|dinamica|simulacao)$/.test(s0.tipo)) return;
+        var c = document.createElement('div'); c.className = 'ft-palavras';
+        c.style.cssText = 'background:' + (r.escuro ? p.fundo2 || p.fundo : '#ffffff') + ';border-color:' + p.prim;
+        c.innerHTML = '<button type="button" class="ft-pal-seta" title="' + (es ? 'Mostrar u ocultar las palabras' : 'Show or hide the words') + '" style="background:' + p.prim + ';color:' + sobrePrim + '"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg><span>' + (es ? 'Palabras' : 'Words') + '</span></button>' +
+          '<div class="ft-pal-tit" style="color:' + p.prim + ';font-family:\'' + T + '\'">' + (es ? 'Usa estas palabras' : 'Use these words') + '</div>' +
+          ws.map(function (w) { return '<button type="button" class="ft-pal-w" data-ouvir="' + esc(w) + '" style="font-family:\'' + B + '\';color:' + p.txt + ';font-size:' + (w.length > 17 ? 30 : 36) + 'px">' + esc(w) + '</button>'; }).join('');
+        c.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        c.querySelector('.ft-pal-seta').addEventListener('click', function () { aberto = !aberto; aplica(); });
+        s0.el.appendChild(c); todos.push(c);
+        /* os enfeites dos cantos ficariam espremidos atrás dos cartões: aqui sobra só o de cima, à esquerda, quando há título */
+        [].forEach.call(s0.el.querySelectorAll('.ft-ico'), function (ic) { if (s0.tipo === 'conversa' || parseFloat(ic.style.left) > 1400 || parseFloat(ic.style.top) > 600) ic.style.display = 'none'; });
+      });
+      aplica();
+    }
     function fazVocab() {
     if (voc.length && vida) {
       divisor(rot.iw, 0);
@@ -1418,8 +1451,18 @@
       var longa = voc.some(function (v) { return String(v.word).length > 14 || Math.max.apply(null, String(v.word).split(/\s+/).map(function (x) { return x.length; })) > 8; }), cols = 3;
       /* UM SLIDE SÓ, QUADRADO DE 9 (Pedro, 05/12/2026: "dois slides com quatro blocos não; cabe tudo num slide, um quadrado
          dividido em nove"): 3 colunas x 3 fileiras. Passou de 9 palavras, divide por igual (12 viram 6 + 6). */
+      var comFoto = AP && voc.some(function (v) { return imgDe(v.imagem); });
+      if (comFoto) for (var vf = 0; vf < voc.length; vf += 4) (function (lote) {
+        novo('vocabulario', h2(rot.iw) + '<div style="position:absolute;left:130px;right:230px;top:215px;display:grid;grid-template-columns:1fr 1fr;gap:28px">' + lote.map(function (v, i) {
+          var u = imgDe(v.imagem), maior = Math.max.apply(null, String(v.word).split(/\s+/).map(function (x) { return x.length; }));
+          return '<div data-carta="' + (i + 1) + '" style="position:relative;display:flex;height:378px;background:' + cartao + ';border-radius:30px;border:4px solid ' + p.sec + ';overflow:hidden;cursor:pointer">' +
+            (u ? '<div style="flex:none;width:370px;background:url(&quot;' + esc(u) + '&quot;) ' + esc(v.foco || 'center') + '/cover no-repeat"></div>' : '') +
+            '<div style="flex:1;min-width:0;padding:30px 26px;display:flex;flex-direction:column;justify-content:center"><div style="font:800 ' + Math.max(38, Math.min(66, Math.floor(335 / (.6 * maior)))) + 'px/1.1 \'' + T + '\';color:' + p.prim + '">' + esc(v.word) + '</div>' +
+            (String(v.translation || '').trim() ? '<div data-e="' + (i + 1) + '" class="ft-trad ft-off" style="font-size:40px;font-weight:700;line-height:1.15;margin-top:16px;color:' + p.txt + '">' + esc(v.translation) + '</div>' : '') +
+            '</div>' + somP(v.word, 68, 'position:absolute;right:16px;top:16px;') + '</div>'; }).join('') + '</div>');
+      })(voc.slice(vf, vf + 4));
       var porV = 9; porV = Math.ceil(voc.length / Math.ceil(voc.length / porV));
-      for (var vb = 0; vb < voc.length; vb += porV) (function (lote) {
+      if (!comFoto) for (var vb = 0; vb < voc.length; vb += porV) (function (lote) {
       novo('vocabulario', h2(rot.iw) + '<div style="position:absolute;left:250px;right:250px;top:240px;display:grid;grid-template-columns:repeat(' + cols + ',minmax(0,1fr));gap:24px">' + lote.map(function (v, i) {
         var maior = Math.max.apply(null, String(v.word).split(/\s+/).map(function (x) { return x.length; }));
         /* PRONÚNCIA (27/11/2026): o 🔊 do canto toca a palavra em voz neural (FiskTema.aoOuvir, como no ouça e escolha) */
@@ -1579,6 +1622,20 @@
               (q.modelAnswers || []).map(function (r) { return '<div style="font:500 ' + tamR + 'px/1.3 \'' + B + '\';margin-top:10px;opacity:.9">' + esc(r) + '</div>'; }).join('') + frasesT(q, tamR, '#fff') + '</div>'; }).join('') + '</div>');
           n0 += grupo.length; return;
         }
+        if (AP) {   /* com o apoio: o cartão de palavras mora à direita (1480 em diante), o 🔊 e a foto dentro de cada pergunta */
+          var altC = Math.floor((996 - 14 * (grupo.length - 1)) / grupo.length), temCartao = AP.palavras !== false;
+          novo('conversa', '<div style="position:absolute;left:56px;right:' + (temCartao ? 452 : 220) + 'px;top:48px;bottom:36px;display:flex;flex-direction:column;justify-content:center;gap:14px">' + grupo.map(function (q, j) {
+            var fs = fotosQ(q), ms = (q.modelAnswers || []), util = (temCartao ? 1412 : 1644) - 180 - (fs.length ? (fs.length > 1 ? 404 : 300) : 0);
+            /* a letra desce só se a pergunta com os modelos não couber na altura do cartão */
+            var tq = 50, tr = 38, conta = function () { return Math.ceil(String(q.question).length * tq * .49 / util) * tq * 1.15 + ms.reduce(function (a, x) { return a + Math.ceil(String(x).length * tr * .49 / (util - 30)) * tr * 1.2 + 4; }, 0) + 40; };
+            while (conta() > altC && tq > 44) { tq -= 2; tr -= 1; }
+            return '<div data-e="' + (j + 1) + '" class="ft-off" style="display:flex;gap:22px;align-items:stretch;min-height:' + Math.min(altC, 200) + 'px;background:' + fundoCard + ';border-radius:28px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.10)' + (r.escuro ? ';border:2px solid rgba(255,255,255,.10)' : '') + '">' +
+              '<div style="flex:none;width:84px;margin:16px 0 14px 20px;display:flex;flex-direction:column;align-items:center;gap:12px"><span style="width:76px;height:76px;border-radius:24px;background:' + p.dest + ';color:' + sobreDest + ';font:800 46px \'' + T + '\';display:flex;align-items:center;justify-content:center">' + (n0 + j + 1) + '</span>' + (AP.som === false ? '' : somP(q.question, 64)) + '</div>' +
+              '<div style="flex:1;min-width:0;padding:14px 18px 14px 0;align-self:center"><div style="font-size:' + tq + 'px;font-weight:800;line-height:1.15">' + esc(q.question) + '</div>' +
+              (ms.length ? '<ul style="list-style:none;margin:8px 0 0;padding:0;font-size:' + tr + 'px;font-weight:600;line-height:1.2">' + ms.map(function (x) { return '<li style="display:flex;gap:14px;margin-top:4px"><span style="color:' + p.dest + ';flex:none">•</span><span style="opacity:.85">' + esc(x) + '</span></li>'; }).join('') + '</ul>' : '') + frasesT(q, tr, p.dest) + '</div>' +
+              (fs.length ? '<div style="flex:none;width:' + (fs.length > 1 ? 404 : 300) + 'px;display:flex;gap:4px">' + fs.map(function (u, k) { return '<div style="flex:1;background:url(&quot;' + esc(u) + '&quot;) ' + esc([].concat(q.foco || 'center')[k] || 'center') + '/cover no-repeat"></div>'; }).join('') + '</div>' : '') + '</div>'; }).join('') + '</div>');
+          n0 += grupo.length; return;
+        }
         /* com 4 o cartão fica mais largo (quebra menos linha) e o slide usa mais da altura; a letra continua a do degrau "cheio" */
         novo('conversa', '<div style="position:absolute;left:' + (quatro ? 150 : 220) + 'px;right:' + (quatro ? 210 : 220) + 'px;top:' + (quatro ? 40 : 60) + 'px;bottom:' + (quatro ? 34 : 50) + 'px;display:flex;flex-direction:column;justify-content:center">' + grupo.map(function (q, j) {
           var num = n0 + j + 1;
@@ -1694,9 +1751,9 @@
         if ((pt.perguntas || []).length) { fazConversa(pt.perguntas, null, nConv); nConv += pt.perguntas.length; }
         var EQ = pt.enquete;
         if (EQ && (EQ.opcoes || []).length >= 2) {
-          var ops = EQ.opcoes.slice(0, 4), larg = ops.length === 4 ? 340 : 420;
+          var ops = EQ.opcoes.slice(0, 4), larg = AP ? (ops.length === 4 ? 324 : 400) : ops.length === 4 ? 340 : 420;
           novo('enquete', h2(es ? '¡Vota!' : 'Class vote!') + '<div style="position:absolute;left:250px;right:250px;top:200px;font:800 56px/1.2 \'' + T + '\'">' + esc(EQ.pergunta || '') + '</div>' +
-            '<div style="position:absolute;left:120px;right:120px;top:380px;bottom:70px;display:flex;gap:34px;justify-content:center;align-items:stretch">' +
+            '<div style="position:absolute;' + (AP ? 'left:56px;right:452px' : 'left:120px;right:120px') + ';top:380px;bottom:70px;display:flex;gap:' + (AP ? 28 : 34) + 'px;justify-content:center;align-items:stretch">' +
             ops.map(function (o) { var u2 = o.img ? imgDe(o.img) : '';
               return '<button type="button" class="ft-op ft-voto" data-n="0" style="width:' + larg + 'px;border:5px solid ' + p.sec + ';border-radius:36px;background:' + cartao + ';color:' + p.txt + ';display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:30px 20px 26px;font-family:inherit">' +
                 (u2 ? '<div style="width:220px;height:220px;border-radius:50%;background:url(&quot;' + esc(u2) + '&quot;) center/cover"></div>' : '<img alt="" src="' + ico(base, o.icone || 'sparkles') + '" onerror="this.remove()" style="width:210px;height:210px">') +
@@ -1711,7 +1768,7 @@
         if (DN && (DN.passos || []).length) {
           novo('dinamica', h2(DN.titulo || (es ? 'Dinámica' : 'Group challenge')) +
             (DN.minutos ? '<div style="position:absolute;right:120px;top:70px">' + chip('⏱ ' + DN.minutos + (es ? ' min para prepararse' : ' min to prepare'), p.dest, sobreDest) + '</div>' : '') +
-            '<div style="position:absolute;' + (MAD ? 'left:200px;right:200px;top:225px' : 'left:250px;right:250px;top:250px') + '">' + DN.passos.map(function (ps, k) {
+            '<div style="position:absolute;' + (MAD ? 'left:200px;right:200px;top:225px' : AP ? 'left:110px;right:470px;top:230px' : 'left:250px;right:250px;top:250px') + '">' + DN.passos.map(function (ps, k) {
               var tq = MAD ? 72 : 86;   /* no pergaminho cada passo ganha borda e respiro: letra um pouco menor para os 5 passos caberem */
               return '<div data-e="' + (k + 1) + '" class="ft-off" style="display:flex;gap:24px;align-items:center;margin-bottom:' + (MAD ? '16px;padding:10px 22px;' + PAP : '36px') + '"><span style="flex:none;width:' + tq + 'px;height:' + tq + 'px;border-radius:24px;background:' + p.dest + ';color:' + sobreDest + ';font:800 ' + (MAD ? 42 : 50) + 'px \'' + T + '\';display:flex;align-items:center;justify-content:center">' + (k + 1) + '</span><span style="font-size:' + (MAD ? (String(ps).length > 90 ? 44 : 50) : String(ps).length > 90 ? 50 : 58) + 'px;font-weight:800;line-height:1.2">' + esc(ps) + '</span></div>'; }).join('') + '</div>', false, false);
         }
@@ -1863,6 +1920,7 @@
     else if (!pele) novo('fechamento', '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="font:800 ' + (posterDe('fechamento') ? 112 : 150) + 'px/1.05 \'' + T + '\';color:' + p.prim + ';text-align:center;max-width:1300px">' + esc(rot.fim) + '</div></div>' +
       (L.creditos ? '<div style="position:absolute;right:' + (SELO ? 500 : 240) + 'px;bottom:36px;max-width:1100px;text-align:right;font:600 22px/1.35 \'' + B + '\';opacity:.75">' + (es ? 'Imágenes: ' : 'Images: ') + esc(String(L.creditos).slice(0, 400)) + '</div>' : ''), true);
 
+    poePalavras();
     slides.forEach(function (s) { s.es = es; ligar(s); });   /* es: o "Correct!" do jogo sai na língua da aula */
     poeSelo(slides, SELO);
     /* nas Buddy Talks, o urso mora no canto de baixo à direita dos slides grandes: lá o balão sobe para o canto de cima */
@@ -2036,7 +2094,7 @@
     [].forEach.call(el.querySelectorAll('.ft-audio'), function (b) {
       b.addEventListener('click', function (ev) { ev.stopPropagation(); if (raiz.FiskTema && raiz.FiskTema.aoAudio) raiz.FiskTema.aoAudio(+b.getAttribute('data-audio'), b, el); });
     });
-    [].forEach.call(el.querySelectorAll('.ft-ouvir'), function (b) {
+    [].forEach.call(el.querySelectorAll('.ft-ouvir,.ft-pal-w'), function (b) {   /* .ft-pal-w: as palavras do cartão; classe própria porque o PDF esconde os .ft-ouvir */
       b.addEventListener('click', function (ev) { ev.stopPropagation(); if (raiz.FiskTema && raiz.FiskTema.aoOuvir) raiz.FiskTema.aoOuvir(b.getAttribute('data-ouvir'), b); });
     });
     /* O VÍDEO (Countries): o player só nasce no toque do professor, para a foto dos celulares e o deck guardado não
