@@ -85,7 +85,7 @@ async function iniciar(){
  await contagem();contando=false;
  const id=Date.now(),reg={id,nome:licao.titulo,tipo:TIPO,ms:0,completa:false,segs:[]};await salvarReg(reg);
  gravacao={id,r:null,ms:0,u:0,n:0,s:0,reg,ev:[{t:0,cena,passo,riscos:riscos.filter(r=>!r.fim)}],antes:[],fila:Promise.resolve(),fluxo:new MediaStream([...$('tela').captureStream(30).getVideoTracks(),...saida.stream.getAudioTracks()])};
- novoTrecho();
+ $('onde').hidden=true;novoTrecho();
 }
 /* cada recomeço é um trecho: um gravador novo, com os pedaços marcados pelo número do trecho */
 function novoTrecho(){const G=gravacao,reg=G.reg,s=G.s++;reg.segs.push({s,manter:null});
@@ -146,7 +146,7 @@ async function recomecar(){const G=gravacao;if(!revisao||!revisao.marcas||contan
   if(i){G.reg.segs=G.reg.segs.slice(0,m[i-1].seg+1);G.reg.segs[m[i-1].seg].manter=m[i-1].n}else G.reg.segs=[];G.ev=G.ev.filter((e,k)=>!k||e.t<=t*1000)}
  G.ms=t*1000;const e=G.ev[G.ev.length-1];cena=e.cena;passo=e.passo;riscos=(e.riscos||[]).map(r=>({...r,fim:0}));traco=null;antes=null;trans=null;marcar();painel();$('tempo').textContent=mmss(t);fecharRevisao();await contagem();contando=false;novoTrecho()}
 async function desfazer(){const G=gravacao,a=G.antes.pop();if(!a)return;G.reg.segs=a.segs;G.ev=a.ev;G.ms=a.ms;$('tempo').textContent=mmss(a.ms/1000);await salvarReg(G.reg);await abrirRevisao()}
-async function baixar(id){let x;try{x=await arquivo(id)}catch(e){avisar('Não consegui juntar os trechos: '+e.message);return}const{reg,blob}=x,a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=reg.nome+(reg.completa?'':' (interrompida)')+(reg.tipo.includes('mp4')?'.mp4':'.webm');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+async function baixar(id){let x;try{x=await arquivo(id)}catch(e){avisar('Não consegui juntar os trechos: '+e.message);return}const{reg,blob}=x,a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=reg.nome+(reg.completa?'':' (interrompida)')+(reg.tipo.includes('mp4')?'.mp4':'.webm');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);const o=$('onde'),b=document.createElement('b');b.textContent=a.download;o.replaceChildren('⬇ O vídeo foi baixado para a pasta Downloads (Transferências) deste computador, com o nome ',b,'. Para achar, clique na setinha de downloads no alto do navegador e depois na pastinha ao lado do vídeo.'+(reg.drive?'':' Agora é só clicar em Enviar para o Drive, aqui na lista.'));o.hidden=false;o.scrollIntoView({block:'nearest',behavior:'smooth'})}
 /* ---------- enviar para o Drive: pedaços de 8 MB direto à pasta, pela sessão aberta no servidor (Gravador.js) ---------- */
 const envios={};
 function pedacoDrive(url,blob,ini,andar){return new Promise((ok,no)=>{const fim=Math.min(ini+8388608,blob.size)-1,x=new XMLHttpRequest();x.open('PUT',url);x.setRequestHeader('Content-Range',`bytes ${ini}-${fim}/${blob.size}`);x.upload.onprogress=e=>e.lengthComputable&&andar((ini+e.loaded)/blob.size);
