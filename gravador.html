@@ -36,9 +36,11 @@ label{display:block;font-size:13px;margin:8px 0 3px}select,input[type=range]{wid
 <label for="cam">Câmera</label><select id="cam"></select><label for="mic">Microfone</label><select id="mic"></select><div class="vu" title="Nível do microfone"><i id="vu"></i></div><small id="vutxt">Fale para testar o som.</small>
 <label for="ganho">Volume do microfone</label><input id="ganho" type="range" min="0" max="3" step="0.05" value="1">
 <label class="ck"><input type="checkbox" id="ruido" checked> Reduzir barulho de fundo</label>
+<label for="fundo">Plano de fundo da câmera</label><select id="fundo"><option value="">Sem efeito (fundo real)</option><option value="desfoque">Desfocado</option><option value="azul">Azul Fisk</option><option value="vermelho">Vermelho Fisk</option><option value="claro">Claro</option><option value="minha">Minha imagem</option><option value="nova">Escolher outra imagem…</option></select><input type="file" id="arqFundo" accept="image/*" hidden><small id="fundoTxt" role="status"></small>
 <label for="zoom">Zoom da câmera na janela</label><input id="zoom" type="range" min="1" max="2" step="0.02" value="1"><label for="desl">Posição do rosto na janela</label><input id="desl" type="range" min="-1" max="1" step="0.02" value="0"></div>
 <div class="cx"><h2>Transição entre as cenas</h2><select id="trans" aria-label="Transição"><option value="faixas">Faixas azul e vermelha</option><option value="tinta">Tinta</option></select><label class="ck"><input type="checkbox" id="ouvir"> Ouvir os efeitos (use fone)</label></div>
 <div class="cx"><h2>Próximo</h2><img id="prox" alt="Próximo quadro"></div>
 <div class="cx"><h2>Gravações neste computador</h2><div id="onde" role="status" hidden></div><small>Ao encerrar, o vídeo baixa sozinho para a pasta Downloads. Uma cópia fica guardada aqui, neste navegador, até você clicar em Apagar. Limpar os dados do navegador também apaga essa cópia.</small><br><small id="espaco"></small><div id="lista"></div></div></aside></main>
 <script src="assets/fisk-shared.js?v=82b1d3360e"></script>
-<script src="assets/gravador.js?v=dc3ab3da18"></script></body></html>
+<script src="assets/gravador-fundo.js?v=8bb4d82bef"></script>
+<script src="assets/gravador.js?v=ddc3b78cb0"></script></body></html>
