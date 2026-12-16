@@ -214,7 +214,7 @@
 
   /* ══ OS SEIS VISUAIS (Pedro, 05/12/2026: "sem tantos emojis, com outra fonte, outra disposição dos itens e, quando tiver
      imagens e ícones, outra estética"; os seis aprovados no mesmo dia, para rodar entre as atividades NOVAS).
-     design.visual = 'revista' | 'suico' | 'pop' | 'cinema' | 'caderno' | 'suave' (e os três TED, mais abaixo: 'ted-palco' | 'ted-faixa' | 'ted-citacao'; e, de 15/12/2026, 'tube' (YouTubers) e 'galaxia' (Star Wars)) troca a cara do deck inteiro: paleta e
+     design.visual = 'revista' | 'suico' | 'pop' | 'cinema' | 'caderno' | 'suave' (e os três TED, mais abaixo: 'ted-palco' | 'ted-faixa' | 'ted-citacao'; e, de 15/12/2026, 'tube' (YouTubers) e 'galaxia' (Star Wars); de 16/12/2026, 'magia' (animação, noite encantada)) troca a cara do deck inteiro: paleta e
      fontes do visual (as da receita ficam de lado), ícones de traço fino em SVG embutido (nada de emoji colorido nem de
      Fluent de enfeite), as fotos no tratamento do visual e o logo oficial da FISK (o balão) no canto inferior direito de
      TODO slide, com o canto reservado: o conteúdo para antes de y 930 (ou de x 1640). As fotos saem de L.posteres (o
@@ -852,6 +852,83 @@
     return V;
   };
   VISUAIS.galaxia = FAB.galaxia();
+  /* ══ MAGIA (Pedro, 16/12/2026, Movies & Series de animação: "queria mais bonitos, cara de Disney"). Noite de cinema
+     encantada, sem marca nem letra de estúdio: céu em degradê do anil ao violeta com brilho quente no horizonte,
+     estrelas fixas, poeira dourada em arco nos slides grandes, colinas em silhueta, cartões de vidro com filete dourado,
+     Fraunces (serifa macia de livro de histórias) nos títulos e Quicksand no texto. As fotos entram em janela de arco
+     ou em bolha com brilho. design.cores = { c1?: o dourado, c2?: o meio do céu, c3?: o brilho do horizonte }. ══════════ */
+  var MG = { n: 0 };
+  FAB.magia = function (cs) {
+    cs = cs || {};
+    var A = cs.c1 || '#FFD27A', S2 = cs.c2 || '#2B3A9C', S3 = cs.c3 || '#FF9EC7', TOP = '#0B1036', BG = '#141B4D', K = '#FFFBF2', M = '#C9CCEB';
+    var FR = "'Fraunces'", QS = "'Quicksand'";
+    var ceu = (function () {
+      var h = 11, rnd = function () { h = (h * 16807) % 2147483647; return h / 2147483647; }, g = [];
+      for (var i = 0; i < 190; i++) {
+        var x = (rnd() * 100).toFixed(2), y = (rnd() * 72).toFixed(2), r = rnd(), s = r > .96 ? 3.6 : r > .85 ? 2.5 : r > .55 ? 1.7 : 1.2, a = (.35 + rnd() * .65).toFixed(2);
+        g.push('radial-gradient(' + s + 'px ' + s + 'px at ' + x + '% ' + y + '%,rgba(255,250,230,' + a + ') 50%,transparent 100%)');
+      }
+      return g.concat(['radial-gradient(ellipse 1300px 520px at 50% 112%,' + alfa(S3, .55) + ',transparent 70%)', 'radial-gradient(ellipse 900px 600px at 85% 10%,' + alfa(S2, .55) + ',transparent 70%)',
+        'linear-gradient(180deg,' + TOP + ' 0%,' + BG + ' 38%,' + S2 + ' 78%,' + alfa(S3, .9) + ' 118%)']).join(',');
+    })();
+    var brilho = function (x, y, s, cor) { cor = cor || A;
+      return '<svg width="' + s * 4 + '" height="' + s * 4 + '" viewBox="0 0 40 40" style="position:absolute;left:' + (x - s * 2) + 'px;top:' + (y - s * 2) + 'px;filter:drop-shadow(0 0 ' + Math.round(s * .8) + 'px ' + cor + ')"><path d="M20 2 Q22 18 38 20 Q22 22 20 38 Q18 22 2 20 Q18 18 20 2Z" fill="' + cor + '"/><circle cx="20" cy="20" r="3.2" fill="#fff"/></svg>'; };
+    var estrela = function (s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 40 40" style="display:block;flex:none;filter:drop-shadow(0 0 6px ' + A + ')"><path d="M20 2 Q22 18 38 20 Q22 22 20 38 Q18 22 2 20 Q18 18 20 2Z" fill="' + A + '"/></svg>'; };
+    /* o arco de poeira dourada: pontinhos que crescem ao longo da curva, terminando num brilho */
+    var arco = function (x0, y0, x1, y1, alto) {
+      var cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - alto, pts = '';
+      for (var i = 0; i <= 46; i++) { var t = i / 46, x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1, y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+        pts += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (1 + t * 3.4).toFixed(1) + '" fill="' + (i % 3 ? A : '#fff') + '" opacity="' + (.25 + t * .75).toFixed(2) + '"/>'; }
+      return '<svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0;filter:drop-shadow(0 0 8px ' + alfa(A, .8) + ')">' +
+        '<path d="M' + x0 + ' ' + y0 + ' Q' + cx + ' ' + cy + ' ' + x1 + ' ' + y1 + '" stroke="' + alfa(A, .35) + '" stroke-width="3" fill="none"/>' + pts + '</svg>' + brilho(x1, y1, 14);
+    };
+    var colinas = function (op) { return '<svg width="1920" height="300" viewBox="0 0 1920 300" preserveAspectRatio="none" style="position:absolute;left:0;bottom:0;opacity:' + (op || 1) + '">' +
+      '<path d="M0 150 Q260 40 560 140 T1180 120 T1920 90 V300 H0Z" fill="' + alfa('#2A1F6B', .85) + '"/><path d="M0 230 Q380 120 800 210 T1920 180 V300 H0Z" fill="#120E3A"/></svg>'; };
+    var vidro = 'background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border:2px solid ' + alfa(A, .55) + ';box-shadow:0 0 22px ' + alfa(A, .25) + ',inset 0 0 30px rgba(255,255,255,.05);border-radius:26px;';
+    var janela = function (u, x, y, w, h) {   /* a foto numa janela em arco, com moldura dourada e brilho */
+      var forma = 'border-radius:' + Math.round(w / 2) + 'px ' + Math.round(w / 2) + 'px 28px 28px;';
+      return '<div style="' + caixaV(x - 14, y - 14, w + 28, h + 28) + forma.replace(/(\d+)px/g, function (m, n) { return (+n + 14) + 'px'; }) + 'border:3px solid ' + A + ';box-shadow:0 0 30px ' + alfa(A, .6) + ',0 0 120px ' + alfa(S3, .45) + '"></div>' +
+        '<div style="' + caixaV(x, y, w, h) + forma + 'overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)">' + imV(u, 'inset:0;width:100%;height:100%') + '</div>' + brilho(x + w - 10, y + 40, 12) + brilho(x + 20, y + h - 30, 8, '#fff');
+    };
+    var bolha = function (u, x, y, d) { return '<div style="' + caixaV(x, y, d, d) + 'border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px ' + A + ',0 0 40px 8px ' + alfa(A, .55) + ',0 0 160px ' + alfa(S3, .5) + '">' + imV(u, 'inset:0;width:100%;height:100%') + '</div>' + brilho(x + d * .86, y + d * .12, 13) + brilho(x + d * .1, y + d * .8, 9, '#fff'); };
+    var V = { t: 'Fraunces', b: 'Quicksand', kt: .56, kb: .52, maiusc: false, escuro: true, qPeso: 700, rPeso: 600, rPre: '✦ ', raio: '26px', raioVid: 28,
+      gf: ['Fraunces:wght@600;700;800', 'Quicksand:wght@500;600;700'],
+      fotoIntro: [0, 0, 820, 1080],
+      p: { fundo: BG, fundo2: '#1C2560', prim: K, sec: A, dest: A, txt: K }, c: { txt: K, acc: A, accT: A, mut: M, card: '#1C2560' },
+      fundo: function (tipo) {
+        var grande = /^(capa|divisor|parte|fechamento)$/.test(tipo);
+        return { css: 'background-color:' + BG + ';background-image:' + ceu + ';', html: grande ? colinas() : colinas(.55) + brilho(1800, 70, 7) + brilho(90, 110, 5, '#fff') };
+      },
+      kick: function (t, cor) { return '<div style="font:700 30px/1.3 ' + QS + ';letter-spacing:.32em;text-transform:uppercase;color:' + (cor || A) + ';text-shadow:0 0 14px ' + alfa(A, .5) + '">' + esc(t) + '</div>'; },
+      tit: function (t, s) { return '<div style="font:800 ' + s + 'px/1.02 ' + FR + ';color:' + K + ';text-shadow:0 0 24px ' + alfa(A, .45) + ',0 0 60px ' + alfa(S3, .35) + ',0 4px 24px rgba(0,0,0,.45)">' + esc(t) + '</div>'; },
+      foto: function (u, x, y, w, h) { return janela(u, x + 90, y + 120, Math.min(w - 180, 620), h - 240); },
+      num: function (n, i, s) { return '<span style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:' + Math.round(s * 1.25) + 'px;height:' + Math.round(s * 1.25) + 'px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3D1,' + A + ' 60%,' + alfa(A, .8) + ');color:#1B1450;font:800 ' + Math.round(s * .72) + 'px/1 ' + FR + ';box-shadow:0 0 18px ' + alfa(A, .6) + '">' + n + '</span>'; },
+      cel: function (i) { var cc = [A, S3, '#8FD3FF', '#9BE7B0'][(i || 0) % 4]; return { css: vidro + 'border-color:' + cc + ';box-shadow:0 0 26px ' + alfa(cc, .35) + ',inset 0 0 40px ' + alfa(cc, .12) + ';padding:20px 26px;', cor: K, tc: M, ti: '' }; }, gap: '24px 30px',
+      op: function () { return vidro; },
+      quadro: vidro,
+      modo: 'col', qPad: 50, qW: 130, qGap: 18,
+      qItem: function (n, j, txt) { return '<div style="display:flex;gap:30px;align-items:flex-start;padding:22px 30px;' + vidro + '">' + V.num(n, j, 64) + '<div style="min-width:0">' + txt + '</div></div>'; },
+      capa: function (o) {
+        MG.n = 0;
+        var tags = (o.tags || []).map(function (x) { return '<span style="background:' + alfa(A, .16) + ';border:2px solid ' + A + ';color:' + A + ';padding:10px 26px;border-radius:999px;font:700 28px/1 ' + QS + ';letter-spacing:.12em;text-transform:uppercase">' + esc(x) + '</span>'; }).join('');
+        var texto = function (larg) { return V.kick(o.conv) + '<div style="display:flex;align-items:center;gap:16px;margin:26px 0 22px">' + estrela(30) + '<div style="height:2px;width:200px;background:linear-gradient(to right,' + A + ',transparent)"></div></div>' +
+          V.tit(o.tit, tamT(o.tit, 150, larg, .56)) + (o.sub ? '<div style="font:600 40px/1.35 ' + QS + ';color:' + M + ';margin-top:26px">' + esc(o.sub) + '</div>' : '') + '<div style="margin-top:44px;display:flex;gap:16px">' + tags + '</div>'; };
+        if (o.foto) return arco(120, 980, 1640, 150, 380) + janela(o.foto, 1180, 90, 560, 780) + '<div style="position:absolute;left:150px;width:920px;top:0;bottom:120px;display:flex;flex-direction:column;justify-content:center">' + texto(920) + '</div>';
+        return arco(160, 900, 1760, 200, 360) + '<div style="position:absolute;left:200px;right:200px;top:0;bottom:120px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + texto(1500) + '</div>';
+      },
+      divisor: function (o) {
+        var n = MG.n++;
+        var orn = '<div style="display:flex;align-items:center;gap:18px;margin:30px 0"><div style="height:2px;width:130px;background:linear-gradient(to left,' + A + ',transparent)"></div>' + estrela(30) + '<div style="height:2px;width:130px;background:linear-gradient(to right,' + A + ',transparent)"></div></div>';
+        if (!o.foto || o.ico === 'coracao') return arco(200, 860, 1720, 230, 300) + '<div style="position:absolute;left:200px;right:200px;top:0;bottom:140px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + V.kick(o.kick) + orn + V.tit(o.tit, tamT(o.tit, 150, 1500, .56)) + '</div>';
+        var titulo = function (x, w) { return '<div style="position:absolute;left:' + x + 'px;width:' + w + 'px;top:0;bottom:140px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) +
+          '<div style="display:flex;align-items:center;gap:16px;margin:26px 0">' + estrela(28) + '<div style="height:2px;width:180px;background:linear-gradient(to right,' + A + ',transparent)"></div></div>' + V.tit(o.tit, tamT(o.tit, 130, w, .56)) + '</div>'; };
+        if (n % 2 === 0) return arco(140, 900, 1500, 160, 260) + bolha(o.foto, 1120, 170, 640) + titulo(150, 880);
+        return arco(1780, 900, 420, 160, 260) + janela(o.foto, 170, 130, 560, 800) + titulo(880, 900);
+      }
+    };
+    return V;
+  };
+  VISUAIS.magia = FAB.magia();
   function visualCom(vis, cores) { return cores && typeof cores === 'object' && !Array.isArray(cores) ? FAB[vis](cores) : VISUAIS[vis]; }
   function visualDe(d) { return d && !d.pele && typeof d.visual === 'string' && VISUAIS.hasOwnProperty(d.visual) ? d.visual : ''; }
 
