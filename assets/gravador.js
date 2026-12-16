@@ -11,6 +11,12 @@ const carrega=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.on
 const json=u=>fetch(u).then(r=>{if(!r.ok)throw Error('Não carregou '+u);return r.json()});
 const n3=n=>String(n).padStart(3,'0');
 
+/* ---------- escolha da lição: primeiro o livro, depois só as lições dele; ✓ marca as que já têm gravação completa (fica neste computador) ---------- */
+let IND=[];const feitas=()=>{try{return new Set(JSON.parse(localStorage.gravFeitas||'[]'))}catch(_){return new Set}};
+function menuLicoes(qual,livro){const c=livro||$('livro').value,s=feitas(),cursos=[...new Set(IND.map(l=>l.curso))],at=qual||(licao&&licao.id);
+ $('livro').replaceChildren(...cursos.map(k=>{const t=IND.filter(l=>l.curso===k),n=t.filter(l=>s.has(l.id)).length;return new Option(`${k} (${n} de ${t.length} gravadas)`,k)}));$('livro').value=cursos.includes(c)?c:cursos[0];
+ const m=IND.filter(l=>l.curso===$('livro').value);$('licao').replaceChildren(...m.map(l=>new Option((s.has(l.id)?'✓ ':'\u2003 ')+l.nome,l.id)));if(m.some(l=>l.id===at))$('licao').value=at}
+function marcarFeita(id){if(!id)return;const s=feitas();s.add(id);localStorage.gravFeitas=JSON.stringify([...s]);menuLicoes()}
 /* ---------- cursor e riscos: uma camada por cima do slide, que entra no vídeo e nunca muda o slide ---------- */
 let modo='cursor',cor='vermelho',ponteiro=null,traco=null,riscos=[];const CORES={vermelho:{c:'#e01818',l:9,a:1},azul:{c:'#1664e0',l:9,a:1},marca:{c:'#ffd400',l:46,a:.42}},DURA=2500,SOME=600;
 const slideDe=n=>licao?licao.slides.findIndex(s=>s.quadros.includes(n)):-1,comSlide=()=>cena!=='cam'&&!vinheta&&!revisao;
@@ -83,7 +89,7 @@ async function iniciar(){
  contando=true;await ac.resume();navigator.storage.persist&&navigator.storage.persist();
  try{trava=await navigator.wakeLock.request('screen')}catch(_){}
  await contagem();contando=false;
- const id=Date.now(),reg={id,nome:licao.titulo,tipo:TIPO,ms:0,completa:false,segs:[]};await salvarReg(reg);
+ const id=Date.now(),reg={id,licao:licao.id,nome:licao.titulo,tipo:TIPO,ms:0,completa:false,segs:[]};await salvarReg(reg);
  gravacao={id,r:null,ms:0,u:0,n:0,s:0,reg,ev:[{t:0,cena,passo,riscos:riscos.filter(r=>!r.fim)}],antes:[],fila:Promise.resolve(),fluxo:new MediaStream([...$('tela').captureStream(30).getVideoTracks(),...saida.stream.getAudioTracks()])};
  $('onde').hidden=true;novoTrecho();
 }
@@ -95,7 +101,7 @@ function novoTrecho(){const G=gravacao,reg=G.reg,s=G.s++;reg.segs.push({s,manter
  r.start(PEDACO);botoes()}
 async function pararTrecho(){const G=gravacao,r=G.r;if(r&&r.state!=='inactive')await new Promise(ok=>{r.onstop=ok;r.stop()});await G.fila}
 function pausar(){if(!gravacao||vinheta||revisao||contando)return;const r=gravacao.r;if(r.state==='recording')r.pause();else if(r.state==='paused'){gravacao.u=performance.now();r.resume()}botoes()}
-async function terminar(){const G=gravacao;if(!G||G.fim||contando)return;G.fim=true;await pararTrecho();fecharRevisao();G.reg.completa=true;G.reg.ms=G.ms;await salvarReg(G.reg);G.fluxo.getVideoTracks().forEach(t=>t.stop());gravacao=null;vinheta=null;trava&&trava.release();botoes();await mostrar();baixar(G.id)}
+async function terminar(){const G=gravacao;if(!G||G.fim||contando)return;G.fim=true;await pararTrecho();fecharRevisao();G.reg.completa=true;G.reg.ms=G.ms;await salvarReg(G.reg);marcarFeita(G.reg.licao);G.fluxo.getVideoTracks().forEach(t=>t.stop());gravacao=null;vinheta=null;trava&&trava.release();botoes();await mostrar();baixar(G.id)}
 async function encerrar(){if(!gravacao||vinheta||trans||revisao||contando)return;if(gravacao.r.state==='paused')pausar();vin.currentTime=0;vinheta={ativa:false};botoes();
  transitar(()=>{vinheta.ativa=true;cena='cam';passo=0;antes=null;marcar();painel();tocar('vinheta');vin.play();vin.onended=()=>setTimeout(terminar,250)})}
 function botoes(){const r=gravacao&&gravacao.r&&gravacao.r.state;$('palco').classList.toggle('rec',r==='recording');$('rec').innerHTML=(r==='recording'?'❚❚ Pausar':r==='paused'?'● Continuar':'● Gravar')+'<kbd>R</kbd>';$('rec').disabled=!!revisao||!!vinheta;$('fim').disabled=!r||!!vinheta||!!revisao;$('para').disabled=!gravacao||!!vinheta;$('rever').hidden=!gravacao||!!revisao||!TIPO.includes('mp4');$('rever').disabled=!!vinheta;$('licao').disabled=!!gravacao;$('cam').disabled=$('mic').disabled=$('liga').disabled=$('ruido').disabled=!!gravacao;$('estado').textContent=revisao?'Revendo':r==='recording'?'Gravando':r==='paused'?'Pausado':'Pronto'}
@@ -167,9 +173,10 @@ async function mostrar(){const e=await navigator.storage.estimate();$('espaco').
 document.querySelectorAll('[data-cena]').forEach(b=>b.onclick=()=>irCena(b.dataset.cena));document.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>escolher(b.dataset.modo));document.querySelectorAll('[data-cor]').forEach(b=>b.onclick=()=>escolher('',b.dataset.cor));$('apaga').onclick=apagarRiscos;escolher('cursor');
 $('vai').onclick=()=>ir(1);$('volta').onclick=()=>ir(-1);$('rec').onclick=()=>gravacao?pausar():iniciar();$('fim').onclick=encerrar;$('rever').onclick=rever;$('toca').onclick=tocarPrevia;$('daqui').onclick=recomecar;$('desfaz').onclick=desfazer;$('linha').oninput=e=>irMarca(+e.target.value);$('menos5').onclick=()=>revisao&&irMarca(marcaEm(Math.max(0,(revisao.i?revisao.marcas[revisao.i-1].t:0)-5)));$('previa').ontimeupdate=()=>{const v=$('previa');if(revisao&&revisao.marcas&&!v.paused){$('linha').value=marcaEm(v.currentTime);$('linhaAgora').textContent=mmss(v.currentTime)}};$('previa').onended=()=>revisao&&irMarca(revisao.marcas.length);$('para').onclick=terminar;$('liga').onclick=ligar;
 $('cam').onchange=e=>tentar(async()=>{await ligarCam(e.target.value);localStorage.gravCam=e.target.value});$('mic').onchange=e=>tentar(async()=>{await ligarMic(e.target.value);localStorage.gravMic=e.target.value});
-$('ruido').onchange=()=>micStream&&tentar(()=>ligarMic($('mic').value));$('ganho').oninput=e=>ganho.gain.value=+e.target.value;$('ouvir').onchange=e=>ouvir.gain.value=e.target.checked?1:0;$('licao').onchange=e=>abrirLicao(e.target.value).catch(x=>avisar(x.message));
+$('ruido').onchange=()=>micStream&&tentar(()=>ligarMic($('mic').value));$('ganho').oninput=e=>ganho.gain.value=+e.target.value;$('ouvir').onchange=e=>ouvir.gain.value=e.target.checked?1:0;$('licao').onchange=e=>{localStorage.gravLicao=e.target.value;abrirLicao(e.target.value).catch(x=>avisar(x.message))};$('livro').onchange=e=>{localStorage.gravLivro=e.target.value;menuLicoes();$('licao').onchange({target:$('licao')})};
 document.addEventListener('change',e=>e.target.blur());document.addEventListener('click',e=>{const b=e.target.closest('button');b&&b.blur()});
 document.addEventListener('keydown',e=>{if(revisao&&e.key===' '){e.preventDefault();revisao.marcas&&tocarPrevia();return}if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||/SELECT|INPUT/.test(e.target.tagName))return;const f={'1':()=>irCena('cam'),'2':()=>irCena('lado'),'3':()=>irCena('slide'),' ':()=>ir(1),ArrowRight:()=>ir(1),PageDown:()=>ir(1),ArrowLeft:()=>ir(-1),PageUp:()=>ir(-1),r:()=>$('rec').click(),f:encerrar,v:rever,c:()=>escolher('cursor'),s:()=>escolher('some'),d:()=>escolher('fica'),x:apagarRiscos}[e.key.length===1?e.key.toLowerCase():e.key];if(f){e.preventDefault();f()}});
 addEventListener('beforeunload',e=>{if(gravacao||Object.keys(envios).length)e.preventDefault()});
 (async()=>{try{meta=await json('gravador/midia/transicoes.json');await Promise.all([...Object.keys(meta).map(async n=>{img[n]=await Promise.all(Array.from({length:meta[n].quadros},(_,i)=>carrega(`gravador/midia/${n}/${n3(i)}.webp`)))}),...['faixas','tinta','vinheta'].map(async n=>{som[n]=await ac.decodeAudioData(await(await fetch(`gravador/midia/${n}.m4a`)).arrayBuffer())})]);
- const ind=await json('gravador/licoes/indice.json');$('licao').replaceChildren(...ind.map(l=>new Option(`${l.curso} · ${l.nome}`,l.id)));await abrirLicao(ind[0].id);marcar();await mostrar()}catch(e){avisar('Não carregou tudo: '+e.message)}})();
+ IND=await json('gravador/licoes/indice.json');try{const s=feitas();for(const x of await tx(['grav'],'readonly',t=>t.objectStore('grav').getAll()))if(x.completa){const l=IND.find(l=>l.id===x.licao||l.nome===x.nome);l&&s.add(l.id)}localStorage.gravFeitas=JSON.stringify([...s])}catch(_){}
+ const sal=IND.find(l=>l.id===localStorage.gravLicao),livro=sal?sal.curso:IND.some(l=>l.curso===localStorage.gravLivro)?localStorage.gravLivro:IND[0].curso;menuLicoes(sal&&sal.id,livro);await abrirLicao($('licao').value);marcar();await mostrar()}catch(e){avisar('Não carregou tudo: '+e.message)}})();
