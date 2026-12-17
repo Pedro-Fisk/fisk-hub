@@ -1052,6 +1052,74 @@
     return V;
   };
   VISUAIS.doce = FAB.doce();
+  /* ══ VINIL (Pedro, 16/12/2026, as Canciones Pop de espanhol, com a regra "sempre deixe os slides muito bonitos").
+     Palco à noite: fundo ameixa escuro com dois holofotes, um disco de vinil girado no canto, ondas de equalizador no pé
+     dos slides grandes, a foto como capa de disco com o vinil saindo de trás, DM Serif Display nos títulos e Outfit no
+     texto. design.cores = { c1?: a cor do holofote e dos números, c2?: a segunda cor, c3?: o dourado }. ══ */
+  var VN = { n: 0 };
+  FAB.vinil = function (cs) {
+    cs = cs || {};
+    var A = cs.c1 || '#FF5E7E', B2 = cs.c2 || '#31C7C1', OU = cs.c3 || '#FFC857', BG = '#1A1024', BG2 = '#2A1838', K = '#FFF6EC', M = '#CBB9D9', CARD = '#2B1B3A';
+    var DS = "'DM Serif Display'", OT = "'Outfit'";
+    var disco = function (x, y, d, rot, cor) {   /* disco de vinil com sulcos e selo colorido */
+      var s = '<circle cx="50" cy="50" r="49" fill="#0D0A12"/>';
+      for (var r = 46; r > 20; r -= 2.6) s += '<circle cx="50" cy="50" r="' + r + '" fill="none" stroke="#2C2433" stroke-width=".7"/>';
+      s += '<path d="M50 6 A44 44 0 0 1 90 34" stroke="rgba(255,255,255,.22)" stroke-width="3" fill="none"/>' +
+        '<circle cx="50" cy="50" r="17" fill="' + (cor || A) + '"/><circle cx="50" cy="50" r="12" fill="none" stroke="rgba(255,255,255,.4)" stroke-width=".8"/><circle cx="50" cy="50" r="2.4" fill="' + BG + '"/>';
+      return '<svg width="' + d + '" height="' + d + '" viewBox="0 0 100 100" style="position:absolute;left:' + x + 'px;top:' + y + 'px;transform:rotate(' + (rot || 0) + 'deg);filter:drop-shadow(0 20px 40px rgba(0,0,0,.55))">' + s + '</svg>';
+    };
+    var eq = function (alto, op) {   /* barras de equalizador no pé do slide */
+      var s = '', n = 64, w = 1920 / n;
+      for (var i = 0; i < n; i++) { var h = Math.round(alto * (.25 + .75 * Math.abs(Math.sin(i * .55) * Math.cos(i * .17)))), c = [A, B2, OU][i % 3];
+        s += '<rect x="' + (i * w + 5).toFixed(1) + '" y="' + (alto - h) + '" width="' + (w - 10).toFixed(1) + '" height="' + h + '" rx="6" fill="' + c + '" opacity="' + (op || .55) + '"/>'; }
+      return '<svg width="1920" height="' + alto + '" viewBox="0 0 1920 ' + alto + '" style="position:absolute;left:0;bottom:0">' + s + '</svg>';
+    };
+    var notas = '<svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;inset:0">' +
+      [[1700, 150, 1.4, A], [120, 860, 1.1, B2], [1560, 820, .9, OU], [260, 140, .8, OU]].map(function (n) {
+        return '<g transform="translate(' + n[0] + ' ' + n[1] + ') scale(' + n[2] + ')" opacity=".28"><path d="M0 40 V0 L30 -8 V32" stroke="' + n[3] + '" stroke-width="5" fill="none"/><ellipse cx="-7" cy="40" rx="9" ry="7" fill="' + n[3] + '"/><ellipse cx="23" cy="32" rx="9" ry="7" fill="' + n[3] + '"/></g>'; }).join('') + '</svg>';
+    var luz = 'radial-gradient(ellipse 520px 1100px at 18% -10%,' + alfa(A, .30) + ',transparent 70%),radial-gradient(ellipse 520px 1100px at 82% -10%,' + alfa(B2, .26) + ',transparent 70%),radial-gradient(ellipse 1400px 500px at 50% 115%,' + alfa(OU, .16) + ',transparent 70%),linear-gradient(180deg,' + BG + ',' + BG2 + ')';
+    var cartao = 'background:linear-gradient(160deg,' + alfa('#FFFFFF', .10) + ',' + alfa('#FFFFFF', .04) + ');border:2px solid ' + alfa(OU, .45) + ';border-radius:24px;box-shadow:0 14px 34px rgba(0,0,0,.35);';
+    var capaDisco = function (u, x, y, w, rot) {   /* a foto como capa de disco, com o vinil saindo pela direita */
+      return disco(x + w * .42, y + w * .04, w * .92, 20, A) +
+        '<div style="' + caixaV(x, y, w, w) + 'transform:rotate(' + (rot || 0) + 'deg);border-radius:14px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 6px ' + alfa(K, .9) + '">' + imV(u, 'inset:0;width:100%;height:100%') + '</div>';
+    };
+    var tracos = '<div style="display:flex;gap:10px;align-items:flex-end;height:40px;margin:26px 0">' + [18, 34, 24, 40, 14, 28].map(function (h, i) { return '<span style="width:10px;height:' + h + 'px;border-radius:5px;background:' + [A, B2, OU][i % 3] + '"></span>'; }).join('') + '</div>';
+    var V = { t: 'DM Serif Display', b: 'Outfit', kt: .52, kb: .52, maiusc: false, escuro: true, qPeso: 600, rPeso: 400, rPre: '♪ ', raio: '24px', raioVid: 24,
+      gf: ['DM+Serif+Display', 'Outfit:wght@400;500;600;700'],
+      fotoIntro: [0, 0, 820, 1080],
+      p: { fundo: BG, fundo2: CARD, prim: K, sec: A, dest: OU, txt: K }, c: { txt: K, acc: OU, accT: OU, mut: M, card: CARD },
+      fundo: function (tipo) {
+        var grande = /^(capa|divisor|parte|fechamento)$/.test(tipo);
+        return { css: 'background-color:' + BG + ';background-image:' + luz + ';', html: notas + (grande ? eq(150, .6) + disco(-170, -170, 420, 15, B2) : eq(34, .45)) };
+      },
+      kick: function (t, cor) { return '<div style="font:600 28px/1.3 ' + OT + ';letter-spacing:.3em;text-transform:uppercase;color:' + (cor || OU) + '">' + esc(t) + '</div>'; },
+      tit: function (t, s) { return '<div style="font:400 ' + s + 'px/1.05 ' + DS + ';color:' + K + ';text-shadow:0 0 40px ' + alfa(A, .45) + ',0 4px 20px rgba(0,0,0,.5)">' + esc(t) + '</div>'; },
+      foto: function (u, x, y, w, h) { var l = Math.min(w - 260, h - 300, 560); return capaDisco(u, x + 90, y + (h - l) / 2 - 20, l, -2); },
+      num: function (n, i, s) { var c = [A, B2, OU][(i || 0) % 3]; return '<span style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:' + Math.round(s * 1.2) + 'px;height:' + Math.round(s * 1.2) + 'px;border-radius:50%;background:radial-gradient(circle,' + c + ' 0 34%,#0D0A12 36% 100%);color:#fff;font:700 ' + Math.round(s * .5) + 'px/1 ' + OT + ';box-shadow:0 0 0 3px ' + alfa(c, .7) + ',0 8px 18px rgba(0,0,0,.45)">' + n + '</span>'; },
+      cel: function (i) { var cc = [A, B2, OU][(i || 0) % 3]; return { css: cartao + 'border-color:' + alfa(cc, .7) + ';padding:20px 26px;', cor: K, tc: M, ti: '' }; }, gap: '24px 30px',
+      op: function () { return cartao; },
+      quadro: cartao,
+      modo: 'col', qPad: 50, qW: 130, qGap: 18,
+      qItem: function (n, j, txt) { return '<div style="display:flex;gap:30px;align-items:flex-start;padding:22px 30px;' + cartao + '">' + V.num(n, j, 64) + '<div style="min-width:0">' + txt + '</div></div>'; },
+      capa: function (o) {
+        VN.n = 0;
+        var tags = (o.tags || []).map(function (x, i) { var c = i ? B2 : A; return '<span style="background:' + alfa(c, .18) + ';border:2px solid ' + c + ';color:' + K + ';padding:12px 28px;border-radius:999px;font:600 28px/1 ' + OT + ';letter-spacing:.12em;text-transform:uppercase">' + esc(x) + '</span>'; }).join('');
+        var texto = function (larg) { return V.kick(o.conv) + tracos + V.tit(o.tit, tamT(o.tit, 150, larg, .5)) +
+          (o.sub ? '<div style="font:500 40px/1.35 ' + OT + ';color:' + M + ';margin-top:24px">' + esc(o.sub) + '</div>' : '') + '<div style="margin-top:44px;display:flex;gap:16px">' + tags + '</div>'; };
+        if (o.foto) return capaDisco(o.foto, 1010, 210, 560, -3) + '<div style="position:absolute;left:150px;width:820px;top:120px;bottom:170px;display:flex;flex-direction:column;justify-content:center">' + texto(820) + '</div>';
+        return '<div style="position:absolute;left:200px;right:200px;top:120px;bottom:170px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + texto(1500) + '</div>';
+      },
+      divisor: function (o) {
+        var n = VN.n++;
+        if (!o.foto || o.ico === 'coracao') return '<div style="position:absolute;left:200px;right:200px;top:120px;bottom:170px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + V.kick(o.kick) + tracos + V.tit(o.tit, tamT(o.tit, 140, 1500, .5)) + '</div>';
+        var titulo = function (x, w) { return '<div style="position:absolute;left:' + x + 'px;width:' + w + 'px;top:120px;bottom:170px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) + tracos + V.tit(o.tit, tamT(o.tit, 130, w, .5)) + '</div>'; };
+        if (n % 2 === 0) return capaDisco(o.foto, 1010, 200, 540, 3) + titulo(150, 820);
+        return capaDisco(o.foto, 170, 200, 540, -3) + titulo(1100, 680);
+      }
+    };
+    return V;
+  };
+  VISUAIS.vinil = FAB.vinil();
   function visualCom(vis, cores) { return cores && typeof cores === 'object' && !Array.isArray(cores) ? FAB[vis](cores) : VISUAIS[vis]; }
   function visualDe(d) { return d && !d.pele && typeof d.visual === 'string' && VISUAIS.hasOwnProperty(d.visual) ? d.visual : ''; }
 
