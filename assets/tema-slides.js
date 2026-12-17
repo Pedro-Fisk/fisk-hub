@@ -214,7 +214,7 @@
 
   /* ══ OS SEIS VISUAIS (Pedro, 05/12/2026: "sem tantos emojis, com outra fonte, outra disposição dos itens e, quando tiver
      imagens e ícones, outra estética"; os seis aprovados no mesmo dia, para rodar entre as atividades NOVAS).
-     design.visual = 'revista' | 'suico' | 'pop' | 'cinema' | 'caderno' | 'suave' (e os três TED, mais abaixo: 'ted-palco' | 'ted-faixa' | 'ted-citacao'; e, de 15/12/2026, 'tube' (YouTubers) e 'galaxia' (Star Wars); de 16/12/2026, 'magia' (animação, noite encantada)) troca a cara do deck inteiro: paleta e
+     design.visual = 'revista' | 'suico' | 'pop' | 'cinema' | 'caderno' | 'suave' (e os três TED, mais abaixo: 'ted-palco' | 'ted-faixa' | 'ted-citacao'; e, de 15/12/2026, 'tube' (YouTubers) e 'galaxia' (Star Wars); de 16/12/2026, 'magia' (animação, noite encantada) e 'bistro' (comida, cardápio e toalha xadrez)) troca a cara do deck inteiro: paleta e
      fontes do visual (as da receita ficam de lado), ícones de traço fino em SVG embutido (nada de emoji colorido nem de
      Fluent de enfeite), as fotos no tratamento do visual e o logo oficial da FISK (o balão) no canto inferior direito de
      TODO slide, com o canto reservado: o conteúdo para antes de y 930 (ou de x 1640). As fotos saem de L.posteres (o
@@ -929,6 +929,67 @@
     return V;
   };
   VISUAIS.magia = FAB.magia();
+  /* ══ BISTRÔ (Pedro, 16/12/2026, Everyday Life "Eating Out or Eating In?", com a regra "sempre deixe os slides muito
+     bonitos"). Papel creme de cardápio, faixa de toalha xadrez nos slides grandes, ramos de oliva, cartões brancos com
+     filete duplo de menu, Playfair Display nos títulos e Work Sans no texto; as fotos entram em moldura branca levemente
+     inclinada, como foto presa no cardápio. design.cores = { c1?: o vermelho-tomate, c2?: o verde-oliva, c3?: o mostarda }. ══ */
+  var BS = { n: 0 };
+  FAB.bistro = function (cs) {
+    cs = cs || {};
+    var A = cs.c1 || '#C8402A', O = cs.c2 || '#4F7A3A', MU = cs.c3 || '#E3A52B', BG = '#FBF3E4', K = '#2B1A14', T = '#7A1F12', M = '#6B5A50';
+    var PF = "'Playfair Display'", WS = "'Work Sans'";
+    var papel = 'radial-gradient(ellipse 900px 600px at 80% 10%,rgba(255,255,255,.65),transparent 70%),radial-gradient(ellipse 800px 600px at 10% 95%,' + alfa(MU, .14) + ',transparent 70%),repeating-linear-gradient(0deg,rgba(120,80,40,.025) 0 2px,transparent 2px 5px)';
+    var xadrez = function (y, h, op) { return '<div style="' + caixaV(0, y, 1920, h) + 'opacity:' + (op || 1) + ';background:linear-gradient(90deg,' + alfa(A, .55) + ' 50%,transparent 50%),linear-gradient(' + alfa(A, .55) + ' 50%,transparent 50%),#FFF8EE;background-size:64px 64px;box-shadow:0 -6px 18px rgba(80,40,20,.12)"></div>'; };
+    var ramo = function (x, y, s, rot, flip) {   /* um ramo de oliva: haste curva e folhas */
+      var f = '';
+      for (var i = 0; i < 6; i++) { var t = i / 5, px = 20 + t * 150, py = 90 - Math.sin(t * 2.6) * 50;
+        f += '<ellipse cx="' + (px + (i % 2 ? 10 : -10)).toFixed(0) + '" cy="' + (py + (i % 2 ? 18 : -18)).toFixed(0) + '" rx="22" ry="9" fill="' + O + '" opacity="' + (.75 + (i % 3) * .08) + '" transform="rotate(' + (i % 2 ? 35 : -35) + ' ' + (px + (i % 2 ? 10 : -10)).toFixed(0) + ' ' + (py + (i % 2 ? 18 : -18)).toFixed(0) + ')"/>'; }
+      return '<svg width="' + 200 * s + '" height="' + 130 * s + '" viewBox="0 0 200 130" style="position:absolute;left:' + x + 'px;top:' + y + 'px;transform:rotate(' + (rot || 0) + 'deg)' + (flip ? ' scaleX(-1)' : '') + '"><path d="M20 90 Q100 10 185 50" stroke="' + O + '" stroke-width="4" fill="none" stroke-linecap="round"/>' + f + '<circle cx="120" cy="70" r="9" fill="#2F3B22"/><circle cx="150" cy="40" r="8" fill="#2F3B22"/></svg>'; };
+    var talheres = function (s, cor) { cor = cor || A; return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 48 48" style="display:block;flex:none"><g fill="none" stroke="' + cor + '" stroke-width="3.2" stroke-linecap="round"><path d="M14 6v12a4 4 0 0 0 8 0V6M18 6v36"/><path d="M34 42V6c-5 4-6 12-6 18h6"/></g></svg>'; };
+    var orn = function (larg) { return '<div style="display:flex;align-items:center;gap:18px;margin:26px 0"><div style="height:2px;width:' + larg + 'px;background:linear-gradient(to left,' + A + ',transparent)"></div>' + talheres(40) + '<div style="height:2px;width:' + larg + 'px;background:linear-gradient(to right,' + A + ',transparent)"></div></div>'; };
+    var cartao = 'background:#FFFDF8;border:2px solid ' + alfa(A, .55) + ';box-shadow:inset 0 0 0 7px #FFFDF8,inset 0 0 0 9px ' + alfa(A, .22) + ',0 10px 26px rgba(90,50,20,.10);border-radius:18px;';
+    var moldura = function (u, x, y, w, h, rot) {
+      return '<div style="' + caixaV(x, y, w, h) + 'transform:rotate(' + (rot || 0) + 'deg);background:#fff;padding:18px 18px 18px;border-radius:14px;box-sizing:border-box;box-shadow:0 26px 60px rgba(80,40,20,.28),0 2px 0 rgba(0,0,0,.05)">' +
+        '<div style="position:relative;width:100%;height:100%;border-radius:8px;overflow:hidden">' + imV(u, 'inset:0;width:100%;height:100%') + '</div></div>' +
+        '<div style="' + caixaV(x + w / 2 - 70, y - 22, 140, 44) + 'transform:rotate(' + ((rot || 0) - 4) + 'deg);background:' + alfa(MU, .75) + ';border-radius:4px"></div>';
+    };
+    var V = { t: 'Playfair Display', b: 'Work Sans', kt: .56, kb: .52, maiusc: false, escuro: false, qPeso: 600, rPeso: 500, rPre: '› ', raio: '18px', raioVid: 20,
+      gf: ['Playfair Display:ital,wght@0,700;0,800;1,700', 'Work Sans:wght@400;500;600;700'],
+      fotoIntro: [0, 0, 820, 1080],
+      p: { fundo: BG, fundo2: '#FFFFFF', prim: T, sec: A, dest: O, txt: K }, c: { txt: K, acc: A, accT: '#A3301C', mut: M, card: '#FFFDF8' },
+      fundo: function (tipo) {
+        var grande = /^(capa|divisor|parte|fechamento)$/.test(tipo);
+        return { css: 'background-color:' + BG + ';background-image:' + papel + ';', html: grande ? xadrez(960, 120) + ramo(1650, 40, 1.2, 10) + ramo(40, 820, 1, -12, true) : xadrez(0, 22, .9) };
+      },
+      kick: function (t, cor) { return '<div style="font:700 28px/1.3 ' + WS + ';letter-spacing:.3em;text-transform:uppercase;color:' + (cor || O) + '">' + esc(t) + '</div>'; },
+      tit: function (t, s) { return '<div style="font:800 ' + s + 'px/1.04 ' + PF + ';color:' + T + '">' + esc(t) + '</div>'; },
+      foto: function (u, x, y, w, h) { return moldura(u, x + 110, y + 130, Math.min(w - 200, 600), h - 300, -2); },
+      num: function (n, i, s) { return '<span style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:' + Math.round(s * 1.2) + 'px;height:' + Math.round(s * 1.2) + 'px;border-radius:50%;background:' + A + ';color:#fff;font:800 ' + Math.round(s * .66) + 'px/1 ' + PF + ';box-shadow:0 0 0 4px #FFFDF8,0 0 0 6px ' + alfa(A, .35) + '">' + n + '</span>'; },
+      cel: function (i) { var cc = [A, O, MU, '#5A6FB0'][(i || 0) % 4]; return { css: cartao + 'border-color:' + alfa(cc, .7) + ';box-shadow:inset 0 0 0 7px #FFFDF8,inset 0 0 0 9px ' + alfa(cc, .3) + ',0 10px 26px rgba(90,50,20,.10);padding:20px 26px;', cor: i == null ? K : cc === MU ? '#8A5A10' : cc, tc: M, ti: '' }; }, gap: '24px 30px',
+      op: function () { return cartao; },
+      quadro: cartao,
+      modo: 'col', qPad: 50, qW: 130, qGap: 18,
+      qItem: function (n, j, txt) { return '<div style="display:flex;gap:30px;align-items:flex-start;padding:22px 30px;' + cartao + '">' + V.num(n, j, 64) + '<div style="min-width:0">' + txt + '</div></div>'; },
+      capa: function (o) {
+        BS.n = 0;
+        var tags = (o.tags || []).map(function (x, i) { return '<span style="background:' + (i ? alfa(O, .14) : alfa(MU, .28)) + ';color:' + (i ? O : '#7A4A08') + ';padding:12px 28px;border-radius:999px;font:700 28px/1 ' + WS + ';letter-spacing:.12em;text-transform:uppercase">' + esc(x) + '</span>'; }).join('');
+        var texto = function (larg) { return V.kick(o.conv) + orn(140) + V.tit(o.tit, tamT(o.tit, 150, larg, .56)) +
+          (o.sub ? '<div style="font:italic 700 42px/1.35 ' + PF + ';color:' + M + ';margin-top:24px">' + esc(o.sub) + '</div>' : '') + '<div style="margin-top:44px;display:flex;gap:16px">' + tags + '</div>'; };
+        if (o.foto) return moldura(o.foto, 1170, 70, 580, 790, 3) + '<div style="position:absolute;left:150px;width:930px;top:0;bottom:160px;display:flex;flex-direction:column;justify-content:center">' + texto(930) + '</div>';
+        return '<div style="position:absolute;left:200px;right:200px;top:0;bottom:160px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + texto(1500) + '</div>';
+      },
+      divisor: function (o) {
+        var n = BS.n++;
+        if (!o.foto || o.ico === 'coracao') return '<div style="position:absolute;left:200px;right:200px;top:0;bottom:160px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + V.kick(o.kick) + orn(150) + V.tit(o.tit, tamT(o.tit, 150, 1500, .56)) + '</div>';
+        var titulo = function (x, w) { return '<div style="position:absolute;left:' + x + 'px;width:' + w + 'px;top:0;bottom:160px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) +
+          '<div style="display:flex;align-items:center;gap:16px;margin:24px 0">' + talheres(38) + '<div style="height:2px;width:200px;background:linear-gradient(to right,' + A + ',transparent)"></div></div>' + V.tit(o.tit, tamT(o.tit, 130, w, .56)) + '</div>'; };
+        if (n % 2 === 0) return moldura(o.foto, 1180, 80, 560, 760, 3) + titulo(150, 920);
+        return moldura(o.foto, 170, 80, 560, 760, -3) + titulo(880, 900);
+      }
+    };
+    return V;
+  };
+  VISUAIS.bistro = FAB.bistro();
   function visualCom(vis, cores) { return cores && typeof cores === 'object' && !Array.isArray(cores) ? FAB[vis](cores) : VISUAIS[vis]; }
   function visualDe(d) { return d && !d.pele && typeof d.visual === 'string' && VISUAIS.hasOwnProperty(d.visual) ? d.visual : ''; }
 
