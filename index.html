@@ -114,50 +114,45 @@
        montada pelo próprio aparelho, contando os cliques nos cards; nada sai daqui e nada é escondido da grade. -->
   <div class="home-cols">
   <div class="home-esq">
-  <!-- PESQUISA DE AVALIAÇÃO INTERNA (Pedro, 17/11/2026): a mesma faixa no Portal da Secretaria e no Hub do professor.
-       "Já respondi" esconde só neste aparelho (localStorage).
-           Aviso de janela anônima (18/11): o Forms guarda rascunho na conta Google logada, e a conta da secretaria é compartilhada. Para tirar do ar, apague este bloco nos dois.
-       Desde 26/11 (Pedro) mora no topo da coluna das ferramentas: a largura delas e o respiro do .home-cols, longe do banner. -->
-  <div id="avInterna" hidden style="margin:0 0 1.4rem;padding:.85rem 1rem;border-radius:14px;background:linear-gradient(135deg,#14b07f,#0a7552);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;box-shadow:0 4px 14px rgba(10,117,82,.25)">
-    <span aria-hidden="true" style="font-size:1.6rem;line-height:1">📝</span>
-    <span style="flex:1 1 16rem;min-width:0"><b style="display:block;font-size:1.02rem">Pesquisa de avaliação interna</b><span style="opacity:.92;font-size:.9rem">Sua opinião ajuda a escola a melhorar. Leva poucos minutos.</span><span style="display:block;opacity:.92;font-size:.82rem;margin-top:.2rem">🕶️ No computador da escola, abra em <b>janela anônima</b> (Ctrl+Shift+N) ou responda pelo celular.</span></span>
-    <a href="https://forms.gle/DzqpfuTNU4asF8ta6" target="_blank" rel="noopener" style="background:#fff;color:#0a7552;font-weight:700;padding:.5rem 1rem;border-radius:999px;text-decoration:none;white-space:nowrap">Responder ↗</a>
-    <button type="button" id="avInternaOk" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);padding:.45rem .8rem;border-radius:999px;cursor:pointer;font:inherit;font-size:.85rem;white-space:nowrap">Já respondi</button>
+  <!-- RESULTADO DA PESQUISA DE SATISFAÇÃO 2026 (Pedro, 17/12/2026): entrou no lugar da faixa da avaliação interna (encerrada
+       em 16/12). Cada professor abre o PRÓPRIO relatório em PDF (gráficos do departamento, os seis critérios e os comentários
+       na íntegra); o backend acha o arquivo pela conta da sessão (Relatorio-pesquisa.js, rota relatorioPesquisa). A direção
+       escolhe de quem. Para tirar do ar, apague este bloco. -->
+  <div id="rel26" hidden style="margin:0 0 1.4rem;padding:.9rem 1rem;border-radius:14px;background:linear-gradient(135deg,#ef1f37,#b30018);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;box-shadow:0 4px 14px rgba(179,0,24,.28)">
+    <span aria-hidden="true" style="font-size:1.7rem;line-height:1">📊</span>
+    <span style="flex:1 1 16rem;min-width:0"><b style="display:block;font-size:1.05rem">Seu resultado da Pesquisa de Satisfação 2026</b><span style="opacity:.94;font-size:.9rem">Sua nota, os seis critérios da aula comparados ao departamento e todos os comentários dos alunos e famílias sobre você.</span></span>
+    <select id="rel26Quem" hidden aria-label="Professor" style="font:inherit;font-size:.88rem;padding:.4rem .5rem;border-radius:10px;border:0;color:#151518"></select>
+    <button type="button" id="rel26Abrir" style="background:#fff;color:#b30018;font-weight:700;padding:.5rem 1rem;border-radius:999px;border:0;cursor:pointer;font:inherit;font-weight:700;white-space:nowrap">Abrir meu relatório (PDF)</button>
+    <span id="rel26Msg" role="status" style="flex-basis:100%;font-size:.84rem;opacity:.95" hidden></span>
   </div>
   <script>
-  (function(){var K='av_interna_2026_ok',S='av_interna_cortina',b=document.getElementById('avInterna');if(!b)return;
-  try{if(localStorage.getItem(K))return;}catch(e){}
-  b.hidden=false;b.style.display='flex';
-  function respondeu(){try{localStorage.setItem(K,'1');}catch(e){}b.hidden=true;b.style.display='none';var c=document.getElementById('avCortina');if(c)c.remove();}
-  document.getElementById('avInternaOk').onclick=respondeu;
-  /* A CORTINA (Pedro, 17/11/2026): uma vez por sessão, quando a tela inicial aparece depois do login */
-  function cortina(){try{if(sessionStorage.getItem(S))return;sessionStorage.setItem(S,'1');}catch(e){}
-    var c=document.createElement('div');c.id='avCortina';c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-label','Pesquisa de avaliação interna');
-    c.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(6,40,29,.62);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)';
-    c.innerHTML='<div style="max-width:26rem;width:100%;background:#fff;color:#14322a;border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:inherit;text-align:center">'
-      +'<div style="background:linear-gradient(135deg,#14b07f,#0a7552);color:#fff;padding:1.6rem 1.2rem 1.3rem"><div style="font-size:2.6rem;line-height:1">📝</div><h2 style="margin:.5rem 0 0;font-size:1.35rem;color:#fff">Pesquisa de avaliação interna</h2></div>'
-      +'<div style="padding:1.2rem 1.3rem 1.4rem"><p style="margin:0 0 1.1rem;line-height:1.45">Sua opinião ajuda a escola a melhorar. São poucos minutos. Responda com sinceridade!</p>'
-      +'<p style="margin:0 0 1.1rem;padding:.6rem .8rem;border-radius:12px;background:#eef8f3;color:#14322a;font-size:.86rem;line-height:1.4">🕶️ No computador da escola, abra em <b>janela anônima</b> (Ctrl+Shift+N) ou responda pelo celular. Assim ninguém vê as suas respostas.</p>'
-      +'<a id="avCResp" href="https://forms.gle/DzqpfuTNU4asF8ta6" target="_blank" rel="noopener" style="display:block;background:#0f9a6e;color:#fff;font-weight:700;padding:.8rem 1rem;border-radius:999px;text-decoration:none;margin-bottom:.6rem">Responder agora ↗</a>'
-      +'<div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap"><button type="button" id="avCDepois" style="background:none;border:1px solid #c9d8d2;color:#14322a;padding:.5rem .9rem;border-radius:999px;cursor:pointer;font:inherit;font-size:.9rem">Depois</button>'
-      +'<button type="button" id="avCJa" style="background:none;border:1px solid #c9d8d2;color:#0a7552;padding:.5rem .9rem;border-radius:999px;cursor:pointer;font:inherit;font-size:.9rem">Já respondi</button></div></div></div>';
-    document.body.appendChild(c);
-    function fecha(){c.remove();document.removeEventListener('keydown',esc);}
-    function esc(e){if(e.key==='Escape')fecha();}
-    document.addEventListener('keydown',esc);
-    c.onclick=function(e){if(e.target===c)fecha();};
-    document.getElementById('avCDepois').onclick=fecha;
-    document.getElementById('avCResp').addEventListener('click',function(){setTimeout(fecha,300);});
-    document.getElementById('avCJa').onclick=respondeu;
-  }
-  /* espera a tela inicial de verdade: a faixa visível e nenhuma porteira de login por cima */
-  var t=setInterval(function(){
-    try{if(localStorage.getItem(K)){clearInterval(t);return;}}catch(e){}
-    var g=document.getElementById('profGate');
-    var gateAberta=g&&getComputedStyle(g).display!=='none'&&!g.hidden;
-    if(b.offsetParent!==null&&!gateAberta&&!document.body.classList.contains('prof-out')){clearInterval(t);setTimeout(cortina,1200);}
-  },700);
-})();
+  (function(){var b=document.getElementById('rel26');if(!b)return;
+  var bt=document.getElementById('rel26Abrir'),sel=document.getElementById('rel26Quem'),msg=document.getElementById('rel26Msg'),dir=false;
+  function aviso(t){msg.textContent=t||'';msg.hidden=!t;}
+  function pede(corpo){return fetch(FISK_HUB_EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(corpo)}).then(function(r){return r.json();});}
+  function sessao(){try{return typeof fiskSessao==='function'?fiskSessao():null;}catch(e){return null;}}
+  /* aparece quando há sessão; a direção recebe a lista de professores */
+  var t=setInterval(function(){var s=sessao();if(!s||!s.token)return;clearInterval(t);b.hidden=false;b.style.display='flex';
+    if(/\(DIRE[ÇC][ÃA]O\)/i.test(s.name||'')||/^davi$/i.test(s.name||'')){dir=true;bt.textContent='Abrir relatório (PDF)';
+      pede({action:'relatorioPesquisa',token:s.token}).then(function(j){if(!j||!j.lista)return;
+        sel.innerHTML=j.lista.map(function(n){return '<option value="'+n+'">'+n.replace(/_/g,' ')+'</option>';}).join('');sel.hidden=!j.lista.length;}).catch(function(){});}
+  },800);
+  bt.onclick=function(){var s=sessao();if(!s||!s.token){aviso('Entre de novo no Hub para abrir.');return;}
+    /* a aba abre já no clique (o iPhone bloqueia janela aberta depois da resposta) e recebe o PDF quando ele chega */
+    var w=window.open('','_blank');if(w){try{w.document.write('<p style="font:16px system-ui;padding:24px">Abrindo o seu relatório…</p>');}catch(e){}}
+    bt.disabled=true;var txt=bt.textContent;bt.textContent='Abrindo…';aviso('');
+    var corpo={action:'relatorioPesquisa',token:s.token};if(dir)corpo.prof=sel.value;
+    pede(corpo).then(function(j){
+      if(!j||!j.ok)throw new Error((j&&j.error)||'erro');
+      if(j.semRelatorio||!j.b64){if(w)w.close();aviso('Ainda não há relatório com o seu nome. Fale com o Pedro.');return;}
+      var bin=atob(j.b64),u8=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+      var url=URL.createObjectURL(new Blob([u8],{type:'application/pdf'}));
+      if(w&&!w.closed)w.location.href=url;else{var a=document.createElement('a');a.href=url;a.download=j.nome||'Pesquisa 2026.pdf';document.body.appendChild(a);a.click();a.remove();}
+      setTimeout(function(){URL.revokeObjectURL(url);},120000);
+    }).catch(function(e){if(w)w.close();aviso('Não deu para abrir agora ('+(e&&e.message||'erro')+'). Tente de novo em instantes.');})
+      .then(function(){bt.disabled=false;bt.textContent=txt;});
+  };
+  })();
   </script>
   <!-- O INFORMATIVO DO MÊS NO TOPO (Pedro, 26/11/2026): o mesmo carrossel da TV (informativo-tv.html?embed=1), passando
        sozinho; abre e fecha como a Minha semana. Some sem informativo enviado. Por enquanto só para a direção vendo o Hub
