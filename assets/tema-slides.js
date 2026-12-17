@@ -1120,6 +1120,77 @@
     return V;
   };
   VISUAIS.vinil = FAB.vinil();
+  FAB.arcade = function (cs) {
+    cs = cs || {};
+    var A = cs.c1 || '#FF3EA5', B2 = cs.c2 || '#22D3EE', OU = cs.c3 || '#FACC15', VD = '#4ADE80', BG = '#0B0D2B', BG2 = '#1A1145', K = '#F5F7FF', M = '#B9C2F0', CARD = '#161A45';
+    var BU = "'Bungee'", PX = "'Silkscreen'", RB = "'Rubik'";
+    var pix = function (mapa, cor, px) {   /* desenho de pixel: '#' pinta, '.' vazio */
+      var s = ''; mapa.forEach(function (l, y) { for (var x = 0; x < l.length; x++) if (l[x] === '#') s += '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + cor + '"/>'; });
+      return '<svg width="' + mapa[0].length * px + '" height="' + mapa.length * px + '" viewBox="0 0 ' + mapa[0].length + ' ' + mapa.length + '" shape-rendering="crispEdges" style="display:inline-block;vertical-align:middle">' + s + '</svg>';
+    };
+    var CORA = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+    var MOEDA = ['..###..', '.#####.', '##.####', '##.####', '##.####', '.#####.', '..###..'];
+    var ESTR = ['..#..', '..#..', '#####', '..#..', '..#..'];
+    var vidas = '<div style="position:absolute;left:56px;top:40px;display:flex;gap:10px;align-items:center;opacity:.9">' +
+      '<span style="font:700 26px/1 ' + PX + ';color:' + B2 + ';margin-right:10px">1UP</span>' + pix(CORA, A, 5) + pix(CORA, A, 5) + pix(CORA, A, 5) + '</div>';
+    var placar = '<div style="position:absolute;right:240px;top:40px;display:flex;gap:14px;align-items:center;font:700 26px/1 ' + PX + ';color:' + OU + ';opacity:.9">' + pix(MOEDA, OU, 5) + '× 07&nbsp;&nbsp;&nbsp;SCORE 004250</div>';
+    var estrelas = '<svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;inset:0" shape-rendering="crispEdges">' +
+      [[140, 210, 6, K], [520, 120, 4, B2], [900, 260, 5, K], [1260, 150, 4, OU], [1650, 260, 6, A], [1780, 520, 4, K], [330, 470, 4, A], [1480, 420, 5, B2], [760, 520, 3, K], [80, 640, 4, OU]].map(function (e) {
+        return '<g transform="translate(' + e[0] + ' ' + e[1] + ') scale(' + e[2] + ')" opacity=".55">' + ESTR.map(function (l, y) { var s = ''; for (var x = 0; x < 5; x++) if (l[x] === '#') s += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + e[3] + '"/>'; return s; }).join('') + '</g>'; }).join('') + '</svg>';
+    var piso = function (alto, op) {   /* piso de grade em perspectiva, estilo fliperama dos anos 80 */
+      var s = '', cx = 960, h = alto;
+      for (var i = -14; i <= 14; i++) s += '<line x1="' + (cx + i * 30) + '" y1="0" x2="' + (cx + i * 260) + '" y2="' + h + '" stroke="' + A + '" stroke-width="2.5"/>';
+      for (var j = 1; j <= 7; j++) { var y = h * Math.pow(j / 7, 1.9); s += '<line x1="0" y1="' + y.toFixed(1) + '" x2="1920" y2="' + y.toFixed(1) + '" stroke="' + A + '" stroke-width="2.5"/>'; }
+      return '<svg width="1920" height="' + h + '" viewBox="0 0 1920 ' + h + '" style="position:absolute;left:0;bottom:0;opacity:' + op + ';-webkit-mask-image:linear-gradient(180deg,transparent,#000 55%);mask-image:linear-gradient(180deg,transparent,#000 55%)">' +
+        '<rect width="1920" height="' + h + '" fill="' + alfa(A, .08) + '"/>' + s + '</svg>';
+    };
+    var sol = '<div style="position:absolute;left:50%;bottom:150px;width:560px;height:280px;margin-left:-280px;border-radius:280px 280px 0 0;background:linear-gradient(180deg,' + OU + ',' + A + ');opacity:.22;-webkit-mask-image:repeating-linear-gradient(180deg,#000 0 26px,transparent 26px 36px);mask-image:repeating-linear-gradient(180deg,#000 0 26px,transparent 26px 36px)"></div>';
+    var crt = '<div style="position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 2px,transparent 2px 5px)"></div>';
+    var luz = 'radial-gradient(ellipse 900px 600px at 10% 0%,' + alfa(B2, .20) + ',transparent 70%),radial-gradient(ellipse 900px 600px at 90% 0%,' + alfa(A, .22) + ',transparent 70%),linear-gradient(180deg,' + BG + ' 0%,' + BG2 + ' 100%)';
+    var cartao = 'background:' + alfa(CARD, .88) + ';border:3px solid ' + alfa(B2, .75) + ';border-radius:10px;box-shadow:0 0 0 3px ' + alfa(BG, .9) + ',0 0 24px ' + alfa(B2, .35) + ',inset 0 0 30px ' + alfa(B2, .08) + ';';
+    var tela = function (u, x, y, w, h, rot) {   /* a foto dentro de uma tela de fliperama: moldura, CRT e brilho néon */
+      return '<div style="' + caixaV(x - 26, y - 26, w + 52, h + 92) + 'transform:rotate(' + (rot || 0) + 'deg);border-radius:26px;background:linear-gradient(160deg,#2A2F6B,#12153A);box-shadow:0 0 0 4px ' + A + ',0 0 50px ' + alfa(A, .55) + ',0 30px 70px rgba(0,0,0,.6)">' +
+        '<div style="position:absolute;left:26px;top:26px;width:' + w + 'px;height:' + h + 'px;border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 3px #05061A">' + imV(u, 'inset:0;width:100%;height:100%') +
+        '<div style="position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(0,0,0,.16) 0 2px,transparent 2px 5px),radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.18),transparent 55%)"></div></div>' +
+        '<div style="position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:22px">' + [A, B2, OU, VD].map(function (c) { return '<span style="width:26px;height:26px;border-radius:50%;background:' + c + ';box-shadow:0 0 12px ' + c + '"></span>'; }).join('') + '</div></div>';
+    };
+    var start = '<div style="font:700 30px/1 ' + PX + ';color:' + OU + ';letter-spacing:.2em;margin:24px 0 30px;display:flex;gap:16px;align-items:center">' + pix(['#...', '##..', '###.', '####', '###.', '##..', '#...'], OU, 5) + 'PRESS START</div>';
+    var V = { t: 'Exo 2', b: 'Rubik', kt: .56, kb: .52, maiusc: false, escuro: true, qPeso: 600, rPeso: 400, rPre: '▸ ', raio: '10px', raioVid: 14,
+      gf: ['Bungee', 'Exo+2:wght@600;700;800', 'Silkscreen:wght@400;700', 'Rubik:wght@400;500;600;700'],
+      fotoIntro: [0, 0, 820, 1080],
+      p: { fundo: BG, fundo2: CARD, prim: K, sec: B2, dest: OU, txt: K }, c: { txt: K, acc: OU, accT: OU, mut: M, card: CARD },
+      fundo: function (tipo) {
+        var grande = /^(capa|divisor|parte|fechamento)$/.test(tipo);
+        return { css: 'background-color:' + BG + ';background-image:' + luz + ';', html: estrelas + (grande ? sol + piso(330, .75) + vidas + placar : piso(120, .45)) + crt };
+      },
+      kick: function (t, cor) { return '<div style="font:700 30px/1.3 ' + PX + ';letter-spacing:.14em;text-transform:uppercase;color:' + (cor || B2) + '">' + esc(t) + '</div>'; },
+      tit: function (t, s) { return '<div style="font:400 ' + s + 'px/1.08 ' + BU + ';color:' + K + ';text-shadow:4px 4px 0 ' + A + ',0 0 34px ' + alfa(B2, .5) + '">' + esc(t) + '</div>'; },
+      foto: function (u, x, y, w, h) { var l = Math.min(w - 200, 640), a = Math.round(l * .72); return tela(u, x + (w - l) / 2, y + (h - a) / 2 - 30, l, a, -1.5); },
+      num: function (n, i, s) { var c = [A, B2, OU, VD][(i || 0) % 4]; return '<span style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:' + Math.round(s * 1.15) + 'px;height:' + Math.round(s * 1.15) + 'px;border-radius:50%;background:radial-gradient(circle at 35% 30%,' + alfa('#FFFFFF', .55) + ',' + c + ' 45%);color:#0B0D2B;font:400 ' + Math.round(s * .5) + 'px/1 ' + BU + ';box-shadow:0 6px 0 ' + alfa('#000000', .45) + ',0 0 18px ' + alfa(c, .6) + '">' + n + '</span>'; },
+      cel: function (i) { var cc = [A, B2, OU, VD][(i || 0) % 4]; return { css: cartao + 'border-color:' + alfa(cc, .8) + ';box-shadow:0 0 22px ' + alfa(cc, .3) + ';padding:20px 26px;', cor: K, tc: M, ti: '' }; }, gap: '24px 30px',
+      op: function () { return cartao; },
+      quadro: cartao,
+      modo: 'col', qPad: 50, qW: 130, qGap: 18,
+      qItem: function (n, j, txt) { return '<div style="display:flex;gap:30px;align-items:flex-start;padding:22px 30px;' + cartao + '">' + V.num(n, j, 64) + '<div style="min-width:0">' + txt + '</div></div>'; },
+      capa: function (o) {
+        VN.n = 0;
+        var tags = (o.tags || []).map(function (x, i) { var c = i ? B2 : A; return '<span style="background:' + alfa(c, .16) + ';border:3px solid ' + c + ';color:' + K + ';padding:12px 26px;border-radius:8px;font:700 26px/1 ' + PX + ';letter-spacing:.1em;text-transform:uppercase">' + esc(x) + '</span>'; }).join('');
+        var texto = function (larg) { return V.kick(o.conv) + start + V.tit(o.tit, tamT(o.tit, 130, larg, .76)) +
+          (o.sub ? '<div style="font:500 40px/1.35 ' + RB + ';color:' + M + ';margin-top:26px">' + esc(o.sub) + '</div>' : '') + '<div style="margin-top:40px;display:flex;gap:16px">' + tags + '</div>'; };
+        if (o.foto) return tela(o.foto, 1080, 250, 600, 430, 2) + '<div style="position:absolute;left:140px;width:860px;top:110px;bottom:190px;display:flex;flex-direction:column;justify-content:center">' + texto(860) + '</div>';
+        return '<div style="position:absolute;left:200px;right:200px;top:110px;bottom:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + texto(1500) + '</div>';
+      },
+      divisor: function (o) {
+        var n = VN.n++;
+        if (!o.foto || o.ico === 'coracao') return '<div style="position:absolute;left:200px;right:200px;top:110px;bottom:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + V.kick(o.kick) + start + V.tit(o.tit, tamT(o.tit, 120, 1500, .76)) + '</div>';
+        var titulo = function (x, w) { return '<div style="position:absolute;left:' + x + 'px;width:' + w + 'px;top:110px;bottom:190px;display:flex;flex-direction:column;justify-content:center">' + V.kick(o.kick) + start + V.tit(o.tit, tamT(o.tit, 110, w, .76)) + '</div>'; };
+        if (n % 2 === 0) return tela(o.foto, 1090, 260, 580, 410, 2) + titulo(140, 860);
+        return tela(o.foto, 220, 260, 580, 410, -2) + titulo(1060, 720);
+      }
+    };
+    return V;
+  };
+  VISUAIS.arcade = FAB.arcade();
   function visualCom(vis, cores) { return cores && typeof cores === 'object' && !Array.isArray(cores) ? FAB[vis](cores) : VISUAIS[vis]; }
   function visualDe(d) { return d && !d.pele && typeof d.visual === 'string' && VISUAIS.hasOwnProperty(d.visual) ? d.visual : ''; }
 
