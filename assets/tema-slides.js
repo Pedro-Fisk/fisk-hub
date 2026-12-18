@@ -1191,6 +1191,94 @@
     return V;
   };
   VISUAIS.arcade = FAB.arcade();
+  var LC = { n: 0 };
+  FAB.levelcheck = function (cs) {
+    cs = cs || {};
+    var CI = cs.c1 || '#22D3EE', LI = cs.c2 || '#A3E635', RS = cs.c3 || '#F472B6', NV = '#0B1026', NV2 = '#151C3F', BR = '#FFFFFF',
+      BG = '#F3F7FF', BG2 = '#E4ECFF', K = '#0B1026', M = '#4B5577', CR = '#FFFFFF';
+    var TI = "'Barlow Condensed'", BA = "'Work Sans'";
+    var anim = '<style>@keyframes lcEq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}@keyframes lcPisca{0%,100%{opacity:.35}50%{opacity:1}}@keyframes lcOnda{0%{transform:translateX(0)}100%{transform:translateX(-240px)}}</style>';
+    /* equalizador: barras subindo e descendo, em degradê ciano → lima */
+    var eq = function (x, by, n, w, h, op) { var s = '';
+      for (var i = 0; i < n; i++) { var hh = h * (.45 + ((i * 37) % 11) / 20), d = (.7 + (i % 5) * .17).toFixed(2), at = ((i * 0.13) % 1).toFixed(2);
+        s += '<rect x="' + (x + i * (w + 8)) + '" y="' + (by - hh) + '" width="' + w + '" height="' + hh + '" rx="' + (w / 2) + '" fill="url(#lcG)" style="transform-box:fill-box;transform-origin:50% 100%;animation:lcEq ' + d + 's ease-in-out ' + at + 's infinite"/>'; }
+      return '<g opacity="' + (op || 1) + '">' + s + '</g>'; };
+    var grad = '<defs><linearGradient id="lcG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="' + CI + '"/><stop offset="1" stop-color="' + LI + '"/></linearGradient></defs>';
+    var onda = function (y, cor, op) { var d = 'M0 ' + y; for (var i = 0; i <= 26; i++) d += ' Q' + (i * 120 + 30) + ' ' + (y - 40) + ' ' + (i * 120 + 60) + ' ' + y + ' T' + (i * 120 + 120) + ' ' + y;
+      return '<path d="' + d + '" fill="none" stroke="' + cor + '" stroke-width="4" opacity="' + op + '" style="animation:lcOnda 6s linear infinite"/>'; };
+    var medidor = function (x, y) {   /* o medidor de nível A1 → C1 */
+      var nv = ['A1', 'A2', 'B1', 'B2', 'C1'], s = '';
+      nv.forEach(function (t, i) { var c = [CI, '#38BDF8', LI, '#FACC15', RS][i];
+        s += '<rect x="' + (x + i * 92) + '" y="' + (y - 30 - i * 22) + '" width="78" height="' + (30 + i * 22) + '" rx="10" fill="' + c + '" style="animation:lcPisca 2.4s ease-in-out ' + (i * .3) + 's infinite"/>' +
+          '<text x="' + (x + i * 92 + 39) + '" y="' + (y + 34) + '" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="30" fill="#fff">' + t + '</text>'; });
+      return s; };
+    var palco = function () {
+      return '<svg width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible">' + grad + onda(300, CI, .18) + onda(360, RS, .12) +
+        eq(60, 1080, 44, 26, 240, .55) + medidor(1420, 170) + '</svg>';
+    };
+    var claro = function (grande) {
+      return '<svg width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible">' + grad +
+        (grande ? onda(160, CI, .25) + eq(60, 1080, 44, 26, 200, .35) : eq(1700, 70, 6, 12, 46, .8)) + '</svg>';
+    };
+    var faixaFina = '<div style="position:absolute;left:0;right:0;top:0;height:12px;background:linear-gradient(90deg,' + CI + ',' + LI + ',' + RS + ')"></div>';
+    var cartao = 'background:' + CR + ';border:4px solid ' + K + ';border-radius:20px;box-shadow:8px 8px 0 ' + CI + ',8px 8px 0 4px ' + K + ';';
+    var fone = function (z, c) { return '<svg width="' + z + '" height="' + z + '" viewBox="0 0 100 100"><path d="M14 60 V50 a36 36 0 0 1 72 0 V60" fill="none" stroke="' + c + '" stroke-width="9" stroke-linecap="round"/><rect x="8" y="56" width="20" height="32" rx="8" fill="' + c + '"/><rect x="72" y="56" width="20" height="32" rx="8" fill="' + c + '"/></svg>'; };
+    var barrinhas = '<div style="display:flex;gap:8px;margin:16px 0 22px;height:50px;align-items:flex-end">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) {
+      return '<span style="display:inline-block;width:12px;height:50px;border-radius:6px;background:linear-gradient(0deg,' + CI + ',' + LI + ');transform-origin:50% 100%;animation:lcEq ' + (.6 + i % 3 * .2) + 's ease-in-out ' + (i * .11) + 's infinite"></span>'; }).join('') + '</div>';
+    var moldura = function (u, x, y, w, h, rot) {
+      return '<div style="' + caixaV(x, y, w, h) + 'transform:rotate(' + (rot || 0) + 'deg);padding:16px;background:' + NV2 + ';border:5px solid ' + CI + ';border-radius:26px;box-sizing:border-box;box-shadow:0 0 0 6px ' + alfa(CI, .18) + ',0 24px 60px rgba(0,0,0,.45)">' +
+        '<div style="position:relative;width:100%;height:100%;border-radius:14px;overflow:hidden">' + imV(u, 'inset:0;width:100%;height:100%') + '</div>' +
+        '<div style="position:absolute;right:-40px;top:-46px;width:110px;height:110px;border-radius:50%;background:' + LI + ';border:5px solid ' + K + ';display:flex;align-items:center;justify-content:center">' + fone(70, K) + '</div></div>';
+    };
+    var bola = function (lv, x, y, z, semNome) {   /* a bolinha da capa do livro, com anel de neon e o nome embaixo */
+      return '<div style="position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + z + 'px;height:' + z + 'px;border-radius:50%;padding:14px;box-sizing:border-box;background:conic-gradient(' + CI + ',' + LI + ',' + RS + ',' + CI + ');box-shadow:0 0 60px ' + alfa(CI, .45) + '">' +
+        '<div style="width:100%;height:100%;border-radius:50%;overflow:hidden;background:#fff">' + '<img alt="" src="' + esc(lv.logo) + '" style="width:100%;height:100%;object-fit:cover;display:block">' + '</div></div>' +
+        (semNome || !lv.nome ? '' : '<div style="position:absolute;left:' + x + 'px;width:' + z + 'px;top:' + (y + z + 26) + 'px;text-align:center"><span style="display:inline-block;background:' + LI + ';color:' + K + ';border:3px solid ' + K + ';border-radius:999px;padding:10px 30px;font:800 40px/1 ' + TI + ';text-transform:uppercase;letter-spacing:.04em">' + esc(lv.nome) + '</span></div>');
+    };
+    var V = { t: 'Work Sans', b: 'Work Sans', kt: .5, kb: .52, maiusc: false, escuro: false, qPeso: 600, rPeso: 500, rPre: '• ', raio: '20px', raioVid: 20,
+      gf: ['Barlow+Condensed:wght@700;800', 'Work+Sans:wght@500;600;700'],
+      fotoIntro: [0, 0, 820, 1080],
+      p: { fundo: BG, fundo2: CR, prim: K, sec: '#0891B2', dest: '#0891B2', txt: K }, c: { txt: K, acc: '#0891B2', accT: '#0E7490', mut: M, card: CR },
+      fundo: function (tipo) {
+        if (/^(capa|divisor|parte)$/.test(tipo)) return { css: 'background:radial-gradient(ellipse 900px 600px at 80% 20%,' + alfa(CI, .16) + ',transparent 70%),radial-gradient(ellipse 900px 600px at 10% 90%,' + alfa(RS, .14) + ',transparent 70%),linear-gradient(160deg,' + NV + ' 0%,' + NV2 + ' 100%);', html: anim + palco() };
+        var grande = tipo === 'fechamento';
+        return { css: 'background-color:' + BG + ';background-image:radial-gradient(ellipse 900px 600px at 95% 100%,' + alfa(CI, .12) + ',transparent 70%),linear-gradient(180deg,' + BG + ' 0%,' + BG2 + ' 100%);', html: anim + claro(grande) + faixaFina };
+      },
+      kick: function (t, escuro) { return '<div><span style="display:inline-block;background:' + (escuro ? alfa(CI, .16) : K) + ';color:' + (escuro ? CI : LI) + ';border:3px solid ' + (escuro ? CI : K) + ';border-radius:999px;padding:8px 24px;font:700 26px/1.25 ' + BA + ';letter-spacing:.16em;text-transform:uppercase">' + esc(t) + '</span></div>'; },
+      tit: function (t, s, escuro) {
+        if (!escuro) return '<div style="font:800 ' + s + 'px/1.02 ' + TI + ';color:' + K + ';letter-spacing:.01em;text-transform:uppercase">' + esc(t) + '</div>';
+        return '<div style="font:800 ' + s + 'px/1.0 ' + TI + ';color:' + BR + ';text-transform:uppercase;letter-spacing:.01em;text-shadow:0 0 28px ' + alfa(CI, .55) + '">' + esc(t) + '</div>'; },
+      foto: function (u, x, y, w, h) { var l = Math.min(w - 160, 680), a = Math.round(l / 1.4); return moldura(u, x + (w - l) / 2, y + (h - a) / 2 - 10, l, a, 0); },
+      num: function (n, i, s) { var c = [CI, LI, RS][(i || 0) % 3], z = Math.round(s * 1.1);
+        return '<span style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:' + z + 'px;height:' + z + 'px;border-radius:14px;background:' + c + ';border:3px solid ' + K + ';color:' + K + ';font:800 ' + Math.round(s * .55) + 'px/1 ' + TI + '">' + n + '</span>'; },
+      cel: function (i) { var cc = [CI, LI, RS][(i || 0) % 3]; return { css: cartao + 'box-shadow:8px 8px 0 ' + cc + ',8px 8px 0 4px ' + K + ';padding:20px 26px;', cor: K, tc: M, ti: '' }; }, gap: '28px 34px',
+      op: function () { return cartao; },
+      quadro: cartao,
+      modo: 'col', qPad: 50, qW: 120, qGap: 20,
+      qItem: function (n, j, txt) { return '<div style="display:flex;gap:28px;align-items:flex-start;padding:22px 30px;' + cartao + '">' + V.num(n, j, 60) + '<div style="min-width:0">' + txt + '</div></div>'; },
+      capa: function (o) {
+        LC.n = 0; LC.livro = o.livro && o.livro.logo ? o.livro : null;
+        var tags = (o.tags || []).map(function (x, i) { var c = [CI, LI][i % 2]; return '<span style="background:' + c + ';color:' + K + ';border:3px solid ' + K + ';padding:10px 26px;border-radius:999px;font:700 28px/1 ' + BA + ';letter-spacing:.1em;text-transform:uppercase">' + esc(x) + '</span>'; }).join('');
+        var texto = function (larg) { return V.kick(o.conv, true) + barrinhas + V.tit(o.tit, tamT(o.tit, 150, larg, .5), true) +
+          (o.sub ? '<div style="font:500 40px/1.3 ' + BA + ';color:#C7D2FE;margin-top:22px">' + esc(o.sub) + '</div>' : '') + (LC.livro ? '' : '<div style="margin-top:34px;display:flex;gap:18px">' + tags + '</div>'); };
+        if (LC.livro) return bola(LC.livro, 1090, 240, 500) + '<div style="position:absolute;left:150px;width:960px;top:190px;bottom:200px;display:flex;flex-direction:column;justify-content:center">' + texto(960) + '</div>';
+        if (o.foto) return moldura(o.foto, 1080, 300, 720, 500, 2) + '<div style="position:absolute;left:150px;width:860px;top:190px;bottom:200px;display:flex;flex-direction:column;justify-content:center">' + texto(860) + '</div>';
+        return '<div style="position:absolute;left:200px;right:200px;top:190px;bottom:220px;display:flex;flex-direction:column;justify-content:center">' + texto(1400) + '</div>';
+      },
+      divisor: function (o) {
+        var n = LC.n++, esc2 = o.ico !== 'coracao';
+        var bloco = function (w) { return V.kick(o.kick, esc2) + barrinhas + V.tit(o.tit, tamT(o.tit, 136, w, .5), esc2); };
+        var titulo = function (x, w) { return '<div style="position:absolute;left:' + x + 'px;width:' + w + 'px;top:190px;bottom:220px;display:flex;flex-direction:column;justify-content:center">' + bloco(w) + '</div>'; };
+        if (LC.livro && o.ico !== 'coracao') return bola(LC.livro, n % 2 ? 180 : 1260, 290, 440, true) + titulo(n % 2 ? 760 : 160, 1000);
+        if (!o.foto || o.ico === 'coracao') return '<div style="position:absolute;left:200px;right:200px;top:190px;bottom:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + bloco(1500) + '</div>';
+        if (n % 2 === 0) return moldura(o.foto, 1100, 300, 680, 480, 2) + titulo(150, 880);
+        return moldura(o.foto, 140, 300, 680, 480, -2) + titulo(960, 820);
+      }
+    };
+    return V;
+  };
+  VISUAIS.levelcheck = FAB.levelcheck();
+
   function visualCom(vis, cores) { return cores && typeof cores === 'object' && !Array.isArray(cores) ? FAB[vis](cores) : VISUAIS[vis]; }
   function visualDe(d) { return d && !d.pele && typeof d.visual === 'string' && VISUAIS.hasOwnProperty(d.visual) ? d.visual : ''; }
 
@@ -1392,7 +1480,7 @@
       var maiusc = function (t) { return V.maiusc ? String(t).toUpperCase() : String(t); };
       var nomeAula = String(L.coverTitle || L.topic || '');
       var nivelPerfil = [L.coverLevel, L.perfil].filter(Boolean).join(' · ');
-      var conv = es ? 'Conversación' : 'Conversation';
+      var conv = L.teste && L.teste.titulo ? String(L.teste.titulo) : (es ? 'Conversación' : 'Conversation');
       /* (o pool acima pula os rostos redondos, que são de 260 px e ficariam borrados num slide inteiro) */
       /* o logo do TED nos três visuais TED (Pedro, 05/12/2026, ciente da política de marca do TED): grande na capa, pequeno
          no canto de cima à direita dos outros slides (nunca no canto do balão da FISK) */
@@ -1415,7 +1503,7 @@
 
       /* 1. capa */
       var fCapa = posterDe('capa') || fotoAula();
-      novoV('capa', V.capa({ tit: nomeAula, sub: L.coverTitle && L.topic && L.topic !== L.coverTitle && String(L.topic).length < 70 ? L.topic : '', conv: conv, nivelPerfil: nivelPerfil, ted: tedLogo,
+      novoV('capa', V.capa({ livro: L.teste && L.teste.livro, tit: nomeAula, sub: L.coverTitle && L.topic && L.topic !== L.coverTitle && String(L.topic).length < 70 ? L.topic : '', conv: conv, nivelPerfil: nivelPerfil, ted: tedLogo,
         kick: [es ? 'Conversación' : 'Conversation'].concat(nivelPerfil ? [nivelPerfil] : []).join(' · '), tags: [L.coverLevel, L.perfil].filter(Boolean), lema: es ? 'Ideas que dan que hablar' : 'Ideas worth talking about', foto: fCapa, foto2: pool.length > 1 ? pool[1 % pool.length] : '' }));
       /* 2. objetivos */
       if ((L.objectives || []).length) {
@@ -1562,6 +1650,8 @@
       }
       var CHVv = (L.chaveamento && (L.chaveamento.itens || []).length >= 4) ? L.chaveamento : null, chvF = false;
       var PTv = Array.isArray(L.conversaPartes) ? L.conversaPartes.filter(function (x) { return x && ((x.perguntas || []).length || x.enquete || x.dinamica || x.simulacao); }) : [];
+      var depoisDoTeste = !!(L.teste && Array.isArray(L.teste.partes) && L.teste.partes.length);   /* no Level Check a conversa vem depois do placar */
+      function partesV() {
       if (PTv.length) {
         var nC = 0;
         PTv.forEach(function (pt, pi) {
@@ -1576,24 +1666,32 @@
         });
       } else if ((L.conversation || []).length) { divisorV(rot.pw, nomeAula, fotoAula(), 0, 'fala'); conversaV(L.conversation, 0); }
       if (CHVv && !chvF) fazChave(CHVv);
+      }
       /* 7b. o Report back: cada um conta à turma o que o par disse (os começos aparecem um por clique) */
+      function reportV() {
       if (REPORT && (PTv.length || (L.conversation || []).length)) {
         var tR = tamLista(REPORT_F, 1500 - 140, Y1 - TOPO - 20, 64);
         novoV('dinamica', cab(REPORT_T, REPORT_K) + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + TOPO + 'px">' + lista(REPORT_F, tR) + '</div>');
         slides[slides.length - 1].report = true;
       }
+      }
+      if (!depoisDoTeste) { partesV(); reportV(); }
       /* 8. o Language Game: os mesmos tipos e os mesmos dados do jogo (o celular dos alunos não muda), na roupa do visual */
       var jogo = L.languageGame || [];
       if (jogo.length) {
-        divisorV(rot.jogo, nomeAula, posterDe('jogo') || '', 2, 'estrela');
+        /* Level Check (Pedro 18/12/2026): o jogo vira um mini-teste em partes (Listening, Reading, Grammar), cada uma com o seu
+           divisor e, se tiver, o texto de leitura; a numeração corre no teste inteiro e o último slide traz as faixas de pontos */
+        var TST = L.teste && Array.isArray(L.teste.partes) && L.teste.partes.length ? L.teste : null, tituloJ = rot.jogo;
+        var rotJ = function (gi) { return tituloJ + ' · ' + (gi + 1) + '/' + jogo.length; };
+        if (!TST) divisorV(rot.jogo, nomeAula, posterDe('jogo') || '', 2, 'estrela');
         var verde = 'background:#2E9C7F;color:#fff;box-shadow:0 0 0 10px rgba(46,156,127,.2)';
         var fonte = function (g) { return g.source ? '<div style="position:absolute;left:' + X0 + 'px;bottom:40px;font:600 24px ' + BBv + ';color:' + C.mut + '">' + esc(g.source) + '</div>' : ''; };
         var explica = function (g, esq) { return g.explanation ? '<div data-e="1" class="ft-off" style="position:absolute;left:' + (esq || X0) + 'px;right:300px;bottom:44px;display:flex;align-items:center;gap:14px;font:600 36px/1.25 ' + BBv + '">' + svgI('lampada', 44, C.accT, 1.8) + '<span>' + esc(g.explanation) + '</span></div>' : ''; };
         var opBtn = function (o, i, fs, extra) { return '<button type="button" class="ft-op" data-op="' + i + '" style="' + V.op(i) + 'color:' + C.txt + ';font:600 ' + fs + 'px/1.15 ' + BBv + ';padding:28px 26px;cursor:pointer;' + (extra || '') + '"><span style="font-family:' + TTv + ';font-weight:700;color:' + C.accT + ';margin-right:14px">' + 'abcdef'[i] + ')</span>' + esc(o) + '</button>'; };
         var figura = function (g) { var u = figJogo(g); return '<div style="position:absolute;left:190px;top:' + TOPO + 'px;width:640px;height:640px;' + V.quadro + 'display:flex;align-items:center;justify-content:center;overflow:hidden">' +
           (/\/icones\/fluent\//.test(u) ? '<img alt="" src="' + esc(u) + '" style="width:480px;height:480px;object-fit:contain">' : imV(u, 'inset:0;width:100%;height:100%')) + '</div>'; };
-        jogo.forEach(function (g, gi) {
-          var titJ = cab(rot.jogo + ' · ' + (gi + 1) + '/' + jogo.length), q = String(g.question || ''), ops = (g.options || []).map(function (x) { return String(x == null ? '' : x).trim(); });
+        var umItem = function (g, gi) {
+          var titJ = cab(rotJ(gi)), q = String(g.question || ''), ops = (g.options || []).map(function (x) { return String(x == null ? '' : x).trim(); });
           var perg = function (esq, dir, top, max) { return '<div style="position:absolute;left:' + esq + 'px;right:' + dir + 'px;top:' + top + 'px;font:700 ' + Math.min(max, q.length > 70 ? 58 : q.length > 40 ? 66 : 76) + 'px/1.2 ' + TTv + '">' + falas(q) + '</div>'; };
           if (g.type === 'order') {
             var emb = embaralha(ops.map(function (x, i) { return i; }), q + '|' + ops.join(' ')), tam = ops.join('').length + ops.length * 3, fsO = tam > 60 ? 44 : tam > 44 ? 50 : tam > 32 ? 56 : 62;
@@ -1636,7 +1734,7 @@
           }
           var ouve = g.type === 'listen' && g.audio, quatro = ops.length > 3, fsOp = maior > 22 ? 44 : maior > 14 ? 52 : 60;
           var faixa = V.faixaJogo && !ouve ? '<div style="position:absolute;left:0;right:0;top:0;height:' + (quatro ? 450 : 520) + 'px;background:' + V.faixaJogo + ';display:flex;flex-direction:column;justify-content:flex-end;padding:0 ' + X0 + 'px 44px;box-sizing:border-box;color:#fff">' +
-            V.kick(rot.jogo + ' · ' + (gi + 1) + '/' + jogo.length, '#ffffff') + '<div style="margin-top:18px;font:700 ' + (q.length > 90 ? 56 : q.length > 50 ? 64 : 76) + 'px/1.16 ' + BBv + '">' + falas(q) + '</div></div>' : '';
+            V.kick(rotJ(gi), '#ffffff') + '<div style="margin-top:18px;font:700 ' + (q.length > 90 ? 56 : q.length > 50 ? 64 : 76) + 'px/1.16 ' + BBv + '">' + falas(q) + '</div></div>' : '';
           novoV('jogo', faixa ? faixa + '<div data-jogo="' + (+g.correctIndex || 0) + '" style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + (quatro ? 520 : 600) + 'px;' + (quatro ? 'display:grid;grid-template-columns:1fr 1fr' : 'display:flex') + ';gap:' + (quatro ? 26 : 36) + 'px">' +
             ops.map(function (o, i) { return opBtn(o, i, fsOp, 'flex:1;margin:0'); }).join('') + '</div>' +
             '<div class="ft-msg" style="position:absolute;left:' + X0 + 'px;right:300px;top:' + (quatro ? 870 : 820) + 'px;text-align:center;font:700 52px ' + TTv + '"></div>' +
@@ -1652,8 +1750,66 @@
             '<span data-e="1" class="ft-off ft-revela" hidden></span>' + explica(g) + (g.explanation ? '' : fonte(g)));
           slides[slides.length - 1].jogo = { pergunta: q, opcoes: ops, certa: +g.correctIndex };
           if (ouve) slides[slides.length - 1].jogo.ouvir = String(g.audio);
-        });
+        };
+        /* O LEVEL CHECK NO CELULAR (Pedro, 18/12/2026): no teste a resposta NÃO aparece a cada questão (a turma veria a
+           certa antes de responder a próxima). A questão fica sem o clique de revelar, as opções da TV não respondem ao
+           toque, e o jogo leva lc = { p: a parte, pt: o nome dela } (o Hub calcula o clique de revelar: o do gabarito).
+           A revelação é o slide de gabarito, uma parte por clique, antes das faixas de pontuação. */
+        var itemDoTeste = function (pi, nome, gi) {
+          var sl = slides[slides.length - 1]; if (!sl || !sl.jogo) return;
+          [].forEach.call(sl.el.querySelectorAll('[data-e]'), function (x) { x.remove(); });
+          sl.etapas = 0;
+          var ops = sl.el.querySelector('[data-jogo]'); if (ops) ops.style.pointerEvents = 'none';
+          sl.jogo.lc = { p: pi, pt: nome };
+          if (gi === 0) { sl.jogo.lc.f = (TST.faixas || []).filter(function (f) { return f && f.nivel; }); if (TST.livro && TST.livro.nome) sl.jogo.lc.ti = String(TST.livro.nome); }
+        };
+        if (!TST) jogo.forEach(umItem);
+        else {
+          var gi0 = 0;
+          if (TST.comoFunciona && TST.comoFunciona.length) {
+            var tC = tamLista(TST.comoFunciona, 1500 - 140, Y1 - TOPO - 20, 60);
+            novoV('dinamica', cab(TST.titulo || 'Level Check', TST.kick || '') + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + TOPO + 'px">' + lista(TST.comoFunciona, tC) + '</div>');
+          }
+          TST.partes.forEach(function (pt, pi) {
+            var n = Math.max(0, +pt.n || 0), itens = jogo.slice(gi0, gi0 + n);
+            divisorV(pt.titulo || '', (TST.titulo || 'Level Check') + ' · Part ' + (pi + 1) + (n ? ' · ' + n + (n > 1 ? ' questions' : ' question') : ''), posterDe('jogo') || fotoAula(), pi, 'estrela');
+            if (pt.instrucao) { var tI = tamLista([pt.instrucao], 1500 - 140, Y1 - TOPO - 20, 64); novoV('dinamica', cab(pt.titulo || '') + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + TOPO + 'px">' + lista([pt.instrucao], tI) + '</div>'); }
+            (pt.textos || (pt.texto ? [pt.texto] : [])).forEach(function (tx) {
+              var t0 = typeof tx === 'string' ? { corpo: tx } : tx, c0 = String(t0.corpo || ''), fsT = c0.length > 620 ? 38 : c0.length > 460 ? 42 : c0.length > 320 ? 48 : 54;
+              novoV('leitura', cab(t0.titulo || pt.titulo || 'Reading', t0.kick || '') + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + TOPO + 'px;bottom:' + (1080 - Y1) + 'px;' + V.quadro + 'padding:44px 56px;box-sizing:border-box;overflow:hidden;color:' + C.txt + ';font:500 ' + fsT + 'px/1.45 ' + BBv + '">' +
+                esc(c0).replace(/\n/g, '<br>') + '</div>');
+            });
+            tituloJ = pt.titulo || rot.jogo;
+            itens.forEach(function (g, k) { umItem(g, gi0 + k); itemDoTeste(pi, pt.titulo || '', gi0 + k); });
+            gi0 += n;
+          });
+          jogo.slice(gi0).forEach(function (g, k) { umItem(g, gi0 + k); itemDoTeste(TST.partes.length - 1, TST.partes[TST.partes.length - 1].titulo || '', gi0 + k); });
+          /* o GABARITO: uma coluna por parte, que aparece no clique dela (e revela as questões daquela parte nos celulares) */
+          var gi1 = 0, colG = TST.partes.map(function (pt) { var n = Math.max(0, +pt.n || 0), l = jogo.slice(gi1, gi1 + n).map(function (g, k) { return { i: gi1 + k + 1, g: g }; }); gi1 += n; return { pt: pt, l: l }; });
+          var maxL = Math.max.apply(null, colG.map(function (c) { return c.l.length; }).concat([1])), altL = Math.min(100, Math.floor((Y1 - TOPO - 90) / maxL));
+          novoV('gabarito', cab(TST.gabTitulo || 'Answers', (TST.titulo || 'Level Check') + ' · ' + 'Check your score') + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + (TOPO - 10) + 'px;display:grid;grid-template-columns:repeat(' + colG.length + ',minmax(0,1fr));gap:34px">' +
+            colG.map(function (c, ci) { var cl = V.cel(ci);
+              return '<div style="' + cl.css + 'color:' + cl.cor + ';padding:20px 24px;display:flex;flex-direction:column">' +
+                '<div style="font:800 46px/1 ' + TTv + ';margin-bottom:14px">' + esc(c.pt.titulo || '') + '</div>' +
+                '<div data-e="' + (ci + 1) + '" class="ft-off">' + c.l.map(function (x) {
+                  var k = +x.g.correctIndex || 0, txt = String((x.g.options || [])[k] == null ? '' : x.g.options[k]);
+                  return '<div style="display:flex;align-items:center;gap:16px;height:' + altL + 'px;font:600 ' + Math.min(42, altL - 28) + 'px/1.1 ' + BBv + ';white-space:nowrap;overflow:hidden">' +
+                    '<b style="flex:none;width:52px;font:800 ' + Math.min(46, altL - 24) + 'px ' + TTv + ';color:' + C.accT + '">' + x.i + '</b>' +
+                    '<span style="flex:none;font-weight:800">' + 'abcdef'.charAt(k) + ')</span><span style="overflow:hidden;text-overflow:ellipsis;color:' + cl.tc + '">' + esc(txt) + '</span></div>'; }).join('') + '</div></div>'; }).join('') + '</div>');
+          slides[slides.length - 1].gabarito = colG.length;
+          var FX = (TST.faixas || []).filter(function (f) { return f && f.nivel; });
+          if (FX.length) {
+            divisorV(TST.fimTitulo || "What's your level?", TST.titulo || 'Level Check', posterDe('fechamento') || fotoAula(), 1, 'estrela');
+            novoV('faixas', cab(TST.fimTitulo || "What's your level?", 'Score: ___ / ' + jogo.length) + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + (TOPO + 10) + 'px;display:flex;flex-direction:column;gap:22px">' +
+              FX.map(function (f, i) { var cl = V.cel(i);
+                return '<div data-e="' + (i + 1) + '" class="ft-off" style="' + cl.css + 'color:' + cl.cor + ';display:flex;align-items:center;gap:36px;padding:20px 34px">' +
+                  '<div style="flex:none;width:210px;font:800 52px/1 ' + TTv + ';color:' + C.accT + '">' + esc(f.pontos || '') + '</div>' +
+                  '<div style="flex:none;width:300px;font:800 50px/1.05 ' + TTv + '">' + esc(f.nivel) + '</div>' +
+                  '<div style="flex:1;font:500 36px/1.25 ' + BBv + ';color:' + cl.tc + '">' + esc(f.texto || '') + '</div></div>'; }).join('') + '</div>');
+          }
+        }
       }
+      if (depoisDoTeste) { partesV(); reportV(); }
       /* 9. revisão: o português primeiro, o inglês no clique */
       if (voc.length && !L.semRevisao) {
         var longaR = voc.some(function (v) { return String(v.word).length > 14 || String(v.translation).length > 16; }), colsR = longaR || voc.length <= 6 ? 3 : 4;
