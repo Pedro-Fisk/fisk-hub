@@ -1191,6 +1191,97 @@
     return V;
   };
   VISUAIS.arcade = FAB.arcade();
+  var J4 = { n: 0 };
+  FAB.july4 = function (cs) {
+    cs = cs || {};
+    var VM = cs.c1 || '#D62839', AZ = cs.c2 || '#1D3E8A', AM = cs.c3 || '#FFC93C', NV = '#0F1B3D', NV2 = '#1B2C5E', BR = '#FFFFFF',
+      BG = '#F6F8FF', BG2 = '#E6ECFB', K = '#14213D', M = '#4A5578', CR = '#FFFFFF';
+    var TI = "'Alfa Slab One'", BA = "'Barlow'";
+    var anim = '<style>@keyframes j4Fogo{0%{transform:scale(.1);opacity:0}12%{opacity:1}70%{opacity:.9}100%{transform:scale(1);opacity:0}}' +
+      '@keyframes j4Brilha{0%,100%{opacity:.25}50%{opacity:1}}@keyframes j4Sobe{0%{transform:translateY(0);opacity:0}10%{opacity:1}100%{transform:translateY(-320px);opacity:0}}' +
+      '@keyframes j4Balanca{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}</style>';
+    /* fogo de artifício: raios saindo do centro, crescendo e sumindo, com um rastro subindo antes */
+    var fogo = function (x, y, r, cor, atraso, dur) {
+      dur = dur || 3.2; var s = '', n = 14;
+      for (var i = 0; i < n; i++) { var a = i * 2 * Math.PI / n, x1 = Math.cos(a) * r * .25, y1 = Math.sin(a) * r * .25, x2 = Math.cos(a) * r, y2 = Math.sin(a) * r;
+        s += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + cor + '" stroke-width="' + Math.max(4, r / 16) + '" stroke-linecap="round"/>' +
+          '<circle cx="' + (x2 * 1.12).toFixed(1) + '" cy="' + (y2 * 1.12).toFixed(1) + '" r="' + Math.max(3, r / 26) + '" fill="' + BR + '"/>'; }
+      return '<g transform="translate(' + x + ' ' + y + ')"><g style="transform-origin:0 0;animation:j4Fogo ' + dur + 's ease-out ' + atraso + 's infinite;opacity:0">' + s + '</g></g>';
+    };
+    var estrelas = function (n, w, h, cor) { var s = ''; for (var i = 0; i < n; i++) { var x = (i * 389 + 71) % w, y = (i * 157 + 43) % h, r = 2 + i % 3;
+      s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + cor + '" style="animation:j4Brilha ' + (2 + i % 4 * .6) + 's ease-in-out ' + (i % 7) * .3 + 's infinite"/>'; } return s; };
+    /* bandeirola em leque (a decoração das varandas americanas) */
+    var leque = function (x, y, R) { var cores = [VM, BR, AZ, BR, VM], s = '';
+      for (var i = 0; i <= 4; i++) { var r = R * (1 - i * .19); s += '<path d="M' + (x - r) + ' ' + y + ' A' + r + ' ' + r + ' 0 0 0 ' + (x + r) + ' ' + y + ' Z" fill="' + cores[i] + '" stroke="' + K + '" stroke-width="3"/>'; }
+      s += '<rect x="' + (x - R - 8) + '" y="' + (y - 10) + '" width="' + (2 * R + 16) + '" height="20" rx="8" fill="' + AZ + '" stroke="' + K + '" stroke-width="3"/>';
+      for (var j = 0; j < 5; j++) s += '<path d="M' + (x - R * .8 + j * R * .4) + ' ' + (y - 6) + ' l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1 Z" fill="' + BR + '"/>';
+      return '<g style="transform-origin:' + x + 'px ' + y + 'px;animation:j4Balanca 4s ease-in-out infinite">' + s + '</g>'; };
+    var listras = function (h) { return '<div style="position:absolute;left:0;right:0;bottom:0;height:' + h + 'px;border-top:5px solid ' + K + ';background:repeating-linear-gradient(90deg,' + VM + ' 0 60px,' + BR + ' 60px 120px)"></div>'; };
+    var ceu = function () {
+      return '<svg width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible">' + estrelas(46, 1920, 760, '#FFF6D6') +
+        fogo(1650, 260, 170, AM, 0) + fogo(1420, 150, 110, VM, 1.1) + fogo(300, 210, 130, '#8EC5FF', .6) + fogo(1760, 560, 120, BR, 2.0) + fogo(140, 520, 100, AM, 1.6) +
+        leque(560, 0, 120) + leque(960, 0, 150) + leque(1360, 0, 120) + '</svg>';
+    };
+    var claro = function (grande) {
+      return '<svg width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible">' + estrelas(18, 1920, 1080, alfa(AZ, .35)) +
+        (grande ? fogo(1700, 230, 150, VM, 0) + fogo(220, 240, 120, AZ, 1.2) + fogo(1500, 120, 90, AM, 2.1) + leque(960, 0, 140) + leque(480, 0, 100) + leque(1440, 0, 100)
+          : fogo(1840, 70, 60, VM, 0, 3.6) + fogo(1760, 40, 40, AZ, 1.6, 3.6)) + '</svg>';
+    };
+    var faixaFina = '<div style="position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,' + VM + ' 0 40px,' + BR + ' 40px 80px,' + AZ + ' 80px 120px)"></div>';
+    var cartao = 'background:' + CR + ';border:5px solid ' + K + ';border-radius:22px;box-shadow:9px 9px 0 ' + VM + ',9px 9px 0 5px ' + K + ';';
+    var estrela = function (c, z) { return '<svg width="' + z + '" height="' + z + '" viewBox="0 0 100 100"><path d="M50 4 L62 38 L98 38 L69 60 L80 95 L50 74 L20 95 L31 60 L2 38 L38 38 Z" fill="' + c + '" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/></svg>'; };
+    var estrelinhas = '<div style="display:flex;gap:12px;margin:16px 0 22px;height:54px;align-items:center">' + [VM, BR, AZ].map(function (c, i) {
+      return '<span style="display:inline-block;animation:j4Brilha ' + (1.8 + i * .5) + 's ease-in-out infinite">' + estrela(c, 50) + '</span>'; }).join('') + '</div>';
+    var moldura = function (u, x, y, w, h, rot) {   /* foto em moldura branca, com estrela de selo no canto */
+      return '<div style="' + caixaV(x, y, w, h) + 'transform:rotate(' + (rot || 0) + 'deg);padding:20px 20px 20px;background:' + BR + ';border:6px solid ' + K + ';border-radius:22px;box-sizing:border-box;box-shadow:14px 14px 0 ' + VM + ',14px 14px 0 6px ' + K + '">' +
+        '<div style="position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;border:4px solid ' + K + ';box-sizing:border-box">' + imV(u, 'inset:0;width:100%;height:100%') + '</div>' +
+        '<div style="position:absolute;right:-44px;top:-44px">' + estrela(AM, 110) + '</div></div>';
+    };
+    var V = { t: 'Barlow', b: 'Barlow', kt: .56, kb: .5, maiusc: false, escuro: false, qPeso: 700, rPeso: 500, rPre: '• ', raio: '22px', raioVid: 22,
+      gf: ['Alfa+Slab+One', 'Barlow:wght@500;600;700;800'],
+      fotoIntro: [0, 0, 820, 1080],
+      p: { fundo: BG, fundo2: CR, prim: K, sec: VM, dest: VM, txt: K }, c: { txt: K, acc: VM, accT: VM, mut: M, card: CR },
+      fundo: function (tipo) {
+        if (/^(capa|divisor|parte)$/.test(tipo)) return { css: 'background:radial-gradient(ellipse 1100px 700px at 50% 110%,' + NV2 + ',transparent 70%),linear-gradient(180deg,#081230 0%,' + NV + ' 60%,' + NV2 + ' 100%);', html: anim + ceu() + listras(40) };
+        var grande = tipo === 'fechamento';
+        return { css: 'background-color:' + BG + ';background-image:radial-gradient(ellipse 900px 600px at 92% 96%,' + alfa(VM, .10) + ',transparent 70%),radial-gradient(ellipse 800px 560px at 6% 30%,' + alfa(AZ, .10) + ',transparent 70%),linear-gradient(180deg,' + BG + ' 0%,' + BG2 + ' 100%);',
+          html: anim + claro(grande) + (grande ? listras(34) : faixaFina) };
+      },
+      kick: function (t, escuro) { return '<div><span style="display:inline-block;transform:rotate(-2deg);background:' + VM + ';color:#fff;border:4px solid ' + (escuro ? BR : K) + ';box-shadow:5px 5px 0 ' + (escuro ? AZ : K) + ';border-radius:10px;padding:8px 22px;font:800 28px/1.25 ' + BA + ';letter-spacing:.16em;text-transform:uppercase">' + esc(t) + '</span></div>'; },
+      tit: function (t, s, escuro) { var e = Math.max(3, Math.round(s / 26));
+        if (!escuro) return '<div style="font:400 ' + s + 'px/1.08 ' + TI + ';color:' + AZ + ';text-shadow:' + Math.max(2, Math.round(s / 34)) + 'px ' + Math.max(2, Math.round(s / 34)) + 'px 0 ' + alfa(VM, .85) + ';letter-spacing:.01em">' + esc(t) + '</div>';
+        return '<div style="font:400 ' + s + 'px/1.08 ' + TI + ';color:' + BR + ';-webkit-text-stroke:' + (e * 2) + 'px ' + K + ';paint-order:stroke fill;text-shadow:' + e + 'px ' + (e + 2) + 'px 0 ' + VM + ',' + (e + 3) + 'px ' + (e + 5) + 'px 0 ' + K + ';letter-spacing:.01em">' + esc(t) + '</div>'; },
+      foto: function (u, x, y, w, h) { var l = Math.min(w - 160, 680), a = Math.round(l / 1.4); return moldura(u, x + (w - l) / 2, y + (h - a) / 2 - 10, l, a, -2); },
+      num: function (n, i, s) { var c = [VM, AZ][(i || 0) % 2], z = Math.round(s * 1.25);
+        return '<span style="flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;width:' + z + 'px;height:' + z + 'px">' +
+          '<span style="position:absolute;inset:0">' + estrela(c, z) + '</span><span style="position:relative;color:#fff;font:400 ' + Math.round(s * .5) + 'px/1 ' + TI + ';padding-top:' + Math.round(s * .1) + 'px">' + n + '</span></span>'; },
+      cel: function (i) { var cc = [VM, AZ][(i || 0) % 2]; return { css: cartao + 'box-shadow:8px 8px 0 ' + cc + ',8px 8px 0 4px ' + K + ';padding:20px 26px;', cor: K, tc: M, ti: '' }; }, gap: '28px 34px',
+      op: function () { return cartao; },
+      quadro: cartao,
+      modo: 'col', qPad: 50, qW: 130, qGap: 20,
+      qItem: function (n, j, txt) { return '<div style="display:flex;gap:30px;align-items:flex-start;padding:22px 30px;' + cartao + '">' + V.num(n, j, 64) + '<div style="min-width:0">' + txt + '</div></div>'; },
+      capa: function (o) {
+        J4.n = 0;
+        var tags = (o.tags || []).map(function (x, i) { var c = i ? VM : AZ; return '<span style="background:' + c + ';color:#fff;border:4px solid ' + BR + ';box-shadow:4px 4px 0 ' + K + ';padding:10px 26px;border-radius:999px;font:800 28px/1 ' + BA + ';letter-spacing:.1em;text-transform:uppercase">' + esc(x) + '</span>'; }).join('');
+        var texto = function (larg) { return V.kick(o.conv, true) + estrelinhas + '<div style="transform:rotate(-2deg);transform-origin:left">' + V.tit(o.tit, tamT(o.tit, 140, larg, .62), true) + '</div>' +
+          (o.sub ? '<div style="font:600 40px/1.3 ' + BA + ';color:#DCE4FF;margin-top:24px">' + esc(o.sub) + '</div>' : '') + '<div style="margin-top:36px;display:flex;gap:18px">' + tags + '</div>'; };
+        if (o.foto) return moldura(o.foto, 1060, 280, 740, 528, 3) + '<div style="position:absolute;left:150px;width:840px;top:190px;bottom:200px;display:flex;flex-direction:column;justify-content:center">' + texto(840) + '</div>';
+        return '<div style="position:absolute;left:200px;right:200px;top:190px;bottom:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + texto(1500) + '</div>';
+      },
+      divisor: function (o) {
+        var n = J4.n++;
+        var esc2 = o.ico !== 'coracao';   /* o fechamento (coracao) mora no fundo claro */
+        var bloco = function (w) { return V.kick(o.kick, esc2) + estrelinhas + V.tit(o.tit, tamT(o.tit, 124, w, .62), esc2); };
+        if (!o.foto || o.ico === 'coracao') return '<div style="position:absolute;left:200px;right:200px;top:190px;bottom:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + bloco(1500) + '</div>';
+        var titulo = function (x, w) { return '<div style="position:absolute;left:' + x + 'px;width:' + w + 'px;top:190px;bottom:220px;display:flex;flex-direction:column;justify-content:center">' + bloco(w) + '</div>'; };
+        if (n % 2 === 0) return moldura(o.foto, 1080, 300, 700, 500, 3) + titulo(150, 860);
+        return moldura(o.foto, 140, 300, 700, 500, -3) + titulo(940, 840);
+      }
+    };
+    return V;
+  };
+  VISUAIS.july4 = FAB.july4();
+
   function visualCom(vis, cores) { return cores && typeof cores === 'object' && !Array.isArray(cores) ? FAB[vis](cores) : VISUAIS[vis]; }
   function visualDe(d) { return d && !d.pele && typeof d.visual === 'string' && VISUAIS.hasOwnProperty(d.visual) ? d.visual : ''; }
 
