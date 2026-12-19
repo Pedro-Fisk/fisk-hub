@@ -40,7 +40,7 @@
 <div class="topo"><a class="voltar" href="turma-de-hoje.html" id="voltar">← Minha aula</a><a class="inicio" href="index.html" title="Fisk Hub" aria-label="Voltar ao Fisk Hub"><img src="assets/fisk-logo.png" alt="FISK Taubaté · Caçapava"></a><h1>🦅 Plano de curso</h1><span class="sub" id="quem"></span></div>
 <div class="status" id="status">Lendo o planner…</div>
 <div id="corpo"></div>
-<script src="https://portalfisk.com.br/assets/planner-v2.js?v=21c69d7672"></script><!-- ?v= = md5 do assets/planner-v2.js do portal-aluno-fisk (o mesmo do index.html do portal), conferido em 31/10/2026 -->
+<script src="https://portalfisk.com.br/assets/planner-v2.js?v=79df18c7b8"></script><!-- ?v= = md5 do assets/planner-v2.js do portal-aluno-fisk (o mesmo do index.html do portal), conferido em 19/12/2026 -->
 <!-- o kit vem ANTES do script da página: a leitura do planner usa o fiskFetch já na abertura (30/10/2026) -->
 <script src="assets/fisk-shared.js?v=82b1d3360e"></script>
 <script>
@@ -171,14 +171,16 @@ else Promise.all([
   }
   /* o toque em três tempos da régua do portal (14/09/2026): a metade do
      professor → a bolinha inteira, com a do aluno em nome dele → vazia */
-  function clicar(it, st) {
-    var marca = PlannerV2.toqueProf ? PlannerV2.toqueProf(it, st) : { p: st.prof ? 0 : 1 };
+  function clicar(it, st, etapa, aula, parte) {
+    var marca = PlannerV2.toqueProf ? PlannerV2.toqueProf(it, st, parte) : { p: st.prof ? 0 : 1 };
     if (!marca) return;
     var itens = ctx.planner.plano.itens = ctx.planner.plano.itens || {};
     var antes = JSON.stringify(itens[it.id] || null);
     var reg = Object.assign({}, itens[it.id] || {});
     delete reg.ant;   /* mexeu: deixa de ser do corte */
-    if ('p' in marca) { if (marca.p) { reg.p = 1; reg.pq = prof || 'você'; reg.pt = Date.now(); } else { delete reg.p; delete reg.pq; delete reg.pt; } }
+    if ('p' in marca) { delete reg.pp; if (marca.p) { reg.p = 1; reg.pq = prof || 'você'; reg.pt = Date.now(); } else { delete reg.p; delete reg.pq; delete reg.pt; } }
+    /* a Explicação em partes (19/12/2026): pp diz quais partes o professor marcou */
+    if ('pp' in marca) { if ((marca.pp || []).some(Boolean)) { reg.p = 1; reg.pq = prof || 'você'; reg.pt = Date.now(); reg.pp = marca.pp.slice(); } else { delete reg.p; delete reg.pq; delete reg.pt; delete reg.pp; } }
     if ('a' in marca) { if (marca.a) { reg.a = 1; reg.aq = prof || 'você'; reg.at = Date.now(); } else { delete reg.a; delete reg.aq; delete reg.at; } }
     if (reg.p || reg.a) itens[it.id] = reg; else delete itens[it.id];
     desenha();
