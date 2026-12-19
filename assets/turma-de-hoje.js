@@ -13,7 +13,7 @@ var CRITERIOS = [['vocabulary', '🔤 Vocabulário'], ['fluency', '💬 Fluênci
 /* Os dez gabaritos v2 moram no portal e descem sob demanda, pelo livro: nenhum
    professor precisa dos outros nove. 'Essentials 1' → plano-essentials-1.v2.js
    → window.PLANO_ESSENTIALS_1 (13/09/2026). */
-var PLANO_V = '20260923a';
+var PLANO_V = '20261219a';   /* 19/12/2026: a Explicação em partes (T2 e Inmediato) */
 function livroId(b) { var s = String(b || '').trim().toLowerCase(); if (/focus\s*review|review\s*focus/.test(s)) return 'in-focus-review'; if (/^(grammar\s*)?review\b/.test(s)) return 'review'; if (/pathways/.test(s)) return 'pathways'; return s.replace(/\s+/g, '-'); }   /* os dois Reviews (15/09/2026): o card escreve o nome de vários jeitos */
 function planoGlobal(book) { return 'PLANO_' + livroId(book).toUpperCase().replace(/-/g, '_'); }
 var planoCarregando = {};
@@ -2065,13 +2065,38 @@ function linhaItem(a, it) {
   var b = document.createElement('button'); b.type = 'button'; b.dataset.id = it.id;   /* o id do gabarito: a sincronia com o papel e as outras vistas é conferida por ele */
   b.className = 'it' + (toque ? ' pode' : '') + (feito ? ' feito' : '') + (it.marca === 'expl' || /^(bi|pi|po|qi)$/.test(it.code || '') ? ' xp' : '') + (it.breve ? ' breve' : '');
   if (it.breve) b.disabled = true;   /* o Pre-Checking desligado (Pedro, 14/09/2026): cinza, "soon" */
-  var mk = '<span class="mk ' + classes.join(' ') + '"></span>';
+  /* A EXPLICAÇÃO EM PARTES (Pedro, 19/12/2026): uma bolinha por ponto de explicação, cada uma com o toque dela, e o
+     "✓ todas" no fim da linha. O planner-v2.js do portal manda as partes prontas (classes, título e toque). */
+  var partes = (it.partes && it.partes.length > 1) ? it.partes : null;
+  if (partes) toque = null;   /* a linha inteira não toca: quem toca é cada bolinha */
+  var mk = partes
+    ? '<span class="mks' + (partes.length > 4 ? ' muitas' : '') + '">' + partes.map(function (x, k) { return '<span class="mk ' + x.classes.join(' ') + '" data-parte="' + k + '" role="button" tabindex="0" title="' + esc(x.titulo || '') + '"></span>'; }).join('') + '</span>'
+    : '<span class="mk ' + classes.join(' ') + '"></span>';
   var qd = it.pt ? (function (d) { return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2); })(new Date(it.pt)) : '';
   var capa = '';
   if (it.code === 'va') { var ep = (String(it.nm).match(/(\d+)/) || [])[1] || '1'; capa = '<img class="capa" alt="" src="https://portalfisk.com.br/assets/img/videobook/' + livroId(a.book) + '/' + ep + '-cover.jpg" onerror="this.remove()">'; }
   /* só o primeiro nome na linha miúda; o nome inteiro fica no title */
   var quem = it.ant === 1 ? '<span class="quem" title="Aula dada antes do lançamento do Planner (pelo card)">antes do Planner</span>' : it.pq ? '<span class="quem" title="' + esc('Confirmado por ' + it.pq + (qd ? ' em ' + qd : '')) + '">✓ ' + esc(String(it.pq).trim().split(/\s+/)[0]) + (qd ? ' · ' + qd : '') + '</span>' : '';
   b.innerHTML = mk + capa + '<span class="tx' + (quem ? ' com-quem' : '') + '">' + esc(it.nm) + (it.breve ? ' · soon' : '') + quem + '</span>' + (it.pg ? '<span class="pg">' + esc(it.pg) + '</span>' : '');
+  if (partes) {
+    var cheias = partes.every(function (x) { return x.prof; });
+    b.innerHTML += '<span class="todas" role="button" tabindex="0" title="' + (cheias ? 'Esvazia todas as partes da explicação' : 'Marca todas as partes da explicação de uma vez') + '">' + (cheias ? '↩ limpar' : '✓ todas') + '</span>';
+    b.classList.add('com-partes');
+    var tocaParte = function (k) {
+      var x = partes[k]; if (x && x.toque) confirmar(a, it.id, x.toque);
+    };
+    var tocaTodas = function () { confirmar(a, it.id, cheias ? { p: 0 } : { p: 1 }); };
+    b.querySelectorAll('.mk[data-parte]').forEach(function (s) {
+      var k = +s.dataset.parte;
+      s.addEventListener('click', function (ev) { ev.stopPropagation(); tocaParte(k); });
+      s.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); tocaParte(k); } });
+    });
+    var bt = b.querySelector('.todas');
+    bt.addEventListener('click', function (ev) { ev.stopPropagation(); tocaTodas(); });
+    bt.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); tocaTodas(); } });
+    b.title = 'Toque em cada bolinha (uma por parte da explicação) ou em ✓ todas';
+    return b;
+  }
   b.title = toque ? 'Toque: a sua metade, depois a bolinha inteira, depois vazia'
     : (it.marca === 'tri' ? 'A tarefa é só do aluno' : (it.marca === 'aluno' ? 'Só o aluno marca: o professor não tem como ver' : (it.plat || it.marca === 'plataforma' ? 'A plataforma preenche' : '')));
   if (toque) b.addEventListener('click', function () { confirmar(a, it.id, toque); });
@@ -2089,7 +2114,8 @@ function aplicaPendentes(raf, planner) {
   planner.itens = planner.itens || {};
   Object.keys(p).forEach(function (id) {
     var marca = p[id], it = Object.assign({}, planner.itens[id] || {});
-    delete it.ant; if ('p' in marca) { if (marca.p) { it.p = 1; it.pq = it.pq || (sessao() || {}).name || 'você'; it.pt = it.pt || Date.now(); } else { delete it.p; delete it.pq; delete it.pt; } }
+    delete it.ant; if ('p' in marca) { delete it.pp; if (marca.p) { it.p = 1; it.pq = it.pq || (sessao() || {}).name || 'você'; it.pt = it.pt || Date.now(); } else { delete it.p; delete it.pq; delete it.pt; } }
+    if ('pp' in marca) { if ((marca.pp || []).some(Boolean)) { it.p = 1; it.pq = it.pq || (sessao() || {}).name || 'você'; it.pt = it.pt || Date.now(); it.pp = marca.pp.slice(); } else { delete it.p; delete it.pq; delete it.pt; delete it.pp; } }
     if ('a' in marca) { if (marca.a) { it.a = 1; it.aq = it.aq || (sessao() || {}).name || 'você'; it.at = it.at || Date.now(); } else { delete it.a; delete it.at; delete it.aq; } }
     if (it.p || it.a) planner.itens[id] = it; else delete planner.itens[id];
   });
@@ -2204,7 +2230,9 @@ function confirmar(a, id, marca) {
   d.planner = d.planner || { itens: {}, checking: {} }; d.planner.itens = d.planner.itens || {};
   var antes = JSON.stringify(d.planner.itens[id] || null);
   var it = d.planner.itens[id] = Object.assign({}, d.planner.itens[id] || {});
-  delete it.ant; if ('p' in marca) { if (marca.p) { it.p = 1; it.pq = (sessao() || {}).name || 'você'; it.pt = Date.now(); } else { delete it.p; delete it.pq; delete it.pt; } }
+  delete it.ant; if ('p' in marca) { delete it.pp; if (marca.p) { it.p = 1; it.pq = (sessao() || {}).name || 'você'; it.pt = Date.now(); } else { delete it.p; delete it.pq; delete it.pt; } }
+  /* a Explicação em partes (19/12/2026): pp diz quais partes o professor marcou */
+  if ('pp' in marca) { if ((marca.pp || []).some(Boolean)) { it.p = 1; it.pq = (sessao() || {}).name || 'você'; it.pt = Date.now(); it.pp = marca.pp.slice(); } else { delete it.p; delete it.pq; delete it.pt; delete it.pp; } }
   if ('a' in marca) { if (marca.a) { it.a = 1; it.aq = (sessao() || {}).name || 'você'; it.at = Date.now(); } else { delete it.a; delete it.at; delete it.aq; } }
   if (!it.p && !it.a) delete d.planner.itens[id];
   redesenhar(a);   /* já com a marca nova */
@@ -2294,7 +2322,7 @@ function desenhaAguia() {
     /* as refações só viram campo quando o servidor guarda notas (recurso 'notas') */
     aoNota: (estado.recursos || []).indexOf('notas') > -1 ? function (t, crit, k, v) { salvaNota(a, t, crit, k, v); } : null,
     /* a metade do professor, inclusive em aula antiga: o mesmo toque da turma */
-    aoClicar: function (it, st) { var marca = PlannerV2.toqueProf(it, st); if (marca) confirmar(a, it.id, marca); }
+    aoClicar: function (it, st, etapa, aula, parte) { var marca = PlannerV2.toqueProf(it, st, parte); if (marca) confirmar(a, it.id, marca); }
   });
   aguia.ov.scrollTop = y;
 }
