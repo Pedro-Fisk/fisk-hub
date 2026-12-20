@@ -1528,6 +1528,22 @@
         })(voc.slice(vb, vb + porV));
         slides[slides.length - 1].vocab = voc.map(function (v) { return String(v.word || '').trim(); }).filter(Boolean);
       }
+      /* 3b. REALIDADE AUMENTADA nos visuais (Pedro, 20/12/2026): o mesmo slide do deck sem visual (L.ar), com a cara do
+         visual: o QR num cartão branco, os passos com o número do visual e a tela do celular à direita */
+      if (L.ar && imgDe(L.ar.qr)) (function (AR) {
+        var passos = (AR.passos || []).slice(0, 4), cel = imgDe(AR.celular), q = cel ? 500 : 580;
+        novoV('ar', cab(AR.titulo || (es ? 'En 3D' : 'In 3D')) +
+          '<div style="position:absolute;left:' + X0 + 'px;top:' + (TOPO + 20) + 'px;width:' + q + 'px;height:' + q + 'px;box-sizing:border-box;background:#ffffff;border-radius:36px;padding:30px;border:8px solid ' + C.acc + ';box-shadow:0 16px 38px rgba(0,0,0,.16)">' +
+            '<img alt="QR" src="' + imgDe(AR.qr) + '" style="display:block;width:100%;height:100%;image-rendering:pixelated"></div>' +
+          '<div style="position:absolute;left:' + (X0 + q + 70) + 'px;right:' + (cel ? 560 : X0) + 'px;top:' + (TOPO + 30) + 'px;color:' + C.txt + '">' +
+            (AR.texto ? '<div style="font:700 ' + (cel ? 50 : 56) + 'px/1.2 ' + TTv + ';color:' + C.accT + ';margin-bottom:36px">' + esc(AR.texto) + '</div>' : '') +
+            passos.map(function (ps, i) { return '<div style="display:flex;align-items:center;gap:24px;margin-bottom:28px">' + V.num(i + 1, i, 46) +
+              '<span style="font:600 ' + (cel ? 40 : 44) + 'px/1.25 ' + BBv + '">' + esc(ps) + '</span></div>'; }).join('') +
+            (AR.url ? '<div style="margin-top:22px;font:600 30px ' + BBv + ';color:' + C.mut + '">' + esc(String(AR.url).replace(/^https?:\/\//, '')) + '</div>' : '') +
+          '</div>' +
+          (cel ? '<div style="position:absolute;right:200px;top:170px;width:320px;height:680px;box-sizing:border-box;background:#111827;border-radius:52px;padding:15px;box-shadow:0 22px 50px rgba(0,0,0,.28);transform:rotate(4deg)">' +
+            '<div style="width:100%;height:100%;border-radius:39px;overflow:hidden;background:#1b2b4a"><img alt="" src="' + cel + '" style="display:block;width:100%;height:100%;object-fit:cover;object-position:top"></div></div>' : ''));
+      })(L.ar);
       function maiuscTam(s) { return V.maiusc ? Math.round(s * 1.04) : s; }
       /* 4. introdução (um slide, ou vários com L.introSlides): a foto no tratamento do visual e o texto ao lado */
       var IS = Array.isArray(L.introSlides) && L.introSlides.length ? L.introSlides.map(function (x) { return typeof x === 'string' ? { texto: x } : (x || {}); }).filter(function (x) { return x.texto; })
