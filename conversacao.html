@@ -353,6 +353,15 @@
   .th .l{ left: 0; background: linear-gradient(90deg, rgba(0,0,0,.5), transparent); }
   .th .r{ right: 0; background: linear-gradient(270deg, rgba(0,0,0,.5), transparent); }
   .th:hover .l, .th:hover .r{ opacity: 1; }
+  /* o selo AR (Pedro, 20/12/2026): a atividade tem slide de realidade aumentada (objetos 3D no celular). Os óculos 3D
+     antigos, lente vermelha e lente azul, e o nome por extenso, para o professor bater o olho e saber qual tem. */
+  .th .ar-selo{ position: absolute; left: 8px; top: 8px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; background: #fff; color: #0E2747;
+    border-radius: 99px; padding: 3px 10px 3px 5px; box-shadow: 0 3px 10px rgba(0,0,0,.28); pointer-events: none; line-height: 1; }
+  .th .ar-selo svg{ width: 42px; height: 21px; flex: none; }
+  .th .ar-selo b{ font-weight: 900; font-size: .9rem; letter-spacing: .04em; }
+  .th .ar-selo small{ font-weight: 700; font-size: .62rem; color: #475569; }
+  .v-lista .th .ar-selo{ left: 4px; top: 4px; padding: 2px 6px 2px 3px; } .v-lista .th .ar-selo small{ display: none; }
+  @media (max-width: 560px){ .th .ar-selo small{ display: none; } }
   .th .cnt{ position: absolute; right: 8px; bottom: 8px; background: rgba(15,23,42,.75); color: #fff; font-weight: 800; font-size: .75rem; border-radius: 99px; padding: .15rem .55rem; }
   .inf{ padding: .8rem .9rem .9rem; display: flex; flex-direction: column; gap: .6rem; flex: 1; }
   /* o título numa linha só e do mesmo tamanho em todos os cards (ajustaTitulos); o nome inteiro fica no title */
@@ -881,7 +890,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       criarTit: 'Criar com o Conversation Maker', criarTg: 'VOCÊ CRIA', criarDica: 'Nesta semana a conversação é sua: escolha o tema, gere, confira a prévia e salve no portal.',
       criarBt: '✨ Criar a atividade', criarVolta: '← Voltar para a Conversação', criarAba: 'Abrir em outra aba', criarBarra: 'Conversation Maker · atividade da semana',
       criarSalva: '✓ "{a}" foi salva e já está nesta semana', criarMinha: '🧩 Criada por você', ktTit: 'Kids e Teens · orientações da coordenação', ktAba: '🧸 Kids e Teens',
-      opcional: '✨ Atividade opcional', favAba: '⭐ Favoritas', favPor: 'Favoritar', favTirar: 'Tirar das favoritas', favPos: '⭐ Guardada nas Favoritas', favTirou: 'Saiu das Favoritas', adultos: '💼 Adultos · Work Talks', lcPrat: '🎧 Level Check do mês · {m}', lcLivro: '📘 {l} · o mês todo', daSemana: '📅 Da semana', minhas: 'Minhas conversações', acervo: 'Da equipe',
+      opcional: '✨ Atividade opcional', favAba: '⭐ Favoritas', favPor: 'Favoritar', favTirar: 'Tirar das favoritas', favPos: '⭐ Guardada nas Favoritas', favTirou: 'Saiu das Favoritas', adultos: '💼 Adultos · Work Talks', lcPrat: '🎧 Level Check do mês · {m}', lcLivro: '📘 {l} · o mês todo', daSemana: '📅 Da semana', minhas: 'Minhas conversações', acervo: 'Da equipe', arTit: 'Realidade aumentada: os alunos abrem objetos em 3D no celular pelo QR da atividade',
       jaUsou: 'Já usou? Sua nota: ', media: 'média {m} de {n}', semNota: 'ninguém deu nota ainda', salvando: 'salvando…',
       notaSalva: '✓ nota salva · média {m} de {n}', naoSalvou: 'não salvou: tente de novo',
       espanhol: 'ESPANHOL', todosNiveis: 'TODOS OS NÍVEIS', atividade: 'Atividade', prepMini: 'preparando a miniatura…', emPrep: 'em preparação',
@@ -968,7 +977,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       criarTit: 'Create with the Conversation Maker', criarTg: 'YOU CREATE', criarDica: 'This week the conversation is yours: pick the topic, generate, check the preview and save it to the portal.',
       criarBt: '✨ Create the activity', criarVolta: '← Back to Conversation', criarAba: 'Open in a new tab', criarBarra: 'Conversation Maker · this week\'s activity',
       criarSalva: '✓ "{a}" was saved and is already in this week', criarMinha: '🧩 Created by you', ktTit: 'Kids & Teens · notes from the coordinator', ktAba: '🧸 Kids & Teens',
-      opcional: '✨ Optional activity', favAba: '⭐ Favorites', favPor: 'Add to favorites', favTirar: 'Remove from favorites', favPos: '⭐ Saved to Favorites', favTirou: 'Removed from Favorites', adultos: '💼 Adults · Work Talks', lcPrat: '🎧 Level Check of the month · {m}', lcLivro: '📘 {l} · all month', daSemana: '📅 This week', minhas: 'My conversations', acervo: 'Team Library',
+      opcional: '✨ Optional activity', favAba: '⭐ Favorites', favPor: 'Add to favorites', favTirar: 'Remove from favorites', favPos: '⭐ Saved to Favorites', favTirou: 'Removed from Favorites', adultos: '💼 Adults · Work Talks', lcPrat: '🎧 Level Check of the month · {m}', lcLivro: '📘 {l} · all month', daSemana: '📅 This week', minhas: 'My conversations', acervo: 'Team Library', arTit: 'Augmented reality: students open 3D objects on their phones from the activity QR code',
       jaUsou: 'Used it? Your rating: ', media: 'average {m} · {n} rated', semNota: 'no ratings yet', salvando: 'saving…',
       notaSalva: '✓ rating saved · average {m} · {n} rated', naoSalvou: 'not saved: try again',
       espanhol: 'SPANISH', todosNiveis: 'ALL LEVELS', atividade: 'Activity', prepMini: 'preparing the preview…', emPrep: 'being prepared',
@@ -1048,7 +1057,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       criarTit: 'Crear con el Conversation Maker', criarTg: 'TÚ CREAS', criarDica: 'Esta semana la conversación es tuya: elige el tema, genera, revisa la vista previa y guárdala en el portal.',
       criarBt: '✨ Crear la actividad', criarVolta: '← Volver a Conversación', criarAba: 'Abrir en otra pestaña', criarBarra: 'Conversation Maker · actividad de la semana',
       criarSalva: '✓ "{a}" se guardó y ya está en esta semana', criarMinha: '🧩 Creada por ti', ktTit: 'Kids y Teens · orientaciones de la coordinación', ktAba: '🧸 Kids y Teens',
-      opcional: '✨ Actividad opcional', favAba: '⭐ Favoritas', favPor: 'Marcar como favorita', favTirar: 'Quitar de favoritas', favPos: '⭐ Guardada en Favoritas', favTirou: 'Salió de Favoritas', adultos: '💼 Adultos · Work Talks', lcPrat: '🎧 Level Check del mes · {m}', lcLivro: '📘 {l} · todo el mes', daSemana: '📅 De la semana', minhas: 'Mis conversaciones', acervo: 'Del equipo',
+      opcional: '✨ Actividad opcional', favAba: '⭐ Favoritas', favPor: 'Marcar como favorita', favTirar: 'Quitar de favoritas', favPos: '⭐ Guardada en Favoritas', favTirou: 'Salió de Favoritas', adultos: '💼 Adultos · Work Talks', lcPrat: '🎧 Level Check del mes · {m}', lcLivro: '📘 {l} · todo el mes', daSemana: '📅 De la semana', minhas: 'Mis conversaciones', acervo: 'Del equipo', arTit: 'Realidad aumentada: los alumnos abren objetos en 3D en el celular con el QR de la actividad',
       jaUsou: '¿Ya la usaste? Tu nota: ', media: 'promedio {m} de {n}', semNota: 'nadie la calificó todavía', salvando: 'guardando…',
       notaSalva: '✓ nota guardada · promedio {m} de {n}', naoSalvou: 'no se guardó: intenta de nuevo',
       espanhol: 'ESPAÑOL', todosNiveis: 'TODOS LOS NIVELES', atividade: 'Actividad', prepMini: 'preparando la miniatura…', emPrep: 'en preparación',
@@ -1950,7 +1959,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     return '<div class="rec' + (sug ? ' sug' : '') + '" data-rec="' + esc(it.id) + '"' + (podeAjustar(it) && ehDaSemana(it) ? ' draggable="true"' : '') + '>' + (sug ? '<span class="sug-tag">' + esc(sug) + '</span>' : '') +
       '<div class="capa ' + esc(cor) + '">' + (es ? '<span class="e">🌍</span>' : '') + '<span class="tg">' + esc(tg) + '</span>' + (dir ? '<span class="pf' + (es ? '' : ' pf-' + esc(pf)) + '">' + esc(dir) + '</span>' : '') +
       (podeAjustar(it) ? '<button type="button" class="mais' + (it.ajuste ? ' ajustada' : '') + '" data-mais="' + esc(it.id) + '" title="' + esc(T('ajTit')) + '" aria-label="' + esc(T('ajTit')) + '">⋮</button>' : '') + '</div>' +
-      '<div class="th" data-th="' + esc(it.id) + '" title="' + esc(it.nome) + '">' + (it.pronto ? '<span class="carrega"><i></i> ' + esc(T('prepMini')) + '</span>' : '<span class="carrega">' + esc(T('emPrep')) + '</span>') +
+      '<div class="th" data-th="' + esc(it.id) + '" title="' + esc(it.nome) + '">' + arSelo(it) + (it.pronto ? '<span class="carrega"><i></i> ' + esc(T('prepMini')) + '</span>' : '<span class="carrega">' + esc(T('emPrep')) + '</span>') +
       '<span class="l" title="' + esc(T('slideAnt')) + '">‹</span><span class="r" title="' + esc(T('slideProx')) + '">›</span><span class="cnt" hidden></span></div>' +
       '<div class="inf"><b title="' + esc(titulo(it)) + '">' + esc(titulo(it)) + '</b>' + (it.levelCheck && it.levelCheck.livro ? '<span class="dica">' + esc(T('lcLivro', { l: it.levelCheck.livro })) + '</span>' : '') + usoHtml(it) + notaHtml(it) + (it.criadaNaSemana ? '<span class="dica">' + esc(T('criarMinha')) + '</span>' : '') +
       (it.origem === 'acervo' ? '<span class="dica">' + esc(T('por', { a: it.autor || '' })) + (+it.notas ? ' · ★ ' + dec(+it.nota || 0) + ' (' + (+it.notas) + ' ' + esc(+it.notas === 1 ? T('nota1') : T('notaN')) + ')' : ' · ' + esc(T('semNotaAinda'))) + '</span>' : '') +
@@ -2049,8 +2058,27 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     velhas.forEach(function (x) { var a = x.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + (-d * 100) + '%)' }], op); a.onfinish = function () { x.remove(); }; });
   }
   var decksMini = {};
+  /* QUAIS TÊM REALIDADE AUMENTADA: a lista da semana não traz o conteúdo, então o selo nasce quando a atividade é lida
+     para a miniatura (L.ar com o QR, o mesmo teste do slide no tema-slides.js). Guardado no computador para o selo
+     aparecer de cara na próxima visita. */
+  var AR_CHAVE = 'conv_tem_ar', temAR = {};
+  try { temAR = JSON.parse(localStorage.getItem(AR_CHAVE) || '{}') || {}; } catch (e) { temAR = {}; }
+  var AR_OCULOS = '<svg viewBox="0 0 68 34" aria-hidden="true"><path d="M3 9h62v4c0 9-6 16-14 16h-6c-5 0-8-4-9-9h-4c-1 5-4 9-9 9h-6C9 29 3 22 3 13z" fill="#1f2937"/>' +
+    '<path d="M8 13h19c0 6-3 11-8 11h-3c-5 0-8-5-8-11z" fill="#E63946"/><path d="M41 13h19c0 6-3 11-8 11h-3c-5 0-8-5-8-11z" fill="#1FA2FF"/>' +
+    '<path d="M10 15h6l-4 6z" fill="#fff" opacity=".45"/><path d="M43 15h6l-4 6z" fill="#fff" opacity=".45"/></svg>';
+  function arSelo(it) { return temAR[it.id] ? '<span class="ar-selo" title="' + esc(T('arTit')) + '">' + AR_OCULOS + '<b>AR</b><small>Augmented Reality</small></span>' : ''; }
+  function marcaAR(it, o) {
+    var tem = !!(o && o.lesson && o.lesson.ar && o.lesson.ar.qr);
+    if (!!temAR[it.id] === tem) return;
+    if (tem) temAR[it.id] = 1; else delete temAR[it.id];
+    try { localStorage.setItem(AR_CHAVE, JSON.stringify(temAR)); } catch (e) {}
+    document.querySelectorAll('.th[data-th="' + (window.CSS && CSS.escape ? CSS.escape(it.id) : it.id) + '"]').forEach(function (th) {
+      var v = th.querySelector('.ar-selo'); if (v) v.remove();
+      if (tem) th.insertAdjacentHTML('afterbegin', arSelo(it));
+    });
+  }
   function miniCm(box, it, n) {
-    if (!decksMini[it.id]) decksMini[it.id] = obterCm(it).then(function (o) { marcaOffline(); return deckDe(o); });
+    if (!decksMini[it.id]) decksMini[it.id] = obterCm(it).then(function (o) { marcaOffline(); marcaAR(it, o); return deckDe(o); });
     return decksMini[it.id].then(function (deck) {
       n = Math.max(1, Math.min(deck.slides.length, n)); box.dataset.p = n;
       if (+box.dataset.mostra === n) return;
