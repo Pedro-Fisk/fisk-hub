@@ -2046,6 +2046,27 @@
     }
     }
     if (!pele) fazVocab();   /* (no Everyday Life também é aqui: logo depois dos objetivos) */
+    /* REALIDADE AUMENTADA (Pedro, 20/12/2026): L.ar = { qr, url, titulo, texto, passos[] }. Um slide logo depois das
+       palavras, com o QR grande para os celulares (que abrem os objetos em 3D e os põem na carteira pela câmera). O QR
+       vem pronto no arquivo, como imagem (data:image/png ou #chave de L.imagens), para a TV e o PDF não dependerem de
+       biblioteca nem de rede. Atividade sem L.ar sai exatamente como antes. */
+    if (L.ar && imgDe(L.ar.qr)) (function (AR) {
+      /* AR.celular (opcional): a foto da tela que o aluno vai ver, dentro de um celular à direita */
+      var passos = (AR.passos || []).slice(0, 4), cel = imgDe(AR.celular), q = cel ? 520 : 600, dir = cel ? 640 : 230;
+      novo('ar', h2(AR.titulo || (es ? 'En 3D' : 'In 3D')) +
+        '<div style="position:absolute;left:250px;top:' + (cel ? 270 : 240) + 'px;width:' + q + 'px;height:' + q + 'px;box-sizing:border-box;background:#ffffff;border-radius:40px;padding:' + (cel ? 30 : 34) + 'px;border:8px solid ' + p.sec + ';box-shadow:0 16px 38px rgba(0,0,0,.16)">' +
+          '<img alt="QR" src="' + imgDe(AR.qr) + '" style="display:block;width:100%;height:100%;image-rendering:pixelated"></div>' +
+        '<div style="position:absolute;left:' + (250 + q + 70) + 'px;right:' + dir + 'px;top:' + (cel ? 280 : 250) + 'px">' +
+          (AR.texto ? '<div style="font:800 ' + (cel ? 52 : 58) + 'px/1.2 \'' + T + '\';color:' + p.prim + ';margin-bottom:40px">' + esc(AR.texto) + '</div>' : '') +
+          passos.map(function (ps, i) {
+            return '<div style="display:flex;align-items:center;gap:24px;margin-bottom:30px"><span style="flex:none;width:68px;height:68px;border-radius:50%;background:' + p.dest + ';color:' + sobreDest + ';display:flex;align-items:center;justify-content:center;font:800 38px \'' + T + '\'">' + (i + 1) + '</span>' +
+              '<span style="font:600 ' + (cel ? 42 : 46) + 'px/1.25 \'' + B + '\'">' + esc(ps) + '</span></div>';
+          }).join('') +
+          (AR.url ? '<div style="margin-top:26px;font:600 30px \'' + B + '\';opacity:.65">' + esc(String(AR.url).replace(/^https?:\/\//, '')) + '</div>' : '') +
+        '</div>' +
+        (cel ? '<div style="position:absolute;right:250px;top:190px;width:340px;height:720px;box-sizing:border-box;background:#111827;border-radius:56px;padding:16px;box-shadow:0 22px 50px rgba(0,0,0,.28);transform:rotate(4deg)">' +
+          '<div style="width:100%;height:100%;border-radius:42px;overflow:hidden;background:#1b2b4a"><img alt="" src="' + cel + '" style="display:block;width:100%;height:100%;object-fit:cover;object-position:top"></div></div>' : ''));
+    })(L.ar);
 
     /* 4. introdução (na pele das Buddy Talks: cada fala do Buddy num balão, como no PowerPoint original) */
     if (pele && (L.buddyBaloes || []).length) {
