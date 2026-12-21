@@ -8,7 +8,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
 .palco{position:relative;background:#000;border-radius:12px;overflow:hidden}.palco.rec{outline:4px solid var(--verm)}canvas{display:block;width:100%;aspect-ratio:16/9}
 button.cor{width:40px;height:40px;padding:0;border-radius:50%;background:var(--c);border:4px solid #fff;box-shadow:0 0 0 1px var(--linha)}button.cor[aria-pressed=true]{box-shadow:0 0 0 3px var(--azul)}#onde{background:#e5f6ea;border:1px solid #8fceA3;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}#previa{position:absolute;inset:0;width:100%;height:100%;display:none;background:#000}[hidden]{display:none!important}#revisao{margin-top:12px;border:2px solid var(--azul)}.lt{display:flex;gap:10px;align-items:center;font:600 14px ui-monospace,monospace}button.verm{background:var(--verm);border-color:var(--verm);color:#fff}#conta{position:absolute;inset:0;display:none;place-items:center;font-size:140px;font-weight:800;color:#fff;background:#0007}
 .barra{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-button{font:inherit;font-weight:600;border:1px solid var(--linha);background:#fff;color:var(--tinta);border-radius:10px;padding:10px 14px;cursor:pointer}button:hover{border-color:var(--azul)}button:disabled{opacity:.45;cursor:default}
+button{font:inherit;font-weight:600;border:1px solid var(--linha);background:#fff;color:var(--tinta);border-radius:10px;padding:10px 14px;cursor:pointer}button:hover{border-color:var(--azul)}button:disabled{opacity:.45;cursor:default}.dicaRec{display:block;margin:-4px 0 10px;color:#54647d}.dicaRec.ruim{color:#b3261e;font-weight:700}
 button.on{background:var(--azul);color:#fff}#rec{background:var(--verm);border-color:var(--verm);color:#fff}kbd{font:12px ui-monospace,monospace;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-left:6px;opacity:.75}
 #tempo{font:700 20px ui-monospace,monospace;margin-left:auto}
 .cx{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:14px;margin-bottom:12px}.cx h2{font-size:14px;margin:0 0 8px;color:var(--azul)}
@@ -25,7 +25,8 @@ label{display:block;font-size:13px;margin:8px 0 3px}select,input[type=range]{wid
 <div class="barra"><button data-modo="cursor">Cursor<kbd>C</kbd></button><button data-modo="some">Risco que some<kbd>S</kbd></button><button data-modo="fica">Risco que fica<kbd>D</kbd></button>
 <button class="cor" data-cor="vermelho" style="--c:#e01818" aria-label="Vermelho" title="Vermelho"></button><button class="cor" data-cor="azul" style="--c:#1664e0" aria-label="Azul" title="Azul"></button><button class="cor" data-cor="marca" style="--c:#ffd400" aria-label="Marca-texto amarelo" title="Marca-texto"></button>
 <button id="apaga">Apagar riscos<kbd>X</kbd></button><button data-modo="nada">Sem cursor</button></div>
-<div class="barra"><button id="rec">● Gravar<kbd>R</kbd></button><button id="fim" disabled>Encerrar com a vinheta<kbd>F</kbd></button><button id="rever" hidden>Errei: rever e regravar<kbd>V</kbd></button><button id="para" disabled>Parar sem vinheta</button><span id="tempo">00:00</span></div>
+<div class="barra"><button id="rec">● Gravar<kbd>R</kbd></button><button id="fim" disabled>Encerrar com a vinheta<kbd>F</kbd></button><button id="rever" disabled>Errei: rever e regravar<kbd>V</kbd></button><button id="para" disabled>Parar sem vinheta</button><span id="tempo">00:00</span></div>
+<small id="reverDica" class="dicaRec"></small>
 <div class="cx" id="revisao" hidden><h2>Escolha o ponto de onde quer recomeçar</h2>
 <div class="lt"><span id="linhaAgora">00:00</span><input id="linha" type="range" min="0" step="1" aria-label="Ponto do vídeo"><span id="linhaFim">00:00</span></div>
 <div class="barra"><button id="menos5">◀ 5 segundos</button><button id="toca">▶ Assistir</button><button id="daqui" class="verm">● Recomeçar daqui</button><button id="desfaz" hidden>↩ Desfazer o último corte</button></div>
@@ -41,4 +42,4 @@ label{display:block;font-size:13px;margin:8px 0 3px}select,input[type=range]{wid
 <div class="cx"><h2>Próximo</h2><img id="prox" alt="Próximo quadro"></div>
 <div class="cx"><h2>Gravações neste computador</h2><div id="onde" role="status" hidden></div><small>Ao encerrar, o vídeo baixa sozinho para a pasta Downloads. Uma cópia fica guardada aqui, neste navegador, até você clicar em Apagar. Limpar os dados do navegador também apaga essa cópia.</small><br><small id="espaco"></small><div id="lista"></div></div></aside></main>
 <script src="assets/fisk-shared.js?v=82b1d3360e"></script>
-<script src="assets/gravador.js?v=a2cad8b530"></script></body></html>
+<script src="assets/gravador.js?v=428de07f3b"></script></body></html>
