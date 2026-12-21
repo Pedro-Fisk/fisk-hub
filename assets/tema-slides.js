@@ -1283,6 +1283,11 @@
   function visualDe(d) { return d && !d.pele && typeof d.visual === 'string' && VISUAIS.hasOwnProperty(d.visual) ? d.visual : ''; }
 
   function montar(lesson, design, opts) {
+    var d = montar0(lesson, design, opts);
+    try { poeAmbiente(d, lesson || {}, design || {}, opts || {}); } catch (e) {}
+    return d;
+  }
+  function montar0(lesson, design, opts) {
     opts = opts || {};
     GX.base = opts.base || ''; GX.n = 0; GX.m = 0; GX.t = 0;
     var base = opts.base || '', L = lesson || {}, r = receita(design), p = r.paleta, T = r.fontes.titulo, B = r.fontes.corpo;
@@ -2861,5 +2866,80 @@
     fotoFila = r.catch(function () {});
     return r;
   }
-  raiz.FiskTema = { montar: montar, mostrar: mostrar, encaixar: encaixar, receita: receita, contraste: contraste, paginas: paginas, gerarPdf: gerarPdf, foto: foto, FONTES_OK: FONTES_OK };
+  /* ═══ O AMBIENTE (Pedro, 20/12/2026: "efeito uau... uma experiência estética para os alunos diferente, sensorial"):
+     a CAPA ganha uma camada animada do clima do tema (neve, confete, estrelas, mar, fogueira, folhas, vapor ou brilho).
+     (O som ambiente sintetizado foi testado e recusado pelo Pedro no mesmo dia: se voltar, será com MP3 dele.)
+     O clima vem de design.clima ('nenhum' desliga) ou das palavras do título e do tema. Quem pede movimento reduzido não vê
+     a animação; o PDF e as fotos dos alunos saem sem ela. ═══ */
+  var CLIMAS = [
+    ['neve', /winter|snow|cold|ice age|frozen|christmas|natal|inverno|invierno|nieve|fr[ií]o|navidad/i],
+    ['confete', /birthday|party|carniv|carnaval|celebrat|cumplea|fiesta|festa|new year|a[ñn]o nuevo|halloween|family day|wedding/i],
+    ['estrelas', /space|planet|galax|star|moon|astronaut|universe|espacio|planeta|estrella|luna|galaxia/i],
+    ['mar', /vacation|beach|summer|ocean|\bsea\b|travel|trip|vacaciones|viaje|playa|verano|island|surf/i],
+    ['fogo', /camping|campfire|acampa|fogueira|fogata|bonfire|festa junina|s[aã]o jo[aã]o/i],
+    ['folhas', /earth|nature|forest|garden|autumn|\bfall\b|tree|plant|animal|dog|cat\b|pet|naturaleza|tierra|perro|bosque/i],
+    ['vapor', /breakfast|coffee|food|eating|cook|kitchen|restaurant|bistro|comida|desayuno|caf[eé]|tea\b|bakery/i]
+  ];
+  function climaDe(L, d) {
+    if (d && d.clima) return d.clima === 'nenhum' ? '' : d.clima;
+    var t = [L.coverTitle, L.topic, L.titulo, d && d.heroi].join(' ');
+    for (var i = 0; i < CLIMAS.length; i++) if (CLIMAS[i][1].test(t)) return CLIMAS[i][0];
+    return 'brilho';
+  }
+  function ambCss() {
+    if (typeof document === 'undefined' || document.getElementById('ft-amb-css')) return;
+    var st = document.createElement('style'); st.id = 'ft-amb-css';
+    st.textContent = '.ft-amb{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6}' +
+      '.ft-amb i{position:absolute;display:block;will-change:transform,opacity}' +
+      '@keyframes ftCai{0%{transform:translate3d(0,-60px,0) rotate(0)}50%{transform:translate3d(var(--dx),540px,0) rotate(calc(var(--r) / 2))}100%{transform:translate3d(0,1160px,0) rotate(var(--r))}}' +
+      '@keyframes ftConf{0%{transform:translate3d(0,-60px,0) rotateX(0) rotateZ(0)}100%{transform:translate3d(var(--dx),1160px,0) rotateX(var(--r)) rotateZ(var(--r))}}' +
+      '@keyframes ftSobe{0%{transform:translate3d(0,0,0) scale(.6);opacity:0}15%{opacity:var(--o)}100%{transform:translate3d(var(--dx),-760px,0) scale(1.3);opacity:0}}' +
+      '@keyframes ftPisca{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}' +
+      '@keyframes ftCometa{0%{transform:translate3d(0,0,0) rotate(-24deg);opacity:0}4%{opacity:1}14%{transform:translate3d(-900px,400px,0) rotate(-24deg);opacity:0}100%{opacity:0;transform:translate3d(-900px,400px,0) rotate(-24deg)}}' +
+      '@keyframes ftOnda{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-960px,0,0)}}' +
+      '@keyframes ftBrilho{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}' +
+      '@media (prefers-reduced-motion: reduce){.ft-amb{display:none}}';
+    document.head.appendChild(st);
+  }
+  function ambCamada(clima, p, base) {
+    var sem = 7, rnd = function () { sem = (sem * 9301 + 49297) % 233280; return sem / 233280; }, h = '';
+    var ani = function (nome, dur, atraso) { return 'animation:' + nome + ' ' + dur.toFixed(1) + 's linear ' + (-atraso).toFixed(1) + 's infinite;'; };
+    var i, x, t, d;
+    if (clima === 'neve') for (i = 0; i < 70; i++) { t = 6 + rnd() * 12; d = 9 + rnd() * 9;
+      h += '<i style="left:' + (rnd() * 1920).toFixed(0) + 'px;top:0;width:' + (i % 5 ? t : t * 2.6).toFixed(1) + 'px;height:' + (i % 5 ? t : t * 2.6).toFixed(1) + 'px;' + (i % 5 ? 'border-radius:50%;background:radial-gradient(circle,#fff 35%,#BFDBFE);box-shadow:0 0 4px rgba(96,165,250,.55);' : 'background:url(&quot;' + ico(base, 'snowflake') + '&quot;) center/contain no-repeat;') + 'opacity:' + (.7 + rnd() * .3).toFixed(2) + ';--dx:' + (rnd() * 120 - 60).toFixed(0) + 'px;--r:' + (i % 5 ? 0 : 240) + 'deg;' + ani('ftCai', d, rnd() * d) + '"></i>'; }
+    else if (clima === 'confete') { var cs = [p.prim, p.sec, p.dest, '#22C55E', '#38BDF8', '#F97316', '#EC4899'];
+      for (i = 0; i < 80; i++) { d = 6 + rnd() * 7;
+        h += '<i style="left:' + (rnd() * 1920).toFixed(0) + 'px;top:0;width:' + (14 + rnd() * 14).toFixed(0) + 'px;height:' + (8 + rnd() * 12).toFixed(0) + 'px;border-radius:' + (rnd() < .3 ? '50%' : '3px') + ';background:' + cs[i % cs.length] + ';--dx:' + (rnd() * 240 - 120).toFixed(0) + 'px;--r:' + (360 + rnd() * 720).toFixed(0) + 'deg;' + ani('ftConf', d, rnd() * d) + '"></i>'; } }
+    else if (clima === 'estrelas') { for (i = 0; i < 90; i++) { t = 2 + rnd() * 4; d = 2 + rnd() * 4;
+        h += '<i style="left:' + (rnd() * 1920).toFixed(0) + 'px;top:' + (rnd() * 1080).toFixed(0) + 'px;width:' + t.toFixed(1) + 'px;height:' + t.toFixed(1) + 'px;border-radius:50%;background:#FFF7D6;box-shadow:0 0 ' + (t * 2).toFixed(0) + 'px #FFF3B0;' + ani('ftPisca', d, rnd() * d) + '"></i>'; }
+      for (i = 0; i < 2; i++) h += '<i style="left:' + (1300 + i * 420) + 'px;top:' + (60 + i * 140) + 'px;width:220px;height:3px;border-radius:3px;background:linear-gradient(90deg,#fff,rgba(255,255,255,0));' + ani('ftCometa', 9 + i * 4, i * 5) + '"></i>'; }
+    else if (clima === 'mar') { var onda = function (cor, alt, y, dur, op) {
+        return '<i style="left:0;bottom:' + y + 'px;width:3840px;height:' + alt + 'px;opacity:' + op + ';' + ani('ftOnda', dur, 0) + 'background:url(&quot;data:image/svg+xml,' +
+          encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="' + alt + '" viewBox="0 0 960 ' + alt + '"><path d="M0 ' + alt * .35 + ' Q240 0 480 ' + alt * .35 + ' T960 ' + alt * .35 + ' V' + alt + ' H0Z" fill="' + cor + '"/></svg>') + '&quot;) repeat-x"></i>'; };
+      h += onda('#7DD3FC', 90, 0, 14, .55) + onda('#38BDF8', 70, 0, 9, .5);
+      for (i = 0; i < 26; i++) { t = 8 + rnd() * 18; d = 7 + rnd() * 8;
+        h += '<i style="left:' + (rnd() * 1920).toFixed(0) + 'px;bottom:40px;width:' + t.toFixed(0) + 'px;height:' + t.toFixed(0) + 'px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(186,230,253,.25);--o:.9;--dx:' + (rnd() * 80 - 40).toFixed(0) + 'px;' + ani('ftSobe', d, rnd() * d) + '"></i>'; } }
+    else if (clima === 'fogo') for (i = 0; i < 60; i++) { t = 6 + rnd() * 9; d = 4 + rnd() * 5;
+      h += '<i style="left:' + (rnd() * 1920).toFixed(0) + 'px;bottom:-10px;width:' + t.toFixed(1) + 'px;height:' + t.toFixed(1) + 'px;border-radius:50%;background:' + (rnd() < .5 ? '#FDBA74' : '#FB923C') + ';box-shadow:0 0 14px 3px #F97316;--o:1;--dx:' + (rnd() * 160 - 80).toFixed(0) + 'px;' + ani('ftSobe', d, rnd() * d) + '"></i>'; }
+    else if (clima === 'folhas') { var fs = ['leaf-fluttering-in-wind', 'maple-leaf', 'fallen-leaf'];
+      for (i = 0; i < 18; i++) { t = 34 + rnd() * 30; d = 11 + rnd() * 8;
+        h += '<i style="left:' + (rnd() * 1920).toFixed(0) + 'px;top:0;width:' + t.toFixed(0) + 'px;height:' + t.toFixed(0) + 'px;background:url(&quot;' + ico(base, fs[i % 3]) + '&quot;) center/contain no-repeat;opacity:.9;--dx:' + (rnd() * 300 - 150).toFixed(0) + 'px;--r:' + (180 + rnd() * 360).toFixed(0) + 'deg;' + ani('ftCai', d, rnd() * d) + '"></i>'; } }
+    else if (clima === 'vapor') for (i = 0; i < 16; i++) { t = 90 + rnd() * 120; d = 8 + rnd() * 6;
+      h += '<i style="left:' + (rnd() * 1920).toFixed(0) + 'px;bottom:-' + (t / 2).toFixed(0) + 'px;width:' + t.toFixed(0) + 'px;height:' + t.toFixed(0) + 'px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(253,224,160,.4) 45%,rgba(253,224,160,0) 70%);filter:blur(4px);--o:.7;--dx:' + (rnd() * 120 - 60).toFixed(0) + 'px;' + ani('ftSobe', d, rnd() * d) + '"></i>'; }
+    else { var bs = [p.dest, p.prim, p.sec, '#ffffff'];
+      for (i = 0; i < 34; i++) { t = 18 + rnd() * 26; d = 3 + rnd() * 4;
+        h += '<i style="left:' + (rnd() * 1880).toFixed(0) + 'px;top:' + (rnd() * 1040).toFixed(0) + 'px;width:' + t.toFixed(0) + 'px;height:' + t.toFixed(0) + 'px;background:' + bs[i % bs.length] + ';clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);' + ani('ftBrilho', d, rnd() * d) + '"></i>'; } }
+    return h;
+  }
+  function poeAmbiente(d, L, design, opts) {
+    if (!d || !d.slides || typeof document === 'undefined') return;
+    var clima = climaDe(L, design); d.clima = clima; if (!clima) return;
+    var capa = d.slides.filter(function (s) { return s.tipo === 'capa'; })[0]; if (!capa || !capa.el) return;
+    ambCss();
+    var p = (d.receita && d.receita.paleta) || { prim: '#c8102e', sec: '#111827', dest: '#FACC15' };
+    var c = document.createElement('div'); c.className = 'ft-amb ft-amb-' + clima; c.setAttribute('aria-hidden', 'true');
+    c.innerHTML = ambCamada(clima, p, opts.base || '');
+    capa.el.appendChild(c);
+  }
+  raiz.FiskTema = { montar: montar, mostrar: mostrar, encaixar: encaixar, receita: receita, contraste: contraste, paginas: paginas, gerarPdf: gerarPdf, foto: foto, clima: climaDe, FONTES_OK: FONTES_OK };
 })(typeof window !== 'undefined' ? window : this);
