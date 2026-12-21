@@ -1030,3 +1030,15 @@ html.fk-novo .af-ir.pede{ animation-iteration-count: 3; }
 }
 @keyframes ccThFlutua{ 0%, 100%{ transform: rotate(0deg) translateY(-4px) scale(1.04); } 50%{ transform: rotate(0deg) translateY(-8px) scale(1.04); } }
 @media (prefers-reduced-motion: reduce){ .conv-card .cc-th:hover, html.fk-novo .conv-card .cc-th:hover, html.fk-novo .conv-card.cc-duas .cc-th:hover{ animation: none; } }
+
+/* A EXPLICAÇÃO EM PARTES (Pedro, 19/12/2026): uma bolinha por ponto de explicação, lado a lado, cada uma com o
+   toque dela, e o "✓ todas" no fim da linha (só o professor vê). O seletor leva o span para ganhar do .mk de 30/38px. */
+.it .mks{ display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.it .mks > span.mk{ flex: 0 0 26px; width: 26px; height: 26px; border-width: 3px; cursor: pointer; }
+.it .mks > span.mk:hover, .it .mks > span.mk:focus-visible{ box-shadow: 0 0 0 3px rgba(168,185,7,.4); outline: none; }
+.it .mks.muitas{ gap: 3px; }
+.it .mks.muitas > span.mk{ flex-basis: 18px; width: 18px; height: 18px; border-width: 2.5px; }
+.it.com-partes{ cursor: default; }
+.it .todas{ margin-left: auto; flex: 0 0 auto; font-weight: 800; font-size: .74rem; line-height: 1; color: #4d5600; background: #f1f5c4;
+  border: 1.5px solid #a8b907; border-radius: 999px; padding: .32rem .6rem; cursor: pointer; white-space: nowrap; }
+.it .todas:hover, .it .todas:focus-visible{ background: #e4ec97; outline: none; }
