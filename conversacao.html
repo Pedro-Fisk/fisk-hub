@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-family='Arial, Helvetica, sans-serif' font-size='21' font-weight='900' fill='%23d81f26' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/fisk-shared.css?v=39c29aec05">
-<script src="assets/fisk-shared.js?v=82b1d3360e"></script>
+<script src="assets/fisk-shared.js?v=3cbd4e579a"></script>
 <style>
   /* A CONVERSAÇÃO DA SEMANA NA TV (Pedro, 27/11/2026; fase 1, protótipo aprovado em 26/11).
      Sem ?id: a lista das atividades da pasta da semana (backend ConversaSemana.js), por idioma.
@@ -2426,7 +2426,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     $('lista').hidden = true; $('tocador').hidden = false; $('capa').hidden = false; tocando = false;
     var cf0 = $('capaFundo'); if (cf0) { cf0.classList.remove('on'); cf0.style.backgroundImage = ''; }
     $('capaCorpo').innerHTML = '<div class="espera"><i></i> ' + esc(T('abrindo', { x: atual.nome })) + '</div>';
-    history.replaceState(null, '', '?id=' + encodeURIComponent(id) + (semanaId ? '&semana=' + encodeURIComponent(semanaId) : ''));
+    history.replaceState(null, '', '?id=' + encodeURIComponent(id) + (semanaId ? '&semana=' + encodeURIComponent(semanaId) : '') + (mesCtx ? '&mes=' + mesCtx : ''));
     deck = null; cmLicao = null; cmOrig = null; pqAtual = null; nivelAula = ''; bancoFecha();
     if (atual.tipo === 'cm') {
       var abrindo = atual;
@@ -2587,7 +2587,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     deck = null; deckFoto = null; cmLicao = null; var cfv = $('capaFundo'); if (cfv) cfv.innerHTML = '';
     tocando = false; atual = null; $('fimSlide').hidden = true; $('tocador').hidden = true; $('lista').hidden = false; salaEstado();
     aulaSolta(); setTimeout(usosBusca, 5000);   /* o registro da sessão que acabou de fechar sobe antes disso */
-    history.replaceState(null, '', 'conversacao.html' + (semanaId ? '?semana=' + encodeURIComponent(semanaId) : ''));
+    history.replaceState(null, '', 'conversacao.html' + (semanaId ? '?semana=' + encodeURIComponent(semanaId) + (mesCtx ? '&mes=' + mesCtx : '') : ''));
     marcaOffline();
   }
   $('palco').addEventListener('click', function (e) { if (!tocando) return; if (deck && e.target.closest('[data-carta],.ft-op,.ft-ouvir,.ft-audio')) return; (e.clientX < window.innerWidth * 0.2 ? ant : prox)(); });
@@ -3701,7 +3701,15 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   $('sorDeNovo').onclick = sorteia; $('sorDup').onclick = duplas; $('sorFecha').onclick = function () { $('sorteio').hidden = true; };
 
   var q = new URLSearchParams(location.search), qId = q.get('id'), qSem = q.get('semana');
-  carregaLista(qSem || '', qId ? function () { abre(qId); } : null);
+  /* a busca do topo do Hub manda também o mês (semana longe de hoje só vem na lista com ele) e o nome: na semana que mora
+     em dois meses a atividade é copiada, e o id da cópia pode não ser o que a lista mostra */
+  var qMes = q.get('mes'), qNome = q.get('n');
+  if (/^\d{4}-\d{2}$/.test(qMes || '')) mesCtx = qMes;
+  carregaLista(qSem || '', qId ? function () {
+    var acha = function (f) { return todos().filter(f)[0]; };
+    var it = acha(function (i) { return i.id === qId; }) || (qNome && acha(function (i) { return i.nome === qNome; }));
+    if (it) abre(it.id);
+  } : null);
   usosBusca();
   notasBusca();
   pedeMinhas().then(function (itens) { ultMinhas = itens; if (dados && !$('lista').hidden) { juntaMinhas(itens); desenhaLista(); } });
