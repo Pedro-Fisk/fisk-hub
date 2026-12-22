@@ -182,7 +182,12 @@
       '.ft-mad h2{text-shadow:0 2px 0 rgba(255,236,200,.55)}.ft-mad .ft-msg{text-shadow:0 0 6px #fbf1dc,0 0 14px #fbf1dc,0 0 22px #fbf1dc}' +
       /* o vídeo em tela cheia (Pedro, 05/12/2026): o player cobre a tela; o ✕ devolve ao slide sem sair da apresentação */
       '.ft-video:fullscreen{border-radius:0 !important;background:#000 !important}.ft-video .ft-vsai{display:none}.ft-video:fullscreen .ft-vsai{display:flex}' +
-      '.ft-vsai{position:absolute;left:24px;top:24px;z-index:3;align-items:center;gap:10px;border:0;border-radius:999px;padding:12px 22px;background:rgba(0,0,0,.65);color:#fff;font:700 20px system-ui;cursor:pointer}';
+      '.ft-vsai{position:absolute;left:24px;top:24px;z-index:3;align-items:center;gap:10px;border:0;border-radius:999px;padding:12px 22px;background:rgba(0,0,0,.65);color:#fff;font:700 20px system-ui;cursor:pointer}' +
+      /* o botão com e sem legenda: grande dentro do slide (que é encolhido), menor na tela cheia */
+      '.ft-leg{position:absolute;right:30px;top:30px;z-index:4;display:flex;gap:6px;padding:8px;border-radius:999px;background:rgba(0,0,0,.72);cursor:default}' +
+      '.ft-leg button{border:0;border-radius:999px;padding:14px 30px;background:transparent;color:#fff;font:700 32px/1.1 system-ui;cursor:pointer;white-space:nowrap}' +
+      '.ft-leg button[aria-pressed="true"]{background:#fff;color:#111}.ft-leg button:focus-visible{outline:4px solid #ffd43b;outline-offset:2px}' +
+      '.ft-video:fullscreen .ft-leg{right:24px;top:24px;padding:5px;gap:4px}.ft-video:fullscreen .ft-leg button{padding:10px 20px;font-size:20px}';
     document.head.appendChild(css);
   }
 
@@ -1846,7 +1851,7 @@
           '<div class="ft-video-capa" style="position:absolute;inset:0;background:rgba(0,0,0,.42);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;color:#fff">' +
           '<div style="width:210px;height:210px;border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center;padding-left:14px">' + svgI('play', 110, '#ffffff', 1.4) + '</div>' +
           '<div style="font:700 60px ' + TTv + ';text-align:center;padding:0 60px;' + (V.maiusc ? 'text-transform:uppercase;' : '') + '">' + esc(VT.nome || L.coverTitle || 'Watch the trailer') + '</div></div></div>');
-        slides[slides.length - 1].video = { drive: String(VT.drive || ''), youtube: String(VT.youtube || '') };
+        slides[slides.length - 1].video = { drive: String(VT.drive || ''), youtube: String(VT.youtube || ''), legendado: String(VT.legendado || '') };
       }
       VSv.forEach(function (VT) { if (!parteV(VT)) videoV(VT, true); });
       /* 6b. o áudio do livro (raro fora das Buddy Talks): o ▶ grande e a referência */
@@ -2397,7 +2402,7 @@
         '<div class="ft-video-capa" style="position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;color:#fff">' +
         '<div style="width:230px;height:230px;border-radius:50%;background:' + p.dest + ';color:' + sobreDest + ';font-size:120px;display:flex;align-items:center;justify-content:center;padding-left:18px;box-shadow:0 16px 40px rgba(0,0,0,.4)">▶</div>' +
         '<div style="font:900 64px \'' + T + '\';text-shadow:0 4px 14px rgba(0,0,0,.6);text-align:center;padding:0 60px">' + esc(VT.nome || L.coverTitle || 'Watch the trailer') + '</div></div></div>');
-      slides[slides.length - 1].video = { drive: String(VT.drive || ''), youtube: String(VT.youtube || '') };
+      slides[slides.length - 1].video = { drive: String(VT.drive || ''), youtube: String(VT.youtube || ''), legendado: String(VT.legendado || '') };
     }
     if (!pele && !vida && !cp) VS.forEach(function (VT) { if (!parteDe(VT)) fazVideoTema(VT, true); });
     /* 4b. O ÁUDIO DO LIVRO (Buddy Talks, 28/11/2026): um slide por faixa, "🎧 Let's practice!", com o botão grande e de
@@ -2441,7 +2446,7 @@
           '<div class="ft-video-capa" style="position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px">' +
           '<div style="width:230px;height:230px;border-radius:50%;background:' + cp.cor + ';color:#fff;font-size:120px;display:flex;align-items:center;justify-content:center;padding-left:18px;box-shadow:0 16px 40px rgba(0,0,0,.4)">▶</div>' +
           '<div style="font:900 64px \'' + T + '\';text-shadow:0 4px 14px rgba(0,0,0,.6)">' + esc(VD.nome || 'Watch the video') + '</div></div></div>');
-        slides[slides.length - 1].video = { drive: String(VD.drive || ''), youtube: String(VD.youtube || '') };
+        slides[slides.length - 1].video = { drive: String(VD.drive || ''), youtube: String(VD.youtube || ''), legendado: String(VD.legendado || '') };
       }
       fazJogo(L.languageGame || [], L.jogoTitulo || rot.jogo);
       fazConversa(L.conversation || [], rot.pw);
@@ -2853,7 +2858,7 @@
         '<div style="width:210px;height:150px;border-radius:40px;background:#FF0000;color:#fff;font-size:96px;display:flex;align-items:center;justify-content:center;padding-left:12px">▶</div>' +
         '<div style="font:800 54px \'' + B + '\';text-shadow:0 4px 14px rgba(0,0,0,.7);padding:0 30px;text-align:center">' + esc(VD.nome || '') + '</div></div></div>' +
         (VD.inicio ? '<div style="position:absolute;left:680px;top:800px;font:600 40px \'' + B + '\'">⏱ ' + esc(VD.inicio) + '</div>' : ''));
-      sv.video = { drive: String(VD.drive || ''), youtube: String(VD.youtube || '') };
+      sv.video = { drive: String(VD.drive || ''), youtube: String(VD.youtube || ''), legendado: String(VD.legendado || '') };
     }
     /* 4. depois do vídeo: Group Discussion */
     if ((Y.discussao || []).length) { novoY('divisor', 'cinza', tit('Group Discussion', '', 170)); perguntas('conversa', 'vermelho', Y.discussao, '#ffffff', 2); }
@@ -2933,6 +2938,59 @@
     return slides;
   }
 
+  /* O VÍDEO COM E SEM LEGENDA (Pedro, 22/12/2026: "legenda burnada dentro do vídeo, e daí com botão de with e without
+     subtitles... deve abrir sem legenda e o professor liga se precisar"): L.video.legendado = id do Drive da cópia com a
+     legenda gravada na imagem; L.video.drive é a cópia limpa. O Hub entrega a cópia guardada no computador por
+     FiskTema.aoVideo(id) → Promise de url ('' se não tem): aí toca no <video>, sem internet, e trocar de cópia continua do
+     mesmo segundo. Sem ela, entra o player do Drive (o Google não deixa outra página tocar o arquivo direto), e trocar de
+     cópia recomeça o vídeo. */
+  function videoLegenda(v, s) {
+    var com = false, vd = null, url = {}, vez = 0, rot = s.es ? ['Sin subtítulos', 'Con subtítulos'] : ['Without subtitles', 'With subtitles'];
+    function id() { return com ? s.video.legendado : s.video.drive; }
+    var cx = document.createElement('div'); cx.className = 'ft-leg';
+    rot.forEach(function (t, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+      b.addEventListener('click', function (ev) { ev.stopPropagation(); b.blur(); if (com === !!i) return; com = !!i; pinta(); troca(); });
+      cx.appendChild(b);
+    });
+    cx.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    function pinta() { [].forEach.call(cx.children, function (b, i) { b.setAttribute('aria-pressed', String(com === !!i)); }); }
+    pinta(); v.appendChild(cx);
+    function endereco(d) {
+      if (!url[d]) url[d] = Promise.resolve(raiz.FiskTema && raiz.FiskTema.aoVideo ? raiz.FiskTema.aoVideo(d) : '').catch(function () { return ''; }).then(function (u) { if (!u) delete url[d]; return u || ''; });
+      return url[d];
+    }
+    function reserva() {   /* o player do Drive: sem o mesmo segundo, mas o botão continua valendo */
+      if (vd) { vd.remove(); vd = null; }
+      var f = v.querySelector('iframe') || document.createElement('iframe');
+      f.src = 'https://drive.google.com/file/d/' + encodeURIComponent(id()) + '/preview'; f.allow = 'autoplay; fullscreen; encrypted-media'; f.setAttribute('allowfullscreen', '');
+      f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#000'; if (!f.parentNode) v.insertBefore(f, cx);
+    }
+    function troca() {
+      if (v.querySelector('iframe')) { reserva(); return; }
+      if (!vd) return;
+      var t = vd.currentTime || 0, parado = vd.paused && t > 0, minha = ++vez;
+      endereco(id()).then(function (u) {
+        if (minha !== vez || !vd) return;
+        if (!u) { reserva(); return; }
+        vd.onloadedmetadata = function () { if (minha !== vez) return; if (t) vd.currentTime = Math.min(t, vd.duration || t); if (!parado) { var p = vd.play(); if (p && p.catch) p.catch(function () {}); } };
+        vd.onerror = function () { if (minha === vez) reserva(); };
+        vd.src = u;
+      });
+    }
+    v.addEventListener('keydown', function (ev) { if (ev.key !== 'Escape') ev.stopPropagation(); });   /* espaço e setas no player não passam o slide */
+    v.addEventListener('click', function (ev) {
+      ev.stopPropagation(); if (vd || v.querySelector('iframe')) return;
+      vd = document.createElement('video'); vd.controls = true; vd.playsInline = true; vd.setAttribute('controlslist', 'nodownload nofullscreen'); vd.disablePictureInPicture = true;
+      vd.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;background:#000';
+      v.insertBefore(vd, cx); var c = v.querySelector('.ft-video-capa'); if (c) c.remove(); v.classList.add('ft-tocando');
+      var sai = document.createElement('button'); sai.type = 'button'; sai.className = 'ft-vsai'; sai.textContent = s.es ? '✕ Volver a la diapositiva' : '✕ Voltar ao slide';
+      sai.addEventListener('click', function (e2) { e2.stopPropagation(); if (document.fullscreenElement === v) document.exitFullscreen().catch(function () {}); });
+      v.appendChild(sai); troca();
+      if (v.requestFullscreen) v.requestFullscreen().catch(function () {});
+    });
+  }
+
   /* o que é clicável dentro do slide: as cartas do vocabulário e as opções do jogo */
   function ligar(s) {
     var el = s.el;
@@ -2963,6 +3021,7 @@
     /* O VÍDEO (Countries): o player só nasce no toque do professor, para a foto dos celulares e o deck guardado não
        abrirem o vídeo do Drive à toa. A cópia do Drive (da escola, sem anúncio) vem antes do YouTube. */
     [].forEach.call(el.querySelectorAll('.ft-video'), function (v) {
+      if (s.video && s.video.drive && s.video.legendado) { videoLegenda(v, s); return; }
       v.addEventListener('click', function (ev) {
         ev.stopPropagation(); if (v.querySelector('iframe')) return;
         var d = v.getAttribute('data-drive'), y = v.getAttribute('data-youtube'), f = document.createElement('iframe');
