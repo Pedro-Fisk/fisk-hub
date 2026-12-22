@@ -1272,6 +1272,90 @@
     };
     return V;
   };
+  var AR = { n: 0 };
+  FAB.arraial = function (cs) {
+    cs = cs || {};
+    var VM = cs.c1 || '#E8402C', AZ = cs.c2 || '#1F6FD1', AM = cs.c3 || '#FFC12E', VD = '#2FA84F', LR = '#FF8A1F', RS = '#F2559A',
+      DK = '#3A1E0E', BG = '#FFF4DE', BG2 = '#FFE3B0', K = '#3A1E0E', M = '#7A4A2A', CR = '#FFFDF6', PA = '#E9C46A';
+    var LO = "'Lilita One'", BA = "'Baloo 2'";
+    var CORES = [VM, AM, AZ, VD, LR, RS];
+    var anim = '<style>@keyframes arBalanca{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}' +
+      '@keyframes arPisca{0%,100%{opacity:1}50%{opacity:.35}}@keyframes arChama{0%,100%{transform:scale(1,1)}50%{transform:scale(1.08,1.16)}}' +
+      '@keyframes arFagulha{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-260px);opacity:0}}</style>';
+    var xadrez = function (c, t) { return 'background-color:#fff;background-image:linear-gradient(90deg,' + alfa(c, .55) + ' 50%,transparent 50%),linear-gradient(' + alfa(c, .55) + ' 50%,transparent 50%);background-size:' + t + 'px ' + t + 'px;'; };
+    /* varal de bandeirinhas: uma corda em curva e as bandeirinhas penduradas, balançando */
+    var varal = function (y0, flecha, tam, luz) {
+      var n = Math.round(1920 / (tam * 1.25)), s = '', passo = 1920 / n;
+      var cy = function (x) { var t = x / 1920; return y0 + 4 * flecha * t * (1 - t); };
+      s += '<path d="M-20 ' + y0 + ' Q960 ' + (y0 + flecha * 2) + ' 1940 ' + y0 + '" stroke="' + DK + '" stroke-width="4" fill="none"/>';
+      for (var i = 0; i < n; i++) {
+        var x = passo * (i + .5), y = cy(x), c = CORES[i % CORES.length], w = tam, h = tam * 1.15;
+        s += '<g style="transform-origin:' + x + 'px ' + y + 'px;animation:arBalanca ' + (2.6 + (i % 4) * .4) + 's ease-in-out ' + (i % 5) * .3 + 's infinite">' +
+          '<path d="M' + (x - w / 2) + ' ' + y + ' H' + (x + w / 2) + ' V' + (y + h) + ' L' + x + ' ' + (y + h * .72) + ' L' + (x - w / 2) + ' ' + (y + h) + ' Z" fill="' + c + '" stroke="' + DK + '" stroke-width="3" stroke-linejoin="round"/>' +
+          '<path d="M' + (x - w / 2 + 6) + ' ' + (y + 6) + ' V' + (y + h * .62) + '" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/></g>';
+        if (luz && i % 2) s += '<circle cx="' + (x + passo / 2) + '" cy="' + (cy(x + passo / 2) + 8) + '" r="9" fill="#FFE9A8" stroke="' + DK + '" stroke-width="2.5" style="filter:drop-shadow(0 0 8px #FFD36B);animation:arPisca ' + (1.6 + (i % 3) * .5) + 's ease-in-out infinite"/>';
+      }
+      return '<svg width="1920" height="' + (y0 + flecha * 2 + tam * 1.4 + 20) + '" style="position:absolute;left:0;top:0;overflow:visible">' + s + '</svg>';
+    };
+    /* fogueira com chamas e fagulhas, no canto de baixo à esquerda */
+    var fogueira = function () {
+      var s = '<svg width="260" height="300" viewBox="0 0 260 300" style="position:absolute;left:46px;bottom:40px;overflow:visible">' +
+        '<g style="transform-origin:130px 250px;animation:arChama 1.4s ease-in-out infinite"><path d="M130 40 C170 100 210 130 200 190 C194 236 160 258 130 258 C100 258 66 236 60 190 C52 140 96 120 104 80 C118 110 122 120 130 40 Z" fill="' + LR + '" stroke="' + DK + '" stroke-width="5"/>' +
+        '<path d="M130 120 C150 150 170 170 164 206 C160 232 146 244 130 244 C114 244 98 232 96 206 C94 178 116 166 130 120 Z" fill="' + AM + '"/></g>' +
+        '<rect x="34" y="232" width="192" height="34" rx="17" fill="#8B5A2B" stroke="' + DK + '" stroke-width="5" transform="rotate(12 130 249)"/>' +
+        '<rect x="34" y="232" width="192" height="34" rx="17" fill="#A86A32" stroke="' + DK + '" stroke-width="5" transform="rotate(-12 130 249)"/>';
+      [[90, 0], [150, 1.2], [120, 2.1], [175, .6]].forEach(function (f) { s += '<circle cx="' + f[0] + '" cy="60" r="6" fill="' + AM + '" style="animation:arFagulha 2.6s ease-out ' + f[1] + 's infinite"/>'; });
+      return s + '</svg>';
+    };
+    var faixa = '<div style="position:absolute;left:0;right:0;bottom:0;height:34px;border-top:5px solid ' + DK + ';' + xadrez(VM, 34) + '"></div>';
+    var bandinhas = '<div style="display:flex;gap:14px;margin:18px 0 24px;align-items:flex-start;height:62px">' + [VM, AM, AZ, VD].map(function (c, i) {
+      return '<svg width="44" height="56" viewBox="0 0 44 56" style="transform-origin:22px 0;animation:arBalanca ' + (2.2 + i * .4) + 's ease-in-out infinite"><path d="M3 3 H41 V53 L22 40 L3 53 Z" fill="' + c + '" stroke="' + DK + '" stroke-width="4" stroke-linejoin="round"/></svg>'; }).join('') + '</div>';
+    var cartao = 'background:' + CR + ';border:5px solid ' + DK + ';border-radius:24px;box-shadow:9px 9px 0 ' + DK + ';';
+    var moldura = function (u, x, y, w, h, rot) {   /* foto com moldura de xadrez e um varalzinho em cima */
+      var m = '';
+      for (var i = 0; i < 7; i++) { var fx = 40 + i * (w - 80) / 6; m += '<path d="M' + (fx - 20) + ' 12 H' + (fx + 20) + ' V58 L' + fx + ' 46 L' + (fx - 20) + ' 58 Z" fill="' + CORES[i % CORES.length] + '" stroke="' + DK + '" stroke-width="3.5" stroke-linejoin="round"/>'; }
+      return '<div style="' + caixaV(x, y, w, h) + 'transform:rotate(' + (rot || 0) + 'deg);padding:22px;border:6px solid ' + DK + ';border-radius:30px;box-sizing:border-box;box-shadow:14px 14px 0 ' + DK + ';' + xadrez(VM, 30) + '">' +
+        '<div style="position:relative;width:100%;height:100%;border-radius:16px;overflow:hidden;border:5px solid ' + DK + ';box-sizing:border-box">' + imV(u, 'inset:0;width:100%;height:100%') + '</div>' +
+        '<svg width="' + w + '" height="70" viewBox="0 0 ' + w + ' 70" style="position:absolute;left:-6px;top:-30px;overflow:visible"><path d="M10 14 Q' + (w / 2) + ' 30 ' + (w - 10) + ' 14" stroke="' + DK + '" stroke-width="4" fill="none"/>' + m + '</svg></div>';
+    };
+    var V = { t: 'Baloo 2', b: 'Baloo 2', kt: .56, kb: .5, maiusc: false, escuro: false, qPeso: 700, rPeso: 500, rPre: '• ', raio: '24px', raioVid: 24,
+      gf: ['Lilita+One', 'Baloo+2:wght@500;600;700;800'],
+      fotoIntro: [0, 0, 820, 1080],
+      p: { fundo: BG, fundo2: CR, prim: K, sec: VM, dest: VM, txt: K }, c: { txt: K, acc: VM, accT: VM, mut: M, card: CR },
+      fundo: function (tipo) {
+        var grande = /^(capa|divisor|parte|fechamento)$/.test(tipo);
+        return { css: 'background-color:' + BG + ';background-image:radial-gradient(ellipse 900px 600px at 90% 95%,' + alfa(AM, .35) + ',transparent 70%),radial-gradient(ellipse 760px 560px at 8% 28%,' + alfa('#FFFFFF', .7) + ',transparent 70%),linear-gradient(180deg,' + BG + ' 0%,' + BG2 + ' 100%);',
+          html: anim + (grande ? varal(-10, 40, 58, true) + varal(-30, 110, 40, false) + fogueira() + faixa : varal(-6, 6, 22, false)) };
+      },
+      kick: function (t) { return '<div><span style="display:inline-block;transform:rotate(-2deg);background:' + AM + ';color:' + DK + ';border:4px solid ' + DK + ';box-shadow:5px 5px 0 ' + DK + ';border-radius:12px;padding:8px 22px;font:800 28px/1.25 ' + BA + ';letter-spacing:.14em;text-transform:uppercase">' + esc(t) + '</span></div>'; },
+      tit: function (t, s) { var e = Math.max(4, Math.round(s / 24)); return '<div style="font:400 ' + s + 'px/1.05 ' + LO + ';color:' + VM + ';-webkit-text-stroke:' + (e * 2) + 'px ' + DK + ';paint-order:stroke fill;text-shadow:' + e + 'px ' + (e + 2) + 'px 0 ' + AM + ',' + (e + 3) + 'px ' + (e + 5) + 'px 0 ' + DK + ';letter-spacing:.01em">' + esc(t) + '</div>'; },
+      foto: function (u, x, y, w, h) { var l = Math.min(w - 160, 680), a = Math.round(l / 1.4); return moldura(u, x + (w - l) / 2, y + (h - a) / 2 - 10, l, a, -2); },
+      num: function (n, i, s) { var c = [VM, AM, AZ, VD][(i || 0) % 4], z = Math.round(s * 1.12);
+        return '<span style="flex:none;position:relative;display:inline-flex;align-items:flex-start;justify-content:center;width:' + z + 'px;height:' + Math.round(z * 1.2) + 'px;background:' + c + ';clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);color:' + (c === AM ? DK : '#fff') + ';font:400 ' + Math.round(s * .58) + 'px/1 ' + LO + ';padding-top:' + Math.round(s * .16) + 'px;box-sizing:border-box;filter:drop-shadow(3px 0 0 ' + DK + ') drop-shadow(-3px 0 0 ' + DK + ') drop-shadow(0 3px 0 ' + DK + ') drop-shadow(0 -3px 0 ' + DK + ')">' + n + '</span>'; },
+      cel: function (i) { var cc = [VM, AM, AZ, VD][(i || 0) % 4]; return { css: cartao + 'box-shadow:8px 8px 0 ' + cc + ',8px 8px 0 4px ' + DK + ';padding:20px 26px;', cor: K, tc: M, ti: '' }; }, gap: '28px 34px',
+      op: function () { return cartao; },
+      quadro: cartao,
+      modo: 'col', qPad: 50, qW: 130, qGap: 20,
+      qItem: function (n, j, txt) { return '<div style="display:flex;gap:30px;align-items:flex-start;padding:22px 30px;' + cartao + '">' + V.num(n, j, 64) + '<div style="min-width:0">' + txt + '</div></div>'; },
+      capa: function (o) {
+        AR.n = 0;
+        var tags = (o.tags || []).map(function (x, i) { var c = i ? AZ : VD; return '<span style="background:' + c + ';color:#fff;border:4px solid ' + DK + ';box-shadow:4px 4px 0 ' + DK + ';padding:10px 26px;border-radius:999px;font:800 28px/1 ' + BA + ';letter-spacing:.1em;text-transform:uppercase">' + esc(x) + '</span>'; }).join('');
+        var texto = function (larg) { return V.kick(o.conv) + bandinhas + '<div style="transform:rotate(-2deg);transform-origin:left">' + V.tit(o.tit, tamT(o.tit, 150, larg, .6)) + '</div>' +
+          (o.sub ? '<div style="font:600 40px/1.3 ' + BA + ';color:' + M + ';margin-top:24px">' + esc(o.sub) + '</div>' : '') + '<div style="margin-top:36px;display:flex;gap:18px">' + tags + '</div>'; };
+        if (o.foto) return moldura(o.foto, 1040, 270, 760, 543, 3) + '<div style="position:absolute;left:330px;width:680px;top:170px;bottom:200px;display:flex;flex-direction:column;justify-content:center">' + texto(680) + '</div>';
+        return '<div style="position:absolute;left:200px;right:200px;top:170px;bottom:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + texto(1500) + '</div>';
+      },
+      divisor: function (o) {
+        var n = AR.n++;
+        var bloco = function (w) { return V.kick(o.kick) + bandinhas + V.tit(o.tit, tamT(o.tit, 130, w, .6)); };
+        if (!o.foto || o.ico === 'coracao') return '<div style="position:absolute;left:200px;right:200px;top:170px;bottom:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">' + bloco(1500) + '</div>';
+        var titulo = function (x, w) { return '<div style="position:absolute;left:' + x + 'px;width:' + w + 'px;top:170px;bottom:220px;display:flex;flex-direction:column;justify-content:center">' + bloco(w) + '</div>'; };
+        if (n % 2 === 0) return moldura(o.foto, 1080, 290, 700, 500, 3) + titulo(330, 700);
+        return moldura(o.foto, 140, 290, 700, 500, -3) + titulo(940, 840);
+      }
+    };
+    return V;
+  };
   var LC = { n: 0 };
   FAB.levelcheck = function (cs) {
     cs = cs || {};
@@ -1359,6 +1443,7 @@
     return V;
   };
   VISUAIS.pantano = FAB.pantano();
+  VISUAIS.arraial = FAB.arraial();
   VISUAIS.levelcheck = FAB.levelcheck();
 
   function visualCom(vis, cores) { return cores && typeof cores === 'object' && !Array.isArray(cores) ? FAB[vis](cores) : VISUAIS[vis]; }
