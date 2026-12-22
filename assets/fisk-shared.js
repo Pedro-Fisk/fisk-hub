@@ -872,7 +872,7 @@ function fiskInitUserMenu(opts) {
   if (fiskNovidades() && s.token) {
     var lupa = document.createElement('button');
     lupa.type = 'button'; lupa.className = 'fisk-busca-btn';
-    lupa.setAttribute('aria-label', 'Buscar aluno, telefone, turma ou ferramenta');
+    lupa.setAttribute('aria-label', 'Buscar aluno, telefone, turma, atividade comunicativa ou ferramenta');
     /* um CAMPO, e não um botãozinho (Pedro, 30/11/2026: "um cilindro maior, para ver que é campo de pesquisa", com o texto em
        itálico cinza; "Pesquisar…", pedido de 30/11/2026). Continua sendo um botão: o clique abre a janela da busca, com o teclado já nela. */
     lupa.innerHTML = '<span aria-hidden="true">🔍</span><span class="fb-rot">Pesquisar…</span><kbd>' + (/Mac|iP(hone|ad)/.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K') + '</kbd>';
@@ -2553,6 +2553,8 @@ function fiskGuardarPaginaOffline(pagina) {
    · TURMAS: a grade da Minha semana guardada no aparelho (cal:turmas:<nome>). Enter abre a Minha aula já com a turma
      (#t=escola|prof|linha, o mesmo link da célula do card).
    · FERRAMENTAS: as páginas do Hub, pelo nome e por apelidos.
+   · ATIVIDADES COMUNICATIVAS (Pedro, 22/12/2026): as do ano inteiro, pelo tema, nível, idioma ou mês. O índice (rota
+     conversaIndice) desce uma vez, fica guardado neste computador e é filtrado aqui. Enter abre a atividade na semana dela.
    Setas escolhem, Enter abre (numa aba nova), Esc fecha. Só nas páginas do próprio Hub (o kit também é lido por outros repositórios),
    fora de iframe, com sessão, e só a direção até janeiro (fiskNovidades). */
 var FISK_BUSCA_FERR = [
@@ -2601,6 +2603,9 @@ var FISK_BUSCA_FERR = [
       'body.theme-dark #fkBusca .fb-cx{background:#161b26;color:#e4e7ec}body.theme-dark #fkBusca .fb-in,body.theme-dark #fkBusca .fb-pe{border-color:#2a3242}' +
       'body.theme-dark #fkBusca .fb-k,body.theme-dark #fkBusca .fb-i .fb-ic{background:#232b3b;color:#cbd5e1}body.theme-dark #fkBusca .fb-i.on{background:#1e2a44;box-shadow:inset 3px 0 #7cb3ff}' +
       'body.theme-dark #fkBusca .fb-g{color:#f87171}' +
+      /* no celular o detalhe desce para baixo do nome, que aparece inteiro (o nível fica no fim dele) */
+      '@media (max-width:560px){#fkBusca .fb-i{display:grid;grid-template-columns:28px 1fr;column-gap:.6rem}#fkBusca .fb-i .fb-ic{grid-row:1/span 2}#fkBusca .fb-i .fb-n{white-space:normal;align-self:end}' +
+      '#fkBusca .fb-i .fb-n:last-child{grid-row:1/span 2;align-self:center}#fkBusca .fb-i small{margin:0;max-width:none;grid-column:2}}' +
       '@media (prefers-reduced-motion:reduce){#fkBusca .fb-cx{animation:none}}';
     document.head.appendChild(st);
   }
@@ -2624,6 +2629,55 @@ var FISK_BUSCA_FERR = [
   function doAluno(a, meu) {
     return { g: 'Alunos', ic: '👤', n: a.name || a.nome || a.raf, d: [a.turma, meu ? 'sua turma' : (a.escola || ''), 'Radar'].filter(Boolean).join(' · '),
       url: 'aluno.html#raf=' + encodeURIComponent(a.raf), raf: a.raf };
+  }
+  /* ── as atividades comunicativas ── */
+  var CH_IND = 'conv:indice', IND_VALE = 30 * 6e4, indice = null, indPede = null, indFalhou = false;
+  var NIV = { Basic: 'basico', Intermediate: 'intermediario intermedio', Advanced: 'avancado avanzado', Todos: 'all levels' };
+  var MES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  /* o professor pensa em português e a atividade está em inglês ou espanhol: [no nome, como se procura] */
+  var TEMAS = [[/birthday|cumple/, 'aniversario'], [/christmas|navidad/, 'natal'], [/easter|pascua/, 'pascoa'], [/halloween/, 'dia das bruxas'], [/carniva|mardi/, 'carnaval'],
+    [/valentine|enamorados/, 'dia dos namorados'], [/independence|4th of july/, 'independencia'], [/thanksgiving/, 'acao de gracas'], [/winter|invierno/, 'inverno'], [/summer|verano/, 'verao'],
+    [/vacation|vacaciones|holiday/, 'ferias viagem'], [/travel|viaje|airport/, 'viagem'], [/breakfast|desayuno/, 'cafe da manha comida'], [/food|eating|comer|comida|restaurant/, 'comida restaurante'],
+    [/doctor|medico|health/, 'medico saude'], [/family|familia/, 'familia'], [/song|cancion|music/, 'musica'], [/trailer|movie|pelicula/, 'filme cinema'], [/dogs?\b|cats?\b|animal|pets?\b/, 'animais bichos'],
+    [/work talks|\bjobs?\b|trabajo/, 'trabalho'], [/school|escuela/, 'escola'], [/earth day|planet/, 'dia da terra planeta'], [/ice age/, 'era do gelo'], [/football|soccer|futbol|world cup/, 'futebol']];
+  var MUDAS = /^(a|o|as|os|de|do|da|dos|das|e|em|para|atividades?|comunicativas?|ac|acs|nivel)$/;
+  function indLe() { if (!indice) try { indice = JSON.parse(localStorage.getItem(CH_IND) || 'null'); } catch (e) {} return indice; }
+  function indPrepara() {   /* o guardado vale na hora; velho ou ausente, busca por trás e redesenha */
+    var g = indLe(), s = fiskSessao() || {};
+    if ((g && Date.now() - g.lido < IND_VALE) || indPede) return;
+    indFalhou = false;
+    indPede = fiskFetch(FISK_HUB_EP, { action: 'conversaIndice', token: s.token }, { timeoutMs: 60000 }).then(function (r) { return r.json ? r.json() : r; })
+      .then(function (r) { if (!r || !r.ok || !r.itens) throw 0; indice = { lido: Date.now(), itens: r.itens }; try { localStorage.setItem(CH_IND, JSON.stringify(indice)); } catch (e) {} })
+      .catch(function () { indFalhou = true; })
+      .then(function () { indPede = null; if (aberto && aoChegar) aoChegar(); });
+  }
+  var aoChegar = null;
+  function doConversationMaker() {   /* as que o professor criou e o acervo dos colegas: a cópia que a Conversação já guardou aqui */
+    var out = [], vistos = {};
+    [['conv:minhas', 'Minhas conversações'], ['conv:acervo', 'Acervo dos professores']].forEach(function (c) {
+      try { (JSON.parse(localStorage.getItem(c[0]) || '[]') || []).forEach(function (m) { if (m && m.id && !vistos[m.id]) { vistos[m.id] = 1; out.push({ id: m.id, n: m.nome, l: [m.nivel, m.perfil].filter(Boolean), i: '', g: c[1], cm: 1 }); } }); } catch (e) {}
+    });
+    return out;
+  }
+  function nomeAtiv(x) { return String(x.t || x.n || '').replace(/^Ac\s*-\s*/i, '').replace(/^\d+\s*[-–—]\s*/, '').replace(/\s*[-–—]\s*Pedro Luz.*$/i, ''); }
+  function atividades(q) {
+    var ps = q.split(/[^a-z0-9]+/).filter(function (p) { return p && !MUDAS.test(p); }), hoje = new Date().toISOString().slice(0, 10); if (ps.join('').length < 3) return [];   /* duas letras ainda são começo de nome de aluno */
+    return ((indLe() || {}).itens || []).concat(doConversationMaker()).filter(function (x) {
+      if (!x._b) { var m = +String(x.m || '').slice(5, 7);
+        var nm = sem(x.t + ' ' + x.n);
+        x._b = ' ' + sem([x.t, x.n, x.g, x.i, x.i === 'English' ? 'ingles' : x.i === 'Español' ? 'espanhol' : '', TEMAS.filter(function (c) { return c[0].test(nm); }).map(function (c) { return c[1]; }).join(' '), x.w, m ? MES[m - 1] : '', (x.l || []).map(function (l) { return l + ' ' + (NIV[l] || ''); }).join(' ')].join(' ')).replace(/[^a-z0-9]+/g, ' '); }
+      return ps.every(function (p) { return x._b.indexOf(' ' + p) > -1; });
+    }).sort(function (a, b) {   /* a desta semana e as próximas primeiro, na ordem do ano; depois as que passaram, da mais nova à mais velha */
+      var fa = !a.cm && a.b >= hoje, fb = !b.cm && b.b >= hoje;
+      return (a.cm ? 1 : 0) - (b.cm ? 1 : 0) || (fb ? 1 : 0) - (fa ? 1 : 0) || (fa ? 1 : -1) * String(a.a || '').localeCompare(String(b.a || '')) || nomeAtiv(a).localeCompare(nomeAtiv(b));
+    });
+  }
+  function daAtividade(x) {
+    var d = function (iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); };
+    var quando = x.cm ? x.g : x.g === 'Level Check' ? 'Level Check · ' + d(x.b).slice(3) + '/' + x.a.slice(0, 4) : (x.w ? x.w + ' · ' : '') + d(x.a) + ' a ' + d(x.b) + (x.a.slice(0, 4) !== String(new Date().getFullYear()) ? '/' + x.b.slice(0, 4) : '');
+    /* PowerPoint ainda sem a versão de cliques não abre: leva à semana dele */
+    var url = 'conversacao.html?' + (x.p ? '' : 'id=' + encodeURIComponent(x.id) + '&') + (x.cm ? '' : 'semana=' + encodeURIComponent(x.s) + '&mes=' + x.m + '&n=' + encodeURIComponent(x.n));
+    return { g: 'Atividades comunicativas', ic: '💬', n: nomeAtiv(x), d: quando + (x.p ? ' · em preparação' : ''), url: url.replace(/&$/, '') };
   }
   function pinta(lista, aviso) {
     if (!aberto) return;
@@ -2666,12 +2720,18 @@ var FISK_BUSCA_FERR = [
     if (ehFone(bruto)) { buscaFone(bruto, minha); return; }
     var tl = turmas().filter(function (t) { return !q || sem([t.titulo, t.escola, t.prof].join(' ')).indexOf(q) > -1; }).slice(0, q ? 6 : 8).map(daTurma);
     var fl = ferramentas(q).slice(0, q ? 8 : 6);
-    if (q.length < 2) { pinta(tl.concat(fl), tl.length ? '' : ''); return; }
+    if (q.length < 2) { aoChegar = null; pinta(tl.concat(fl), ''); return; }
+    indPrepara();
+    var LIM = 10, at = atividades(q), ult = 'Procurando alunos…';
+    function avisoAt() { return [ult, indPede && !indLe() ? 'Procurando as atividades…' : '', indFalhou && !indLe() ? 'Não consegui ler as atividades comunicativas agora.' : '',
+      at.length > LIM ? 'Mais ' + (at.length - LIM) + (at.length - LIM === 1 ? ' atividade' : ' atividades') + ': escreva também o nível, o idioma ou o mês.' : ''].filter(Boolean).join(' '); }
+    function tudo() { return alunos.concat(tl, at.slice(0, LIM).map(daAtividade), fl); }
     var alunos = [], vistos = {};
     function junta(l, meu) { (l || []).forEach(function (a) { if (a && a.raf && !vistos[a.raf] && alunos.length < 8) { vistos[a.raf] = 1; alunos.push(doAluno(a, meu)); } }); }
-    pinta(tl.concat(fl), 'Procurando alunos…');
+    aoChegar = function () { if (minha !== seq) return; at = atividades(q); pinta(tudo(), avisoAt()); };
+    pinta(tudo(), avisoAt());
     var fim = 0;
-    function passo(aviso) { if (minha !== seq || !aberto) return; pinta(alunos.concat(tl, fl), aviso); }
+    function passo(aviso) { if (minha !== seq || !aberto) return; ult = aviso; pinta(tudo(), avisoAt()); }
     (typeof fiskBuscaMeusAlunos === 'function' ? fiskBuscaMeusAlunos(bruto) : Promise.resolve([])).then(function (l) { junta(l, true); if (!fim) passo('Procurando na escola…'); });
     clearTimeout(timer);
     timer = setTimeout(function () {
@@ -2693,7 +2753,7 @@ var FISK_BUSCA_FERR = [
     if (aberto || !pode()) return;
     css(); sel = 0;
     aberto = document.createElement('div'); aberto.id = 'fkBusca'; aberto.setAttribute('role', 'dialog'); aberto.setAttribute('aria-modal', 'true'); aberto.setAttribute('aria-label', 'Buscar no Hub');
-    aberto.innerHTML = '<div class="fb-cx"><div class="fb-in"><span aria-hidden="true">🔎</span><input type="search" autocomplete="off" spellcheck="false" placeholder="Aluno, RAF, telefone, turma ou ferramenta" aria-label="Buscar no Hub"><button type="button" class="fb-k" data-x>Esc</button></div>' +
+    aberto.innerHTML = '<div class="fb-cx"><div class="fb-in"><span aria-hidden="true">🔎</span><input type="search" autocomplete="off" spellcheck="false" placeholder="Aluno, turma, atividade, telefone ou ferramenta" aria-label="Buscar no Hub"><button type="button" class="fb-k" data-x>Esc</button></div>' +
       '<div class="fb-l" role="listbox"></div><div class="fb-pe"><span>↑ ↓ escolhe</span><span>Enter abre em outra aba</span><span>Esc fecha</span></div></div>';
     document.body.appendChild(aberto); document.documentElement.style.overflow = 'hidden';
     var inp = aberto.querySelector('input');
@@ -2707,7 +2767,7 @@ var FISK_BUSCA_FERR = [
       var b = e.target.closest('.fb-i'); if (b) abreItem(itens[+b.dataset.i]);
     });
     aberto.addEventListener('mousemove', function (e) { var b = e.target.closest('.fb-i'); if (b && +b.dataset.i !== sel) { sel = +b.dataset.i; aberto.querySelectorAll('.fb-i').forEach(function (x, i) { x.classList.toggle('on', i === sel); }); } });
-    busca(); inp.focus();
+    busca(); inp.focus(); indPrepara();
     try { fiskRegistrarUso('Busca do Hub', 'busca-hub'); } catch (e) {}
   }
   window.fiskBuscaAbre = abre;
