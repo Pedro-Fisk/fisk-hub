@@ -851,7 +851,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
-<script src="assets/tema-slides.js?v=2a0f8ecc1b"></script>
+<script src="assets/tema-slides.js?v=f6f036cfe9"></script>
 <script src="assets/conversa-ajuste.js?v=c07d6bb38a"></script>
 <script>
 (function () {
@@ -876,7 +876,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       dicaMista: 'As ACs sugeridas para cada nível estão destacadas: escolha a da turma', dicaUma: 'A AC sugerida está destacada abaixo',
       dicaLista: 'As atividades desta semana estão abaixo', semAula: 'Sem aula agora',
       guardar: '📥 Guardar a semana neste computador', guardada: '✓ Semana guardada neste computador', tirar: '🗑️ Tirar a semana deste computador', tirando: '🗑️ Tirando…', tirada: 'A semana saiu deste computador', guardando: '📥 Guardando… {a} de {b}',
-      naoDeu: '📥 Não deu: tente de novo', vazio: 'Nenhuma atividade nesta semana ainda.',
+      naoDeu: '📥 Não deu: tente de novo', semVideo: '📥 Guardada, mas faltou um vídeo: tente de novo', vazio: 'Nenhuma atividade nesta semana ainda.',
       sugN: '⭐ Sugerida · {n} alunos de {nivel}', sug1: '⭐ Sugerida para esta turma', desta: '📚 Desta semana', principal: '⭐ Atividade principal',
       ajTit: 'Ajustar a atividade (direção)', ajRenomear: 'Nome da atividade', ajSalvar: 'Salvar', ajNoDrive: 'No Drive:', ajNivel: 'Nível',
       ajPublico: 'Público', ajAmbos: 'Jovens e adultos', ajTipo: 'Tipo', ajVolta: 'Voltar ao original', ajSalvo: 'Salvo para todos os professores',
@@ -963,7 +963,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       dicaMista: 'The suggested CAs for each level are highlighted: pick the one for your class', dicaUma: 'The suggested CA is highlighted below',
       dicaLista: 'This week\'s activities are below', semAula: 'No class right now',
       guardar: '📥 Save this week on this computer', guardada: '✓ Week saved on this computer', tirar: '🗑️ Remove this week from this computer', tirando: '🗑️ Removing…', tirada: 'This week was removed from this computer', guardando: '📥 Saving… {a} of {b}',
-      naoDeu: '📥 That didn\'t work: try again', vazio: 'No activities for this week yet.',
+      naoDeu: '📥 That didn\'t work: try again', semVideo: '📥 Saved, but one video is missing: try again', vazio: 'No activities for this week yet.',
       sugN: '⭐ Suggested · {n} {nivel} students', sug1: '⭐ Suggested for this class', desta: '📚 This week', principal: '⭐ Main activity',
       ajTit: 'Adjust this activity (management)', ajRenomear: 'Activity name', ajSalvar: 'Save', ajNoDrive: 'On Drive:', ajNivel: 'Level',
       ajPublico: 'Audience', ajAmbos: 'Teens and adults', ajTipo: 'Type', ajVolta: 'Back to the original', ajSalvo: 'Saved for every teacher',
@@ -1043,7 +1043,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       dicaMista: 'Las AC sugeridas para cada nivel están destacadas: elige la de tu clase', dicaUma: 'La AC sugerida está destacada abajo',
       dicaLista: 'Las actividades de esta semana están abajo', semAula: 'Sin clase ahora',
       guardar: '📥 Guardar la semana en esta computadora', guardada: '✓ Semana guardada en esta computadora', tirar: '🗑️ Quitar la semana de esta computadora', tirando: '🗑️ Quitando…', tirada: 'La semana salió de esta computadora', guardando: '📥 Guardando… {a} de {b}',
-      naoDeu: '📥 No funcionó: intenta de nuevo', vazio: 'Todavía no hay actividades esta semana.',
+      naoDeu: '📥 No funcionó: intenta de nuevo', semVideo: '📥 Guardada, pero faltó un vídeo: intenta de nuevo', vazio: 'Todavía no hay actividades esta semana.',
       sugN: '⭐ Sugerida · {n} alumnos de {nivel}', sug1: '⭐ Sugerida para esta clase', desta: '📚 De esta semana', principal: '⭐ Actividad principal',
       ajTit: 'Ajustar la actividad (dirección)', ajRenomear: 'Nombre de la actividad', ajSalvar: 'Guardar', ajNoDrive: 'En el Drive:', ajNivel: 'Nivel',
       ajPublico: 'Público', ajAmbos: 'Jóvenes y adultos', ajTipo: 'Tipo', ajVolta: 'Volver al original', ajSalvo: 'Guardado para todos los profesores',
@@ -2024,12 +2024,17 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     pedeMinhas().then(function (l) { ultMinhas = l; if (dados) { juntaMinhas(l); } });
     buscaSemana(semanaId, 0).then(function (j) { if (j && j.semana && j.semana.id === semanaId) aplica(j); }).catch(function () {});
   });
+  /* o que o "guardar a semana" baixa; o botão confere só isto (22/12/2026: contava também as séries fixas, que não descem,
+     e por isso nunca virava "✓ Semana guardada") */
+  function guardavel(i) { return i.pronto && i.origem !== 'acervo' && i.origem !== 'buddy' && i.origem !== 'countries' && i.origem !== 'everyday' && i.origem !== 'youtubers'; }
   function marcaOffline() {
     if (!window.caches || !dados) return;
     caches.open(CACHE).then(function (c) {
       var prontos = todos().filter(function (i) { return i.pronto; });
-      return Promise.all(prontos.map(function (it) { return c.match(chaveCache(it)).then(function (r) { [].forEach.call(document.querySelectorAll('[data-off="' + it.id + '"]'), function (e) { e.hidden = !r; }); return !!r; }); }))
-        .then(function (rs) { var b = $('bOff'); if (!b || b.disabled) return; offBotao(b, rs.length && rs.every(Boolean)); });
+      return Promise.all(prontos.map(function (it) { return c.match(chaveCache(it)).then(function (r) {
+        return !r ? false : Promise.all((videosAtiv[it.id] || []).map(function (v) { return c.match(videoChave(v)); })).then(function (vs) { return vs.every(Boolean); });
+      }).then(function (r) { [].forEach.call(document.querySelectorAll('[data-off="' + it.id + '"]'), function (e) { e.hidden = !r; }); return !!r; }); }))
+        .then(function (rs) { var b = $('bOff'); if (!b || b.disabled) return; var da = rs.filter(function (r, k) { return guardavel(prontos[k]); }); offBotao(b, da.length && da.every(Boolean)); });
     }).catch(function () {});
   }
 
@@ -2334,7 +2339,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
         return doMaker ? j.dados : decodeURIComponent(escape(atob(j.dados)));
       });
     };
-    var parse = function (t) { var o = JSON.parse(t); if (!o || !o.lesson) throw new Error(T('semConteudo')); return o; };
+    var parse = function (t) { var o = JSON.parse(t); if (!o || !o.lesson) throw new Error(T('semConteudo')); videosAtiv[it.id] = videosDe(o); return o; };
     if (!window.caches) return baixa().then(parse);
     return caches.open(CACHE).then(function (c) {
       return c.match(k).then(function (r) {
@@ -2371,6 +2376,47 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
      atividades da semana do cache e marca a semana como "não guardar" neste computador: sem a marca, as miniaturas
      baixariam tudo de novo na próxima visita (o Hub guarda sozinho o que abre). Guardar de novo tira a marca. */
   var CH_SEMGUARDA = 'conv:semGuardar';
+  /* OS VÍDEOS OFFLINE (Pedro, 22/12/2026: "eu preciso que elas estejam disponíveis offline"): o vídeo que tem as duas cópias
+     no Drive (com e sem legenda) desce com a semana guardada e, sozinho, quando o professor abre a atividade. Vem do backend
+     em pedaços (conversaVideo): o Google não deixa a página baixar do Drive direto. */
+  function videoChave(id) { return location.origin + '/__conversa/video-' + encodeURIComponent(id) + '/1'; }
+  function videosDe(o) {
+    var l = (o && o.lesson) || {}, ids = [];
+    (Array.isArray(l.videos) && l.videos.length ? l.videos : [l.video]).forEach(function (v) { if (v && v.drive && v.legendado) ids.push(v.drive, v.legendado); });
+    return ids;
+  }
+  var videoIndo = {};   /* id → a descida em andamento, para não baixar duas vezes */
+  function videoGuarda(id) {
+    if (videoIndo[id]) return videoIndo[id];
+    videoIndo[id] = caches.open(CACHE).then(function (c) {
+      return c.match(videoChave(id)).then(function (r) {
+        if (r) return;
+        var pedacos = [], tam = 0;
+        function pede(n, resta) {
+          return fiskFetch(FISK_HUB_EP, { action: 'conversaVideo', token: s.token, id: id, parte: n }, { timeoutMs: 90000 }).then(function (j) {
+            if (!j || !j.ok || !j.dados) throw new Error((j && (j.error || j.erro)) || T('naoVeio'));
+            var u = b64(j.dados); pedacos.push(u); tam += u.length;
+            if (n + 1 < j.partes) return pede(n + 1, 2);
+            if (tam !== j.total) throw new Error('vídeo incompleto');
+            return c.put(videoChave(id), new Response(new Blob(pedacos, { type: j.mime }), { headers: { 'Content-Type': j.mime } }));
+          }, function (e) { if (resta > 0) return pede(n, resta - 1); throw e; });
+        }
+        return pede(0, 2);
+      });
+    }).then(function () { delete videoIndo[id]; }, function (e) { delete videoIndo[id]; throw e; });
+    return videoIndo[id];
+  }
+  /* abriu a atividade: os vídeos dela descem em segundo plano, primeiro o sem legenda */
+  function videosDaAberta(o) {
+    if (!window.caches || naoGuardar()) return;
+    videosDe(o).reduce(function (p, id) { return p.then(function () { return videoGuarda(id); }); }, Promise.resolve()).then(marcaOffline, function () {});
+  }
+  var videoUrls = {}, videosAtiv = {};   /* videosAtiv: id da atividade → os vídeos que ela pede */
+  FiskTema.aoVideo = function (id) {   /* a cópia deste computador, se houver; senão '' e o slide toca do Drive */
+    if (!window.caches) return Promise.resolve('');
+    if (!videoUrls[id]) videoUrls[id] = caches.open(CACHE).then(function (c) { return c.match(videoChave(id)); }).then(function (r) { return r ? r.blob() : null; }).then(function (b) { if (b) return URL.createObjectURL(b); delete videoUrls[id]; return ''; });
+    return videoUrls[id];
+  };
   function semGuardaLista() { try { return JSON.parse(localStorage.getItem(CH_SEMGUARDA) || '[]') || []; } catch (e) { return []; } }
   function semGuardaPoe(id, sim) {
     var l = semGuardaLista().filter(function (x) { return x !== id; }); if (sim) l.push(id);
@@ -2386,7 +2432,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   function offClique() { var b = $('bOff'); if (!b || b.disabled) return; if (b.dataset.guardada) tirarSemana(); else guardarSemana(); }
   function tirarSemana() {
     var b = $('bOff'); if (!dados || !window.caches) return;
-    var ids = {}; todos().forEach(function (it) { ids[it.id] = 1; });
+    var ids = {}; todos().forEach(function (it) { ids[it.id] = 1; (videosAtiv[it.id] || []).forEach(function (v) { ids['video-' + v] = 1; videoUrls[v] = null; }); });
     b.disabled = true; b.textContent = T('tirando');
     semGuardaPoe(semanaId, true);
     caches.open(CACHE).then(function (c) {
@@ -2403,15 +2449,17 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   /* guardar a semana inteira neste computador (o Hub já faz isso sozinho ao abrir; este botão força agora) */
   function guardarSemana() {
     var b = $('bOff'); if (!dados || !window.caches) return;
-    var prontos = todos().filter(function (i) { return i.pronto && i.origem !== 'acervo' && i.origem !== 'buddy' && i.origem !== 'countries' && i.origem !== 'everyday' && i.origem !== 'youtubers'; }), feitos = 0;   /* o acervo não desce inteiro */
+    var prontos = todos().filter(guardavel), feitos = 0, semVideo = false;   /* o acervo não desce inteiro */
     b.disabled = true; semGuardaPoe(semanaId, false);
     fiskGuardarPaginaOffline('conversacao.html').then(function () {
       var cadeia = Promise.resolve();
       prontos.forEach(function (it) {
-        cadeia = cadeia.then(function () { return obter(it).catch(function () {}); }).then(function () { feitos++; b.textContent = T('guardando', { a: feitos, b: prontos.length }); });
+        cadeia = cadeia.then(function () { return obter(it).then(function (o) {
+          return it.tipo === 'cm' ? videosDe(o).reduce(function (p, id) { return p.then(function () { return videoGuarda(id).catch(function () { semVideo = true; }); }); }, Promise.resolve()) : null;
+        }).catch(function () {}); }).then(function () { feitos++; b.textContent = T('guardando', { a: feitos, b: prontos.length }); });
       });
       return cadeia;
-    }).then(function () { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} b.disabled = false; offBotao(b, true); marcaOffline(); })
+    }).then(function () { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} b.disabled = false; if (semVideo) { offBotao(b, false); b.textContent = T('semVideo'); return; } offBotao(b, true); marcaOffline(); })
       .catch(function () { b.disabled = false; b.textContent = T('naoDeu'); });
   }
 
@@ -2433,7 +2481,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       Promise.all([obterCm(atual), pqLer(atual)]).then(function (par) {
         if (atual !== abrindo) return;
         var o = par[0]; cmOrig = o; pqAtual = par[1];
-        o = cmComAjuste();
+        o = cmComAjuste(); videosDaAberta(o);
         cmLicao = o.lesson || null; deck = deckDe(o); deckFoto = deckDe(o); paginas = []; ci = 0; et = 0; $('palco').innerHTML = '';
         vozLingua = o.lesson && o.lesson.language === 'spanish' ? 'es' : 'en'; vozCache = {}; nivelAula = o.lesson ? String(o.lesson.levelKey || o.lesson.coverLevel || '') : ''; vozDoCm(o); vozArqCarrega(atual).then(vozAntecipa);
         aulaBotao();
