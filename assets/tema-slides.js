@@ -1851,7 +1851,7 @@
           '<div class="ft-video-capa" style="position:absolute;inset:0;background:rgba(0,0,0,.42);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;color:#fff">' +
           '<div style="width:210px;height:210px;border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center;padding-left:14px">' + svgI('play', 110, '#ffffff', 1.4) + '</div>' +
           '<div style="font:700 60px ' + TTv + ';text-align:center;padding:0 60px;' + (V.maiusc ? 'text-transform:uppercase;' : '') + '">' + esc(VT.nome || L.coverTitle || 'Watch the trailer') + '</div></div></div>');
-        slides[slides.length - 1].video = { drive: String(VT.drive || ''), youtube: String(VT.youtube || ''), legendado: String(VT.legendado || '') };
+        slides[slides.length - 1].video = { drive: String(VT.drive || ''), youtube: String(VT.youtube || ''), legendado: String(VT.legendado || ''), offline: !!VT.offline };
       }
       VSv.forEach(function (VT) { if (!parteV(VT)) videoV(VT, true); });
       /* 6b. o áudio do livro (raro fora das Buddy Talks): o ▶ grande e a referência */
@@ -2402,7 +2402,7 @@
         '<div class="ft-video-capa" style="position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;color:#fff">' +
         '<div style="width:230px;height:230px;border-radius:50%;background:' + p.dest + ';color:' + sobreDest + ';font-size:120px;display:flex;align-items:center;justify-content:center;padding-left:18px;box-shadow:0 16px 40px rgba(0,0,0,.4)">▶</div>' +
         '<div style="font:900 64px \'' + T + '\';text-shadow:0 4px 14px rgba(0,0,0,.6);text-align:center;padding:0 60px">' + esc(VT.nome || L.coverTitle || 'Watch the trailer') + '</div></div></div>');
-      slides[slides.length - 1].video = { drive: String(VT.drive || ''), youtube: String(VT.youtube || ''), legendado: String(VT.legendado || '') };
+      slides[slides.length - 1].video = { drive: String(VT.drive || ''), youtube: String(VT.youtube || ''), legendado: String(VT.legendado || ''), offline: !!VT.offline };
     }
     if (!pele && !vida && !cp) VS.forEach(function (VT) { if (!parteDe(VT)) fazVideoTema(VT, true); });
     /* 4b. O ÁUDIO DO LIVRO (Buddy Talks, 28/11/2026): um slide por faixa, "🎧 Let's practice!", com o botão grande e de
@@ -2446,7 +2446,7 @@
           '<div class="ft-video-capa" style="position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px">' +
           '<div style="width:230px;height:230px;border-radius:50%;background:' + cp.cor + ';color:#fff;font-size:120px;display:flex;align-items:center;justify-content:center;padding-left:18px;box-shadow:0 16px 40px rgba(0,0,0,.4)">▶</div>' +
           '<div style="font:900 64px \'' + T + '\';text-shadow:0 4px 14px rgba(0,0,0,.6)">' + esc(VD.nome || 'Watch the video') + '</div></div></div>');
-        slides[slides.length - 1].video = { drive: String(VD.drive || ''), youtube: String(VD.youtube || ''), legendado: String(VD.legendado || '') };
+        slides[slides.length - 1].video = { drive: String(VD.drive || ''), youtube: String(VD.youtube || ''), legendado: String(VD.legendado || ''), offline: !!VD.offline };
       }
       fazJogo(L.languageGame || [], L.jogoTitulo || rot.jogo);
       fazConversa(L.conversation || [], rot.pw);
@@ -2858,7 +2858,7 @@
         '<div style="width:210px;height:150px;border-radius:40px;background:#FF0000;color:#fff;font-size:96px;display:flex;align-items:center;justify-content:center;padding-left:12px">▶</div>' +
         '<div style="font:800 54px \'' + B + '\';text-shadow:0 4px 14px rgba(0,0,0,.7);padding:0 30px;text-align:center">' + esc(VD.nome || '') + '</div></div></div>' +
         (VD.inicio ? '<div style="position:absolute;left:680px;top:800px;font:600 40px \'' + B + '\'">⏱ ' + esc(VD.inicio) + '</div>' : ''));
-      sv.video = { drive: String(VD.drive || ''), youtube: String(VD.youtube || ''), legendado: String(VD.legendado || '') };
+      sv.video = { drive: String(VD.drive || ''), youtube: String(VD.youtube || ''), legendado: String(VD.legendado || ''), offline: !!VD.offline };
     }
     /* 4. depois do vídeo: Group Discussion */
     if ((Y.discussao || []).length) { novoY('divisor', 'cinza', tit('Group Discussion', '', 170)); perguntas('conversa', 'vermelho', Y.discussao, '#ffffff', 2); }
@@ -2955,6 +2955,7 @@
     });
     cx.addEventListener('click', function (ev) { ev.stopPropagation(); });
     function pinta() { [].forEach.call(cx.children, function (b, i) { b.setAttribute('aria-pressed', String(com === !!i)); }); }
+    if (!s.video.legendado) cx.style.display = 'none';   /* música: uma versão só (L.video.offline), sem o botão */
     pinta(); v.appendChild(cx);
     function endereco(d) {
       if (!url[d]) url[d] = Promise.resolve(raiz.FiskTema && raiz.FiskTema.aoVideo ? raiz.FiskTema.aoVideo(d) : '').catch(function () { return ''; }).then(function (u) { if (!u) delete url[d]; return u || ''; });
@@ -3021,7 +3022,7 @@
     /* O VÍDEO (Countries): o player só nasce no toque do professor, para a foto dos celulares e o deck guardado não
        abrirem o vídeo do Drive à toa. A cópia do Drive (da escola, sem anúncio) vem antes do YouTube. */
     [].forEach.call(el.querySelectorAll('.ft-video'), function (v) {
-      if (s.video && s.video.drive && s.video.legendado) { videoLegenda(v, s); return; }
+      if (s.video && s.video.drive && (s.video.legendado || s.video.offline)) { videoLegenda(v, s); return; }
       v.addEventListener('click', function (ev) {
         ev.stopPropagation(); if (v.querySelector('iframe')) return;
         var d = v.getAttribute('data-drive'), y = v.getAttribute('data-youtube'), f = document.createElement('iframe');

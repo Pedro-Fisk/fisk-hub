@@ -851,7 +851,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
-<script src="assets/tema-slides.js?v=f6f036cfe9"></script>
+<script src="assets/tema-slides.js?v=43a42e42d6"></script>
 <script src="assets/conversa-ajuste.js?v=c07d6bb38a"></script>
 <script>
 (function () {
@@ -2382,7 +2382,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   function videoChave(id) { return location.origin + '/__conversa/video-' + encodeURIComponent(id) + '/1'; }
   function videosDe(o) {
     var l = (o && o.lesson) || {}, ids = [];
-    (Array.isArray(l.videos) && l.videos.length ? l.videos : [l.video]).forEach(function (v) { if (v && v.drive && v.legendado) ids.push(v.drive, v.legendado); });
+    (Array.isArray(l.videos) && l.videos.length ? l.videos : [l.video]).forEach(function (v) { if (v && v.drive && v.legendado) ids.push(v.drive, v.legendado); else if (v && v.drive && v.offline) ids.push(v.drive);   /* offline: vídeo de uma versão só (música) */ });
     return ids;
   }
   var videoIndo = {};   /* id → a descida em andamento, para não baixar duas vezes */
