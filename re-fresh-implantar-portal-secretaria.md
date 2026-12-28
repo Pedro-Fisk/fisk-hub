@@ -164,8 +164,8 @@ estão lendo certo:
 
 ### Achado do Drive (importante para a limpeza de nomes)
 
-As pastas dos alunos usam o **nome limpo** (`Nome Completo do Aluno`,
-` Nome Completo do Aluno`, com espaço à esquerda). Ou seja, tirar a
+As pastas dos alunos usam o **nome limpo** (só o nome completo, às vezes com um
+espaço à esquerda). Ou seja, tirar a
 anotação do nome no card **melhora** o casamento com a pasta, não piora. Foi isso
 que liberou a funcionalidade de limpeza.
 
