@@ -105,7 +105,7 @@ Apps Script (o "card") via `API_URL` + `API_KEY`.
     `1 - Plano de aula`, `REPORT CARDS - SÁB 10H30`). A última tem dia e hora no nome e
     chegou a vencer o casamento quando a turma real não existia → `ehPastaAdministrativa_`
     descarta essas por palavra-chave.
-  - **Aluno:** o nome bate; o card às vezes traz sufixo (`Livia Cruz Santos (confirmar)`),
+  - **Aluno:** o nome bate; o card às vezes traz sufixo (`Nome Completo (confirmar)`),
     resolvido pelo "contém". Professor abreviado (`MARIANA G.` ↔ `5 - Mariana`) casa por
     palavras significativas, exigindo vencedor único.
   - Dentro da pasta da turma também existem `1 - Plano de aula`, `Bilhete de atraso` etc.
