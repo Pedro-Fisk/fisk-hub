@@ -1231,6 +1231,8 @@
          elemento, este ouvinte estourava e levava junto as linhas de baixo */
       $('profLogout').addEventListener('click', function(){
         var era = saved();
+        /* com marca por enviar, a home também pergunta (28/12/2026) */
+        if (typeof fiskMarcasPendentes === 'function' && fiskMarcasPendentes() && !window.confirm(fiskPerguntaDeSaida())) return;
         /* sessão E o que o Hub guardou sobre os alunos neste aparelho (M12); a fila de marcas pendentes fica */
         if (typeof fiskLimparAoSair === 'function') fiskLimparAoSair();
         else { try{ localStorage.removeItem('fisk_prof'); localStorage.removeItem('fisk_actas'); localStorage.removeItem('fisk_minidash'); localStorage.removeItem('fisk_cofre_k'); }catch(e){} }
