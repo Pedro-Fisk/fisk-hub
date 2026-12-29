@@ -662,6 +662,7 @@ function erroDoServidor(j) {
 }
 function post(body, opcoes) {
   var daFila = body._fila; delete body._fila;
+  if (body.action === 'planoTurmaMarca') _ptLidas = {};   /* a leitura guardada da turma ficou velha (ptLeTurma) */
   if (!daFila) { postContexto(body); filaTiraIgual(body); }
   body.token = token();
   return fiskFetch(EP, body, opcoes)
@@ -674,6 +675,17 @@ function post(body, opcoes) {
       }
       return j;
     });
+}
+/* A LEITURA DA TURMA, UMA SÓ (29/12/2026): as anotações, o plano de Kids e Teens e o checklist do projeto
+   (assets/projeto-turma.js) pedem a mesma planoTurmaLe ao abrir a turma; os pedidos dos mesmos 5 s dividem a resposta. */
+var _ptLidas = {};
+function ptLeTurma(escola, turma) {
+  var k = escola + '|' + turma, g = _ptLidas[k];
+  if (g && Date.now() - g.t < 5000) return g.p;
+  var p = post({ action: 'planoTurmaLe', escola: escola, turma: turma });
+  _ptLidas[k] = { t: Date.now(), p: p };
+  p.catch(function () { if (_ptLidas[k] && _ptLidas[k].p === p) delete _ptLidas[k]; });
+  return p;
 }
 /* o "?" e o texto que ele abre: o texto nasce escondido e aparece só quando alguém pergunta */
 function poeDica(onde, texto) {
@@ -987,6 +999,7 @@ function carregarTurma(escola, prof, linha, titulo) {
   estado.escola = escola; estado.prof = prof; estado.turma = titulo; estado.plantao = false; estado.prioridade = false; estado.ontem = false; estado.dia = '';
   $('alunos').innerHTML = ''; $('resumo').hidden = true; $('legenda').hidden = true; if ($('conv-card')) $('conv-card').hidden = true;
   notaTurmaSalva(); notaTurmaEsconde(); document.body.classList.remove('th-com-turma');
+  if (typeof projetoTurmaEsconde === 'function') projetoTurmaEsconde();
   thEntradaAbre();
   esperaFim();
   if (guardado) { guardado.vivo = true; preMostraTurma(guardado, meu, escola); }
@@ -1459,7 +1472,7 @@ function faixaPinta() {
   aplica(r);
   /* O ABRIR E FECHAR SUAVE (Pedro, 29/11/2026): os blocos encolhem até sumir (altura, margens e transparência, 320 ms) e,
      ao mostrar, crescem de volta. Quem pede menos movimento no sistema recebe a troca direta. */
-  function blocos() { return ['thpFiltro', null, 'thTopo'].map(function (id) { return id ? $(id) : document.querySelector('.painel.aula-filtro'); }).filter(Boolean); }
+  function blocos() { return ['thpFiltro', null, 'thTopo', 'projeto-turma'].map(function (id) { return id ? $(id) : document.querySelector('.painel.aula-filtro'); }).filter(Boolean); }
   var anda = false;
   function anima(el, abre) {
     var st = getComputedStyle(el), h = el.offsetHeight + 'px';
@@ -1522,7 +1535,7 @@ function notaTurmaMonta() {
   notaT = { chave: chave, escola: estado.escola, turma: estado.turma, salvo: '', timer: null };
   ta.value = ''; ta.disabled = true; st.textContent = 'Carregando…';
   var seq = ++notaSeq;
-  post({ action: 'planoTurmaLe', escola: notaT.escola, turma: notaT.turma }).then(function (r) {
+  ptLeTurma(notaT.escola, notaT.turma).then(function (r) {
     if (notaT.chave !== chave || seq !== notaSeq) return;   /* só a leitura mais nova escreve no campo */
     notaT.salvo = (r && r.nota && r.nota.texto) || ''; ta.value = notaT.salvo; ta.disabled = false; st.textContent = '';
     var pend = null; try { pend = localStorage.getItem(notaPendKey(notaT.escola, notaT.turma)); } catch (e) {}
@@ -1548,6 +1561,7 @@ function pintaResumo() {
   }
   pintaConversa();
   notaTurmaMonta();
+  if (typeof projetoTurmaMonta === 'function') projetoTurmaMonta();
 }
 /* REORDENAR SEM RECONSTRUIR (27/10/2026, "Minha aula mais leve"): atender, ↑ ↓ e arrastar refaziam a turma inteira.
    Agora refaz só o cartão tocado e os que trocaram de número na prioridade, e MOVE os outros para o lugar novo.
@@ -2231,6 +2245,7 @@ function filaAssunto(b) {
   if (b.action === 'planejamentoSalva') return b.action + '|' + b.escola + '|' + b.turma + '|' + (b.data || '');
   if (b.action === 'plannerProf') return b.action + '|' + b.raf + '|' + Object.keys(b.patch || {}).sort().join(',') + (b.patch && b.patch.checking ? '|' + b.patch.checking.licao : '');
   if (/^planner(Falta|Presenca|NotaCard)$/.test(b.action)) return b.action + '|' + b.raf;
+  if (b.action === 'planoTurmaMarca' && b.item) return b.action + '|' + b.escola + '|' + b.turma + '|' + b.livro + '|' + b.item;
   return '';
 }
 function filaTiraIgual(body) {
@@ -2266,6 +2281,7 @@ function filaDescreve(it) {
   if (b.action === 'plannerFalta') o = b.desfazer ? 'a falta desfeita' : 'a falta';
   else if (b.action === 'plannerPresenca') o = 'a presença';
   else if (b.action === 'plannerNotaCard') o = 'a anotação para o card';
+  else if (b.action === 'planoTurmaMarca') o = 'a marca do projeto na turma ' + String(b.turma || '').split('\n')[0];
   else if (b.action === 'planejamentoSalva') o = 'a ordem da turma ' + (b.turma || '');
   else if (p.checking) o = 'o Checking ' + (p.checking.licao || '');
   else if ('obs' in p) o = 'a anotação';
@@ -3206,7 +3222,7 @@ function planoTurmaMonta(escola, turma) {
     /* a pasta Kids e Teens da semana chega pela rota da conversação: lida, o plano se redesenha com as orientações */
     convLer().then(function (d) { if (d && d.kidsTeens && ptEstado && ptEstado.turma === turma) ptDesenha(); });
     reenviaPendentesAntigos();
-    post({ action: 'planoTurmaLe', escola: escola, turma: turma }).then(function (r) {
+    ptLeTurma(escola, turma).then(function (r) {
       if (!ptEstado || ptEstado.turma !== turma) return;
       ptEstado.marcas = r.marcas || {}; ptEstado.nota = r.nota || null; ptEstado.carregou = true;
       if (ptEstado.notaEl) { var ta = ptEstado.notaEl.querySelector('textarea'); if (ta && !ta.value) ta.value = (ptEstado.nota && ptEstado.nota.texto) || ''; ta.disabled = false; }
@@ -3657,7 +3673,7 @@ function thEntradaAbre() { _thEntra = { aberta: true, de: 0, vistos: {} }; }
 (function () {
   var raiz = document.querySelector('main'); if (!raiz || !window.MutationObserver) return;
   var calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var ALVOS = [['#conv-card', 'conv'], ['#fila', 'fila'], ['#plano-turma', 'plano']];
+  var ALVOS = [['#conv-card', 'conv'], ['#fila', 'fila'], ['#projeto-turma', 'projeto'], ['#plano-turma', 'plano']];
   var pendente = false;
   function varre() {
     pendente = false;

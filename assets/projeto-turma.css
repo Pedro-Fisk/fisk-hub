@@ -1,0 +1,24 @@
+/* o checklist do projeto na Minha aula (assets/projeto-turma.js): uma lista simples, no mesmo painel claro da página */
+#projeto-turma{ max-width: 1500px; margin: 0 auto .9rem; padding: .9rem 1.2rem .8rem; box-sizing: border-box; background: var(--white); color: var(--black);
+  border: 1px solid var(--surface-border-color); border-left: 5px solid var(--red, #d81f26); border-radius: var(--surface-radius); box-shadow: var(--surface-shadow); }
+#projeto-turma[hidden]{ display: none; }
+html.fk-novo body.th-com-turma.th-recolhido #projeto-turma{ display: none; }
+.pj-cab{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+#projeto-turma h2{ margin: 0; font-family: var(--font-heading); font-size: 1.15rem; line-height: 1.25; color: var(--black); }
+#projeto-turma ul{ list-style: none; margin: .4rem 0 0; padding: 0; }
+.pj-infs{ display: flex; flex-wrap: wrap; gap: .5rem; }
+.pj-inf{ display: inline-flex; align-items: center; min-height: 40px; box-sizing: border-box; padding: .35rem 1rem; border: 1.5px solid #d81f26; border-radius: 999px; background: #d81f26; color: #fff; font-weight: 800; font-size: .9rem; text-decoration: none; }
+.pj-inf.pj-sec{ background: transparent; color: var(--black); }
+.pj-inf.pj-espera{ background: transparent; border-color: var(--ui-bd); color: var(--gray); font-weight: 700; }
+.pj-it{ display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 40px; padding: .25rem .3rem; border: 0; border-radius: 8px; background: transparent; color: var(--black); font: 700 1rem/1.35 var(--font-body); text-align: left; cursor: pointer; }
+.pj-it:disabled{ opacity: .5; cursor: wait; }
+.pj-it small{ margin-left: .35rem; font-size: .85rem; font-weight: 600; color: var(--gray); white-space: nowrap; }
+.pj-it em{ margin-left: .35rem; padding: .05rem .5rem; border: 1px solid var(--gray); border-radius: 999px; font-style: normal; font-size: .78rem; font-weight: 700; color: var(--gray); white-space: nowrap; }
+.pj-bx{ flex: 0 0 24px; height: 24px; display: grid; place-items: center; border: 2px solid var(--gray); border-radius: 6px; box-sizing: border-box; font-weight: 900; font-size: .9rem; color: #fff; }
+.pj-it.on .pj-bx{ background: #d81f26; border-color: #d81f26; }
+.pj-it.on > span:last-child{ color: var(--gray); }
+.pj-it.on small{ display: none; }
+@media (hover: hover) and (pointer: fine){ .pj-it:not(:disabled):hover{ background: rgba(128,128,128,.12); } }
+#projeto-turma :focus-visible{ outline: 3px solid #d81f26; outline-offset: 2px; }
+#projeto-turma .pj-aviso{ margin: .5rem 0 0; font-size: .9rem; color: var(--gray); }
+@media (pointer: coarse){ .pj-it, .pj-inf{ min-height: 44px; } }
