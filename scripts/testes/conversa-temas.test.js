@@ -70,7 +70,7 @@ const licao = (id) => ({ lesson: { coverTitle: 'Capa ' + id, coverLevel: 'Basic'
     await comp.close();
 
     /* offline: a barra sobrevive ao redesenho; com um vídeo faltando não fica verde, nem depois de reabrir */
-    const of = await abre(); demora = 250; await of.evaluate(() => { document.getElementById('bOff').click(); }); await espera(400);
+    const of = await abre(); demora = 1500; await of.evaluate(() => { document.getElementById('bOff').click(); }); await espera(400);
     const antes = await botao(of); await of.evaluate(() => { document.querySelector('[data-vismodo="lista"]').click(); }); await espera(200);
     const dep = await botao(of); t('a barra continua depois de a lista se redesenhar', /baixando/.test(antes.c) && /baixando/.test(dep.c) && dep.d, [antes, dep]);
     await pronto(of); const falta = await botao(of); t('faltou um vídeo: avisa e não fica verde', /nao/.test(falta.c) && /vídeo/.test(falta.t), falta);
