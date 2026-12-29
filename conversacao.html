@@ -928,6 +928,8 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js"></script>
 <script src="assets/tema-slides.js?v=05e0cf68a5"></script>
 <script src="assets/conversa-ajuste.js?v=c07d6bb38a"></script>
+<script src="assets/projetos/fisk-talks-2027-1.js?v=bc76f9d0b4"></script>
+<script src="assets/projeto-registro.js?v=408b7fd466"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -2889,8 +2891,12 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   function comecar(cheia) {
     $('capa').hidden = true; tocando = true;
     if (cheia && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
-    if (!registro) registro = fiskApresentacao({ ferramenta: 'conversa', atividade: atual.nome, atividadeId: atual.id,
-      semana: dados && dados.semana ? dados.semana.nome : '', semanaCerta: semanaCerta() });
+    if (!registro) {
+      registro = fiskApresentacao({ ferramenta: 'conversa', atividade: atual.nome, atividadeId: atual.id,
+        semana: dados && dados.semana ? dados.semana.nome : '', semanaCerta: semanaCerta() });
+      /* atividade do projeto do semestre dada para a turma: marca sozinha o checklist da Minha aula (29/12/2026) */
+      if (typeof pjObserva === 'function') registro = pjObserva(registro, atual.nome);
+    }
     if (deck) { ci = Math.min(capaSel, deck.slides.length - 1); et = 0; mostraCm(); } else mostra(capaSel);
     acorda();
   }

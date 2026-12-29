@@ -13,6 +13,7 @@ html.fk-novo body.th-com-turma.th-recolhido #projeto-turma{ display: none; }
 .pj-it{ display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 40px; padding: .25rem .3rem; border: 0; border-radius: 8px; background: transparent; color: var(--black); font: 700 1rem/1.35 var(--font-body); text-align: left; cursor: pointer; }
 .pj-it:disabled{ opacity: .5; cursor: wait; }
 .pj-it small{ margin-left: .35rem; font-size: .85rem; font-weight: 600; color: var(--gray); white-space: nowrap; }
+.pj-it em{ margin-left: .35rem; padding: .05rem .5rem; border: 1px solid var(--gray); border-radius: 999px; font-style: normal; font-size: .78rem; font-weight: 700; color: var(--gray); white-space: nowrap; }
 .pj-bx{ flex: 0 0 24px; height: 24px; display: grid; place-items: center; border: 2px solid var(--gray); border-radius: 6px; box-sizing: border-box; font-weight: 900; font-size: .9rem; color: #fff; }
 .pj-it.on .pj-bx{ background: #d81f26; border-color: #d81f26; }
 .pj-it.on > span:last-child{ color: var(--gray); }

@@ -6,6 +6,9 @@
    "etapa da vez"; ele achou confusa e pediu "uma lista simples, bem resumida". Não volte a dividir em etapas.
    A lista mora em assets/projetos/<projeto>.js; aqui só o desenho e a gravação.
 
+   A ATIVIDADE DADA SE MARCA SOZINHA: item com `atividade` é marcado pela conversacao.html (assets/projeto-registro.js); aqui ele
+   leva a etiqueta "automático" e continua tocável, para corrigir.
+
    ONDE GRAVA: a mesma rota do plano de Kids e Teens (planoTurmaMarca, aba _planoTurma), sem nada novo no servidor. O "livro"
    é '#projeto' (o '#' já é tratado como interno: o Portal da Família, a tutoria e o Wrapped pulam essas linhas) e o item é
    '<projeto>:<item>', até 40 caracteres. A marca é da TURMA: vale para quem substituir o professor.
@@ -31,12 +34,14 @@ function pjSoDoProjeto(p, marcas) {
   Object.keys(marcas || {}).forEach(function (k) { if (k.indexOf(pre + p.id + ':') === 0) out[k.slice(pre.length)] = marcas[k]; });
   return out;
 }
+/* a grade da Minha semana guarda só a primeira linha do nome da turma: a comparação é por ela, como no servidor */
+function pjLinha1(t) { return String(t || '').split('\n')[0].replace(/\s+/g, ' ').trim().toLowerCase(); }
 /* o que está na fila sem internet, e o que foi tocado desde que a turma abriu, vale mais que a leitura (que pode ter saído
    do servidor antes do toque) */
 function pjAplicaFila(marcas) {
   function poe(item, feito, d) { if (feito) marcas[item] = marcas[item] || { d: d, q: '' }; else delete marcas[item]; }
   filaLe().forEach(function (it) {
-    var b = it.acao; if (!b || b.action !== 'planoTurmaMarca' || b.livro !== PJ_LIVRO || b.escola !== pj.escola || b.turma !== pj.turma) return;
+    var b = it.acao; if (!b || b.action !== 'planoTurmaMarca' || b.livro !== PJ_LIVRO || b.escola !== pj.escola || pjLinha1(b.turma) !== pjLinha1(pj.turma)) return;
     poe(b.item, b.feito !== false, b.data);
   });
   Object.keys(pj.fila).forEach(function (k) { poe(k, pj.fila[k].feito, pj.fila[k].data); });
@@ -74,7 +79,7 @@ function pjTique(i) {
   var k = pj.p.id + ':' + i.k, m = pj.marcas[k];
   return '<li><button type="button" class="pj-it' + (m ? ' on' : '') + '" role="checkbox" aria-checked="' + !!m + '" data-pjk="' + esc(k) + '"' + (pj.leu ? '' : ' disabled') +
     (m && m.d ? ' title="Marcado em ' + pjBr(m.d) + (m.q ? ' por ' + esc(m.q) : '') + '"' : '') + '><span class="pj-bx" aria-hidden="true">' + (m ? '✓' : '') + '</span><span>' + esc(pj.es && i.es ? i.es : i.t) +
-    ' <small>até ' + pjBr(i.ate) + '</small></span></button></li>';
+    ' <small>até ' + pjBr(i.ate) + '</small>' + (i.atividade ? ' <em title="Marca sozinho quando você dá a atividade para a turma pelas Conversações">automático</em>' : '') + '</span></button></li>';
 }
 function pjInforme(p) {
   var f = p.informe || {}, id = String(f.drive || '');
@@ -117,4 +122,11 @@ function pjAlterna(k) {
 }
 document.addEventListener('click', function (ev) {
   var b = ev.target.closest && ev.target.closest('#projeto-turma [data-pjk]'); if (b) pjAlterna(b.dataset.pjk);
+});
+/* a atividade dada agora, em outra aba (assets/projeto-registro.js): pinta sem reler o servidor */
+window.addEventListener('storage', function (ev) {
+  if (ev.key !== 'th:projeto:dada' || !ev.newValue || !pj.chave) return;
+  var d = null; try { d = JSON.parse(ev.newValue); } catch (e) {}
+  if (!d || d.escola !== pj.escola || pjLinha1(d.turma) !== pjLinha1(pj.turma) || d.item.indexOf(pj.p.id + ':') !== 0 || pj.marcas[d.item]) return;
+  pj.marcas[d.item] = { d: d.data, q: '' }; pj.fila[d.item] = { feito: true, data: d.data }; pjGuarda(); pjDesenha();
 });
