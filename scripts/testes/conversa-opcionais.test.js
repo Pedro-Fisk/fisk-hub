@@ -51,6 +51,7 @@ const ler = (id) => ({ ok: true, dados: fs.readFileSync(REAL[id]).toString('base
     await pg.setViewport(tela || { width: 1366, height: 1100 });
     await pg.goto(HUB + '__vazio.html', { waitUntil: 'networkidle2' });
     await pg.evaluate(() => {
+      if (!localStorage.getItem('conv_vis')) localStorage.setItem('conv_vis', '{"modo":"compacto"}');   /* as prateleiras com um cartão por atividade; a visão por tema tem teste próprio (conversa-temas) */
       localStorage.setItem('fisk_prof', JSON.stringify({ name: 'NICOLE', token: 'tok-teste', escolas: ['Caçapava'] }));
       const d = new Date(), min = d.getHours() * 60 + d.getMinutes();
       const turma = { titulo: 'Business English (+18)', tituloInteiro: 'Business English (+18)', escola: 'Caçapava', h: { dias: [d.getDay()], ini: min - 5, fim: min + 60 },
