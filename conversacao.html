@@ -2408,7 +2408,12 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       });
     });
   }
-  function deckDe(o) { return FiskTema.montar(Object.assign({}, o.lesson, { perfil: o.lesson.ageLabel || o.lesson.perfil || '' }), o.design || {}, { base: '' }); }
+  /* o nível escrito na capa das atividades de espanhol também sai em espanhol (Pedro, 29/12/2026); o arquivo não muda */
+  function nivelCapa(L) {
+    var n = String(L.coverLevel || ''); if (L.language !== 'spanish' || !L.levelKey) return n;
+    return /^avan/i.test(n) ? 'Avanzado' : /^interm/i.test(n) ? 'Intermedio' : /^b[aá]sic/i.test(n) ? 'Básico' : n;
+  }
+  function deckDe(o) { return FiskTema.montar(Object.assign({}, o.lesson, { coverLevel: nivelCapa(o.lesson), perfil: o.lesson.ageLabel || o.lesson.perfil || '' }), o.design || {}, { base: '' }); }
   function obter(it) {
     if (it.tipo === 'cm') return obterCm(it);
     var k = chaveCache(it);
