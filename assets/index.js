@@ -444,6 +444,7 @@
       function updateToolLinks(){
         /* o card do Wrapped decide de novo a cada login e a cada "ver como" (o login não recarrega a página) */
         try{ if (window.fiskWrappedCard) window.fiskWrappedCard(); }catch(e){}
+        try{ if (window.fiskConvCard) window.fiskConvCard(); }catch(e){}
         var sv0 = saved(), th = document.querySelector('a.card-turmahoje');
         /* A MINHA AULA É DE TODOS desde 17/09/2026; a trava do lançamento (datas por escola e o piloto) saiu em
            31/10/2026 (auditoria de 30/10, M5): ela escondia o card em silêncio de quem está sem escola na _profs.
@@ -2403,6 +2404,32 @@
 })();
 
 
+/* ═══ O CARTÃO DA CONVERSAÇÃO DA SEMANA NA HOME ═══
+   Por enquanto a direção (master ou "ver como") e os professores de CONV_LIBERADOS, pelo nome da sessão. O Leonardo entrou
+   em 29/12/2026, a pedido do Pedro. Portão próprio, separado do informativo. Para abrir a todos: CONV_SO_DIRECAO = false. */
+(function () {
+  var CONV_SO_DIRECAO = true, CONV_LIBERADOS = ['LEONARDO'];
+  /* antes das aulas de 2027 a data de hoje cai nas férias, sem atividade: o professor liberado abre já em fevereiro (a direção tem
+     a vitrine do backend, CSEM_VITRINE, com a mesma data) */
+  var CONV_FEV_ATE = Date.parse('2027-01-27T00:00:00-03:00');
+  var baixou = false;
+  function nC(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
+  /* chamada aqui e pelo updateToolLinks: o login e o "ver como" não recarregam a página */
+  function decide() {
+    var c = document.querySelector('a.card-conv'); if (!c) return;
+    var s = null; try { s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); } catch (e) {}
+    var direcao = !!(s && s.token && (s.master || s.viewingAs));
+    var mostra = !!(s && s.token) && (direcao || !CONV_SO_DIRECAO || CONV_LIBERADOS.some(function (n) { return nC(n) === nC(s.name); }));
+    c.style.display = mostra ? '' : 'none';
+    c.setAttribute('href', 'conversacao.html' + (mostra && !direcao && Date.now() < CONV_FEV_ATE ? '?mes=2027-02' : ''));
+    /* a semana de conversação desce sozinha, em segundo plano, 20 s depois de a home abrir (fiskConvBaixarSemana, no kit) */
+    if (mostra && !baixou) { baixou = true; setTimeout(function () { if (typeof fiskConvBaixarSemana === 'function') fiskConvBaixarSemana(); }, 20000); }
+  }
+  window.fiskConvCard = decide;
+  decide();
+})();
+
+
 /* ═══ O INFORMATIVO DO MÊS NO TOPO DA HOME (Pedro, 26/11/2026) ═══
    O carrossel da TV (informativo-tv.html?embed=1) num bloco que abre e fecha como a Minha semana (aberto da primeira
    vez; a escolha fica por conta, hub:infv:<conta>). O iframe só nasce quando o bloco abre, e o PDF fica guardado no
@@ -2418,10 +2445,6 @@
   var npI = function (v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); };
   var liberado = INFV_LIBERADOS.some(function (n) { return npI(s.name) === npI(n); });
   if (INFV_SO_DIRECAO && !s.master && !s.viewingAs && !liberado) return;
-  /* a conversação da semana (27/11/2026): por enquanto o mesmo portão do informativo; o registro só para a direção */
-  var cConv = document.querySelector('a.card-conv'); if (cConv) cConv.style.display = '';
-  /* e a semana de conversação desce sozinha, em segundo plano, 20 s depois de a home abrir (fiskConvBaixarSemana, no kit) */
-  setTimeout(function () { if (typeof fiskConvBaixarSemana === 'function') fiskConvBaixarSemana(); }, 20000);
   /* e a TV do informativo abre sem internet: a página e o leitor ficam guardados (o PDF já desceu na tela de carregamento) */
   setTimeout(function () { if (typeof fiskGuardarPaginaOffline === 'function') fiskGuardarPaginaOffline('informativo-tv.html'); }, 25000);
   var sec = document.getElementById('infvHome'), bt = document.getElementById('infvBtn'), corpo = document.getElementById('infvCorpo');
