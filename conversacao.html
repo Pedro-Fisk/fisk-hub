@@ -400,6 +400,7 @@
   .n-Teens{ background: linear-gradient(90deg, #eab308, #facc15); color: #422006; }
   .n-Teens .tg{ background: rgba(66,32,6,.12); }
   .n-Basic{ background: linear-gradient(90deg, #1d4ed8, #3b82f6); }
+  .n-Basic-adu{ background: linear-gradient(90deg, #1b2f75, #1f45b5); } /* Basic de adultos: azul mais escuro, como os dois laranjas do espanhol (Pedro, 29/12/2026) */
   .n-Intermediate{ background: linear-gradient(90deg, #78350f, #a16207); }
   .n-Advanced{ background: linear-gradient(90deg, #0f766e, #14b8a6); }
   .n-es{ background: linear-gradient(90deg, #ea580c, #fb923c); }
@@ -2061,7 +2062,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   function cartao(it, sug) {
     if (it.tipo === 'criar') return cartaoCriar(it);
     var n = nivelDe(it), pf = perfilDe(it), es = it._idioma === 'Español';
-    var cor = es ? (n === 'Advanced' ? 'n-es-adv' : 'n-es') : 'n-' + n, tg = es ? T('espanhol') : (n === 'Todos' ? T('todosNiveis') : (n || T('atividade')).toUpperCase());
+    var cor = es ? (n === 'Advanced' ? 'n-es-adv' : 'n-es') : 'n-' + n + (n === 'Basic' && perfilDe(it) === 'Adultos' ? '-adu' : ''), tg = es ? T('espanhol') : (n === 'Todos' ? T('todosNiveis') : (n || T('atividade')).toUpperCase());
     var dir = es ? (nivelExtenso(n) || '') : rotPerfil(pf);
     return '<div class="rec' + (sug ? ' sug' : '') + '" data-rec="' + esc(it.id) + '"' + (podeAjustar(it) && ehDaSemana(it) ? ' draggable="true"' : '') + '>' + (sug ? '<span class="sug-tag">' + esc(sug) + '</span>' : '') +
       '<div class="capa ' + esc(cor) + '">' + '<span class="tg">' + esc(tg) + '</span>' + (dir ? '<span class="pf' + (es ? '' : ' pf-' + esc(pf)) + '">' + esc(dir) + '</span>' : '') +
@@ -2325,7 +2326,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   }
   function linhaNivel(it, t, sg) {
     var n = nivelDe(it), es = ehEspanhol(it), pf = perfilDe(it), livro = it.levelCheck && it.levelCheck.livro;
-    var cor = es ? (n === 'Advanced' ? 'n-es-adv' : 'n-es') : 'n-' + n, rot = es ? T('visEspanhol') : n === 'Todos' ? T('todosNiveis') : (n || T('atividade'));
+    var cor = es ? (n === 'Advanced' ? 'n-es-adv' : 'n-es') : 'n-' + n + (n === 'Basic' && perfilDe(it) === 'Adultos' ? '-adu' : ''), rot = es ? T('visEspanhol') : n === 'Todos' ? T('todosNiveis') : (n || T('atividade'));
     var forte = livro || (es ? nivelExtenso(n) || '' : pf ? rotPerfil(pf) : n === 'Teens' ? rotPerfil('Jovens') : ''), sub = tmSub(it, t);
     return '<li class="nv' + (sg ? ' sug' : '') + '" data-nv="' + esc(it.id) + '"><button type="button" class="nv-bt" data-abre="' + esc(it.id) + '"' + (it.pronto ? '' : ' disabled') + ' title="' + esc(titulo(it)) + '">' +
       '<span class="nv-cor ' + esc(cor) + '">' + esc(rot) + '</span><span class="nv-tx">' + (sg ? '<em>' + esc(sg) + '</em>' : '') + '<b>' + esc(forte || titulo(it)) + '</b><span data-nvsub="' + esc(it.id) + '"' + (sub ? '' : ' hidden') + '>' + esc(sub) + '</span></span>' +
