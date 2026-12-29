@@ -22,7 +22,8 @@ function pjProjetoDa(alunos, titulo, dia, direcao) {
   if (!serve) return null;
   return (window.FISK_PROJETOS || []).filter(function (p) { return dia <= p.mostraAte && (direcao || dia >= p.mostraDe); })[0] || null;
 }
-function pjEtapas(p) { return p.etapas.filter(function (e) { return !e.proposta || pjDirecao(); }); }
+/* na turma de espanhol a etapa leva o nome em espanhol, como nos slides */
+function pjNome(e) { return pj.es && e.es ? e.es : e.nome; }
 function pjItem(p, e, i) { return p.id + ':' + e.id + '.' + i.k; }
 function pjFeitos(p, e, marcas) { return e.itens.filter(function (i) { return marcas[pjItem(p, e, i)]; }).length; }
 /* a etapa da vez: a primeira que ainda não passou e não está completa; sem nenhuma, a primeira incompleta; tudo feito, null */
@@ -59,7 +60,8 @@ function projetoTurmaMonta() {
   var p = estado.plantao || !estado.turma || !estado.escola ? null : pjProjetoDa(estado.alunos, estado.turma, hojeIsoTH(), pjDirecao());
   if (!p) { projetoTurmaEsconde(); return; }
   var chave = estado.escola + '|' + estado.turma; if (pj.chave === chave) return;
-  pj = { chave: chave, p: p, escola: estado.escola, turma: estado.turma, marcas: {}, leu: false, aberto: false, fila: {}, seq: pj.seq + 1 };
+  pj = { chave: chave, p: p, escola: estado.escola, turma: estado.turma, marcas: {}, leu: false, aberto: false, fila: {}, seq: pj.seq + 1,
+    es: typeof fiskPerfilDaTurma === 'function' && fiskPerfilDaTurma({ alunos: estado.alunos, titulo: estado.turma }).idioma === 'Español' };
   var g = null; try { g = JSON.parse(localStorage.getItem(pjCacheK()) || 'null'); } catch (e) {}
   if (g) { pj.marcas = pjAplicaFila(pjSoDoProjetoCache(p, g)); pj.leu = true; }
   pjDesenha();
@@ -91,8 +93,8 @@ function pjInforme(p) {
 }
 function pjDesenha() {
   var cx = $('projeto-turma'); if (!cx || !pj.chave) return;
-  var p = pj.p, dia = hojeIsoTH(), es = pjEtapas(p), feitas = es.filter(function (e) { return pjFeitos(p, e, pj.marcas) === e.itens.length; }).length;
-  var vez = pjDaVez(p, es, pj.marcas, dia), prop = function (e) { return e.proposta ? ' <i class="pj-prop">proposta</i>' : ''; };
+  var p = pj.p, dia = hojeIsoTH(), es = p.etapas, feitas = es.filter(function (e) { return pjFeitos(p, e, pj.marcas) === e.itens.length; }).length;
+  var vez = pjDaVez(p, es, pj.marcas, dia);
   /* o que ficou de semanas que já passaram, fora a etapa da vez */
   var antes = es.filter(function (e) { return e !== vez && e.ate < dia && pjFeitos(p, e, pj.marcas) < e.itens.length; });
   var foco = document.activeElement && cx.contains(document.activeElement) ? document.activeElement.dataset : null, fk = foco && foco.pjk, fv = foco && foco.pjVer;
@@ -102,13 +104,13 @@ function pjDesenha() {
     '<b>' + (pj.leu ? feitas + ' de ' + es.length + ' etapas' : 'Lendo…') + '</b></div>';
   if (pj.aviso) h += '<p class="pj-aviso">' + esc(pj.aviso) + '</p>';
   if (!pj.aberto) {
-    if (vez) h += '<div class="pj-et pj-vez"><h3>' + esc(vez.nome) + prop(vez) + '<small>' + (vez.ate < dia ? 'ficou da semana de ' : vez.de <= dia ? 'esta semana · ' : 'próxima etapa · ') + esc(pjSemana(vez)) + '</small></h3><ul>' + vez.itens.map(function (i) { return pjTique(vez, i); }).join('') + '</ul></div>';
+    if (vez) h += '<div class="pj-et pj-vez"><h3>' + esc(pjNome(vez)) + '<small>' + (vez.ate < dia ? 'ficou da semana de ' : vez.de <= dia ? 'agora · ' : 'próxima etapa · ') + esc(pjSemana(vez)) + '</small></h3><ul>' + vez.itens.map(function (i) { return pjTique(vez, i); }).join('') + '</ul></div>';
     else h += '<p class="pj-fim">🎉 Todas as etapas feitas com esta turma.</p>';
-    if (antes.length) h += '<p class="pj-antes">Ficou algo sem marcar em: ' + antes.map(function (e) { return '<b>' + esc(e.nome) + '</b>'; }).join(', ') + '.</p>';
+    if (antes.length) h += '<p class="pj-antes">Ficou algo sem marcar em: ' + antes.map(function (e) { return '<b>' + esc(pjNome(e)) + '</b>'; }).join(', ') + '.</p>';
   } else {
     h += '<ol class="pj-lista">' + es.map(function (e) {
       var n = pjFeitos(p, e, pj.marcas), ok = n === e.itens.length;
-      return '<li class="pj-et' + (ok ? ' pj-ok' : '') + (e === vez ? ' pj-vez' : '') + '"><h3>' + esc(e.nome) + prop(e) + '<small>' + esc(pjSemana(e)) + (ok ? ' · feita' : e.ate < dia ? ' · falta marcar' : '') + '</small></h3><ul>' + e.itens.map(function (i) { return pjTique(e, i); }).join('') + '</ul></li>';
+      return '<li class="pj-et' + (ok ? ' pj-ok' : '') + (e === vez ? ' pj-vez' : '') + '"><h3>' + esc(pjNome(e)) + '<small>' + esc(pjSemana(e)) + (ok ? ' · feita' : e.ate < dia ? ' · falta marcar' : '') + '</small></h3><ul>' + e.itens.map(function (i) { return pjTique(e, i); }).join('') + '</ul></li>';
     }).join('') + '</ol>';
   }
   h += '<button type="button" class="pj-ver" data-pj-ver="1" aria-expanded="' + pj.aberto + '">' + (pj.aberto ? '▲ Ver só a etapa da vez' : '▼ Ver as ' + es.length + ' etapas') + '</button>';

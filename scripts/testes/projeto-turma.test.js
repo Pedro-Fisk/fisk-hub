@@ -17,10 +17,10 @@ function aula(o) {
   c.servidor = b => { if (b.action === 'planoTurmaLe') return { ok: true, marcas: JSON.parse(JSON.stringify(c.banco)) }; const k = b.livro + '|' + b.item; if (b.feito) c.banco[k] = { d: b.data, q: 'Prof Exemplo', s: b.semana }; else delete c.banco[k]; return { ok: true }; };
   c.fiskFetch = async (u, b) => { c.pedidos.push(JSON.parse(JSON.stringify(b))); const r = await c.servidor(b); if (r instanceof Error) throw r; return r; };
   vm.createContext(c);
-  vm.runInContext([entre(K, 'function fiskEhTimeout', '\n'), entre(T, 'function postContexto', '/* o "?" e o texto'), entre(T, "var FILA_K = 'th:fila:v1';", 'function confirmar('), D, P].join('\n'), c);
+  vm.runInContext([entre(K, 'function fiskEhTimeout', '\n'), entre(K, 'function fiskInfvNP(', '\n'), entre(K, 'function fiskNivelDoLivro(', '/** Todas as turmas do professor'), entre(T, 'function postContexto', '/* o "?" e o texto'), entre(T, "var FILA_K = 'th:fila:v1';", 'function confirmar('), D, P].join('\n'), c);
   return c;
 }
-const A1 = 'fisk-talks-2027-1:abertura.aula', O1 = 'fisk-talks-2027-1:oficina1.ficha23';
+const A1 = 'fisk-talks-2027-1:abertura.aula', O1 = 'fisk-talks-2027-1:workshop1.ficha23';
 let ok = 0, mal = 0; const L = [], t = (n, f) => L.push([n, f]);
 
 t('a lista: ids únicos, até 40 caracteres, semanas em ordem', () => { const c = aula(), p = c.FISK_PROJETOS[0], v = {}; let ant = '';
@@ -28,11 +28,12 @@ t('a lista: ids únicos, até 40 caracteres, semanas em ordem', () => { const c 
 t('Kids não vê; Teens, mista e adultos veem', () => { const v = (b) => { const c = aula({ book: b }); c.projetoTurmaMonta(); return !c.cx.hidden; };
   ['Magic Way Blue', 'Hello A', 'Merry', 'See-Saw', 'Fun at Home'].forEach(b => assert.ok(!v(b), b)); ['Teens Connect 2', 'Essentials 1', 'Fluency 2', 'Inmediato 1', 'In Focus'].forEach(b => assert.ok(v(b), b));
   const c = aula({ book: 'Hello A' }); c.estado.alunos.push({ raf: 'X2', book: 'Teens Connect 1' }); c.projetoTurmaMonta(); assert.ok(!c.cx.hidden); });
-t('fora da janela só a direção vê; a etapa em proposta também', () => { const c = aula({ hoje: '2026-12-29' }); c.projetoTurmaMonta(); assert.ok(c.cx.hidden);
-  const d = aula({ hoje: '2026-12-29', sessao: { name: 'Dir', master: true } }); d.projetoTurmaMonta(); assert.ok(!d.cx.hidden); assert.match(d.cx.innerHTML, /as 9 etapas/);
-  const e = aula(); e.projetoTurmaMonta(); assert.match(e.cx.innerHTML, /as 8 etapas/); const f = aula({ hoje: '2027-07-11' }); f.projetoTurmaMonta(); assert.ok(f.cx.hidden); });
+t('fora da janela só a direção vê', () => { const c = aula({ hoje: '2026-12-29' }); c.projetoTurmaMonta(); assert.ok(c.cx.hidden);
+  const d = aula({ hoje: '2026-12-29', sessao: { name: 'Dir', master: true } }); d.projetoTurmaMonta(); assert.ok(!d.cx.hidden); assert.match(d.cx.innerHTML, /as 10 etapas/);
+  const e = aula(); e.projetoTurmaMonta(); assert.match(e.cx.innerHTML, /as 10 etapas/); const f = aula({ hoje: '2027-07-11' }); f.projetoTurmaMonta(); assert.ok(f.cx.hidden); });
+t('turma de espanhol: o nome da etapa em espanhol', () => { const c = aula({ book: 'Inmediato 1' }); c.projetoTurmaMonta(); assert.match(c.cx.innerHTML, /<h3>Taller 1/); const d = aula({ book: 'Inmediato 1', hoje: '2027-06-08' }); d.projetoTurmaMonta(); assert.match(d.cx.innerHTML, /<h3>Revisão dos slides<small>agora · 31\/05 a 19\/06 · sem aula/); });
 t('no plantão não aparece', () => { const c = aula(); c.estado.plantao = true; c.projetoTurmaMonta(); assert.ok(c.cx.hidden); });
-t('a etapa da vez é a da semana, e o que ficou para trás é lembrado', async () => { const c = aula(); c.projetoTurmaMonta(); await tick(); assert.match(c.cx.innerHTML, /<h3>Oficina 1/); assert.match(c.cx.innerHTML, /sem marcar em: <b>Abertura/); });
+t('a etapa da vez é a da semana, e o que ficou para trás é lembrado', async () => { const c = aula(); c.projetoTurmaMonta(); await tick(); assert.match(c.cx.innerHTML, /<h3>Workshop 1/); assert.match(c.cx.innerHTML, /sem marcar em: <b>Abertura/); });
 t('ticar grava na rota do plano, com #projeto, e volta na próxima leitura', async () => { const c = aula(); c.projetoTurmaMonta(); await tick(); c.pjAlterna(O1); await tick(); const b = c.pedidos.pop();
   assert.deepStrictEqual([b.action, b.livro, b.item, b.semana, b.feito, b.data], ['planoTurmaMarca', '#projeto', O1, '2027-04-05', true, '2027-04-06']);
   c.projetoTurmaEsconde(); c.localStorage.m.clear(); c.projetoTurmaMonta(); await tick(); assert.ok(c.pj.marcas[O1]); c.pjAlterna(O1); await tick(); assert.ok(!c.banco['#projeto|' + O1]); });
