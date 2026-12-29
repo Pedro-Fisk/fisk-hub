@@ -47,7 +47,7 @@ Os fronts **não dependem** do deploy do backend `84fac50`. Podem subir antes ou
   - Página nova que for vestida precisa dessa linha **e** do `<link rel="stylesheet" href="assets/fk-novo.css?v=…">`.
 - **Para abrir a todos em janeiro:** mude `FISK_NOVIDADES_TODOS = true` no `fisk-shared.js` **e** troque a condição das linhas de pré-pintura dessas 15 páginas. O comentário no kit ainda fala em "cinco páginas"; hoje são 15.
 - **Travas próprias, separadas desta:**
-  - `CONV_SO_DIRECAO` (a página de Conversações) e `INFV_SO_DIRECAO` (o informativo na TV), no `assets/index.js`;
+  - `CONV_ABRE_EM` (o cartão das Conversações: abre a todos sozinho em 18/01/2027) e `INFV_SO_DIRECAO` (o informativo na TV), no `assets/index.js`;
   - `COORD` em `conversacao.html` (as séries só para a coordenação);
   - o service worker `sw-hub.js` só é registrado com `fiskNovidades()`, e é desligado para os outros.
 - **O que já vale para TODOS os professores**, decidido pelo Pedro:
