@@ -11,7 +11,7 @@ Google Apps Script.
 |---|---|
 | `index.html` | home do Hub: login do professor, cards das ferramentas. **Desde 31/10/2026 o CSS e o JS moram em `assets/index.css` e `assets/index.js`** (o HTML caiu de 240 KB para 42 KB e o navegador guarda os dois em cache pelo `?v=`); no HTML ficam só os dois scripts de pré-pintura (tema e porteira) |
 | `turma-de-hoje.html` | a Minha aula. **Idem: `assets/turma-de-hoje.css` e `assets/turma-de-hoje.js`** (273 KB → 7 KB de HTML). Os blocos `<script>` de antes viraram seções "═══ bloco N" no `.js`, na mesma ordem; as declarações de topo continuam globais |
-| `assets/projeto-turma.js` + `assets/projetos/<projeto>.js` | o checklist do projeto do semestre na Minha aula, por turma (29/12/2026). As etapas e o id do informe no Drive moram no arquivo do projeto; o tique grava pela `planoTurmaMarca`, com livro `#projeto`. Os `id`/`k` não mudam depois de publicados. Teste: `node scripts/testes/projeto-turma.test.js` |
+| `assets/projeto-turma.js` + `assets/projetos/<projeto>.js` | o checklist do projeto do semestre na Minha aula, por turma: uma lista simples, sem etapas (29/12/2026). A lista e o id do informe no Drive moram no arquivo do projeto; o tique grava pela `planoTurmaMarca`, com livro `#projeto`. O `k` não muda depois de publicado. Teste: `node scripts/testes/projeto-turma.test.js` |
 | `planejador.html` | **aposentado em 26/10/2026**: só encaminha para a `turma-de-hoje.html` levando o `#t=escola\|prof\|linha` (o link da célula e a barra lateral do card apontam para ele). Código antigo no git, commit `90da348` |
 | `2nd-chance.html`, `termo-atraso.html` | documentos em PDF do aluno, com "Salvar na pasta do aluno" |
 | `boletins.html` | atalho para ferramentas que vivem em **outros repositórios** |

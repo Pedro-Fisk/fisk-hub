@@ -1,46 +1,23 @@
-/* o checklist do projeto na Minha aula (assets/projeto-turma.js): preto, vermelho e branco, as cores do Fisk Talks */
-#projeto-turma{ max-width: 1500px; margin: 0 auto .9rem; padding: 1rem 1.2rem 1.1rem; box-sizing: border-box; border-radius: 18px; background: #141212; color: #fff;
-  border-bottom: 5px solid #d81f26; box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+/* o checklist do projeto na Minha aula (assets/projeto-turma.js): uma lista simples, no mesmo painel claro da página */
+#projeto-turma{ max-width: 1500px; margin: 0 auto .9rem; padding: .9rem 1.2rem .8rem; box-sizing: border-box; background: var(--white); color: var(--black);
+  border: 1px solid var(--surface-border-color); border-left: 5px solid var(--red, #d81f26); border-radius: var(--surface-radius); box-shadow: var(--surface-shadow); }
 #projeto-turma[hidden]{ display: none; }
 html.fk-novo body.th-com-turma.th-recolhido #projeto-turma{ display: none; }
-#projeto-turma h2, #projeto-turma h3, #projeto-turma p, #projeto-turma ul, #projeto-turma ol{ margin: 0; padding: 0; }
-#projeto-turma ul, #projeto-turma ol{ list-style: none; }
-.pj-cab{ display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .8rem; }
-.pj-ico{ font-size: 1.9rem; line-height: 1; }
-.pj-tit{ flex: 1 1 170px; min-width: 0; }
-.pj-tit small{ display: block; font-size: .8rem; font-weight: 700; color: #d6d0d0; }
-.pj-tit h2{ font-family: var(--font-heading); font-size: 1.35rem; line-height: 1.15; color: #fff; }
+.pj-cab{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+#projeto-turma h2{ margin: 0; font-family: var(--font-heading); font-size: 1.15rem; line-height: 1.25; color: var(--black); }
+#projeto-turma ul{ list-style: none; margin: .4rem 0 0; padding: 0; }
 .pj-infs{ display: flex; flex-wrap: wrap; gap: .5rem; }
-.pj-inf{ display: inline-flex; align-items: center; min-height: 42px; box-sizing: border-box; padding: .45rem 1rem; border-radius: 999px; background: #d81f26; color: #fff; font-weight: 800; font-size: .92rem; text-decoration: none; }
-.pj-inf.pj-sec{ background: transparent; border: 1.5px solid #8b8383; }
-.pj-inf.pj-espera{ background: #2b2727; color: #d6d0d0; font-weight: 700; }
-.pj-prog{ display: flex; align-items: center; gap: .8rem; margin: .8rem 0 .9rem; }
-.pj-prog b{ flex: none; font-size: .92rem; font-variant-numeric: tabular-nums; }
-.pj-barra{ flex: 1; display: flex; gap: 4px; }
-.pj-barra i{ flex: 1; height: 8px; border-radius: 4px; background: #3b3636; }
-.pj-barra i.ok{ background: #d81f26; }
-.pj-barra i.vez{ background: #fff; }
-.pj-et h3{ font-family: var(--font-heading); font-size: 1.05rem; line-height: 1.3; color: #fff; }
-.pj-et h3 small{ display: block; font-family: var(--font-body); font-size: .85rem; font-weight: 600; color: #d6d0d0; }
-.pj-et ul{ margin-top: .35rem !important; }
-.pj-it{ display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 44px; padding: .4rem .55rem; border: 0; border-radius: 10px; background: transparent; color: #fff; font: 600 .98rem/1.35 var(--font-body); text-align: left; cursor: pointer; }
+.pj-inf{ display: inline-flex; align-items: center; min-height: 40px; box-sizing: border-box; padding: .35rem 1rem; border: 1.5px solid #d81f26; border-radius: 999px; background: #d81f26; color: #fff; font-weight: 800; font-size: .9rem; text-decoration: none; }
+.pj-inf.pj-sec{ background: transparent; color: var(--black); }
+.pj-inf.pj-espera{ background: transparent; border-color: var(--ui-bd); color: var(--gray); font-weight: 700; }
+.pj-it{ display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 40px; padding: .25rem .3rem; border: 0; border-radius: 8px; background: transparent; color: var(--black); font: 700 1rem/1.35 var(--font-body); text-align: left; cursor: pointer; }
 .pj-it:disabled{ opacity: .5; cursor: wait; }
-.pj-bx{ flex: 0 0 26px; height: 26px; display: grid; place-items: center; border: 2.5px solid #b9b0b0; border-radius: 7px; box-sizing: border-box; font-weight: 900; font-size: .95rem; color: #141212; transition: transform .12s ease; }
-.pj-it:active .pj-bx{ transform: scale(.9); }
-.pj-it.on .pj-bx{ background: #fff; border-color: #fff; }
-.pj-t{ flex: 1; min-width: 0; }
-.pj-it.on .pj-t{ color: #d6d0d0; }
-.pj-it small{ flex: none; font-size: .82rem; color: #d6d0d0; font-variant-numeric: tabular-nums; }
-@media (hover: hover) and (pointer: fine){ .pj-it:not(:disabled):hover{ background: #2b2727; } .pj-inf[href]:hover{ filter: brightness(1.12); } }
-#projeto-turma :focus-visible{ outline: 3px solid #fff; outline-offset: 2px; }
-#projeto-turma .pj-lista{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: .7rem; }
-.pj-lista .pj-et{ background: #211e1e; border-radius: 14px; padding: .75rem .7rem .5rem; border: 1.5px solid transparent; }
-.pj-lista .pj-et h3{ padding: 0 .45rem; }
-.pj-lista .pj-vez{ border-color: #fff; }
-.pj-lista .pj-ok{ border-color: #d81f26; }
-#projeto-turma .pj-antes, #projeto-turma .pj-aviso{ font-size: .9rem; line-height: 1.45; color: #ffd9a8; margin-top: .5rem; }
-#projeto-turma .pj-aviso{ margin: 0 0 .7rem; }
-#projeto-turma .pj-fim{ font-weight: 800; font-size: 1.05rem; }
-.pj-ver{ margin-top: .7rem; min-height: 42px; padding: .4rem 1rem; border: 1.5px solid #8b8383; border-radius: 999px; background: transparent; color: #fff; font: 800 .9rem var(--font-body); cursor: pointer; }
-@media (max-width: 640px){ .pj-infs{ width: 100%; } .pj-inf{ flex: 1 1 auto; justify-content: center; } #projeto-turma{ padding: .9rem .8rem 1rem; } }
-@media (prefers-reduced-motion: reduce){ .pj-bx{ transition: none; } }
+.pj-it small{ margin-left: .35rem; font-size: .85rem; font-weight: 600; color: var(--gray); white-space: nowrap; }
+.pj-bx{ flex: 0 0 24px; height: 24px; display: grid; place-items: center; border: 2px solid var(--gray); border-radius: 6px; box-sizing: border-box; font-weight: 900; font-size: .9rem; color: #fff; }
+.pj-it.on .pj-bx{ background: #d81f26; border-color: #d81f26; }
+.pj-it.on > span:last-child{ color: var(--gray); }
+.pj-it.on small{ display: none; }
+@media (hover: hover) and (pointer: fine){ .pj-it:not(:disabled):hover{ background: rgba(128,128,128,.12); } }
+#projeto-turma :focus-visible{ outline: 3px solid #d81f26; outline-offset: 2px; }
+#projeto-turma .pj-aviso{ margin: .5rem 0 0; font-size: .9rem; color: var(--gray); }
+@media (pointer: coarse){ .pj-it, .pj-inf{ min-height: 44px; } }

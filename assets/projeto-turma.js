@@ -2,17 +2,18 @@
    "Seria bacana se ele pudesse ter um checklist sobre o projeto no seu portal, dentro da Minha aula, por turma, para saber
    que etapas já foram realizadas (...) e o informe sempre disponível junto desse checklist."
 
-   Um card por turma: a etapa da vez com os itens para ticar, a lista inteira em "Ver todas" e o informe para abrir e baixar.
-   As etapas moram em assets/projetos/<projeto>.js; aqui só o desenho e a gravação.
+   Uma lista simples por turma, com o informe ao lado para abrir e baixar. A primeira versão tinha etapas, barra de progresso e
+   "etapa da vez"; ele achou confusa e pediu "uma lista simples, bem resumida". Não volte a dividir em etapas.
+   A lista mora em assets/projetos/<projeto>.js; aqui só o desenho e a gravação.
 
    ONDE GRAVA: a mesma rota do plano de Kids e Teens (planoTurmaMarca, aba _planoTurma), sem nada novo no servidor. O "livro"
    é '#projeto' (o '#' já é tratado como interno: o Portal da Família, a tutoria e o Wrapped pulam essas linhas) e o item é
-   '<projeto>:<etapa>.<item>', até 40 caracteres. A marca é da TURMA: vale para quem substituir o professor.
+   '<projeto>:<item>', até 40 caracteres. A marca é da TURMA: vale para quem substituir o professor.
    SEM INTERNET: o tique entra na fila da Minha aula (filaAcao) e sobe sozinho; a última leitura fica no aparelho.
    QUEM VÊ: toda turma com pelo menos um aluno fora dos livros de Kids, na janela do projeto; a direção vê antes dela. */
 var PJ_LIVRO = '#projeto';
 var PJ_KIDS = /magic\s*way|\bhello\b|\bslide|see.?saw|merry|\bmaze\b|fun\s*at|\bkids\b|tots|\bbaby\b|infantil/i;
-var pj = { chave: '', p: null, escola: '', turma: '', marcas: {}, leu: false, aberto: false, fila: {}, aviso: '', seq: 0 };   /* fila = os toques desde que a turma abriu */
+var pj = { chave: '', p: null, escola: '', turma: '', marcas: {}, leu: false, fila: {}, aviso: '', seq: 0 };   /* fila = os toques desde que a turma abriu */
 
 function pjDirecao() { var s = sessao() || {}; return !!(s.master || s.viewingAs); }
 /* o projeto que vale para a turma: na janela (ou direção) e com alguém fora dos livros de Kids */
@@ -22,17 +23,7 @@ function pjProjetoDa(alunos, titulo, dia, direcao) {
   if (!serve) return null;
   return (window.FISK_PROJETOS || []).filter(function (p) { return dia <= p.mostraAte && (direcao || dia >= p.mostraDe); })[0] || null;
 }
-/* na turma de espanhol a etapa leva o nome em espanhol, como nos slides */
-function pjNome(e) { return pj.es && e.es ? e.es : e.nome; }
-function pjItem(p, e, i) { return p.id + ':' + e.id + '.' + i.k; }
-function pjFeitos(p, e, marcas) { return e.itens.filter(function (i) { return marcas[pjItem(p, e, i)]; }).length; }
-/* a etapa da vez: a primeira que ainda não passou e não está completa; sem nenhuma, a primeira incompleta; tudo feito, null */
-function pjDaVez(p, etapas, marcas, dia) {
-  var faltam = etapas.filter(function (e) { return pjFeitos(p, e, marcas) < e.itens.length; });
-  return faltam.filter(function (e) { return e.ate >= dia; })[0] || faltam[0] || null;
-}
 function pjBr(iso) { var x = String(iso || '').split('-'); return x.length === 3 ? x[2] + '/' + x[1] : ''; }
-function pjSemana(e) { return pjBr(e.de) + ' a ' + pjBr(e.ate) + ' · ' + e.aula; }
 
 /* do servidor para cá: só as marcas deste projeto, sem o '#projeto|' da frente */
 function pjSoDoProjeto(p, marcas) {
@@ -60,7 +51,7 @@ function projetoTurmaMonta() {
   var p = estado.plantao || !estado.turma || !estado.escola ? null : pjProjetoDa(estado.alunos, estado.turma, hojeIsoTH(), pjDirecao());
   if (!p) { projetoTurmaEsconde(); return; }
   var chave = estado.escola + '|' + estado.turma; if (pj.chave === chave) return;
-  pj = { chave: chave, p: p, escola: estado.escola, turma: estado.turma, marcas: {}, leu: false, aberto: false, fila: {}, seq: pj.seq + 1,
+  pj = { chave: chave, p: p, escola: estado.escola, turma: estado.turma, marcas: {}, leu: false, fila: {}, seq: pj.seq + 1,
     es: typeof fiskPerfilDaTurma === 'function' && fiskPerfilDaTurma({ alunos: estado.alunos, titulo: estado.turma }).idioma === 'Español' };
   var g = null; try { g = JSON.parse(localStorage.getItem(pjCacheK()) || 'null'); } catch (e) {}
   if (g) { pj.marcas = pjAplicaFila(pjSoDoProjetoCache(p, g)); pj.leu = true; }
@@ -79,11 +70,11 @@ function projetoTurmaMonta() {
 function pjSoDoProjetoCache(p, g) { var o = {}; Object.keys(g).forEach(function (k) { if (k.indexOf(p.id + ':') === 0) o[k] = g[k]; }); return o; }
 
 /* ── o desenho ── */
-function pjTique(e, i) {
-  var k = pjItem(pj.p, e, i), m = pj.marcas[k];
+function pjTique(i) {
+  var k = pj.p.id + ':' + i.k, m = pj.marcas[k];
   return '<li><button type="button" class="pj-it' + (m ? ' on' : '') + '" role="checkbox" aria-checked="' + !!m + '" data-pjk="' + esc(k) + '"' + (pj.leu ? '' : ' disabled') +
-    (m && m.q ? ' title="Marcado por ' + esc(m.q) + '"' : '') + '><span class="pj-bx" aria-hidden="true">' + (m ? '✓' : '') + '</span><span class="pj-t">' + esc(i.t) + '</span>' +
-    (m && m.d ? '<small>' + (m.d === hojeIsoTH() ? 'hoje' : pjBr(m.d)) + '</small>' : '') + '</button></li>';
+    (m && m.d ? ' title="Marcado em ' + pjBr(m.d) + (m.q ? ' por ' + esc(m.q) : '') + '"' : '') + '><span class="pj-bx" aria-hidden="true">' + (m ? '✓' : '') + '</span><span>' + esc(pj.es && i.es ? i.es : i.t) +
+    ' <small>até ' + pjBr(i.ate) + '</small></span></button></li>';
 }
 function pjInforme(p) {
   var f = p.informe || {}, id = String(f.drive || '');
@@ -93,29 +84,11 @@ function pjInforme(p) {
 }
 function pjDesenha() {
   var cx = $('projeto-turma'); if (!cx || !pj.chave) return;
-  var p = pj.p, dia = hojeIsoTH(), es = p.etapas, feitas = es.filter(function (e) { return pjFeitos(p, e, pj.marcas) === e.itens.length; }).length;
-  var vez = pjDaVez(p, es, pj.marcas, dia);
-  /* o que ficou de semanas que já passaram, fora a etapa da vez */
-  var antes = es.filter(function (e) { return e !== vez && e.ate < dia && pjFeitos(p, e, pj.marcas) < e.itens.length; });
-  var foco = document.activeElement && cx.contains(document.activeElement) ? document.activeElement.dataset : null, fk = foco && foco.pjk, fv = foco && foco.pjVer;
-  var h = '<div class="pj-cab"><span class="pj-ico" aria-hidden="true">🎤</span><div class="pj-tit"><small>Projeto do semestre</small><h2>' + esc(p.nome) + '</h2></div>' +
-    '<div class="pj-infs">' + pjInforme(p) + '</div></div>' +
-    '<div class="pj-prog"><div class="pj-barra" aria-hidden="true">' + es.map(function (e) { var n = pjFeitos(p, e, pj.marcas); return '<i class="' + (n === e.itens.length ? 'ok' : e === vez ? 'vez' : '') + '"></i>'; }).join('') + '</div>' +
-    '<b>' + (pj.leu ? feitas + ' de ' + es.length + ' etapas' : 'Lendo…') + '</b></div>';
-  if (pj.aviso) h += '<p class="pj-aviso">' + esc(pj.aviso) + '</p>';
-  if (!pj.aberto) {
-    if (vez) h += '<div class="pj-et pj-vez"><h3>' + esc(pjNome(vez)) + '<small>' + (vez.ate < dia ? 'ficou da semana de ' : vez.de <= dia ? 'agora · ' : 'próxima etapa · ') + esc(pjSemana(vez)) + '</small></h3><ul>' + vez.itens.map(function (i) { return pjTique(vez, i); }).join('') + '</ul></div>';
-    else h += '<p class="pj-fim">🎉 Todas as etapas feitas com esta turma.</p>';
-    if (antes.length) h += '<p class="pj-antes">Ficou algo sem marcar em: ' + antes.map(function (e) { return '<b>' + esc(pjNome(e)) + '</b>'; }).join(', ') + '.</p>';
-  } else {
-    h += '<ol class="pj-lista">' + es.map(function (e) {
-      var n = pjFeitos(p, e, pj.marcas), ok = n === e.itens.length;
-      return '<li class="pj-et' + (ok ? ' pj-ok' : '') + (e === vez ? ' pj-vez' : '') + '"><h3>' + esc(pjNome(e)) + '<small>' + esc(pjSemana(e)) + (ok ? ' · feita' : e.ate < dia ? ' · falta marcar' : '') + '</small></h3><ul>' + e.itens.map(function (i) { return pjTique(e, i); }).join('') + '</ul></li>';
-    }).join('') + '</ol>';
-  }
-  h += '<button type="button" class="pj-ver" data-pj-ver="1" aria-expanded="' + pj.aberto + '">' + (pj.aberto ? '▲ Ver só a etapa da vez' : '▼ Ver as ' + es.length + ' etapas') + '</button>';
-  cx.innerHTML = h; cx.hidden = false;
-  var volta = fv ? cx.querySelector('.pj-ver') : fk ? cx.querySelector('[data-pjk="' + fk + '"]') || cx.querySelector('.pj-it') : null; if (volta) volta.focus({ preventScroll: true });
+  var foco = document.activeElement && cx.contains(document.activeElement) ? document.activeElement.dataset.pjk : '';
+  cx.innerHTML = '<div class="pj-cab"><h2>Checklist ' + esc(pj.p.nome) + '</h2><div class="pj-infs">' + pjInforme(pj.p) + '</div></div>' +
+    (pj.aviso ? '<p class="pj-aviso">' + esc(pj.aviso) + '</p>' : '') + '<ul>' + pj.p.itens.map(pjTique).join('') + '</ul>';
+  cx.hidden = false;
+  var volta = foco && cx.querySelector('[data-pjk="' + foco + '"]'); if (volta) volta.focus({ preventScroll: true });
 }
 
 /* ── o tique ── um pedido por toque; dois toques no mesmo item saem em ordem; só o último resultado mexe na tela */
@@ -123,8 +96,8 @@ var pjSaindo = {};
 function pjAlterna(k) {
   if (!pj.chave || !pj.leu) return;
   var antes = pj.marcas[k] || null, feito = !antes, eu = (sessao() || {}).name || '', dia = hojeIsoTH(), chave = pj.chave;
-  var e = pj.p.etapas.filter(function (x) { return k.indexOf(pj.p.id + ':' + x.id + '.') === 0; })[0] || {};
-  var corpo = { action: 'planoTurmaMarca', escola: pj.escola, turma: pj.turma, livro: PJ_LIVRO, semana: e.de || '', item: k, feito: feito, data: dia };
+  var i = pj.p.itens.filter(function (x) { return k === pj.p.id + ':' + x.k; })[0] || {};
+  var corpo = { action: 'planoTurmaMarca', escola: pj.escola, turma: pj.turma, livro: PJ_LIVRO, semana: i.ate || '', item: k, feito: feito, data: dia };
   if (feito) pj.marcas[k] = { d: dia, q: eu }; else delete pj.marcas[k];
   var meu = pj.fila[k] = { feito: feito, data: dia };
   pjGuarda(); pjDesenha();
@@ -143,7 +116,5 @@ function pjAlterna(k) {
   });
 }
 document.addEventListener('click', function (ev) {
-  var b = ev.target.closest && ev.target.closest('#projeto-turma button'); if (!b) return;
-  if (b.dataset.pjk) pjAlterna(b.dataset.pjk);
-  else if (b.dataset.pjVer) { pj.aberto = !pj.aberto; pjDesenha(); }
+  var b = ev.target.closest && ev.target.closest('#projeto-turma [data-pjk]'); if (b) pjAlterna(b.dataset.pjk);
 });

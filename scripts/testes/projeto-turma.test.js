@@ -20,24 +20,24 @@ function aula(o) {
   vm.runInContext([entre(K, 'function fiskEhTimeout', '\n'), entre(K, 'function fiskInfvNP(', '\n'), entre(K, 'function fiskNivelDoLivro(', '/** Todas as turmas do professor'), entre(T, 'function postContexto', '/* o "?" e o texto'), entre(T, "var FILA_K = 'th:fila:v1';", 'function confirmar('), D, P].join('\n'), c);
   return c;
 }
-const A1 = 'fisk-talks-2027-1:abertura.aula', O1 = 'fisk-talks-2027-1:workshop1.ficha23';
+const A1 = 'fisk-talks-2027-1:abertura', O1 = 'fisk-talks-2027-1:ideas';
 let ok = 0, mal = 0; const L = [], t = (n, f) => L.push([n, f]);
 
-t('a lista: ids únicos, até 40 caracteres, semanas em ordem', () => { const c = aula(), p = c.FISK_PROJETOS[0], v = {}; let ant = '';
-  p.etapas.forEach(e => { assert.ok(e.de <= e.ate && e.de > ant, e.id); ant = e.ate; e.itens.forEach(i => { const k = c.pjItem(p, e, i); assert.ok(k.length <= 40, k); assert.ok(!v[k], k); v[k] = 1; }); }); });
+t('a lista: curta, itens únicos, até 40 caracteres, em ordem de data', () => { const c = aula(), p = c.FISK_PROJETOS[0], v = {}; let ant = ''; assert.ok(p.itens.length <= 10);
+  p.itens.forEach(i => { const k = p.id + ':' + i.k; assert.ok(k.length <= 40 && !v[k], k); v[k] = 1; assert.ok(i.ate >= ant, i.k); ant = i.ate; }); });
 t('Kids não vê; Teens, mista e adultos veem', () => { const v = (b) => { const c = aula({ book: b }); c.projetoTurmaMonta(); return !c.cx.hidden; };
   ['Magic Way Blue', 'Hello A', 'Merry', 'See-Saw', 'Fun at Home'].forEach(b => assert.ok(!v(b), b)); ['Teens Connect 2', 'Essentials 1', 'Fluency 2', 'Inmediato 1', 'In Focus'].forEach(b => assert.ok(v(b), b));
   const c = aula({ book: 'Hello A' }); c.estado.alunos.push({ raf: 'X2', book: 'Teens Connect 1' }); c.projetoTurmaMonta(); assert.ok(!c.cx.hidden); });
 t('fora da janela só a direção vê', () => { const c = aula({ hoje: '2026-12-29' }); c.projetoTurmaMonta(); assert.ok(c.cx.hidden);
-  const d = aula({ hoje: '2026-12-29', sessao: { name: 'Dir', master: true } }); d.projetoTurmaMonta(); assert.ok(!d.cx.hidden); assert.match(d.cx.innerHTML, /as 10 etapas/);
-  const e = aula(); e.projetoTurmaMonta(); assert.match(e.cx.innerHTML, /as 10 etapas/); const f = aula({ hoje: '2027-07-11' }); f.projetoTurmaMonta(); assert.ok(f.cx.hidden); });
-t('turma de espanhol: o nome da etapa em espanhol', () => { const c = aula({ book: 'Inmediato 1' }); c.projetoTurmaMonta(); assert.match(c.cx.innerHTML, /<h3>Taller 1/); const d = aula({ book: 'Inmediato 1', hoje: '2027-06-08' }); d.projetoTurmaMonta(); assert.match(d.cx.innerHTML, /<h3>Revisão dos slides<small>agora · 31\/05 a 19\/06 · sem aula/); });
+  const d = aula({ hoje: '2026-12-29', sessao: { name: 'Dir', master: true } }); d.projetoTurmaMonta(); assert.ok(!d.cx.hidden);
+  const f = aula({ hoje: '2027-07-11' }); f.projetoTurmaMonta(); assert.ok(f.cx.hidden); });
+t('uma lista só, com a data; em espanhol, o nome da atividade em espanhol', async () => { const c = aula(); c.projetoTurmaMonta(); await tick(); const h = c.cx.innerHTML; assert.strictEqual((h.match(/<ul>/g) || []).length, 1); assert.strictEqual((h.match(/data-pjk/g) || []).length, 8); assert.match(h, /Dei Strong ideas <small>até 30\/04/);
+  const d = aula({ book: 'Inmediato 1' }); d.projetoTurmaMonta(); assert.match(d.cx.innerHTML, /Dei Ideas fuertes/); });
 t('no plantão não aparece', () => { const c = aula(); c.estado.plantao = true; c.projetoTurmaMonta(); assert.ok(c.cx.hidden); });
-t('a etapa da vez é a da semana, e o que ficou para trás é lembrado', async () => { const c = aula(); c.projetoTurmaMonta(); await tick(); assert.match(c.cx.innerHTML, /<h3>Workshop 1/); assert.match(c.cx.innerHTML, /sem marcar em: <b>Abertura/); });
 t('ticar grava na rota do plano, com #projeto, e volta na próxima leitura', async () => { const c = aula(); c.projetoTurmaMonta(); await tick(); c.pjAlterna(O1); await tick(); const b = c.pedidos.pop();
-  assert.deepStrictEqual([b.action, b.livro, b.item, b.semana, b.feito, b.data], ['planoTurmaMarca', '#projeto', O1, '2027-04-05', true, '2027-04-06']);
+  assert.deepStrictEqual([b.action, b.livro, b.item, b.semana, b.feito, b.data], ['planoTurmaMarca', '#projeto', O1, '2027-04-30', true, '2027-04-06']);
   c.projetoTurmaEsconde(); c.localStorage.m.clear(); c.projetoTurmaMonta(); await tick(); assert.ok(c.pj.marcas[O1]); c.pjAlterna(O1); await tick(); assert.ok(!c.banco['#projeto|' + O1]); });
-t('as marcas do plano de Kids e as de outro projeto não entram', async () => { const c = aula(); c.banco = { 'Hello A|x': { d: '1' }, '#projeto|outro:a.b': { d: '1' }, ['#projeto|' + A1]: { d: '2027-02-23' } }; c.projetoTurmaMonta(); await tick(); assert.deepStrictEqual(Object.keys(c.pj.marcas), [A1]); });
+t('as marcas do plano de Kids e as de outro projeto não entram', async () => { const c = aula(); c.banco = { 'Hello A|x': { d: '1' }, '#projeto|outro:a': { d: '1' }, ['#projeto|' + A1]: { d: '2027-02-23' } }; c.projetoTurmaMonta(); await tick(); assert.deepStrictEqual(Object.keys(c.pj.marcas), [A1]); });
 t('sem internet ou servidor lento: a marca fica, entra na fila e sobe depois', async () => { for (const r of [new TypeError('Failed to fetch'), { ok: false, error: 'ocupado, tente de novo' }]) { const c = aula(), s = c.servidor; c.projetoTurmaMonta(); await tick(); c.servidor = () => r; c.pjAlterna(O1); await tick();
   assert.ok(c.pj.marcas[O1]); assert.strictEqual(c.filaLe().length, 1); c.projetoTurmaEsconde(); c.projetoTurmaMonta(); await tick(); assert.ok(c.pj.marcas[O1], 'reabriu sem internet');
   c.servidor = s; c.filaDrena(false); await tick(); assert.strictEqual(c.filaLe().length, 0); assert.ok(c.banco['#projeto|' + O1]); } });
