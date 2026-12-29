@@ -1703,9 +1703,27 @@
       (V ? novoV : novo)('simulacao', topo + '<div style="position:absolute;left:' + (V ? 140 : 200) + 'px;right:' + (V ? 140 : 200) + 'px;top:' + TOP + 'px;bottom:' + (1080 - 930) + 'px;display:flex;gap:40px;align-items:stretch">' + cartoes + '</div>', false, false);
     }
     /* ══ O DECK NUM DOS SEIS VISUAIS (design.visual; as peças moram em VISUAIS, lá em cima) ══════════════════════════ */
-    function novoV(tipo, corpo) {
+    /* CENAS DO FILME (Pedro, 29/12/2026, Harry Potter: "mais imagens do filme", "um fundo completamente preto ou uma imagem do
+       filme escurecida", "o Language Game de outra cor"). L.cenas, opcional, só nos visuais escuros:
+         { capa, fechamento, avaliacao: "#img", divisores: ["#img" ou "preto", ...] na ordem dos títulos, introducao: ["#img", ...] um por slide,
+           tons: { <tipo do slide>: "preto" | "vinho" | "verde" } }
+       A imagem é 16:9, com o assunto à direita (à esquerda na introdução), e escurece do lado do texto. Sem L.cenas nada muda. */
+    var CENAS = V && V.escuro && L.cenas && typeof L.cenas === 'object' ? L.cenas : null, nDivC = 0;
+    var TONS_C = { preto: ['#050506', 'radial-gradient(ellipse 1500px 700px at 78% 40%,#1d1a16 0%,transparent 70%)'],
+      vinho: ['#1c0509', 'radial-gradient(ellipse 1500px 560px at 50% 112%,rgba(226,140,60,.5),transparent 70%),linear-gradient(180deg,#1c0509 0%,#4a0d18 55%,#7a1a24 110%)'],
+      verde: ['#03130f', 'radial-gradient(ellipse 1500px 560px at 50% 112%,rgba(120,200,130,.35),transparent 70%),linear-gradient(180deg,#03130f 0%,#08332a 55%,#12594a 110%)'] };
+    function fundoCena(u, esq) {   /* a cena no slide inteiro, com a sombra do lado do texto; esq = o assunto está à esquerda */
+      var lado = esq ? 'left' : 'right';
+      return { css: 'background:#060609;', html: imV(u, 'left:0;top:0;width:1920px;height:1080px') +
+        '<div style="position:absolute;inset:0;background:linear-gradient(to ' + lado + ',rgba(5,5,8,.94) 0%,rgba(5,5,8,.86) 34%,rgba(5,5,8,.38) 58%,rgba(5,5,8,.12) 78%,rgba(5,5,8,.2) 100%),linear-gradient(to top,rgba(5,5,8,.7) 0%,transparent 30%)"></div>' };
+    }
+    function fundoTom(t) { var c = TONS_C[t]; return c ? { css: 'background-color:' + c[0] + ';background-image:' + c[1] + ';', html: '' } : null; }
+    /* o título grande por cima da cena, no lugar da moldura do visual */
+    function tituloCena(kick, tit, max) { return '<div style="position:absolute;left:140px;width:900px;top:0;bottom:110px;display:flex;flex-direction:column;justify-content:center">' + V.kick(kick) +
+      '<div style="height:5px;width:150px;border-radius:3px;background:' + V.c.acc + ';margin:30px 0 34px"></div>' + V.tit(tit, tamT(tit, max || 150, 900, V.kt)) + '</div>'; }
+    function novoV(tipo, corpo, fx) {
       var el = document.createElement('div'); el.className = 'ft-s ft-vis';
-      var f = V.fundo(tipo);
+      var f = fx || (CENAS && CENAS.tons && fundoTom(CENAS.tons[tipo])) || V.fundo(tipo);
       el.style.cssText = f.css + 'font-family:' + BBv + ',sans-serif;color:' + V.c.txt;
       el.innerHTML = f.html + corpo;
       var et = 0; [].forEach.call(el.querySelectorAll('[data-e]'), function (x) { et = Math.max(et, +x.getAttribute('data-e')); });
@@ -1756,7 +1774,11 @@
       /* o cabeçalho dos slides de conteúdo (o h2 dos visuais): o rótulo pequeno em cima e o título */
       function cab(t, kick) { return '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + (kick ? 56 : 70) + 'px">' + (kick ? V.kick(kick) + '<div style="height:' + (V.kVao || 12) + 'px"></div>' : '') + V.tit(t, tamT(t, 84, 1400, V.kt)) + '</div>'; }
       var TOPO = 250;   /* onde o conteúdo começa, abaixo do cabeçalho */
-      function divisorV(t, kick, foto, k, ico0) { return novoV('divisor', V.divisor({ tit: t, kick: kick, foto: foto, k: k, ico: ico0 })); }
+      function divisorV(t, kick, foto, k, ico0) {
+        var cn = CENAS && (CENAS.divisores || [])[nDivC++];
+        if (imgDe(cn)) return novoV('divisor', tituloCena(kick, t), fundoCena(imgDe(cn)));
+        if (cn === 'preto') return novoV('divisor', V.divisor({ tit: t, kick: kick, foto: foto, k: k, ico: ico0 }), fundoTom('preto'));
+        return novoV('divisor', V.divisor({ tit: t, kick: kick, foto: foto, k: k, ico: ico0 })); }
       function botaoOuvir(w, cor) { return '<button type="button" class="ft-ouvir" data-ouvir="' + esc(w) + '" title="Ouvir" style="position:absolute;right:12px;top:12px;width:60px;height:60px;border-radius:50%;border:2px solid ' + cor + ';background:transparent;color:' + cor + ';cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">' + svgI('som', 32, cor, 1.8) + '</button>'; }
       function lista(itens, tam, comCard) {   /* objetivos, avaliação, passos da dinâmica: número do visual + texto, um por clique */
         return itens.map(function (t, i) {
@@ -1771,7 +1793,9 @@
 
       /* 1. capa */
       var fCapa = posterDe('capa') || fotoAula();
-      novoV('capa', V.capa({ livro: L.teste && L.teste.livro, tit: nomeAula, sub: L.coverTitle && L.topic && L.topic !== L.coverTitle && String(L.topic).length < 70 ? L.topic : '', conv: conv, nivelPerfil: nivelPerfil, ted: tedLogo,
+      if (CENAS && imgDe(CENAS.capa)) novoV('capa', tituloCena(conv, nomeAula, 180) + '<div style="position:absolute;left:140px;right:900px;bottom:120px">' + (L.coverTitle && L.topic && L.topic !== L.coverTitle ? '<div style="font:600 42px/1.3 ' + BBv + '">' + esc(L.topic) + '</div>' : '') +
+        '<div style="display:flex;gap:16px;margin-top:26px">' + [L.coverLevel, L.perfil].filter(Boolean).map(function (x) { return '<span style="border:2px solid ' + C.acc + ';color:' + C.acc + ';padding:10px 26px;border-radius:999px;font:700 28px/1 ' + BBv + ';letter-spacing:.12em;text-transform:uppercase">' + esc(x) + '</span>'; }).join('') + '</div></div>', fundoCena(imgDe(CENAS.capa)));
+      else novoV('capa', V.capa({ livro: L.teste && L.teste.livro, tit: nomeAula, sub: L.coverTitle && L.topic && L.topic !== L.coverTitle && String(L.topic).length < 70 ? L.topic : '', conv: conv, nivelPerfil: nivelPerfil, ted: tedLogo,
         kick: [es ? 'Conversación' : 'Conversation'].concat(nivelPerfil ? [nivelPerfil] : []).join(' · '), tags: [L.coverLevel, L.perfil].filter(Boolean), lema: es ? 'Ideas que dan que hablar' : 'Ideas worth talking about', foto: fCapa, foto2: pool.length > 1 ? pool[1 % pool.length] : '' }));
       /* 2. objetivos */
       if ((L.objectives || []).length) {
@@ -1822,7 +1846,10 @@
           var fo = (x.poster && imgDe(x.poster)) || posterDe('introducao') || fotoAula(), t = rot.intro + (IS.length > 1 ? ' · ' + (xi + 1) + '/' + IS.length : '');
           var txt = String(x.texto), W = fo ? 900 : 1500, H = Y1 - 250, fs = caber(txt, W, H, 58, 34, V.kb * .94, 1.42);
           var corpo = '<div style="font:500 ' + fs + 'px/1.42 ' + BBv + ';text-align:left">' + esc(txt).replace(/\n\n/g, '<br><br>') + '</div>';
-          if (fo) novoV('introducao', V.foto(fo, V.fotoIntro[0], V.fotoIntro[1], V.fotoIntro[2], V.fotoIntro[3], 2) +
+          var cnI = CENAS && imgDe((CENAS.introducao || [])[xi]);
+          if (cnI) novoV('introducao', '<div style="position:absolute;left:940px;right:110px;top:70px">' + V.kick(t) + '</div><div style="position:absolute;left:940px;right:110px;top:150px;bottom:170px;display:flex;align-items:center">' +
+            '<div style="font:500 ' + caber(txt, 870, 760, 56, 34, V.kb * .94, 1.42) + 'px/1.42 ' + BBv + ';text-shadow:0 2px 12px rgba(0,0,0,.8)">' + esc(txt).replace(/\n\n/g, '<br><br>') + '</div></div>', fundoCena(cnI, true));
+          else if (fo) novoV('introducao', V.foto(fo, V.fotoIntro[0], V.fotoIntro[1], V.fotoIntro[2], V.fotoIntro[3], 2) +
             '<div style="position:absolute;left:860px;right:120px;top:70px">' + V.kick(t) + '</div><div style="position:absolute;left:860px;right:' + (1920 - 860 - W) + 'px;top:170px;bottom:' + (1080 - Y1) + 'px;display:flex;align-items:center">' + corpo + '</div>');
           else novoV('introducao', cab(t) + '<div style="position:absolute;left:' + (X0 + 70) + 'px;width:' + W + 'px;top:' + TOPO + 'px;bottom:' + (1080 - Y1) + 'px;display:flex;align-items:center">' + corpo + '</div>');
         });
@@ -2102,17 +2129,18 @@
         novoV('revisao', cab(rot.rev) + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + TOPO + 'px;display:grid;grid-template-columns:repeat(' + colsR + ',minmax(0,1fr));grid-auto-rows:' + altR + 'px;gap:' + V.gap + '">' + voc.map(function (v, i) {
           var cl = V.cel(i);
           return '<div data-carta="' + (i + 1) + '" style="cursor:pointer;' + cl.css + 'color:' + cl.cor + '"><div style="font:' + cl.ti + '500 ' + tR(v.translation, 40) + 'px/1.15 ' + BBv + ';color:' + cl.tc + (cl.op ? ';opacity:' + cl.op : '') + '">' + esc(v.translation) + '</div>' +
-            '<div data-e="' + (i + 1) + '" class="ft-trad ft-off" style="font:700 ' + tR(v.word, 52) + 'px/1.1 ' + TTv + ';margin-top:8px;' + (V.maiusc ? 'text-transform:uppercase;' : '') + '">' + esc(v.word) + '</div></div>'; }).join('') + '</div>');
+            '<div data-e="' + (i + 1) + '" class="ft-trad ft-off" style="font:700 ' + tR(v.word, CENAS && String(v.word).length > 15 ? 40 : 52) + 'px/1.1 ' + TTv + ';margin-top:8px;' + (V.maiusc ? 'text-transform:uppercase;' : '') + '">' + esc(v.word) + '</div></div>'; }).join('') + '</div>');
       }
       /* 10. avaliação e fechamento */
       if ((L.evaluation || []).length) {
-        var qs = L.evaluation.map(function (q) { return String(q.question || ''); }), tA = tamLista(qs, 1500 - 140, Y1 - TOPO - 20, 60);
-        novoV('avaliacao', cab(rot.av) + '<div style="position:absolute;left:' + X0 + 'px;right:' + X0 + 'px;top:' + TOPO + 'px">' + lista(qs, tA) + '</div>');
+        var qs = L.evaluation.map(function (q) { return String(q.question || ''); }), cnA = CENAS && imgDe(CENAS.avaliacao), lgA = cnA ? 900 : 1500, tA = tamLista(qs, lgA - 140, Y1 - TOPO - 20, 60);
+        novoV('avaliacao', cab(rot.av) + '<div style="position:absolute;left:' + X0 + 'px;' + (cnA ? 'width:' + lgA : 'right:' + X0) + 'px;top:' + TOPO + 'px">' + lista(qs, tA) + '</div>', cnA ? fundoCena(cnA) : null);
         slides[slides.length - 1].aval = qs;
       }
       var fFim = posterDe('fechamento') || (pool.length ? pool[(pool.length > 2 ? 2 : 0)] : '');
-      novoV('fechamento', V.divisor({ tit: rot.fim, kick: nomeAula, foto: fFim, k: 3, ico: 'coracao' }) +
-        (L.creditos ? '<div style="position:absolute;left:' + X0 + 'px;right:300px;bottom:30px;font:400 20px/1.35 ' + BBv + ';color:' + C.mut + '"><span style="background:' + V.p.fundo + ';padding:4px 10px;opacity:.92">' + (es ? 'Imágenes: ' : 'Images: ') + esc(String(L.creditos).slice(0, 400)) + '</span></div>' : ''));
+      var cnF = CENAS && imgDe(CENAS.fechamento);
+      novoV('fechamento', (cnF ? tituloCena(nomeAula, rot.fim) : V.divisor({ tit: rot.fim, kick: nomeAula, foto: fFim, k: 3, ico: 'coracao' })) +
+        (L.creditos ? '<div style="position:absolute;left:' + X0 + 'px;right:300px;bottom:30px;font:400 20px/1.35 ' + BBv + ';color:' + C.mut + '"><span style="background:' + V.p.fundo + ';padding:4px 10px;opacity:.92">' + (es ? 'Imágenes: ' : 'Images: ') + esc(String(L.creditos).slice(0, 400)) + '</span></div>' : ''), cnF ? fundoCena(cnF) : null);
       poePalavras();
       slides.forEach(function (s) { s.es = es; ligar(s); });
       poeSelo(slides, SELO, true);
@@ -2260,7 +2288,7 @@
         /* as palavras DESTE slide (Pedro, 15/12/2026): 4 ou 5 que ajudam a responder; moram em cada pergunta (question.ajuda), na enquete ou na dinâmica */
         var doSlide = (s0.ajuda || []).map(function (w) { return String(w || '').trim(); }).filter(function (w, i, a) { return w && a.indexOf(w) === i && ws.indexOf(w) < 0; }).slice(0, 6), cheio = ws.length + doSlide.length > 9;
         var c = document.createElement('div'); c.className = 'ft-palavras';
-        c.style.cssText = (V && /^ted-/.test(r.visual) ? 'top:124px;' : doSlide.length ? 'top:84px;' : '') + 'background:' + (r.escuro ? p.fundo2 || p.fundo : '#ffffff') + ';border-color:' + p.prim;
+        c.style.cssText = (V && /^ted-/.test(r.visual) ? 'top:124px;' : doSlide.length ? 'top:84px;' : '') + 'background:' + (V && CENAS && CENAS.tons && TONS_C[CENAS.tons[s0.tipo]] ? TONS_C[CENAS.tons[s0.tipo]][0] : r.escuro ? p.fundo2 || p.fundo : '#ffffff') + ';border-color:' + p.prim;
         c.innerHTML = '<button type="button" class="ft-pal-seta" title="' + (es ? 'Mostrar u ocultar las palabras' : 'Show or hide the words') + '" style="background:' + p.prim + ';color:' + sobrePrim + '"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg><span>' + (es ? 'Palabras' : 'Words') + '</span></button>' +
           '<div class="ft-pal-tit" style="color:' + p.prim + ';font-family:\'' + T + '\'">' + (es ? 'Palabras útiles' : 'Helpful Words') + '</div>' +
           ws.map(botao).join('') +
