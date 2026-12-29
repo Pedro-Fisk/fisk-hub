@@ -131,17 +131,18 @@
   .agora .ok.tira:hover .o-tira, .agora .ok.tira:focus-visible .o-tira{ display: inline; }
   .aviso-sem{ background: #fef3c7; color: #92400e; border-radius: 12px; padding: .55rem .9rem; font-weight: 800; margin-bottom: .9rem; }
   h3.sub{ font: 900 1.15rem var(--font-heading, inherit); margin: 1.3rem 0 .75rem; }
-  /* todas as pílulas com a MESMA largura (Pedro, 29/12/2026): colunas iguais; a que não cabe desce, com a mesma medida */
-  .tabs{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(222px, 100%), 1fr)); gap: .55rem; margin-bottom: .4rem; }
+  /* todas as pílulas com a MESMA largura (Pedro, 29/12/2026): colunas iguais. No computador as
+     seis cabem numa linha só, e a visualização desce para a linha de baixo (Pedro, 29/12/2026); no tablet, três por linha */
+  .tabs{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 225px); gap: .45rem; }
+  @media (max-width: 1250px){ .tabs{ grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: auto; } }
   .tabs button{ min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tabs button{ font: 900 .92rem var(--font-body, inherit); padding: .55rem 1rem; border-radius: 99px; background: #fff; border: 1px solid #e2e8f0; color: inherit; cursor: pointer; }
+  .tabs button{ font: 900 clamp(.76rem, .94vw, .9rem) var(--font-body, inherit); padding: .5rem .3rem; border-radius: 99px; background: #fff; border: 1px solid #e2e8f0; color: inherit; cursor: pointer; }
   .tabs button.on{ background: #0f172a; color: #fff; border-color: #0f172a; }
   body.theme-dark .tabs button{ background: #1f2937; border-color: #334155; } body.theme-dark .tabs button.on{ background: #e2e8f0; color: #0f172a; }
   /* A VISUALIZAÇÃO (03/12/2026): o botão na linha das abas, o menu e os três modos */
-  .tabs-lin{ display: flex; align-items: flex-start; gap: .6rem; }
-  .tabs-lin .tabs{ flex: 1; min-width: 0; }
-  .vis{ position: relative; flex: none; }
-  .vis-bt{ display: inline-flex; align-items: center; gap: .4rem; font: 900 .92rem var(--font-body, inherit); padding: .55rem .9rem; border-radius: 99px; background: #fff; border: 1px solid #e2e8f0; color: inherit; cursor: pointer; }
+  .tabs-lin{ display: flex; flex-direction: column; gap: .6rem; margin-bottom: .4rem; }
+  .vis{ position: relative; align-self: flex-end; }
+  .vis-bt{ display: inline-flex; align-items: center; gap: .4rem; font: 900 .84rem var(--font-body, inherit); padding: .42rem .8rem; border-radius: 99px; background: #fff; border: 1px solid #e2e8f0; color: inherit; cursor: pointer; }
   .vis-bt:hover{ border-color: #94a3b8; }
   .vis-bt.filtrando{ border-color: #2563eb; box-shadow: 0 0 0 1px #2563eb inset; }
   .vis-ic{ font-size: 1.05rem; line-height: 1; width: 1.1em; text-align: center; }
