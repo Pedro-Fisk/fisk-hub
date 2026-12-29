@@ -187,7 +187,8 @@
       '.ft-leg{position:absolute;right:30px;top:30px;z-index:4;display:flex;gap:6px;padding:8px;border-radius:999px;background:rgba(0,0,0,.72);cursor:default}' +
       '.ft-leg button{border:0;border-radius:999px;padding:14px 30px;background:transparent;color:#fff;font:700 32px/1.1 system-ui;cursor:pointer;white-space:nowrap}' +
       '.ft-leg button[aria-pressed="true"]{background:#fff;color:#111}.ft-leg button:focus-visible{outline:4px solid #ffd43b;outline-offset:2px}' +
-      '.ft-video:fullscreen .ft-leg{right:24px;top:24px;padding:5px;gap:4px}.ft-video:fullscreen .ft-leg button{padding:10px 20px;font-size:20px}';
+      '.ft-video:fullscreen .ft-leg{right:24px;top:24px;padding:5px;gap:4px}.ft-video:fullscreen .ft-leg button{padding:10px 20px;font-size:20px}' +
+      '.ft-leg,.ft-vsai{transition:opacity .25s}.ft-video.ft-quieto .ft-leg:not(:focus-within),.ft-video.ft-quieto .ft-vsai:not(:focus){opacity:0;pointer-events:none}.ft-video.ft-quieto{cursor:none}';
     document.head.appendChild(css);
   }
 
@@ -2962,7 +2963,7 @@
       return url[d];
     }
     function reserva() {   /* o player do Drive: sem o mesmo segundo, mas o botão continua valendo */
-      if (vd) { vd.remove(); vd = null; }
+      if (vd) { vd.remove(); vd = null; } acorda();
       var f = v.querySelector('iframe') || document.createElement('iframe');
       f.src = 'https://drive.google.com/file/d/' + encodeURIComponent(id()) + '/preview'; f.allow = 'autoplay; fullscreen; encrypted-media'; f.setAttribute('allowfullscreen', '');
       f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#000'; if (!f.parentNode) v.insertBefore(f, cx);
@@ -2979,12 +2980,21 @@
         vd.src = u;
       });
     }
+    /* Os botões somem 2,5 s depois que o vídeo começa ou o mouse para (29/12/2026: em alguns vídeos a legenda gravada sobe
+       para o alto e ficava atrás deles). Mexer o mouse, tocar na tela ou pausar traz de volta. No player do Drive não somem. */
+    var some = 0;
+    function acorda() {
+      clearTimeout(some); v.classList.remove('ft-quieto');
+      if (vd && !vd.paused) some = setTimeout(function () { if (vd && !vd.paused) v.classList.add('ft-quieto'); }, 2500);
+    }
+    ['mousemove', 'pointerdown', 'touchstart', 'keydown'].forEach(function (e) { v.addEventListener(e, acorda, { passive: true }); });
     v.addEventListener('keydown', function (ev) { if (ev.key !== 'Escape') ev.stopPropagation(); });   /* espaço e setas no player não passam o slide */
     v.addEventListener('click', function (ev) {
       ev.stopPropagation(); if (vd || v.querySelector('iframe')) return;
       vd = document.createElement('video'); vd.controls = true; vd.playsInline = true; vd.setAttribute('controlslist', 'nodownload nofullscreen'); vd.disablePictureInPicture = true;
       vd.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;background:#000';
       v.insertBefore(vd, cx); var c = v.querySelector('.ft-video-capa'); if (c) c.remove(); v.classList.add('ft-tocando');
+      ['play', 'pause', 'ended'].forEach(function (e) { vd.addEventListener(e, acorda); });
       var sai = document.createElement('button'); sai.type = 'button'; sai.className = 'ft-vsai'; sai.textContent = s.es ? '✕ Volver a la diapositiva' : '✕ Voltar ao slide';
       sai.addEventListener('click', function (e2) { e2.stopPropagation(); if (document.fullscreenElement === v) document.exitFullscreen().catch(function () {}); });
       v.appendChild(sai); troca();
