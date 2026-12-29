@@ -120,6 +120,11 @@
   .agora small{ display: block; color: #64748b; font-weight: 700; }
   .agora .ok{ margin-left: auto; color: var(--verde2); background: #e3f4ef; border-radius: 99px; padding: .45rem .95rem; font-size: .88rem; cursor: pointer; border: 0; font-weight: 900; font-family: inherit; }
   .agora .ok.nao{ color: #b45309; background: #fef3c7; }
+  /* UM SINAL SÓ PARA A SEMANA INTEIRA (Pedro, 29/12/2026: "uma sinalização única de offline para todas"): amarelo pede, a
+     barra enche enquanto baixa, e o verde cheio com o ✓ diz que a semana toda funciona sem internet */
+  .agora .ok{ padding: .6rem 1.1rem; font-size: .95rem; }
+  .agora .ok.baixando{ color: #1e3a8a; background: linear-gradient(90deg, #93c5fd var(--foi, 0%), #dbeafe var(--foi, 0%)); min-width: 270px; }
+  .agora .ok.tira{ background: #15803d; color: #fff; } .agora .ok.tira .o-sim::before{ content: "✓"; display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin-right: .5em; border-radius: 50%; background: #fff; color: #15803d; font-weight: 900; }
   .agora .ok.tira .o-tira{ display: none; }
   .agora .ok.tira:hover, .agora .ok.tira:focus-visible{ color: #b91c1c; background: #fee2e2; outline: none; }
   .agora .ok.tira:hover .o-sim, .agora .ok.tira:focus-visible .o-sim{ display: none; }
@@ -286,6 +291,51 @@
   .v-lista .prat-tema{ margin-bottom: 0; }
   body.theme-dark .prat-tema{ color: #bfdbfe; } body.theme-dark .prat-tema small{ background: #1e3a8a; color: #dbeafe; } body.theme-dark .prat-tema::after{ background: #334155; }
   @media (max-width: 640px){ .prat-tema{ margin-bottom: 0; } }
+  /* ── UM CARTÃO POR TEMA (29/12/2026, a visão principal desde então, no lugar dos blocos grandes): a capa grande do tema e, embaixo, só os níveis que existem ── */
+  .temas{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 22px 20px; padding: 14px 0 18px; align-items: start; }
+  .tm{ background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; box-shadow: 0 2px 8px rgba(15,23,42,.06); overflow: hidden; }
+  .tm .th{ cursor: pointer; border-radius: 18px; margin: 8px 8px 0; aspect-ratio: auto; padding-bottom: calc((100% - 32px) * .5625 + 16px); } .tm .th .th-pg{ inset: 8px; border-radius: 10px; } .tm .th{ background: var(--mold); } .tm .th .carrega{ background: #0b0e14; }
+  @media (max-width: 560px){ .tm .tm-mold b{ font-size: .86rem; padding: 2px 13px 7px; } }
+  /* PRINCIPAL OU OPCIONAL NA MOLDURA (Pedro, 29/12/2026: "ao invés de ser uma tag, uma borda em cima da thumbnail,
+     cobrindo realmente a borda, arredondada, com a palavra"): a moldura fica por cima da capa e a palavra sai dela */
+  .tm{ --mold: #2563eb; --mold-tx: #fff; } .tm.p-principal{ --mold: #fde047; --mold-tx: #422006; } .tm.p-adultos{ --mold: #7c3aed; } .tm.p-lc{ --mold: #0f766e; }
+  .tm-mold{ position: absolute; inset: 0; z-index: 2; border: 9px solid var(--mold); border-radius: 18px; pointer-events: none; }
+  .tm-mold b{ position: absolute; left: 50%; top: -1px; transform: translateX(-50%); background: var(--mold); color: var(--mold-tx); font: 900 1rem/1 var(--font-heading, inherit); white-space: nowrap; padding: 3px 18px 9px; border-radius: 0 0 14px 14px; }
+  .tm-mold b::before, .tm-mold b::after{ content: ""; position: absolute; top: 1px; width: 10px; height: 10px; }
+  .tm-mold b::before{ right: 100%; background: radial-gradient(circle at 0 100%, transparent 9.5px, var(--mold) 10px); } .tm-mold b::after{ left: 100%; background: radial-gradient(circle at 100% 100%, transparent 9.5px, var(--mold) 10px); }
+  .tm-mold .tm-ar{ position: absolute; left: 38%; bottom: -1px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 7px; background: var(--mold); color: var(--mold-tx); font: 900 .86rem/1 var(--font-heading, inherit); white-space: nowrap; padding: 7px 14px 2px; border-radius: 13px 13px 0 0; }
+  .tm-ar[hidden], .nv-ar[hidden]{ display: none; } .tm-ar svg{ width: 34px; height: 17px; background: #fff; border-radius: 6px; padding: 2px 3px; } .tm-ar .curto{ display: none; }
+  .nv-ar{ flex: none; display: grid; } .nv-ar svg{ width: 30px; height: 15px; } body.theme-dark .nv-ar svg{ background: #fff; border-radius: 5px; padding: 2px 3px; }
+  .v-semmini .tm .th{ display: block; padding-bottom: 36px; cursor: default; } .v-semmini .tm .carrega, .v-semmini .tm .tm-ar{ display: none; } .v-semmini .tm-mold b{ top: 0; }
+  @media (max-width: 560px){ .nv-cor{ width: 88px; font-size: .7rem; } .nv-ar svg{ width: 24px; height: 12px; } .tm-ar .longo{ display: none; } .tm-ar .curto{ display: inline; } }
+  .tm-cab{ padding: .75rem .9rem .5rem; display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; } .tm-cab small{ flex: none; }
+  .tm-cab h4{ margin: 0; font: 900 1.25rem/1.2 var(--font-heading, inherit); color: #0f172a; }
+  .tm-cab h4 i{ display: block; font: 700 .9rem/1.3 var(--font-body, inherit); color: #64748b; margin-top: 2px; }
+  .tm-cab small{ color: #64748b; font-weight: 800; font-size: .78rem; }
+  .tm-nvs{ list-style: none; margin: 0; padding: 0 .55rem .6rem; }
+  .nv{ display: flex; align-items: center; gap: 6px; border-radius: 12px; padding: 3px 4px 3px 0; position: relative; transition: background .15s ease; }
+  .nv + .nv{ margin-top: 2px; }
+  .nv-bt{ flex: 1; min-width: 0; min-height: 46px; display: flex; align-items: center; gap: .65rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: .25rem .35rem; border-radius: 12px; cursor: pointer; }
+  .nv-bt:disabled{ opacity: .55; cursor: default; }
+  .nv-bt:focus-visible{ outline: 3px solid #2563eb; outline-offset: -2px; }
+  .nv-cor{ flex: none; width: 104px; text-align: center; border-radius: 99px; padding: .3rem .3rem; color: #fff; font: 900 .8rem/1.1 var(--font-body, inherit); }
+  .nv-cor.n-Teens{ color: #422006; }
+  .nv-tx{ flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.22; }
+  .nv-tx b{ font-weight: 800; font-size: .92rem; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nv-tx span{ font-weight: 700; font-size: .8rem; color: #64748b; }
+  .nv-ir{ flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #dcfce7; color: #166534; font-size: .82rem; transition: background .15s ease, color .15s ease; }
+  .nv .fav, .nv .mais{ flex: none; width: 32px; height: 36px; border: 0; background: none; color: #94a3b8; font: 900 1.15rem/1 system-ui, sans-serif; border-radius: 10px; cursor: pointer; }
+  .nv .mais{ width: 24px; }
+  .nv .mais.ajustada{ color: #b45309; }
+  .nv .fav.on{ color: #eab308; }
+  .nv .uso{ margin-top: 2px; font-size: .7rem; }
+  @media (hover: hover){ .nv:hover{ background: #f1f5f9; } .nv:hover .nv-ir{ background: #16a34a; color: #fff; } .nv .fav:hover, .nv .mais:hover{ color: #0f172a; } }
+  .nv.sug{ background: #fef9c3; box-shadow: inset 0 0 0 2px #facc15; }
+  .nv.sug .nv-tx em{ font: 900 .74rem var(--font-body, inherit); color: #854d0e; }
+  .tm.chama .nv{ animation: tmchama .5s ease; } @keyframes tmchama{ 50%{ background: #dbeafe; } }
+  body.theme-dark .tm{ background: #1f2937; border-color: #334155; } body.theme-dark .tm-cab h4, body.theme-dark .nv-tx b{ color: #f1f5f9; } body.theme-dark .tm-cab small, body.theme-dark .tm-cab h4 i, body.theme-dark .nv-tx span{ color: #a8b5c7; }
+  body.theme-dark .nv:hover{ background: #334155; } body.theme-dark .nv.sug{ background: #422006; } body.theme-dark .nv.sug .nv-tx em{ color: #fde68a; } body.theme-dark .nv-ir{ background: #14532d; color: #dcfce7; }
+  @media (prefers-reduced-motion: reduce){ .tm.chama .nv{ animation: none; } }
   /* o cartão de uma atividade */
   .rec{ position: relative; background: #fff; border-radius: 20px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,.06); display: flex; flex-direction: column; }
   body.theme-dark .rec{ background: #1f2937; border-color: #334155; }
@@ -899,12 +949,12 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       mista: 'turma mista', aulaAgora: 'Aula agora: ', proxAula: 'Próxima aula: ',
       dicaMista: 'As ACs sugeridas para cada nível estão destacadas: escolha a da turma', dicaUma: 'A AC sugerida está destacada abaixo',
       dicaLista: 'As atividades desta semana estão abaixo', semAula: 'Sem aula agora',
-      guardar: '📥 Guardar a semana neste computador', guardada: '✓ Semana guardada neste computador', tirar: '🗑️ Tirar a semana deste computador', tirando: '🗑️ Tirando…', tirada: 'A semana saiu deste computador', guardando: '📥 Guardando… {a} de {b}',
+      guardar: '📥 Baixar a semana para usar sem internet', guardada: 'Semana baixada: funciona sem internet', tirar: '🗑️ Tirar a semana deste computador', tirando: '🗑️ Tirando…', tirada: 'A semana saiu deste computador', faltaram: 'Baixou {a} de {b}. Toque para tentar de novo', outraIndo: 'Espere terminar de baixar a outra semana', guardando: 'Baixando a semana… {a} de {b}',
       naoDeu: '📥 Não deu: tente de novo', semVideo: '📥 Guardada, mas faltou um vídeo: tente de novo', vazio: 'Nenhuma atividade nesta semana ainda.',
       sugN: '⭐ Sugerida · {n} alunos de {nivel}', sug1: '⭐ Sugerida para esta turma', desta: '📚 Desta semana', principal: '⭐ Atividade principal',
       ajTit: 'Ajustar a atividade (direção)', ajRenomear: 'Nome da atividade', ajSalvar: 'Salvar', ajNoDrive: 'No Drive:', ajNivel: 'Nível',
       ajPublico: 'Público', ajAmbos: 'Jovens e adultos', ajTipo: 'Tipo', ajVolta: 'Voltar ao original', ajSalvo: 'Salvo para todos os professores',
-      visBt: 'Visualização', visComo: 'Mostrar como', visBlocos: 'Blocos', visCompacto: 'Blocos compactos', visLista: 'Lista', visMini: 'Miniaturas dos slides',
+      visBt: 'Visualização', tmAr: 'Realidade aumentada', visTema: 'Por tema', tmPrin: 'Principal', tmOpc: 'Opcional', tmAdu: 'Trabalho', tmLc: 'Mini avaliação', tmNv1: '1 nível', tmNvN: '{n} níveis', tmEscolhe: 'Escolha o nível', tmLcTit: 'Level Check', visComo: 'Mostrar como', visCompacto: 'Blocos compactos', visLista: 'Lista', visMini: 'Miniaturas dos slides',
       visNivel: 'Filtrar por nível', visPerfil: 'Filtrar por faixa etária', visTudo: 'Todos', visTodosNv: 'Todos os níveis', visEspanhol: 'Español', visNada: 'Nenhuma atividade de {n} aqui.',
       visBusca: 'Buscar pelo nome', visNaoUsei: 'Só as que ainda não usei', visNaoPassadas: 'Só as que nenhuma turma viu', visNadaFiltro: 'Nenhuma atividade com esse filtro.', visUsadasTag: 'não usadas',
       usoProf: '✓ Usada com {t} · {d}', usoDir1: '1 turma', usoDirN: '{n} turmas', usoFora: '{n} fora da semana', usoForaRot: 'fora da semana', usoTit: 'Quem já passou',
@@ -986,12 +1036,12 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       mista: 'mixed class', aulaAgora: 'Class now: ', proxAula: 'Next class: ',
       dicaMista: 'The suggested CAs for each level are highlighted: pick the one for your class', dicaUma: 'The suggested CA is highlighted below',
       dicaLista: 'This week\'s activities are below', semAula: 'No class right now',
-      guardar: '📥 Save this week on this computer', guardada: '✓ Week saved on this computer', tirar: '🗑️ Remove this week from this computer', tirando: '🗑️ Removing…', tirada: 'This week was removed from this computer', guardando: '📥 Saving… {a} of {b}',
+      guardar: '📥 Download the week to use offline', guardada: 'Week downloaded: works offline', tirar: '🗑️ Remove this week from this computer', tirando: '🗑️ Removing…', tirada: 'This week was removed from this computer', faltaram: 'Downloaded {a} of {b}. Tap to try again', outraIndo: 'Wait for the other week to finish', guardando: 'Downloading the week… {a} of {b}',
       naoDeu: '📥 That didn\'t work: try again', semVideo: '📥 Saved, but one video is missing: try again', vazio: 'No activities for this week yet.',
       sugN: '⭐ Suggested · {n} {nivel} students', sug1: '⭐ Suggested for this class', desta: '📚 This week', principal: '⭐ Main activity',
       ajTit: 'Adjust this activity (management)', ajRenomear: 'Activity name', ajSalvar: 'Save', ajNoDrive: 'On Drive:', ajNivel: 'Level',
       ajPublico: 'Audience', ajAmbos: 'Teens and adults', ajTipo: 'Type', ajVolta: 'Back to the original', ajSalvo: 'Saved for every teacher',
-      visBt: 'View', visComo: 'Show as', visBlocos: 'Cards', visCompacto: 'Compact cards', visLista: 'List', visMini: 'Slide previews',
+      visBt: 'View', tmAr: 'Augmented reality', visTema: 'By topic', tmPrin: 'Main', tmOpc: 'Optional', tmAdu: 'Work', tmLc: 'Mini assessment', tmNv1: '1 level', tmNvN: '{n} levels', tmEscolhe: 'Choose the level', tmLcTit: 'Level Check', visComo: 'Show as', visCompacto: 'Compact cards', visLista: 'List', visMini: 'Slide previews',
       visNivel: 'Filter by level', visPerfil: 'Filter by age group', visTudo: 'All', visTodosNv: 'All levels', visEspanhol: 'Español', visNada: 'No {n} activity here.',
       visBusca: 'Search by name', visNaoUsei: "Only the ones I haven't used", visNaoPassadas: 'Only the ones no class has seen', visNadaFiltro: 'No activity matches this filter.', visUsadasTag: 'not used',
       usoProf: '✓ Used with {t} · {d}', usoDir1: '1 class', usoDirN: '{n} classes', usoFora: '{n} off-week', usoForaRot: 'off-week', usoTit: 'Who has shown it',
@@ -1066,12 +1116,12 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       mista: 'clase mixta', aulaAgora: 'Clase ahora: ', proxAula: 'Próxima clase: ',
       dicaMista: 'Las AC sugeridas para cada nivel están destacadas: elige la de tu clase', dicaUma: 'La AC sugerida está destacada abajo',
       dicaLista: 'Las actividades de esta semana están abajo', semAula: 'Sin clase ahora',
-      guardar: '📥 Guardar la semana en esta computadora', guardada: '✓ Semana guardada en esta computadora', tirar: '🗑️ Quitar la semana de esta computadora', tirando: '🗑️ Quitando…', tirada: 'La semana salió de esta computadora', guardando: '📥 Guardando… {a} de {b}',
+      guardar: '📥 Descargar la semana para usar sin internet', guardada: 'Semana descargada: funciona sin internet', tirar: '🗑️ Quitar la semana de esta computadora', tirando: '🗑️ Quitando…', tirada: 'La semana salió de esta computadora', faltaram: 'Se descargaron {a} de {b}. Toca para intentar de nuevo', outraIndo: 'Espera a que termine la otra semana', guardando: 'Descargando la semana… {a} de {b}',
       naoDeu: '📥 No funcionó: intenta de nuevo', semVideo: '📥 Guardada, pero faltó un vídeo: intenta de nuevo', vazio: 'Todavía no hay actividades esta semana.',
       sugN: '⭐ Sugerida · {n} alumnos de {nivel}', sug1: '⭐ Sugerida para esta clase', desta: '📚 De esta semana', principal: '⭐ Actividad principal',
       ajTit: 'Ajustar la actividad (dirección)', ajRenomear: 'Nombre de la actividad', ajSalvar: 'Guardar', ajNoDrive: 'En el Drive:', ajNivel: 'Nivel',
       ajPublico: 'Público', ajAmbos: 'Jóvenes y adultos', ajTipo: 'Tipo', ajVolta: 'Volver al original', ajSalvo: 'Guardado para todos los profesores',
-      visBt: 'Vista', visComo: 'Mostrar como', visBlocos: 'Bloques', visCompacto: 'Bloques compactos', visLista: 'Lista', visMini: 'Miniaturas de las diapositivas',
+      visBt: 'Vista', tmAr: 'Realidad aumentada', visTema: 'Por tema', tmPrin: 'Principal', tmOpc: 'Opcional', tmAdu: 'Trabajo', tmLc: 'Mini evaluación', tmNv1: '1 nivel', tmNvN: '{n} niveles', tmEscolhe: 'Elige el nivel', tmLcTit: 'Level Check', visComo: 'Mostrar como', visCompacto: 'Bloques compactos', visLista: 'Lista', visMini: 'Miniaturas de las diapositivas',
       visNivel: 'Filtrar por nivel', visPerfil: 'Filtrar por edad', visTudo: 'Todos', visTodosNv: 'Todos los niveles', visEspanhol: 'Español', visNada: 'Ninguna actividad de {n} aquí.',
       visBusca: 'Buscar por nombre', visNaoUsei: 'Solo las que aún no usé', visNaoPassadas: 'Solo las que ningún grupo vio', visNadaFiltro: 'Ninguna actividad con este filtro.', visUsadasTag: 'no usadas',
       usoProf: '✓ Usada con {t} · {d}', usoDir1: '1 grupo', usoDirN: '{n} grupos', usoFora: '{n} fuera de la semana', usoForaRot: 'fuera de la semana', usoTit: 'Quién ya la mostró',
@@ -1620,6 +1670,10 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       };
       var adu = ((g.adultos || []).length ? '<div class="prat-opc"><h3 class="sub prat-tit">' + esc(T('adultos')) + '</h3><div class="grade">' + cards(g.adultos) + '</div></div>' : '') +
         ((g.lcs || []).length ? '<div class="prat-opc prat-lc"><h3 class="sub prat-tit">' + esc(T('lcPrat', { m: lcMesNome(g.lcs) })) + '</h3><div class="grade">' + cards(g.lcs) + '</div></div>' : '');
+      if (g.k === 'semana' && VIS.modo === 'tema') {
+        var ts = temasDaSemana(g), tc = ts.map(function (x) { return cartaoTema(x, sug); }).join('');
+        h += '<div data-grade="semana"' + (g.k === aba ? '' : ' hidden') + '>' + (DIR ? alertaPrincipal(g.itens) : '') + (tc ? '<div class="temas">' + tc + '</div>' : '<div class="prat-vazia vis-nada">' + esc(T('visNadaFiltro')) + '</div>') + '</div>'; return;
+      }
       var arrasta = DIR && g.k === 'semana';   /* a direção vê as duas prateleiras sempre e arrasta entre elas (03/12/2026) */
       if (arrasta) {
         var prat = function (papel, l) { return '<div class="grade prat-alvo" data-prat="' + papel + '">' + (l.length ? (papel === 'opcional' ? opcs(l) : cards(l)) : '<div class="prat-vazia">' + esc(T('ajSolte')) + '</div>') + '</div>'; };
@@ -1635,7 +1689,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     $('corpo').className = 'corpo' + (aba === CMABA ? ' na-cm' : '') + (VIS.modo === 'compacto' ? ' v-compacto' : VIS.modo === 'lista' ? ' v-lista' : '') + (VIS.mini ? '' : ' v-semmini');
     $('corpo').innerHTML = h;
     $('bOff').onclick = offClique;
-    marcaOffline(); observaMiniaturas(); ajustaTitulos(); cmPainel();
+    marcaOffline(); observaMiniaturas(); observaTemas(); ajustaTitulos(); cmPainel();
   }
 
   /* ── A VISUALIZAÇÃO (Pedro, 03/12/2026: "modos de visualização, ver as thumbnails ou não, em lista ou blocos"; para
@@ -1644,7 +1698,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
      miniaturas dos slides ligadas ou não; e o filtro por nível. Modo e miniaturas ficam guardados no computador
      (conv_vis); o FILTRO vale só enquanto a página está aberta (sessionStorage), para ninguém abrir a semana seguinte
      achando que faltam atividades. Agrupar por nível não entrou: a lista já vem na ordem da progressão. */
-  var VIS = (function () { var v = {}; try { v = JSON.parse(localStorage.getItem('conv_vis') || '{}') || {}; } catch (e) {} return { modo: /^(compacto|lista)$/.test(v.modo) ? v.modo : 'blocos', mini: v.mini !== false }; })();
+  var VIS = (function () { var v = {}; try { v = JSON.parse(localStorage.getItem('conv_vis') || '{}') || {}; } catch (e) {} return { modo: /^(compacto|lista)$/.test(v.modo) ? v.modo : 'tema', mini: v.mini !== false }; })();
   var FILTRO = ''; try { FILTRO = sessionStorage.getItem('conv_filtro') || ''; } catch (e) {}
   /* FAIXA ETÁRIA (Pedro, 15/12/2026: "filtro de faixa etária, youth e adults"), outro eixo, independente do nível.
      Teens conta como Jovens, a prateleira Work Talks como Adultos; a que não diz o público serve aos dois e fica. */
@@ -1673,7 +1727,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     return VIS_ORDEM.filter(function (k) { return tem[k]; });
   }
   function visBarra(niveis, perfis) {
-    var ic = VIS.modo === 'lista' ? '☰' : VIS.modo === 'compacto' ? '▦' : '⊞';
+    var ic = VIS.modo === 'lista' ? '☰' : VIS.modo === 'compacto' ? '▦' : '🖼️';
     var op = function (m, i, rot) { return '<button type="button" class="vis-op' + (VIS.modo === m ? ' on' : '') + '" data-vismodo="' + m + '"><span class="vis-ic">' + i + '</span>' + esc(T(rot)) + '</button>'; };
     var chip = function (k, rot) { return '<button type="button" class="' + (FILTRO === k ? 'on' : '') + '" data-visnivel="' + esc(k) + '">' + esc(rot) + '</button>'; };
     var chipP = function (k, rot) { return '<button type="button" class="' + (PERFIL === k ? 'on' : '') + '" data-visperfil="' + esc(k) + '">' + esc(rot) + '</button>'; };
@@ -1681,7 +1735,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     return '<div class="vis"><button type="button" class="vis-bt' + (tags.length ? ' filtrando' : '') + '" id="bVis" aria-expanded="' + visAberto + '" aria-haspopup="true"><span class="vis-ic">' + ic + '</span><span class="vis-txt">' + esc(T('visBt')) + '</span>' +
       (tags.length ? '<span class="vis-tag">' + esc(tags.join(' · ')) + '</span>' : '') + '<span class="vis-seta">▾</span></button>' +
       '<div class="vis-menu" id="visMenu"' + (visAberto ? '' : ' hidden') + '><input type="search" class="vis-busca" id="visBusca" autocomplete="off" placeholder="🔍 ' + esc(T('visBusca')) + '" value="' + esc(BUSCA) + '"><b>' + esc(T('visComo')) + '</b>' +
-      op('blocos', '⊞', 'visBlocos') + op('compacto', '▦', 'visCompacto') + op('lista', '☰', 'visLista') +
+      op('tema', '🖼️', 'visTema') + op('compacto', '▦', 'visCompacto') + op('lista', '☰', 'visLista') +
       '<label class="vis-sw"><span>🖼️ ' + esc(T('visMini')) + '</span><input type="checkbox" id="visMini"' + (VIS.mini ? ' checked' : '') + '></label>' +
       (niveis.length > 1 ? '<b>' + esc(T('visNivel')) + '</b><div class="aj-chips vis-chips">' + chip('', T('visTudo')) + niveis.map(function (k) { return chip(k, visRot(k)); }).join('') + '</div>' : '') +
       ((perfis || []).length ? '<b>' + esc(T('visPerfil')) + '</b><div class="aj-chips vis-chips">' + chipP('', T('visTudo')) + perfis.map(function (k) { return chipP(k, rotPerfil(k)); }).join('') + '</div>' : '') +
@@ -2124,11 +2178,15 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
      e por isso nunca virava "✓ Semana guardada") */
   function guardavel(i) { return i.pronto && i.origem !== 'acervo' && i.origem !== 'buddy' && i.origem !== 'countries' && i.origem !== 'everyday' && i.origem !== 'youtubers'; }
   function marcaOffline() {
+    offPinta();
     if (!window.caches || !dados) return;
     caches.open(CACHE).then(function (c) {
       var prontos = todos().filter(function (i) { return i.pronto; });
       return Promise.all(prontos.map(function (it) { return c.match(chaveCache(it)).then(function (r) {
-        return !r ? false : Promise.all((videosAtiv[it.id] || []).map(function (v) { return c.match(videoChave(v)); })).then(function (vs) { return vs.every(Boolean); });
+        /* que vídeos ela pede: a atividade guardada responde. Sem isto, ao reabrir a página o verde dizia "funciona sem internet"
+           com um vídeo faltando (29/12/2026) */
+        return !r ? false : (videosAtiv[it.id] || it.tipo !== 'cm' ? Promise.resolve() : r.text().then(function (t) { videosAtiv[it.id] = videosDe(JSON.parse(t)); }))
+          .then(function () { return Promise.all((videosAtiv[it.id] || []).map(function (v) { return c.match(videoChave(v)); })); }).then(function (vs) { return vs.every(Boolean); });
       }).then(function (r) { [].forEach.call(document.querySelectorAll('[data-off="' + it.id + '"]'), function (e) { e.hidden = !r; }); return !!r; }); }))
         .then(function (rs) { var b = $('bOff'); if (!b || b.disabled) return; var da = rs.filter(function (r, k) { return guardavel(prontos[k]); }); offBotao(b, da.length && da.every(Boolean)); });
     }).catch(function () {});
@@ -2173,6 +2231,9 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     if (!!temAR[it.id] === tem) return;
     if (tem) temAR[it.id] = 1; else delete temAR[it.id];
     try { localStorage.setItem(AR_CHAVE, JSON.stringify(temAR)); } catch (e) {}
+    [].forEach.call(document.querySelectorAll('[data-nvar="' + it.id + '"]'), function (e) {
+      e.hidden = !tem; var c = e.closest('.tm'), a = c && c.querySelector('.tm-ar'); if (a) a.hidden = !c.querySelector('.nv-ar:not([hidden])');
+    });
     document.querySelectorAll('.th[data-th="' + (window.CSS && CSS.escape ? CSS.escape(it.id) : it.id) + '"]').forEach(function (th) {
       var v = th.querySelector('.ar-selo'); if (v) v.remove();
       if (tem) th.insertAdjacentHTML('afterbegin', arSelo(it));
@@ -2210,6 +2271,129 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       });
     }).catch(function () { var w = box.querySelector('.carrega'); if (w) w.textContent = T('semNetMini'); });
   }
+  /* ── UM CARTÃO POR TEMA (29/12/2026, ideia do Pedro: "uma única thumbnail grande por tema, com a lista dos
+     níveis embaixo") ──
+     O tema sai do nome do arquivo: "Valentine's Day 12 - Friendship" → Valentine's Day; nas séries (Movies & Series,
+     Trailer, Pop Music, Work Talks...) o tema é o que vem depois da série. As TED Talks da semana, uma por nível, ficam
+     num cartão só. O espanhol entra no cartão do inglês quando é o mesmo assunto (TM_PARES), a mesma série ou quando sobra
+     um tema de cada lado na mesma prateleira. A capa é a da própria atividade, com o nome do tema no lugar do título do
+     nível: nenhuma imagem nova para fazer. Passar o mouse num nível mostra a capa daquele nível. */
+  var TM_SERIE = /^(movies & series|trailer|pop music|cancion pop|everyday life|escenas|work talks|buddy talks|youtubers|debate|ted talks?)$/;
+  var TM_PARES = [/valentin/, /carniv|carnav/, /patri(ck|cio)/, /easter|pascua/, /super ?bowl/, /halloween|muertos/, /christmas|navidad/, /new year|ano nuevo/, /breakfast|desayuno/, /camping|campamento/, /birthday|cumpleanos/, /family|familia/,
+    /ice age|era de hielo/, /narnia/, /pop music|cancion pop/, /everyday life|escenas/, /trailer/, /debate/];
+  function tmNorm(x) { return csemTiraAcento(x).toLowerCase().trim(); }
+  function temaPartes(it) {
+    if (it.tipo === 'criar') return { k: 'criar', nome: 'Conversation Maker', sub: '' };
+    if (ehLevelCheck(it)) return { k: 'lc', nome: T('tmLcTit'), sub: lcMesNome([it]) };
+    var ps = titulo(it).replace(/\s*\(20\d\d\)/g, '').split(/\s+-\s+/), serie = ps[0].replace(/\s+\d+$/, '').trim(), sn = tmNorm(serie);
+    if (/^ted talks?$/.test(sn)) return { k: 'ted', nome: ps.slice(1).join(' - '), sub: 'TED Talk', ted: true };
+    if (TM_SERIE.test(sn) && ps.length > 1) return { k: sn + '|' + tmNorm(ps[1]), nome: ps[1].trim(), sub: serie, extra: ps.slice(2).join(' - ') };
+    return { k: tmNorm(serie), nome: serie, sub: ps.slice(1).join(' - '), extra: ps.slice(1).join(' - ') };
+  }
+  function tmPar(x) { var t = tmNorm(x.sub + ' ' + x.nome); for (var k = 0; k < TM_PARES.length; k++) if (TM_PARES[k].test(t)) return k; return -1; }
+  function temasDaSemana(g) {
+    var out = [];
+    [['principal', g.itens], ['opcional', g.opcionais], ['adultos', g.adultos], ['lc', g.lcs]].forEach(function (p) {
+      var en = [], es = [], mapa = {};
+      (p[1] || []).forEach(function (it) {
+        var x = temaPartes(it), esp = ehEspanhol(it), k = (esp ? 'es|' : 'en|') + x.k;
+        if (!mapa[k]) { mapa[k] = { prat: p[0], k: x.k, nome: x.nome, sub: x.sub, extra: x.extra || '', itens: [], nomes: {} }; (esp ? es : en).push(mapa[k]); }
+        mapa[k].itens.push(it); mapa[k].nomes[x.nome] = 1;
+        if (x.ted && Object.keys(mapa[k].nomes).length > 1) { mapa[k].nome = 'TED Talks'; mapa[k].sub = ''; }
+      });
+      var junta = function (a, b) { a.itens = a.itens.concat(b.itens); a.es = true; es.splice(es.indexOf(b), 1); };
+      es.slice().forEach(function (b) { var n = tmPar(b), a = n < 0 ? [] : en.filter(function (x) { return !x.es && tmPar(x) === n; }); if (a.length === 1) junta(a[0], b); });
+      var livres = en.filter(function (x) { return !x.es && x.k !== 'ted' && x.k !== 'criar'; });
+      if (es.length === 1 && livres.length === 1 && es[0].k !== 'criar') junta(livres[0], es[0]);
+      out = out.concat(en, es);
+    });
+    out.forEach(function (t) { t.itens = t.itens.filter(visPassa); });
+    return out.filter(function (t) { return t.itens.length; });
+  }
+  var TEMAS_TELA = {}, TITS = {}; try { TITS = JSON.parse(localStorage.getItem('conv_tits') || '{}') || {}; } catch (e) {}
+  function tmRep(t) { return t.itens.filter(function (i) { return i.pronto && nivelDe(i) === 'Basic' && !ehEspanhol(i); })[0] || t.itens.filter(function (i) { return i.pronto; })[0]; }
+  function tmSub(it, t) { var x = TITS[it.id] || (t.k === 'ted' ? temaPartes(it).nome : ''); return x && tmNorm(x) !== tmNorm(t.nome) && tmNorm(x) !== tmNorm(t.extra) && t.prat !== 'lc' ? x : ''; }
+  function cartaoTema(t, sug) {
+    if (t.k === 'criar') return t.itens.map(cartaoCriar).join('');
+    var rep = tmRep(t), id = t.prat + ':' + t.itens[0].id; TEMAS_TELA[id] = t;
+    return '<article class="tm p-' + t.prat + '" data-tema="' + esc(id) + '">' +
+      '<div class="th" data-tmth="' + esc(id) + '" title="' + esc(T('tmEscolhe')) + '">' +
+        '<span class="carrega">' + (rep ? '<i></i> ' + esc(T('prepMini')) : esc(T('emPrep'))) + '</span><span class="tm-mold"><b>' + esc(T({ principal: 'tmPrin', opcional: 'tmOpc', adultos: 'tmAdu', lc: 'tmLc' }[t.prat])) + '</b><em class="tm-ar"' + (t.itens.some(function (i) { return temAR[i.id]; }) ? '' : ' hidden') + '>' + AR_OCULOS + '<span class="longo">' + esc(T('tmAr')) + '</span><span class="curto">AR</span></em></span></div>' +
+      '<div class="tm-cab"><h4>' + esc(t.nome) + (t.extra ? ' <i>' + esc(t.extra) + '</i>' : '') + '</h4><small>' + esc(t.itens.length === 1 ? T('tmNv1') : T('tmNvN', { n: t.itens.length })) + '</small></div>' +
+      '<ul class="tm-nvs">' + t.itens.map(function (it) { return linhaNivel(it, t, sug[it.id]); }).join('') + '</ul></article>';
+  }
+  function linhaNivel(it, t, sg) {
+    var n = nivelDe(it), es = ehEspanhol(it), pf = perfilDe(it), livro = it.levelCheck && it.levelCheck.livro;
+    var cor = es ? (n === 'Advanced' ? 'n-es-adv' : 'n-es') : 'n-' + n, rot = es ? T('visEspanhol') : n === 'Todos' ? T('todosNiveis') : (n || T('atividade'));
+    var forte = livro || (es ? nivelExtenso(n) || '' : pf ? rotPerfil(pf) : n === 'Teens' ? rotPerfil('Jovens') : ''), sub = tmSub(it, t);
+    return '<li class="nv' + (sg ? ' sug' : '') + '" data-nv="' + esc(it.id) + '"><button type="button" class="nv-bt" data-abre="' + esc(it.id) + '"' + (it.pronto ? '' : ' disabled') + ' title="' + esc(titulo(it)) + '">' +
+      '<span class="nv-cor ' + esc(cor) + '">' + esc(rot) + '</span><span class="nv-tx">' + (sg ? '<em>' + esc(sg) + '</em>' : '') + '<b>' + esc(forte || titulo(it)) + '</b><span data-nvsub="' + esc(it.id) + '"' + (sub ? '' : ' hidden') + '>' + esc(sub) + '</span></span>' +
+      '<span class="nv-ar" data-nvar="' + esc(it.id) + '" title="' + esc(T('arTit')) + '"' + (temAR[it.id] ? '' : ' hidden') + '>' + AR_OCULOS + '</span>' + (it.pronto ? '<span class="nv-ir" aria-hidden="true">▶</span>' : '<span class="prep">' + esc(T('emPrep')) + '</span>') + '</button>' +
+      (USOS[it.id] || (DIR && NOTAS[it.id]) ? usoHtml(it) + notaHtml(it) : '') +
+      (it.pronto ? '<button type="button" class="fav' + (ehFav(it.id) ? ' on' : '') + '" data-fav="' + esc(it.id) + '" title="' + esc(T(ehFav(it.id) ? 'favTirar' : 'favPor')) + '" aria-label="' + esc(T(ehFav(it.id) ? 'favTirar' : 'favPor')) + '" aria-pressed="' + ehFav(it.id) + '">' + (ehFav(it.id) ? '★' : '☆') + '</button>' : '') +
+      (podeAjustar(it) ? '<button type="button" class="mais' + (it.ajuste ? ' ajustada' : '') + '" data-mais="' + esc(it.id) + '" title="' + esc(T('ajTit')) + '" aria-label="' + esc(T('ajTit')) + '">⋮</button>' : '') + '</li>';
+  }
+  /* a capa: a do tema (nome do tema, sem nível) ou a do próprio nível, quando o mouse está na linha dele */
+  var capasTm = {};
+  function capaTm(it, t) {
+    var k = t ? 't:' + t.nome + ':' + it.id : 'n:' + it.id;
+    if (!capasTm[k]) capasTm[k] = obterCm(it).then(function (o) {
+      marcaAR(it, o); if (!t) return deckDe(o).slides[0];
+      var l = Object.assign({}, o.lesson, { coverTitle: t.nome, coverLevel: '', ageLabel: '', perfil: '', topic: t.sub && tmNorm(t.sub) !== tmNorm(t.nome) ? t.sub : t.nome });
+      if (l.teste) l.teste = Object.assign({}, l.teste, { livro: null });
+      return deckDe({ lesson: l, design: o.design }).slides[0];
+    });
+    capasTm[k].catch(function () { delete capasTm[k]; });
+    return capasTm[k];
+  }
+  function mostraCapaTm(box, it, t) {
+    if (it.tipo !== 'cm') return miniPagina(box, it, 1);
+    var vez = box._vez = (box._vez || 0) + 1;
+    return capaTm(it, t).then(function (sl) {
+      if (vez !== box._vez) return;
+      var el = sl.el.cloneNode(true), pg = miniCamada(box); el.style.pointerEvents = 'none'; pg.appendChild(el); pg.style.visibility = '';
+      FiskTema.mostrar({ slides: [{ el: el, etapas: sl.etapas, tipo: sl.tipo }] }, 0, sl.etapas);
+      FiskTema.encaixar(el, pg); requestAnimationFrame(function () { FiskTema.encaixar(el, pg); });
+      var w = box.querySelector('.carrega'); if (w) w.remove();
+      [].forEach.call(box.querySelectorAll(':scope > .th-pg'), function (x) { if (x !== pg) x.remove(); });
+    }).catch(function () { var w = box.querySelector('.carrega'); if (w) w.textContent = T('semNetMini'); });
+  }
+  function tmTitulos(t) {
+    t.itens.forEach(function (it) {
+      if (!it.pronto || it.tipo !== 'cm' || TITS[it.id]) return;
+      obterCm(it).then(function (o) {
+        marcaAR(it, o); TITS[it.id] = String(o.lesson.coverTitle || ' '); try { localStorage.setItem('conv_tits', JSON.stringify(TITS)); } catch (e) {}
+        var sub = tmSub(it, t); [].forEach.call(document.querySelectorAll('[data-nvsub="' + it.id + '"]'), function (e) { e.textContent = sub; e.hidden = !sub; });
+      }).catch(function () {});
+    });
+  }
+  function observaTemas() {
+    var bs = [].slice.call(document.querySelectorAll('[data-grade]:not([hidden]) [data-tmth]')).filter(function (b) { return !b._ja; });
+    var faz = function (b) { b._ja = true; var t = TEMAS_TELA[b.dataset.tmth], r = t && tmRep(t); if (!r) return; (VIS.mini ? mostraCapaTm(b, r, t) : Promise.resolve()).then(function () { tmTitulos(t); }); };
+    if (!('IntersectionObserver' in window) || !VIS.mini) { bs.forEach(faz); return; }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); faz(e.target); } }); }, { rootMargin: '200px' });
+    bs.forEach(function (b) { io.observe(b); });
+  }
+  /* o mouse (ou o Tab) numa linha: a capa daquele nível; saindo do cartão, volta a do tema */
+  var tmEsp = 0;
+  function tmTroca(alvo) {
+    if (!VIS.mini) return;
+    var nv = alvo && alvo.closest ? alvo.closest('.nv') : null, c = nv && nv.closest('.tm'), novo = nv ? nv.dataset.nv : '';
+    if (tmTroca.n === novo) return; tmTroca.n = novo; clearTimeout(tmEsp);
+    var ant = tmTroca.c; tmTroca.c = c;
+    if (ant && ant !== c && ant.isConnected) { var b0 = ant.querySelector('[data-tmth]'), t0 = TEMAS_TELA[b0.dataset.tmth]; if (b0._ja && t0) mostraCapaTm(b0, tmRep(t0), t0); }
+    if (!nv) return;
+    tmEsp = setTimeout(function () { var b = c.querySelector('[data-tmth]'), it = porId(novo); if (b && b._ja && it && it.pronto) mostraCapaTm(b, it, null); }, 140);
+  }
+  if (window.matchMedia && matchMedia('(hover: hover)').matches) $('corpo').addEventListener('mouseover', function (e) { tmTroca(e.target); });
+  $('corpo').addEventListener('mouseleave', function () { tmTroca(null); });
+  $('corpo').addEventListener('click', function (e) {   /* a capa: com um nível só, ou com a sugerida da turma, abre; senão, chama a atenção para os níveis */
+    var b = e.target.closest('[data-tmth]'); if (!b) return;
+    var t = TEMAS_TELA[b.dataset.tmth], c = b.closest('.tm'), sg = c.querySelectorAll('.nv.sug'), pr = t.itens.filter(function (i) { return i.pronto; });
+    if (pr.length === 1) { abre(pr[0].id); return; }
+    if (sg.length === 1) { abre(sg[0].dataset.nv); return; }
+    c.classList.remove('chama'); void c.offsetWidth; c.classList.add('chama');
+  });
   function observaMiniaturas() {
     if (!VIS.mini) return;   /* miniaturas desligadas no menu Visualização: nenhum slide é desenhado */
     var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
@@ -2391,7 +2575,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       var y0 = t.getBoundingClientRect().top;
       aba = t.dataset.aba; [].forEach.call(document.querySelectorAll('[data-aba]'), function (b) { b.classList.toggle('on', b === t); }); [].forEach.call(document.querySelectorAll('[data-grade]'), function (g) { g.hidden = g.dataset.grade !== aba; }); cmPainel();
       var dy = t.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollBy(0, dy);
-      observaMiniaturas(); ajustaTitulos(); return; }
+      observaMiniaturas(); observaTemas(); ajustaTitulos(); return; }
     if ((t = e.target.closest('[data-usos]'))) { e.stopPropagation(); usoAbre(t); return; }
     if ((t = e.target.closest('[data-notasdir]'))) { e.stopPropagation(); notasAbre(t.dataset.notasdir); return; }
     if ((t = e.target.closest('[data-mais]'))) { e.stopPropagation(); ajAbre(t); return; }
@@ -2530,7 +2714,13 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     b.innerHTML = guardadaJa ? '<span class="o-sim">' + esc(T('guardada')) + '</span><span class="o-tira">' + esc(T('tirar')) + '</span>' : esc(T('guardar'));
     b.title = guardadaJa ? T('tirar') : '';
   }
-  function offClique() { var b = $('bOff'); if (!b || b.disabled) return; if (b.dataset.guardada) tirarSemana(); else guardarSemana(); }
+  function offClique() { var b = $('bOff'); if (!b || b.disabled) return; if (!b.dataset.guardada) { guardarSemana(); return; }
+    /* no celular não há mouse para mostrar antes que o toque tira a semana: o primeiro toque pergunta, o segundo tira */
+    if (window.matchMedia && matchMedia('(hover: none)').matches && !b.dataset.certeza) {
+      b.dataset.certeza = '1'; b.className = 'ok nao'; b.textContent = T('tirar') + '?';
+      setTimeout(function () { b.dataset.certeza = ''; if (!b.disabled && b.dataset.guardada && b.isConnected) offBotao(b, true); }, 4000); return;
+    }
+    b.dataset.certeza = ''; tirarSemana(); }
   function tirarSemana() {
     var b = $('bOff'); if (!dados || !window.caches) return;
     var ids = {}; todos().forEach(function (it) { ids[it.id] = 1; (videosAtiv[it.id] || []).forEach(function (v) { ids['video-' + v] = 1; videoUrls[v] = null; }); });
@@ -2548,20 +2738,34 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     }).catch(function () { b.disabled = false; b.textContent = T('naoDeu'); });
   }
   /* guardar a semana inteira neste computador (o Hub já faz isso sozinho ao abrir; este botão força agora) */
+  /* A SEMANA LEVA MINUTOS PARA DESCER (os vídeos pesam) e a lista se redesenha no meio (trocar de aba, uma favorita, a
+     resposta da rede): o andamento mora aqui, e não no botão, que nasce de novo a cada desenho (29/12/2026). */
+  var offIndo = null;   /* { sem, a, b }: a semana que está descendo */
+  function offPinta() {
+    var b = $('bOff'); if (!b || !offIndo || offIndo.sem !== semanaId) return;
+    b.disabled = true; b.className = 'ok baixando'; b.title = ''; b.style.setProperty('--foi', Math.round(100 * offIndo.a / (offIndo.b || 1)) + '%'); b.textContent = T('guardando', { a: offIndo.a, b: offIndo.b });
+  }
   function guardarSemana() {
-    var b = $('bOff'); if (!dados || !window.caches) return;
-    var prontos = todos().filter(guardavel), feitos = 0, semVideo = false;   /* o acervo não desce inteiro */
-    b.disabled = true; semGuardaPoe(semanaId, false);
+    if (!dados || !window.caches) return;
+    var b0 = $('bOff'); if (offIndo) { if (b0) b0.textContent = T('outraIndo'); return; }
+    var prontos = todos().filter(guardavel), falhou = 0, semVideo = false, sem = semanaId;   /* o acervo não desce inteiro */
+    var fim = function (guardou, texto) {
+      offIndo = null; var b = $('bOff'); if (!b || sem !== semanaId) return;
+      b.disabled = false; offBotao(b, guardou); if (texto) b.textContent = texto; else marcaOffline();
+    };
+    offIndo = { sem: sem, a: 0, b: prontos.length }; semGuardaPoe(sem, false); offPinta();
     fiskGuardarPaginaOffline('conversacao.html').then(function () {
       var cadeia = Promise.resolve();
       prontos.forEach(function (it) {
         cadeia = cadeia.then(function () { return obter(it).then(function (o) {
           return it.tipo === 'cm' ? videosDe(o).reduce(function (p, id) { return p.then(function () { return videoGuarda(id).catch(function () { semVideo = true; }); }); }, Promise.resolve()) : null;
-        }).catch(function () {}); }).then(function () { feitos++; b.textContent = T('guardando', { a: feitos, b: prontos.length }); });
+        }).catch(function () { falhou++; }); }).then(function () { offIndo.a++; offPinta(); });
       });
       return cadeia;
-    }).then(function () { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} b.disabled = false; if (semVideo) { offBotao(b, false); b.textContent = T('semVideo'); return; } offBotao(b, true); marcaOffline(); })
-      .catch(function () { b.disabled = false; b.textContent = T('naoDeu'); });
+    }).then(function () {
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+      if (falhou) fim(false, T('faltaram', { a: prontos.length - falhou, b: prontos.length })); else if (semVideo) fim(false, T('semVideo')); else fim(true);
+    }).catch(function () { fim(false, T('naoDeu')); });
   }
 
   /* ── o tocador ── */
