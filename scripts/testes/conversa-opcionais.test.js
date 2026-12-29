@@ -59,7 +59,7 @@ const ler = (id) => ({ ok: true, dados: fs.readFileSync(REAL[id]).toString('base
     });
     await pg.goto(HUB + 'conversacao.html', { waitUntil: process.env.FOTO ? 'domcontentloaded' : 'networkidle2' });
     await pg.waitForSelector('.rec', { timeout: 20000 }).catch(() => {});
-    const le = () => pg.evaluate(() => { const o = [...document.querySelectorAll('[data-grade="semana"] .prat-opc')].find((x) => x.querySelector('.prat-tema') || /opcional/i.test(x.querySelector('h3').textContent));
+    const le = () => pg.evaluate(() => { const o = [...document.querySelectorAll('[data-grade="semana"] .prat-opc')].find((x) => x.querySelector('.prat-tema') || /opciona/i.test(x.querySelector('h3').textContent));
       return o ? [...o.querySelectorAll('.prat-tema, .rec')].map((x) => x.classList.contains('rec') ? x.dataset.rec.slice(0, 3) : '# ' + x.querySelector('span').textContent + ' ' + x.querySelector('small').textContent) : []; });
     return { pg, le, erros };
   };
@@ -101,6 +101,8 @@ const ler = (id) => ({ ok: true, dados: fs.readFileSync(REAL[id]).toString('base
     t('compacto e lista: título na linha inteira, sem cobrir cartão', larg === 'true,true', larg);
     const sob = await Promise.all([0, 4].map((i) => casos[i].pg.evaluate(() => [...document.querySelectorAll('.prat-tema')].every((h) => h.nextElementSibling.getBoundingClientRect().top >= h.getBoundingClientRect().bottom - 1))));
     t('título não encosta no cartão de baixo', sob.every(Boolean), sob.join());
+    const tit = await casos[1].pg.evaluate(() => [...document.querySelectorAll('.prat-opc h3')].map((x) => x.textContent).join());
+    t('a prateleira se chama Atividades opcionais', /^✨ ?Atividades opcionais$/.test(tit.trim()), tit);
     t('sem erro de página', casos.every((c) => !c.erros.length), JSON.stringify(casos.map((c) => c.erros)));
   } finally { await nav.close(); }
   console.log((falhas ? '✗ ' : '✓ ') + ok + ' ok, ' + falhas + ' falha(s)'); process.exit(falhas ? 1 : 0);
