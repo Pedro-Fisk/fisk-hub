@@ -353,11 +353,32 @@ async function fiskWithSpinner(buttonEl, asyncFn, opts) {
  * Devolve quantas marcas ficaram guardadas. */
 var FISK_PREFIXOS_LOCAIS = ['pc:', 'cal:', 'th:', 'hub:', 'tut:', 'fisk_buddy_fab', 'fisk_buddy_mini', 'fisk_buddy_aberto', 'fisk_aniv_lista'];
 var FISK_FILA_MARCAS = 'th:fila:v1';
-function fiskMarcasPendentes() {
+/* A CHAMADA KIDS QUE AINDA NÃO FOI AO CARD (28/12/2026, auditoria): o "Marcar todos" espera até 45 s em
+   th:atend:<escola>|<prof>|<turma>|<ano-mês-dia>:pend, e o Sair apagava. Devolve { chave: quantos alunos } das levas de até
+   8 dias (a Minha aula reenvia até 7 dias atrás; a mais velha não serve mais e sai). */
+function fiskChamadasPendentes() {
+  var out = {};
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i), m = /^th:atend:.*\|(\d+)-(\d+)-(\d+):pend$/.exec(k || '');
+      if (!m || Date.now() - new Date(+m[1], +m[2] - 1, +m[3]).getTime() > 8 * 864e5) continue;
+      var n = 0; try { n = Object.keys(JSON.parse(localStorage.getItem(k) || '{}') || {}).length; } catch (e) {}
+      if (n) out[k] = n;
+    }
+  } catch (e) {}
+  return out;
+}
+function fiskMarcasNaFila() {
   try { var f = JSON.parse(localStorage.getItem(FISK_FILA_MARCAS) || '[]'); return Array.isArray(f) ? f.length : 0; } catch (e) { return 0; }
 }
+function fiskMarcasPendentes() {
+  var c = fiskChamadasPendentes();
+  return fiskMarcasNaFila() + Object.keys(c).reduce(function (s, k) { return s + c[k]; }, 0);
+}
 function fiskLimparAoSair() {
-  var pendentes = fiskMarcasPendentes();
+  /* a página aberta manda o que falta enquanto ainda há sessão (assets/turma-de-hoje.js) */
+  try { if (typeof window.fiskAntesDeSair === 'function') window.fiskAntesDeSair(); } catch (e) {}
+  var pendentes = fiskMarcasPendentes(), naFila = fiskMarcasNaFila(), chamadas = fiskChamadasPendentes();
   ['fisk_prof', 'fisk_actas', 'fisk_minidash', 'fisk_cofre_k'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });   /* a chave ABERTA do cofre sai junto; o cofre trancado fica */
   [localStorage, sessionStorage].forEach(function (st) {
     var tirar = [];
@@ -365,7 +386,8 @@ function fiskLimparAoSair() {
       for (var i = 0; i < st.length; i++) {
         var k = st.key(i);
         if (!k) continue;
-        if (k === FISK_FILA_MARCAS && pendentes) continue;
+        if (k === FISK_FILA_MARCAS && naFila) continue;
+        if (chamadas[k] || chamadas[k + ':pend']) continue;   /* a leva e o "Veio" dela: sem o segundo, a primeira era descartada na volta */
         for (var p = 0; p < FISK_PREFIXOS_LOCAIS.length; p++) if (k.indexOf(FISK_PREFIXOS_LOCAIS[p]) === 0) { tirar.push(k); break; }
       }
       tirar.forEach(function (k) { st.removeItem(k); });
@@ -423,8 +445,8 @@ function fiskPollVisivel(fn, ms, opts) {
 /* A pergunta do "Sair", com o aviso das marcas guardadas quando há alguma. */
 function fiskPerguntaDeSaida() {
   var n = fiskMarcasPendentes();
-  return 'Sair da sua conta neste computador?' + (n ? '\n\n⏳ ' + n + ' marca' + (n === 1 ? '' : 's') + ' de presença ainda não ' + (n === 1 ? 'chegou' : 'chegaram') + ' ao servidor. ' +
-    (n === 1 ? 'Ela fica guardada' : 'Elas ficam guardadas') + ' neste aparelho e ' + (n === 1 ? 'vai sozinha' : 'vão sozinhas') + ' quando você entrar de novo na Minha aula.' : '');
+  return 'Sair da sua conta neste computador?' + (n ? '\n\n⏳ ' + n + ' marca' + (n === 1 ? '' : 's') + ' da aula (presença, bolinha ou anotação) ainda não ' + (n === 1 ? 'chegou' : 'chegaram') + ' ao servidor. ' +
+    (n === 1 ? 'Ela fica guardada' : 'Elas ficam guardadas') + ' neste aparelho e ' + (n === 1 ? 'vai sozinha' : 'vão sozinhas') + ' quando você abrir a turma de novo na Minha aula.' : '');
 }
 
 /* ── SESSÃO EXIGIDA, SESSÃO VENCIDA: uma rotina para as quatro telas (auditoria de 30/10/2026, M4) ──
