@@ -652,12 +652,20 @@ function postContexto(body) {
   if (body.action === 'plannerFalta' && !body.quem) body.quem = (sessao() || {}).name || estado.prof || '';   /* plantão não é aula: o card não muda (Pedro, 16/09/2026) */
   return body;
 }
+/* RECUSA OU TROPEÇO? (28/12/2026, auditoria: a marca guardada sem internet era descartada). `recusa` só quando o servidor leu
+   o pedido e disse não. "Ocupado", exceção do Apps Script e página de erro do Google (que nem chega aqui: o fiskJson
+   lança sem `recusa`) são passageiros: o mesmo pedido entra na próxima tentativa. */
+function erroDoServidor(j) {
+  var m = String((j && (j.erro || j.error)) || ''), e = new Error(m || 'Não consegui.');
+  e.recusa = !!m && !/ocupado|^\s*(exception|\w*error)\b|timed? ?out|tempo limite|servi[cç]o|service|tente de novo/i.test(m);
+  return e;
+}
 function post(body, opcoes) {
   var daFila = body._fila; delete body._fila;
   if (!daFila) { postContexto(body); filaTiraIgual(body); }
   body.token = token();
   return fiskFetch(EP, body, opcoes)
-    .then(function (j) { if (!j || j.ok === false) throw new Error((j && (j.erro || j.error)) || 'Não consegui.'); return j; })
+    .then(function (j) { if (!j || j.ok === false) throw erroDoServidor(j); return j; })
     .then(function (j) {
       /* a primeira marca do monitor no planner do aluno já é a presença dele na tutoria */
       if (body.action === 'plannerProf' && estado.plantao && body.raf && !tutLancado[body.raf]) {
@@ -1245,7 +1253,8 @@ function licoesDoLivro(plano) {
   var out = []; for (var i = 1; i <= 12; i++) out.push({ v: 'L' + i, t: 'Lesson ' + i }); return out;
 }
 
-function desenharTurma() {
+function desenharTurma() { comFocoNaObs(desenharTurma_); }
+function desenharTurma_() {
   var caixa = $('alunos'); caixa.innerHTML = '';
   if (ptEstado) { desenharChamadaKids(caixa); return; }
   estado.alunos.forEach(function (a) { var cc = cartaoAluno(a); cc.dataset.raf = cc.dataset.raf || a.raf; caixa.appendChild(cc); });
@@ -2010,9 +2019,74 @@ function pilulaData(d, atual) {
    o counseling é registro permanente que ninguém apaga. Copiar tudo
    automaticamente encheria o documento do aluno de bilhete de recado. */
 var obsTimer = {};
+/* O TEXTO QUE AINDA NÃO CHEGOU AO SERVIDOR (28/12/2026, auditoria): a caixa nascia sempre do planner lido, e qualquer
+   redesenho no meio da escrita (a resposta de uma bolinha, a releitura) trocava o texto novo pelo antigo, que ia por cima
+   no blur. Agora: `obsRasc` guarda o que está sendo digitado, a fila guarda o que ficou sem internet, e `obsSalva` segura
+   o recém-gravado contra uma resposta que saiu do servidor antes dele. */
+var obsRasc = {}, obsSalva = {}, obsIndo = {}, obsVez = {}, obsSt = {};
+function obsNaFila(raf) {
+  var it = filaLe().filter(function (x) { return x.acao && x.acao.raf === raf && x.acao.patch && 'obs' in x.acao.patch; }).pop();
+  return it ? it.acao.patch.obs : null;
+}
+function obsGravada(raf) { var f = obsNaFila(raf); return f != null ? f : ((estado.dados[raf] || {}).planner || {}).obs || ''; }
+function obsAtual(raf) { return obsRasc[raf] ? obsRasc[raf].v : obsGravada(raf); }
+function obsDigita(a, v) { obsRasc[a.raf] = { v: v, book: a.book }; }
+function salvaObs(a) {
+  var r = obsRasc[a.raf]; if (!r) return;
+  var v = r.v.trim();
+  if (obsIndo[a.raf] === v) return;                                    /* o timer e o blur chegam juntos */
+  if (obsIndo[a.raf] == null && v === obsGravada(a.raf)) { delete obsRasc[a.raf]; return; }
+  obsIndo[a.raf] = v; diz('Salvando…');
+  /* uma por vez: duas gravações soltas podiam chegar fora de ordem, e a antiga ficava */
+  obsVez[a.raf] = (obsVez[a.raf] || Promise.resolve()).then(function () {
+    return post({ action: 'plannerProf', raf: a.raf, book: a.book, patch: { obs: v } });
+  }).then(function (resp) {
+    obsSalva[a.raf] = { v: v, t: Date.now() };
+    if (resp.planner) estado.dados[a.raf] = Object.assign(estado.dados[a.raf] || {}, { planner: aplicaNotasPendentes(a.raf, aplicaPendentes(a.raf, resp.planner)) });
+    else { var dd = estado.dados[a.raf] = estado.dados[a.raf] || {}; dd.planner = dd.planner || {}; dd.planner.obs = v; }
+    diz(v ? '✓ Anotação salva' : '✓ Anotação apagada');
+    fim(true);
+  }, function (e) {
+    if (ehDeRede(e) || ehLento(e)) {
+      filaAcao('obs|' + a.raf, { action: 'plannerProf', raf: a.raf, book: a.book, patch: { obs: v } });
+      diz(ehDeRede(e) ? '📴 Guardada sem internet: vai quando a rede voltar' : '⏳ Guardada neste aparelho: o servidor está lento e ela vai sozinha');
+      fim(true); return;
+    }
+    diz('⚠️ Não salvou: ' + e.message + '. O texto continua aqui.');
+    toast('⚠️ A anotação de ' + (nomeDoRaf(a.raf) || a.raf) + ' não salvou: ' + e.message + '. O texto continua na caixa.', 9000);
+    fim(false);
+  });
+  function diz(m) { if (obsSt[a.raf]) obsSt[a.raf].textContent = m; }   /* na caixa que está na tela agora: o redesenho troca a caixa */
+  function fim(guardou) {
+    if (obsIndo[a.raf] === v) delete obsIndo[a.raf];
+    if (guardou && obsRasc[a.raf] && obsRasc[a.raf].v.trim() === v) delete obsRasc[a.raf];   /* digitou mais: o resto continua por salvar */
+  }
+}
+/* liga a caixa de texto (a do planner e a da chamada kids) */
+function ligaObs(ta, st, a) {
+  ta.value = obsAtual(a.raf); obsSt[a.raf] = st;
+  ta.addEventListener('input', function () { obsDigita(a, ta.value); st.textContent = ''; clearTimeout(obsTimer[a.raf]); obsTimer[a.raf] = setTimeout(function () { salvaObs(a); }, 1200); });
+  ta.addEventListener('blur', function () { clearTimeout(obsTimer[a.raf]); salvaObs(a); });
+}
+/* fechou a página com texto por salvar: ele entra na fila do aparelho */
+function guardaObsPendentes() {
+  Object.keys(obsRasc).forEach(function (raf) {
+    var r = obsRasc[raf], v = r.v.trim();
+    if (v !== obsGravada(raf)) filaAcao('obs|' + raf, { action: 'plannerProf', raf: raf, book: r.book, patch: { obs: v } });
+  });
+}
+window.addEventListener('pagehide', guardaObsPendentes);
+/* redesenhar com o professor escrevendo: o cursor volta para onde estava */
+function comFocoNaObs(fn) {
+  var el = document.activeElement, dono = el && el.tagName === 'TEXTAREA' && el.closest && el.closest('.obs, .ak-obs') ? el.closest('.al[data-raf]') : null;
+  var raf = dono && dono.dataset.raf, i = dono && el.selectionStart, f = dono && el.selectionEnd;
+  fn();
+  if (!raf) return;
+  var novo = document.querySelector('.al[data-raf="' + raf + '"] .obs textarea, .al[data-raf="' + raf + '"] .ak-obs textarea');
+  if (novo && novo !== document.activeElement) { novo.focus({ preventScroll: true }); try { novo.setSelectionRange(i, f); } catch (e) {} }
+}
 function caixaObs(a) {
   var box = document.createElement('div'); box.className = 'obs';
-  var d = estado.dados[a.raf] || {}; var atual = (d.planner && d.planner.obs) || '';
   box.innerHTML = '<label>📝 Anotações · só professores</label>' +
     '<textarea maxlength="600" placeholder="Ex.: aniversário na próxima aula; conversar com a família; pediu mais exercícios de listening…"></textarea>' +
     '<div class="st"></div>' +
@@ -2030,27 +2104,8 @@ function caixaObs(a) {
   btMandar.addEventListener('click', function () { fiskCounselingGaveta(ctxCounseling(ta.value.trim())); });
   function pintaEc() { btMandar.hidden = !ta.value.trim(); }
   ta.addEventListener('input', pintaEc);
-  ta.value = atual;
+  ligaObs(ta, st, a);
   pintaEc();
-  function salvar() {
-    var v = ta.value.trim();
-    if (v === ((estado.dados[a.raf] || {}).planner || {}).obs && v !== '') return;
-    if (!v && !atual) return;
-    st.textContent = 'Salvando…';
-    post({ action: 'plannerProf', raf: a.raf, book: a.book, patch: { obs: v } }).then(function (r) {
-      if (r.planner) estado.dados[a.raf] = Object.assign(estado.dados[a.raf] || {}, { planner: r.planner });
-      atual = v; st.textContent = v ? '✓ Salvo' : '✓ Apagado';
-    }).catch(function (e) {
-      if (ehDeRede(e)) {
-        filaAcao('obs|' + a.raf, { action: 'plannerProf', raf: a.raf, book: a.book, patch: { obs: v } });
-        var dd = estado.dados[a.raf] = estado.dados[a.raf] || {}; dd.planner = dd.planner || {}; dd.planner.obs = v; atual = v;
-        st.textContent = '📴 Guardado sem internet: vai quando a rede voltar'; return;
-      }
-      st.textContent = '⚠️ Não salvou: ' + e.message;
-    });
-  }
-  ta.addEventListener('input', function () { st.textContent = ''; clearTimeout(obsTimer[a.raf]); obsTimer[a.raf] = setTimeout(salvar, 1200); });
-  ta.addEventListener('blur', function () { clearTimeout(obsTimer[a.raf]); salvar(); });
   return box;
 }
 
@@ -2112,6 +2167,8 @@ var pendentes = {};
 function aplicaPendentes(raf, planner) {
   var p = pendentes[raf] || {};
   planner.itens = planner.itens || {};
+  /* resposta que saiu do servidor antes da anotação ser gravada não traz a antiga de volta */
+  if (obsSalva[raf]) { if (Date.now() - obsSalva[raf].t < 60000) planner.obs = obsSalva[raf].v; else delete obsSalva[raf]; }
   Object.keys(p).forEach(function (id) {
     var marca = p[id], it = Object.assign({}, planner.itens[id] || {});
     delete it.ant; if ('p' in marca) { delete it.pp; if (marca.p) { it.p = 1; it.pq = it.pq || (sessao() || {}).name || 'você'; it.pt = it.pt || Date.now(); } else { delete it.p; delete it.pq; delete it.pt; } }
@@ -2148,7 +2205,8 @@ function ehDeRede(e) {
   var m = String((e && e.message) || e || '');
   return (e instanceof TypeError) || /failed to fetch|load failed|networkerror|network request/i.test(m);
 }
-function ehLento(e) { return typeof fiskEhTimeout === 'function' && fiskEhTimeout(e); }
+/* demorou, está ocupado ou respondeu uma página de erro: não é recusa e não é falta de internet */
+function ehLento(e) { return (typeof fiskEhTimeout === 'function' && fiskEhTimeout(e)) || (!!e && !e.recusa && !ehDeRede(e) && !/sess[ãa]o/i.test(e.message || '')); }
 /* Auditoria de 26/10/2026, três regras novas:
    · cada marca guardada leva a DATA da aula e o NOME de quem marcou. Sem a data, a marca de segunda enviada
      na quarta caía na aula de quarta; com ela, o servidor grava no planner e recusa o card fora do dia;
@@ -2186,6 +2244,7 @@ function filaTira(raf, id) {
 }
 function filaEnfileira(item) {
   item.data = item.data || hojeIsoTH(); item.quem = item.quem || (sessao() || {}).name || '';
+  if (!item.nome && item.raf) item.nome = nomeDoRaf(item.raf);
   var f = filaLe().filter(function (it) { return filaChave(it) !== filaChave(item); });
   f.push(item); filaGrava(f);
 }
@@ -2200,6 +2259,21 @@ function pintaFilaOff() {
   el.querySelector('[data-fila-agora]').addEventListener('click', function () { filaDrena(true); });
 }
 var filaEnviando = false;
+function nomeDoRaf(raf) { var a = (estado.alunos || []).filter(function (x) { return x.raf === raf; })[0]; return a ? String(a.nome || '').replace(/\s*\([^)]*\)/g, '').trim() : ''; }
+/* o que era, de quem e de que dia: se o servidor recusar, o professor precisa saber o que refazer */
+function filaDescreve(it) {
+  var b = it.acao || { action: 'plannerProf', patch: it.patch || {} }, p = b.patch || {}, ids = Object.keys(p.itens || {}), o;
+  if (b.action === 'plannerFalta') o = b.desfazer ? 'a falta desfeita' : 'a falta';
+  else if (b.action === 'plannerPresenca') o = 'a presença';
+  else if (b.action === 'plannerNotaCard') o = 'a anotação para o card';
+  else if (b.action === 'planejamentoSalva') o = 'a ordem da turma ' + (b.turma || '');
+  else if (p.checking) o = 'o Checking ' + (p.checking.licao || '');
+  else if ('obs' in p) o = 'a anotação';
+  else if (p.notas) o = 'a nota';
+  else { var l = /(?:^|[^a-z])l(\d+)/i.exec(ids[0] || ''); o = 'a marca' + (l ? ' da Lesson ' + l[1] : ids[0] ? ' ' + ids[0] : ''); }
+  var d = String(it.data || '').split('-');
+  return o + (it.nome || it.raf ? ' de ' + (it.nome || it.raf) : '') + (d.length === 3 ? ' (' + d[2] + '/' + d[1] + ')' : '');
+}
 function filaDrena(avisar) {
   if (filaEnviando) return;
   var f = filaMinhas(); if (!f.length) return;
@@ -2211,13 +2285,23 @@ function filaDrena(avisar) {
   post(pedido).then(function (r) {
     tira();
     filaEnviando = false;
+    if (pedido.patch && 'obs' in pedido.patch) {   /* a anotação saiu da fila: a tela passa a tê-la como gravada */
+      obsSalva[pedido.raf] = { v: pedido.patch.obs, t: Date.now() };
+      var de = estado.dados[pedido.raf]; if (de && de.planner) de.planner.obs = pedido.patch.obs;
+    }
     if (r && r.card && r.card.ok === false && /aula de hoje/.test(r.card.motivo || '')) toast('📇 Uma marca guardada de outro dia foi para o planner, mas não para o card: lance a presença no card à mão.', 7000);
     if (filaMinhas().length) filaDrena(avisar); else toast('✓ Marcas guardadas enviadas.');
   }).catch(function (e) {
     filaEnviando = false;
     if (/sess[ãa]o/i.test(e.message || '')) { if (avisar) toast('⚠️ Sua sessão expirou. Entre de novo no Hub: as marcas guardadas continuam aqui e vão depois.', 7000); return; }
-    if (ehLento(e)) { if (avisar) toast('⏳ O servidor ainda está lento. As marcas continuam guardadas e vão na próxima tentativa.'); return; }
-    if (!ehDeRede(e)) { tira(); toast('⚠️ Uma marca guardada não foi aceita: ' + e.message); }
+    if (ehLento(e)) {
+      /* vai para o fim da fila: se for só este pedido que não passa, os outros não ficam presos atrás dele */
+      var resto = filaLe(), i = resto.findIndex(function (it) { return filaChave(it) === chave && it.quando === item.quando; });
+      if (i > -1 && resto.length > 1) { resto.push(resto.splice(i, 1)[0]); filaGrava(resto); }
+      if (avisar) toast('⏳ O servidor ainda está lento. As marcas continuam guardadas e vão na próxima tentativa.');
+      return;
+    }
+    if (!ehDeRede(e)) { tira(); toast('⚠️ O servidor não aceitou ' + filaDescreve(item) + ': ' + e.message + '. Lance de novo.', 15000); if (filaMinhas().length) setTimeout(function () { filaDrena(false); }, 1500); }
     else if (avisar) toast('⚠️ Ainda sem internet. As marcas continuam guardadas.');
   });
 }
@@ -2274,7 +2358,7 @@ function confirmar(a, id, marca) {
 function redesenhar(a) {
   var velho = document.querySelector('.al[data-raf="' + a.raf + '"]');
   var novo = cartaoAluno(a);
-  if (velho) velho.replaceWith(novo); else $('alunos').appendChild(novo);
+  comFocoNaObs(function () { if (velho) velho.replaceWith(novo); else $('alunos').appendChild(novo); });
   if (novo.classList.contains('al')) ligaCartao($('alunos'), novo);
   if (aguia.raf === a.raf) desenhaAguia();
 }
@@ -2756,7 +2840,7 @@ function desenharChamadaKids(caixa) {
   }
   lista.forEach(function (a) {
     var veio = !!estado.atendidos[a.raf], faltou = faltouHoje(a);
-    var obs = ((estado.dados[a.raf] || {}).planner || {}).obs || '';
+    var obs = obsAtual(a.raf);
     var nome = tituloNomeTH(String(a.nome || '').replace(/\([^)]*\)/g, ''));
     var aniv = anivDaSemana(a);
     var el = document.createElement('section'); el.className = 'al al-kids' + (veio ? ' veio' : '') + (faltou ? ' faltou' : '') + (aniv ? ' aniv' : ''); el.dataset.raf = a.raf;
@@ -2768,6 +2852,7 @@ function desenharChamadaKids(caixa) {
       '<button type="button" class="ak-nota' + (obs ? ' tem' : '') + '">📝 Anotações sobre o aluno' + (obs ? ' · tem anotação' : '') + '</button>';
     var nota = document.createElement('div'); nota.className = 'ak-obs'; nota.hidden = true;
     el.appendChild(nota);
+    if (obsRasc[a.raf]) { montaNotaKids(nota, a); nota.hidden = false; }   /* anotação no meio: o redesenho não a fecha */
     el.querySelector('.ak-veio').addEventListener('click', function () {
       if (faltouHoje(a)) { toast('Desfaça a falta antes de marcar que veio.'); return; }
       if (tiraPendente(a)) { desenharTurma(); return; }   /* do "marcar todos" e ainda fora do card: só sai da tela */
@@ -2909,6 +2994,8 @@ function enviarUmAUm(fila, p) {
 function enviaAoSair() { if (estado.turma && !envioCard.rodando && Object.keys(pendCard()).length) enviarPendentesCard({ keepalive: true }); }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') enviaAoSair(); });
 window.addEventListener('pagehide', enviaAoSair);
+/* o Sair chama isto ANTES de apagar a sessão (fiskLimparAoSair): depois dela o pedido ia sem token e a chamada se perdia */
+window.fiskAntesDeSair = function () { guardaObsPendentes(); enviaAoSair(); };
 window.addEventListener('beforeunload', function (e) {
   if (estado.turma && Object.keys(pendCard()).length) { enviaAoSair(); e.preventDefault(); e.returnValue = ''; }
 });
@@ -2992,22 +3079,10 @@ function anivDaSemana(a) {
   return (s.de.slice(5) <= mmdd && mmdd <= s.ate.slice(5)) ? mdBr(mmdd) : '';
 }
 function montaNotaKids(box, a) {
-  var atual = ((estado.dados[a.raf] || {}).planner || {}).obs || '';
   box.innerHTML = '<textarea maxlength="600" placeholder="Ex.: participou muito no storytelling; esqueceu o livro; conversar com a família…"></textarea>' +
     '<div class="st"></div><div class="acoes"><button type="button" data-ak="ec">💬 Enviar anotação para o counseling</button><button type="button" data-ak="card">📇 Enviar anotação para o card</button></div>';
   var ta = box.querySelector('textarea'), st = box.querySelector('.st');
-  ta.value = atual;
-  function salvar() {
-    var v = ta.value.trim();
-    if (v === atual) return;
-    st.textContent = 'Salvando…';
-    post({ action: 'plannerProf', raf: a.raf, book: a.book, patch: { obs: v } }).then(function (r) {
-      if (r.planner) estado.dados[a.raf] = Object.assign(estado.dados[a.raf] || {}, { planner: r.planner });
-      atual = v; st.textContent = v ? '✓ Anotação salva' : '✓ Anotação apagada';
-    }).catch(function (e) { st.textContent = '⚠️ Não salvou: ' + e.message; });
-  }
-  ta.addEventListener('input', function () { st.textContent = ''; clearTimeout(obsTimer[a.raf]); obsTimer[a.raf] = setTimeout(salvar, 1200); });
-  ta.addEventListener('blur', function () { clearTimeout(obsTimer[a.raf]); salvar(); });
+  ligaObs(ta, st, a);
   box.querySelector('[data-ak=ec]').addEventListener('click', function () {
     fiskCounselingGaveta({ escola: estado.escola, professor: estado.prof, turma: estado.turma, aluno: a.nome, estagio: a.book || '', texto: ta.value.trim() });
   });
