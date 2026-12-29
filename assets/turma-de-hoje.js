@@ -3118,7 +3118,7 @@ var PLANO_TURMA_SEM = (function () {
   var hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
   return PLANO_TURMA_SEMS.filter(function (x) { return hoje >= x[0]; })[0][1];
 })();
-var PLANO_TURMA_V = '20261214a';
+var PLANO_TURMA_V = '20261229a';
 /* O PLANO EDITÁVEL (Pedro, 14/12/2026): desde 2027 a coordenação ajusta o plano no Portal da Direção até o semestre
    começar (PlanoTurma-editavel.js, rota planoTurmaPlano). O arquivo assets/plano-turma/<sem>.js vira a SEMENTE: vale
    enquanto ninguém gravou e quando o servidor não responde. A versão do servidor fica 6 h guardada no aparelho. */

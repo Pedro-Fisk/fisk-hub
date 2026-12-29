@@ -822,6 +822,7 @@ window.PLANO_TURMA["2027-1"] = {
      ],
      "links": [],
      "storytelling": "COOL TIMES",
+     "comunicativa": "EASTER",
      "material": "MWY – Cards w/ numbers 1 to 5\nMWR – Picture cards L4\nPHA – Tray, colored papers, salt and paintbrush (optional but desirable) + old magazines TE p.41\nPGS – A4 papers (one for each student)",
      "livros": {
       "Magic Way Yellow Book": {
@@ -1063,7 +1064,6 @@ window.PLANO_TURMA["2027-1"] = {
       15
      ],
      "links": [],
-     "comunicativa": "EASTER",
      "material": "MWY – Video “Let’s have a picnic”\nMWR – Check TE p.120 to see if you’ll do it and prepare for next week’s class\nPGS – a plastic cup w/ soil, seeds and water",
      "livros": {
       "Magic Way Yellow Book": {
@@ -1183,7 +1183,6 @@ window.PLANO_TURMA["2027-1"] = {
       15
      ],
      "links": [],
-     "comunicativa": "EASTER",
      "material": "MWR – Check TE p.120 b4 class\nPHA – Story book + Buddy Masks and paper sheets\nPGS – A4 papers, real leaves and crayons",
      "livros": {
       "Magic Way Yellow Book": {
@@ -3193,6 +3192,7 @@ window.PLANO_TURMA["2027-1"] = {
      ],
      "links": [],
      "storytelling": "CAN I PLAY?",
+     "comunicativa": "EASTER",
      "material": "MERRY: post-it, slips of paper, a bag/box\nFAH:",
      "livros": {
       "Playground Merry-Go-Round": {
@@ -3412,7 +3412,6 @@ window.PLANO_TURMA["2027-1"] = {
       15
      ],
      "links": [],
-     "comunicativa": "EASTER",
      "material": "MERRY: crayons of the rainbow colors | Picture cards\nFAH:",
      "livros": {
       "Playground Merry-Go-Round": {
