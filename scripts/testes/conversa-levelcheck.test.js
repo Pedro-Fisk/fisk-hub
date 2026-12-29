@@ -64,7 +64,7 @@ const semana = () => ({ ok: true, semana: { id: SEMANA, nome: 'Semana 4 - de 22 
     t('a prateleira do Level Check existe, com o mês', r.tem && /Level Check do mês · Fevereiro/.test(r.tit), r.tit);
     t('os três cartões, com o livro', r.cards.length === 3 && r.cards.some((c) => /Essentials 1 · o mês todo/.test(c)), JSON.stringify(r.cards));
     t('é a última prateleira (embaixo da opcional)', r.ultima);
-    t('não vira aba e entra na contagem da semana', r.abas.length === 1 && /· 5$/.test(r.abas[0]), JSON.stringify(r.abas));
+    t('não vira aba e entra na contagem da semana', r.abas.length === 2 && /· 5$/.test(r.abas[0]) && /Conversation Maker$/.test(r.abas[1]), JSON.stringify(r.abas));
     t('nenhum Level Check é o sugerido', r.sug === false);
     t('nenhum Level Check na prateleira principal', !r.principal.some((id) => /^lc/.test(id)), JSON.stringify(r.principal));
     if (process.env.FOTO) await pg.screenshot({ path: process.env.FOTO, fullPage: true });
