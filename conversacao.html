@@ -779,16 +779,15 @@ body.theme-dark .kt-or summary, body.theme-dark .kt-or .kt-txt { color: #f1f5f9;
 .rec.criar .th-criar { display: flex; align-items: center; justify-content: center; cursor: pointer; background: repeating-linear-gradient(45deg, #fff7d6, #fff7d6 12px, #fdf0b8 12px, #fdf0b8 24px); font: 800 1.05rem var(--font-heading, inherit); color: #5b4300; }
 .rec.criar .inf b { white-space: normal; }
 /* A ABA DO CONVERSATION MAKER (29/12/2026) */
-.cm-aba { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.5rem; align-items: center; margin: 14px 0 16px; padding: 1.8rem 2rem; border-radius: 22px; background: linear-gradient(120deg, #1e3a8a, #2563eb); color: #fff; overflow: hidden; }
-.cm-aba h3 { margin: 0 0 .5rem; font: 900 1.7rem/1.15 var(--font-heading, inherit); color: #fff; }
-.cm-aba p { margin: 0 0 1.1rem; font-size: 1.02rem; line-height: 1.5; max-width: 56ch; color: #e6eeff; }
-.cm-aba .bt { background: #fde047; color: #422006; font-size: 1.05rem; padding: .75rem 1.3rem; }
-.cm-aba .bt:hover { background: #facc15; }
-.cm-aba small { display: block; margin-top: .8rem; font-weight: 700; font-size: .88rem; color: #dbe7ff; }
-.cm-aba-arte { display: flex; flex-direction: column; gap: .7rem; }
-.cm-aba-arte i { font: 800 1rem/1.3 var(--font-body, inherit); background: #fff; color: #0f172a; padding: .75rem 1rem; border-radius: 18px 18px 18px 4px; max-width: 86%; box-shadow: 0 8px 20px rgba(2,12,40,.25); }
-.cm-aba-arte .b { align-self: flex-end; border-radius: 18px 18px 4px 18px; background: #fde047; color: #422006; }
-@media (max-width: 760px) { .cm-aba { grid-template-columns: 1fr; padding: 1.3rem 1.1rem; } .cm-aba h3 { font-size: 1.4rem; } .cm-aba .bt { width: 100%; } }
+.cm-fixo { padding: 0 1.4rem 1.6rem; position: relative; }
+.cm-fixo[hidden] { display: none; }
+.cm-fixo iframe { display: block; width: 100%; height: calc(100dvh - 60px); border: 0; background: transparent; color-scheme: light; }
+.cm-fixo.abrindo iframe { opacity: 0; }
+.cm-fixo .espera { position: absolute; left: 0; right: 0; top: 2rem; } .cm-fixo:not(.abrindo) .espera { display: none; }
+.cm-fixo .cm-ok { margin: 0 0 .8rem; padding: .7rem 1rem; border-radius: 14px; background: #dcfce7; color: #14532d; font-weight: 800; } .cm-fixo .cm-ok[hidden] { display: none; }
+.cm-fixo.cheia iframe { position: fixed; inset: 0; width: 100vw; height: 100dvh !important; z-index: 9000; background: #0b0e14; }
+#corpo.na-cm { padding-bottom: 0; } #corpo.na-cm [data-grade] { min-height: 0; } #corpo.na-cm .vis { visibility: hidden; }
+@media (max-width: 760px) { .cm-fixo { padding: 0 .5rem 1rem; } }
 .cm-criar { position: fixed; inset: 0; z-index: 9000; background: #0b0e14; display: flex; flex-direction: column; }
 .cm-criar[hidden] { display: none; }
 .cm-criar .cm-barra { display: flex; align-items: center; gap: .8rem; padding: .55rem .9rem; background: var(--ui, #1e3a8a); color: #fff; flex-wrap: wrap; }
@@ -823,6 +822,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
        </div></div>
       </div>
       <div class="corpo" id="corpo"><div class="espera"><i></i> <span data-i18n="buscando">Buscando as atividades da semana…</span></div></div>
+      <div class="cm-fixo" id="cmFixo" hidden></div>
     </div>
   </main>
 </div>
@@ -911,8 +911,8 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       alSem: 'Sem atividade principal: {n}', alDuas: 'Mais de uma principal: {n}',
       ajDica: 'Direção: arraste os cartões entre as prateleiras para escolher a principal e a opcional.', ajSolte: 'Solte uma atividade aqui',
       ajFoiOpc: '"{a}" agora é opcional', ajTipoDrive: 'Também move o arquivo no Drive (Voltar ao original não desfaz a pasta).', ajMovido: 'movida no Drive para {p}', ajFoiPri: '"{a}" agora é principal',
-      cmAbaTit: 'Crie a sua própria conversação', cmAbaTxt: 'Escolha o tema, o nível e a faixa etária. O Conversation Maker escreve as perguntas, o vocabulário e o Language Game, com os slides prontos para a TV. Você confere a prévia, ajusta o que quiser e salva no portal.', cmAbaOnde: 'O que você salvar fica na aba Minhas conversações.', cmAbaBt: 'Criar uma conversação', cmAbaBarra: 'Conversation Maker', cmAbaSalva: '✓ "{a}" foi salva em Minhas conversações', criarTit: 'Criar com o Conversation Maker', criarTg: 'VOCÊ CRIA', criarDica: 'Nesta semana a conversação é sua: escolha o tema, gere, confira a prévia e salve no portal.',
-      criarBt: '✨ Criar a atividade', criarVolta: '← Voltar para a Conversação', criarAba: 'Abrir em outra aba', criarBarra: 'Conversation Maker · atividade da semana',
+      cmAbaSalva: '✓ "{a}" foi salva em Minhas conversações', criarTit: 'Criar com o Conversation Maker', criarTg: 'VOCÊ CRIA', criarDica: 'Nesta semana a conversação é sua: escolha o tema, gere, confira a prévia e salve no portal.',
+      criarBt: '✨ Criar a atividade', criarVolta: '← Voltar para a Conversação', criarAba: 'Abrir em outra aba', cmAbaAbre: 'Abrindo o Conversation Maker…', criarBarra: 'Conversation Maker · atividade da semana',
       criarSalva: '✓ "{a}" foi salva e já está nesta semana', criarMinha: '🧩 Criada por você', ktTit: 'Kids e Teens · orientações da coordenação', ktAba: '🧸 Kids e Teens',
       opcional: '✨ Atividade opcional', opcionais: '✨ Atividades opcionais', favAba: '⭐ Favoritas', favPor: 'Favoritar', favTirar: 'Tirar das favoritas', favPos: '⭐ Guardada nas Favoritas', favTirou: 'Saiu das Favoritas', adultos: '💼 Adultos · Work Talks', lcPrat: '🎧 Level Check do mês · {m}', lcLivro: '📘 {l} · o mês todo', daSemana: '📅 Da semana', minhas: 'Minhas conversações', acervo: 'Da equipe', arTit: 'Realidade aumentada: os alunos abrem objetos em 3D no celular pelo QR da atividade',
       jaUsou: 'Já usou? Sua nota: ', media: 'média {m} de {n}', semNota: 'ninguém deu nota ainda', salvando: 'salvando…',
@@ -998,8 +998,8 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       alSem: 'No main activity: {n}', alDuas: 'More than one main activity: {n}',
       ajDica: 'Management: drag the cards between the shelves to pick the main and the optional activity.', ajSolte: 'Drop an activity here',
       ajFoiOpc: '"{a}" is now optional', ajTipoDrive: 'Also moves the file in Drive (Back to the original does not undo the folder).', ajMovido: 'moved in Drive to {p}', ajFoiPri: '"{a}" is now the main activity',
-      cmAbaTit: 'Create your own conversation', cmAbaTxt: 'Choose the topic, the level and the age group. The Conversation Maker writes the questions, the vocabulary and the Language Game, with slides ready for the TV. You check the preview, adjust anything you like and save it to the portal.', cmAbaOnde: 'What you save stays in the My conversations tab.', cmAbaBt: 'Create a conversation', cmAbaBarra: 'Conversation Maker', cmAbaSalva: '✓ "{a}" was saved to My conversations', criarTit: 'Create with the Conversation Maker', criarTg: 'YOU CREATE', criarDica: 'This week the conversation is yours: pick the topic, generate, check the preview and save it to the portal.',
-      criarBt: '✨ Create the activity', criarVolta: '← Back to Conversation', criarAba: 'Open in a new tab', criarBarra: 'Conversation Maker · this week\'s activity',
+      cmAbaSalva: '✓ "{a}" was saved to My conversations', criarTit: 'Create with the Conversation Maker', criarTg: 'YOU CREATE', criarDica: 'This week the conversation is yours: pick the topic, generate, check the preview and save it to the portal.',
+      criarBt: '✨ Create the activity', criarVolta: '← Back to Conversation', criarAba: 'Open in a new tab', cmAbaAbre: 'Opening the Conversation Maker…', criarBarra: 'Conversation Maker · this week\'s activity',
       criarSalva: '✓ "{a}" was saved and is already in this week', criarMinha: '🧩 Created by you', ktTit: 'Kids & Teens · notes from the coordinator', ktAba: '🧸 Kids & Teens',
       opcional: '✨ Optional activity', opcionais: '✨ Optional activities', favAba: '⭐ Favorites', favPor: 'Add to favorites', favTirar: 'Remove from favorites', favPos: '⭐ Saved to Favorites', favTirou: 'Removed from Favorites', adultos: '💼 Adults · Work Talks', lcPrat: '🎧 Level Check of the month · {m}', lcLivro: '📘 {l} · all month', daSemana: '📅 This week', minhas: 'My conversations', acervo: 'Team Library', arTit: 'Augmented reality: students open 3D objects on their phones from the activity QR code',
       jaUsou: 'Used it? Your rating: ', media: 'average {m} · {n} rated', semNota: 'no ratings yet', salvando: 'saving…',
@@ -1078,8 +1078,8 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       alSem: 'Sin actividad principal: {n}', alDuas: 'Más de una principal: {n}',
       ajDica: 'Dirección: arrastra las tarjetas entre los estantes para elegir la principal y la opcional.', ajSolte: 'Suelta una actividad aquí',
       ajFoiOpc: '"{a}" ahora es opcional', ajTipoDrive: 'También mueve el archivo en el Drive (Volver al original no deshace la carpeta).', ajMovido: 'movida en el Drive a {p}', ajFoiPri: '"{a}" ahora es principal',
-      cmAbaTit: 'Crea tu propia conversación', cmAbaTxt: 'Elige el tema, el nivel y la edad. El Conversation Maker escribe las preguntas, el vocabulario y el Language Game, con las diapositivas listas para la TV. Revisas la vista previa, ajustas lo que quieras y guardas en el portal.', cmAbaOnde: 'Lo que guardes queda en la pestaña Mis conversaciones.', cmAbaBt: 'Crear una conversación', cmAbaBarra: 'Conversation Maker', cmAbaSalva: '✓ "{a}" se guardó en Mis conversaciones', criarTit: 'Crear con el Conversation Maker', criarTg: 'TÚ CREAS', criarDica: 'Esta semana la conversación es tuya: elige el tema, genera, revisa la vista previa y guárdala en el portal.',
-      criarBt: '✨ Crear la actividad', criarVolta: '← Volver a Conversación', criarAba: 'Abrir en otra pestaña', criarBarra: 'Conversation Maker · actividad de la semana',
+      cmAbaSalva: '✓ "{a}" se guardó en Mis conversaciones', criarTit: 'Crear con el Conversation Maker', criarTg: 'TÚ CREAS', criarDica: 'Esta semana la conversación es tuya: elige el tema, genera, revisa la vista previa y guárdala en el portal.',
+      criarBt: '✨ Crear la actividad', criarVolta: '← Volver a Conversación', criarAba: 'Abrir en otra pestaña', cmAbaAbre: 'Abriendo el Conversation Maker…', criarBarra: 'Conversation Maker · actividad de la semana',
       criarSalva: '✓ "{a}" se guardó y ya está en esta semana', criarMinha: '🧩 Creada por ti', ktTit: 'Kids y Teens · orientaciones de la coordinación', ktAba: '🧸 Kids y Teens',
       opcional: '✨ Actividad opcional', opcionais: '✨ Actividades opcionales', favAba: '⭐ Favoritas', favPor: 'Marcar como favorita', favTirar: 'Quitar de favoritas', favPos: '⭐ Guardada en Favoritas', favTirou: 'Salió de Favoritas', adultos: '💼 Adultos · Work Talks', lcPrat: '🎧 Level Check del mes · {m}', lcLivro: '📘 {l} · todo el mes', daSemana: '📅 De la semana', minhas: 'Mis conversaciones', acervo: 'Del equipo', arTit: 'Realidad aumentada: los alumnos abren objetos en 3D en el celular con el QR de la actividad',
       jaUsou: '¿Ya la usaste? Tu nota: ', media: 'promedio {m} de {n}', semNota: 'nadie la calificó todavía', salvando: 'guardando…',
@@ -1607,7 +1607,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     h += '<h3 class="sub">' + esc(T('desta')) + '</h3><div class="tabs-lin"><div class="tabs">' + grupos.map(function (g) {
       return '<button type="button" title="' + esc(g.rot) + '" data-aba="' + esc(g.k) + '"' + (g.k === aba ? ' class="on"' : '') + '>' + esc(g.rot) + (g.semConta ? '' : ' · ' + (g.itens.length + (g.opcionais || []).length + (g.adultos || []).length + (g.lcs || []).length)) + '</button>'; }).join('') + '</div>' + visBarra(niveisAqui, perfisAqui) + '</div>';
     grupos.forEach(function (g) {
-      if (g.k === CMABA) { h += '<div data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + painelCm() + '</div>'; return; }
+      if (g.k === CMABA) { h += '<div data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + '</div>'; return; }
       var cards = function (l) {
         var f = l.filter(visPassa);
         if (!f.length && visFiltrando() && l.length) return '<div class="prat-vazia vis-nada">' + esc(BUSCA || NAOUSEI ? T('visNadaFiltro') : T('visNada', { n: [FILTRO ? visRot(FILTRO) : '', PERFIL ? rotPerfil(PERFIL) : ''].filter(String).join(' ') })) + '</div>';
@@ -1632,10 +1632,10 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       h += '<div data-grade="' + esc(g.k) + '"' + (g.k === aba ? '' : ' hidden') + '>' + (g.itens.length ? '<h3 class="sub prat-tit">' + esc(T('principal')) + '</h3><div class="grade">' + cards(g.itens) + '</div>' : '') +
         ((g.opcionais || []).length ? '<div class="prat-opc"><h3 class="sub prat-tit">' + esc(T('opcionais')) + '</h3><div class="grade">' + opcs(g.opcionais) + '</div></div>' : '') + adu + '</div>';
     });
-    $('corpo').className = 'corpo' + (VIS.modo === 'compacto' ? ' v-compacto' : VIS.modo === 'lista' ? ' v-lista' : '') + (VIS.mini ? '' : ' v-semmini');
+    $('corpo').className = 'corpo' + (aba === CMABA ? ' na-cm' : '') + (VIS.modo === 'compacto' ? ' v-compacto' : VIS.modo === 'lista' ? ' v-lista' : '') + (VIS.mini ? '' : ' v-semmini');
     $('corpo').innerHTML = h;
     $('bOff').onclick = offClique;
-    marcaOffline(); observaMiniaturas(); ajustaTitulos();
+    marcaOffline(); observaMiniaturas(); ajustaTitulos(); cmPainel();
   }
 
   /* ── A VISUALIZAÇÃO (Pedro, 03/12/2026: "modos de visualização, ver as thumbnails ou não, em lista ou blocos"; para
@@ -1937,7 +1937,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     });
   }
   function ehPrincipal(it) { return it.papel ? it.papel === 'principal' : !it.grupo; }
-  var CMABA = 'Conversation Maker', CM_LIVRE = { id: 'cm-livre', tipo: 'criar', livre: true };
+  var CMABA = 'Conversation Maker';
   function gruposDe() {
     var semana = [], out = [], extras = [], opcionais = [], adultos = [], lcs = [];
     Object.keys(dados.idiomas || {}).forEach(function (idioma) {
@@ -2028,10 +2028,45 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
      a marca). Quando o professor salva no portal, o CM avisa por postMessage e a semana é buscada de novo: a atividade
      dele aparece na hora, marcada "Criada por você", e também em Minhas conversações. */
   var CM_SITE = 'https://conversation-maker.vercel.app';
-  function painelCm() {
-    return '<section class="cm-aba"><div class="cm-aba-tx"><h3>' + esc(T('cmAbaTit')) + '</h3><p>' + esc(T('cmAbaTxt')) + '</p>' +
-      '<button type="button" class="bt" data-criar="' + CM_LIVRE.id + '">' + esc(T('cmAbaBt')) + '</button><small>' + esc(T('cmAbaOnde')) + '</small></div>' +
-      '<div class="cm-aba-arte" aria-hidden="true"><i class="a">Do you prefer mornings or evenings? Why?</i><i class="b">What would you do with a free day?</i><i class="c">¿Qué te hace reír?</i></div></section>';
+  /* A FERRAMENTA DENTRO DA ABA (Pedro, 29/12/2026: "não queria que tivesse só um botão, queria que tivesse fisicamente a
+     ferramenta ali dentro dessa aba"): o CM mora em #cmFixo, FORA do #corpo, porque o #corpo é refeito a cada
+     desenhaLista() e um iframe refeito recarrega e perde o que o professor escreveu. Abre na primeira visita à aba e
+     fica: trocar de aba, de semana ou abrir uma atividade não apaga nada. O iframe tem a altura do conteúdo (o CM avisa)
+     e quem rola é esta página; daqui vai o pedaço visível, para os avisos do CM aparecerem no meio da tela. */
+  function cmPainel() {
+    var cx = $('cmFixo'), na = aba === CMABA;
+    $('corpo').classList.toggle('na-cm', na); cx.hidden = !na;
+    if (!na) return;
+    if (!$('cmPainel')) {
+      cx.classList.add('abrindo');
+      cx.innerHTML = '<div class="cm-ok" id="cmOk" role="status" hidden></div><div class="espera"><i></i> <span>' + esc(T('cmAbaAbre')) + '</span></div><iframe id="cmPainel" title="Conversation Maker" allow="microphone; clipboard-write; autoplay; fullscreen"></iframe>';
+      $('cmPainel').onload = function () { cx.classList.remove('abrindo'); cmTema(); cmJanela(); };
+      $('cmPainel').src = criarUrl(null);
+    }
+    cmJanela();
+  }
+  function cmManda(m) { var f = $('cmPainel'); if (f && f.contentWindow) f.contentWindow.postMessage(m, CM_SITE); }
+  function cmTema() { if (!$('cmFixo').classList.contains('abrindo')) cmManda({ fiskHub: 'tema', escuro: document.body.classList.contains('theme-dark') }); }
+  var cmQuadro = 0;
+  function cmJanela() {
+    if (cmQuadro || !$('cmPainel') || $('cmFixo').hidden || $('cmFixo').classList.contains('abrindo')) return;
+    cmQuadro = requestAnimationFrame(function () {
+      cmQuadro = 0; var r = $('cmPainel').getBoundingClientRect(), topo = Math.max(0, -r.top), fim = Math.min(r.height, window.innerHeight - r.top);
+      cmManda({ fiskHub: 'janela', topo: topo, alto: Math.max(0, fim - topo) });
+    });
+  }
+  window.addEventListener('scroll', cmJanela, { passive: true }); window.addEventListener('resize', cmJanela);
+  new MutationObserver(cmTema).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  function cmPainelOuve(d) {
+    var f = $('cmPainel'), cx = $('cmFixo');
+    if (d.fiskCm === 'altura' && +d.h > 200) { f.style.height = Math.ceil(+d.h) + 'px'; if (cx.classList.contains('abrindo')) { cx.classList.remove('abrindo'); cmTema(); } cmJanela(); }
+    else if (d.fiskCm === 'rola') {
+      var y = f.getBoundingClientRect().top + window.scrollY + (+d.y || 0);
+      window.scrollTo({ top: Math.max(0, d.meio ? y - (window.innerHeight - (+d.h || 0)) / 2 : y - 12), behavior: 'smooth' });
+    } else if (d.fiskCm === 'cheia') {   /* a prévia dos slides usa a tela inteira; o lugar do iframe na página fica guardado */
+      cx.style.minHeight = d.sim ? cx.offsetHeight + 'px' : '';
+      cx.classList.toggle('cheia', !!d.sim); document.documentElement.classList.toggle('cm-aberto', !!d.sim); cmJanela();
+    }
   }
   function cartaoCriar(it) {
     var es = it._idioma === 'Español';
@@ -2043,23 +2078,21 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   }
   /* a turma da hora no vocabulário do CM: a linha (nível) e a coluna (faixa) da tabela nível × faixa do novo.html */
   function criarTurma(it) {
-    var t = turmaBase(), es = it.livre ? !!t && t.idioma === 'Español' : it._idioma === 'Español', out = { lingua: es ? 'es' : 'en', nivel: '', faixa: '' };
+    var t = turmaBase(), es = it ? it._idioma === 'Español' : !!t && t.idioma === 'Español', out = { lingua: es ? 'es' : 'en', nivel: '', faixa: '' };
     if (!t || (t.idioma || 'English') !== (es ? 'Español' : 'English')) return out;
     if (es) { var m = /INMEDIATO\D*([123])/.exec(csemTiraAcento(t.livro || '').toUpperCase()); out.nivel = m ? ['', 'spanish_basic', 'spanish_intermediate', 'spanish_advanced'][+m[1]] : ''; }
     else out.nivel = ({ Teens: 'teens', Basic: 'basic', Intermediate: 'intermediate', Advanced: 'advanced' })[t.nivel] || '';
     if (out.nivel) out.faixa = t.nivel === 'Teens' ? 'preteens' : t.perfil === 'Adultos' ? 'adults' : 'teens';
     return out;
   }
-  function criarUrl(it) {
+  function criarUrl(it) {   /* sem o item: a aba do Conversation Maker, que não é de semana nenhuma */
     var tm = criarTurma(it), nome = (dados && dados.semana && dados.semana.nome) || '';
-    if (it.livre) return CM_SITE + '/novo.html?hub=1&lingua=' + tm.lingua + (tm.nivel ? '&nivel=' + tm.nivel + '&faixa=' + tm.faixa : '') + '#proftok=' + encodeURIComponent(s.token || '');
+    if (!it) return CM_SITE + '/novo.html?hub=1&painel=1&theme=' + (document.body.classList.contains('theme-dark') ? 'dark' : 'light') + '&lingua=' + tm.lingua + (tm.nivel ? '&nivel=' + tm.nivel + '&faixa=' + tm.faixa : '') + '#proftok=' + encodeURIComponent(s.token || '');
     return CM_SITE + '/novo.html?semana=' + encodeURIComponent(semanaId) + '&lingua=' + tm.lingua + (tm.nivel ? '&nivel=' + tm.nivel + '&faixa=' + tm.faixa : '') +
       (nome ? '&semnome=' + encodeURIComponent(rotNomeSemana(nome)) : '') + '#proftok=' + encodeURIComponent(s.token || '');
   }
-  var criarDe = null;
   function criarAbre(it) {
-    if (!it || (!semanaId && !it.livre)) return;
-    criarDe = it;
+    if (!it || !semanaId) return;
     var cx = $('cmCriar');
     if (!cx) {
       cx = document.createElement('div'); cx.id = 'cmCriar'; cx.className = 'cm-criar';
@@ -2067,7 +2100,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       document.body.appendChild(cx);
       $('cmVolta').onclick = criarFecha;
     }
-    $('cmVolta').textContent = T('criarVolta'); $('cmTit').textContent = T(it.livre ? 'cmAbaBarra' : 'criarBarra'); $('cmAba').textContent = T('criarAba'); $('cmMsg').textContent = '';
+    $('cmVolta').textContent = T('criarVolta'); $('cmTit').textContent = T('criarBarra'); $('cmAba').textContent = T('criarAba'); $('cmMsg').textContent = '';
     var u = criarUrl(it);
     $('cmAba').href = u; $('cmFrame').src = u;
     cx.hidden = false; document.documentElement.classList.add('cm-aberto');
@@ -2079,8 +2112,11 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   }
   /* o CM salvou no portal: busca a semana e as Minhas de novo (a atividade nova entra nas duas) */
   window.addEventListener('message', function (e) {
-    if (e.origin !== CM_SITE || !e.data || e.data.fiskCm !== 'salvo') return;
-    var m = $('cmMsg'); if (m) m.textContent = T(criarDe && criarDe.livre ? 'cmAbaSalva' : 'criarSalva', { a: e.data.nome || T('atividade') });
+    if (e.origin !== CM_SITE || !e.data) return;
+    var daAba = !!$('cmPainel') && e.source === $('cmPainel').contentWindow;
+    if (daAba) cmPainelOuve(e.data);
+    if (e.data.fiskCm !== 'salvo') return;
+    var m = $(daAba ? 'cmOk' : 'cmMsg'); if (m) { m.hidden = false; m.textContent = T(daAba ? 'cmAbaSalva' : 'criarSalva', { a: e.data.nome || T('atividade') }); }
     pedeMinhas().then(function (l) { ultMinhas = l; if (dados) { juntaMinhas(l); } });
     buscaSemana(semanaId, 0).then(function (j) { if (j && j.semana && j.semana.id === semanaId) aplica(j); }).catch(function () {});
   });
@@ -2353,13 +2389,13 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
        lugar da tela depois da troca (a lista tem altura mínima, no CSS, para a página não encolher abaixo delas). */
     if ((t = e.target.closest('[data-aba]'))) {
       var y0 = t.getBoundingClientRect().top;
-      aba = t.dataset.aba; [].forEach.call(document.querySelectorAll('[data-aba]'), function (b) { b.classList.toggle('on', b === t); }); [].forEach.call(document.querySelectorAll('[data-grade]'), function (g) { g.hidden = g.dataset.grade !== aba; });
+      aba = t.dataset.aba; [].forEach.call(document.querySelectorAll('[data-aba]'), function (b) { b.classList.toggle('on', b === t); }); [].forEach.call(document.querySelectorAll('[data-grade]'), function (g) { g.hidden = g.dataset.grade !== aba; }); cmPainel();
       var dy = t.getBoundingClientRect().top - y0; if (Math.abs(dy) > 1) window.scrollBy(0, dy);
       observaMiniaturas(); ajustaTitulos(); return; }
     if ((t = e.target.closest('[data-usos]'))) { e.stopPropagation(); usoAbre(t); return; }
     if ((t = e.target.closest('[data-notasdir]'))) { e.stopPropagation(); notasAbre(t.dataset.notasdir); return; }
     if ((t = e.target.closest('[data-mais]'))) { e.stopPropagation(); ajAbre(t); return; }
-    if ((t = e.target.closest('[data-criar]'))) { criarAbre(t.dataset.criar === CM_LIVRE.id ? CM_LIVRE : porId(t.dataset.criar)); return; }
+    if ((t = e.target.closest('[data-criar]'))) { criarAbre(porId(t.dataset.criar)); return; }
     if ((t = e.target.closest('[data-fav]'))) { e.stopPropagation(); favTroca(t.dataset.fav); return; }
     if ((t = e.target.closest('[data-abre]'))) { abre(t.dataset.abre); return; }
     if ((t = e.target.closest('[data-th]'))) {
