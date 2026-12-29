@@ -2330,7 +2330,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     return '<li class="nv' + (sg ? ' sug' : '') + '" data-nv="' + esc(it.id) + '"><button type="button" class="nv-bt" data-abre="' + esc(it.id) + '"' + (it.pronto ? '' : ' disabled') + ' title="' + esc(titulo(it)) + '">' +
       '<span class="nv-cor ' + esc(cor) + '">' + esc(rot) + '</span><span class="nv-tx">' + (sg ? '<em>' + esc(sg) + '</em>' : '') + '<b>' + esc(forte || titulo(it)) + '</b><span data-nvsub="' + esc(it.id) + '"' + (sub ? '' : ' hidden') + '>' + esc(sub) + '</span></span>' +
       '<span class="nv-ar" data-nvar="' + esc(it.id) + '" title="' + esc(T('arTit')) + '"' + (temAR[it.id] ? '' : ' hidden') + '>' + AR_OCULOS + '</span>' + (it.pronto ? '<span class="nv-ir" aria-hidden="true">▶</span>' : '<span class="prep">' + esc(T('emPrep')) + '</span>') + '</button>' +
-      (USOS[it.id] || (DIR && NOTAS[it.id]) ? usoHtml(it) + notaHtml(it) : '') +
+      notaHtml(it) + /* sem o selo das turmas aqui (29/12/2026): ele desalinhava o ▶; continua nos compactos e na lista */
       (it.pronto ? '<button type="button" class="fav' + (ehFav(it.id) ? ' on' : '') + '" data-fav="' + esc(it.id) + '" title="' + esc(T(ehFav(it.id) ? 'favTirar' : 'favPor')) + '" aria-label="' + esc(T(ehFav(it.id) ? 'favTirar' : 'favPor')) + '" aria-pressed="' + ehFav(it.id) + '">' + (ehFav(it.id) ? '★' : '☆') + '</button>' : '') +
       (podeAjustar(it) ? '<button type="button" class="mais' + (it.ajuste ? ' ajustada' : '') + '" data-mais="' + esc(it.id) + '" title="' + esc(T('ajTit')) + '" aria-label="' + esc(T('ajTit')) + '">⋮</button>' : '') + '</li>';
   }
