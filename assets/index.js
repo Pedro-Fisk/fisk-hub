@@ -2436,10 +2436,9 @@
    O carrossel da TV (informativo-tv.html?embed=1) num bloco que abre e fecha como a Minha semana (aberto da primeira
    vez; a escolha fica por conta, hub:infv:<conta>). O iframe só nasce quando o bloco abre, e o PDF fica guardado no
    aparelho pela própria página. Sem informativo enviado, a página avisa (fiskInfv: 'vazio') e o bloco some.
-   POR ENQUANTO SÓ PARA A DIREÇÃO vendo o Hub (master ou "ver como"): para abrir a todos, INFV_SO_DIRECAO = false (e o
-   card da prateleira aparece junto). */
+   Até 18/01/2027 só a direção vê (master ou "ver como"); depois, todos os professores, junto com as outras novidades. */
 (function () {
-  var INFV_SO_DIRECAO = true;
+  var INFV_SO_DIRECAO = !(typeof FISK_NOVIDADES_TODOS !== 'undefined' && FISK_NOVIDADES_TODOS);   /* abre com as novidades, em 18/01/2027 (fisk-shared.js) */
   /* professores que já veem antes de abrir a todos, pelo nome da sessão (vazio: só a direção) */
   var INFV_LIBERADOS = [];
   var s = null; try { s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); } catch (e) {}

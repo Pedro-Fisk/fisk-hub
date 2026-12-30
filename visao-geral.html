@@ -222,7 +222,7 @@
 </style>
 </head>
 <body>
-<script>/* as novidades só para a direção até janeiro (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (fkS && (fkS.master || fkS.viewingAs)) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
+<script>/* as novidades: só para a direção até 18/01/2027, depois para todos (fiskNovidades, no kit) */ try { var fkS = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); if (Date.now() >= Date.parse('2027-01-18T00:00:00-03:00') || (fkS && (fkS.master || fkS.viewingAs))) document.documentElement.classList.add('fk-novo'); } catch (e) {}</script>
 <script>try{if(localStorage.getItem("fisk_theme")==="dark")document.body.classList.add("theme-dark");}catch(e){}</script>
 
 <header class="hero">
@@ -289,7 +289,7 @@
   Ferramenta interna das escolas Fisk Taubaté · Caçapava.
 </footer>
 
-<script src="assets/fisk-shared.js?v=6eb1972059"></script>
+<script src="assets/fisk-shared.js?v=61dbb7dd81"></script>
 <script>
 /* ============================================================
    RADAR DA TURMA (22/09/2026). Substitui a Visão Geral das Turmas,

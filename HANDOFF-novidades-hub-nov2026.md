@@ -14,7 +14,7 @@ Leia antes o `CLAUDE.md` de cada repositório: `fisk-hub`, `portal-aluno-fisk` e
 
 1. **Nunca use o travessão** (o "em dash"), em texto, comentário, commit ou interface.
 2. **Só publique (merge na `main`) quando o Pedro disser "pode publicar" ou "publica"**, sempre. Commitar e enviar para o ramo de trabalho pode.
-3. **Todas as novidades ficam só para a direção até janeiro.** O professor continua vendo o Hub como sempre foi. A trava está explicada na seção 2.
+3. **Todas as novidades ficam só para a direção até 18/01/2027.** O professor continua vendo o Hub como sempre foi. A trava está explicada na seção 2.
 4. **Mostre antes de construir.** Quando o Pedro pede um desenho, ele quer mock-ups primeiro, quase sempre 4 opções, e escolhe ou mistura. Depois que ele escolhe, construa de verdade e mande a imagem conferida na bancada.
 5. **Voz é sempre TTS neural** (`edge-tts` gerado offline, ou a Azure como reserva). Nunca a voz do navegador como o que o aluno ouve.
 6. **O backend só sobe por `clasp`, numa sessão LOCAL.** O ambiente da nuvem não tem `clasp`. A nuvem escreve o código e um handoff, e o Pedro roda a implantação na sessão local (seção 8).
@@ -45,9 +45,9 @@ Os fronts **não dependem** do deploy do backend `84fac50`. Podem subir antes ou
   - todo elemento novo do HTML nasce escondido sem a classe, com `html:not(.fk-novo) … { display:none }` ou com o `display:none` de base e o `html.fk-novo` mostrando.
 - **As 15 páginas com a linha de pré-pintura:** `index`, `turma-de-hoje`, `visao-geral`, `aluno`, `corretor-met`, `imprimir`, `2nd-chance`, `termo-atraso`, `counseling`, `centro-de-estudos`, `answer-keys`, `answer-keys-livro`, `answer-keys-provas`, `answer-keys-review`, `boletins`.
   - Página nova que for vestida precisa dessa linha **e** do `<link rel="stylesheet" href="assets/fk-novo.css?v=…">`.
-- **Para abrir a todos em janeiro:** mude `FISK_NOVIDADES_TODOS = true` no `fisk-shared.js` **e** troque a condição das linhas de pré-pintura dessas 15 páginas. O comentário no kit ainda fala em "cinco páginas"; hoje são 15.
+- **ABRE A TODOS SOZINHO EM 18/01/2027** (Pedro, 30/12/2026: "Libera todas as novidades no dia 18.01"): a data está em `FISK_NOVIDADES_ABRE` (`fisk-shared.js`), na linha de pré-pintura das 19 páginas, em `CONV_ABRE_EM` e no `mostraDe` do Fisk Talks. O informativo na TV segue a mesma chave. Mudou a data? Mude em todos e rode `node scripts/testes/novidades-18-janeiro.test.js`.
 - **Travas próprias, separadas desta:**
-  - `CONV_ABRE_EM` (o cartão das Conversações: abre a todos sozinho em 18/01/2027) e `INFV_SO_DIRECAO` (o informativo na TV), no `assets/index.js`;
+  - `CONV_ABRE_EM` (o cartão das Conversações: abre a todos sozinho em 18/01/2027) e `INFV_SO_DIRECAO` (o informativo na TV, que abre com as novidades), no `assets/index.js`;
   - `COORD` em `conversacao.html` (as séries só para a coordenação);
   - o service worker `sw-hub.js` só é registrado com `fiskNovidades()`, e é desligado para os outros.
 - **O que já vale para TODOS os professores**, decidido pelo Pedro:

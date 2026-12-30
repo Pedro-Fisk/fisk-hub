@@ -14,7 +14,7 @@
 window.FISK_PROJETOS = (window.FISK_PROJETOS || []).concat([{
   id: 'fisk-talks-2027-1',
   nome: 'Fisk Talks',
-  mostraDe: '2027-01-30', mostraAte: '2027-07-10',   /* fora desta janela só a direção vê */
+  mostraDe: '2027-01-18', mostraAte: '2027-07-10',   /* fora desta janela só a direção vê */
   informe: { drive: '1aH72i4IV7vYYQLqhDyo8g3HeWMM9EPs6' },
   itens: [
     { k: 'abertura', t: 'Dei a atividade de abertura', atividade: 'Opening', ate: '2027-02-27' },

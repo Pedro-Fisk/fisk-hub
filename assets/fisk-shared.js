@@ -471,14 +471,17 @@ function fiskExigirSessao(el, msg) {
   return null;
 }
 
-/* ═══ AS NOVIDADES DE NOVEMBRO/2026 SÓ PARA A DIREÇÃO, ATÉ JANEIRO (Pedro, 28/11/2026: "quero que agora eles continuem
+/* ═══ AS NOVIDADES DE NOVEMBRO/2026: PARA TODOS OS PROFESSORES A PARTIR DE 18/01/2027 (Pedro, 30/12/2026: "Libera todas as
+   novidades no dia 18.01"). Abre sozinho à meia-noite de Brasília; até lá, só a direção vê. A MESMA DATA está na linha de
+   pré-pintura das 19 páginas (procure por fk-novo) e no Fisk Talks (assets/projetos/fisk-talks-2027-1.js, mostraDe). Para
+   adiar ou antecipar, mude nos três (o teste novidades-18-janeiro confere que são iguais) e rode o bump-version.
+   A história: SÓ PARA A DIREÇÃO, ATÉ JANEIRO (Pedro, 28/11/2026: "quero que agora eles continuem
    vendo o portal como sempre foi; só vou publicar essas mudanças para eles em janeiro") ═══
    A classe `fk-novo` no <html> liga o desenho e o comportamento novos (Minha aula, Radar da Turma, Radar do Aluno,
    Corretor MET, Impressões). Quem a põe é a linha de pré-pintura logo depois do <body> de cada uma dessas páginas
-   (a direção: master ou "ver como"), para não piscar o desenho novo; o kit repete aqui para o caso de a linha faltar.
-   ⚠️ EM JANEIRO, para abrir a todos: FISK_NOVIDADES_TODOS = true aqui E, nas 19 páginas (as 15 do HANDOFF-novidades-hub-nov2026.md, mais raf-temporario, noticias, tutoria e apps, de 29/11), a linha de pré-pintura
-   (procure por fk-novo) passa a pôr a classe sempre. */
-var FISK_NOVIDADES_TODOS = false;
+   (a direção: master ou "ver como"), para não piscar o desenho novo; o kit repete aqui para o caso de a linha faltar. */
+var FISK_NOVIDADES_ABRE = Date.parse('2027-01-18T00:00:00-03:00');
+var FISK_NOVIDADES_TODOS = Date.now() >= FISK_NOVIDADES_ABRE;
 function fiskNovidades() {
   if (FISK_NOVIDADES_TODOS) return true;
   try { var s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); return !!(s && (s.master || s.viewingAs)); } catch (e) { return false; }
