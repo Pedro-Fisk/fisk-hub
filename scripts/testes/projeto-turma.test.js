@@ -33,6 +33,10 @@ t('fora da janela só a direção vê', () => { const c = aula({ hoje: '2026-12-
   const f = aula({ hoje: '2027-07-11' }); f.projetoTurmaMonta(); assert.ok(f.cx.hidden); });
 t('uma lista só, com a data; em espanhol, o nome da atividade em espanhol', async () => { const c = aula(); c.projetoTurmaMonta(); await tick(); const h = c.cx.innerHTML; assert.strictEqual((h.match(/<ul>/g) || []).length, 1); assert.strictEqual((h.match(/data-pjk/g) || []).length, 8); assert.match(h, /Dei a atividade Strong ideas <small>até 30\/04<\/small> <em/);
   const d = aula({ book: 'Inmediato 1' }); d.projetoTurmaMonta(); assert.match(d.cx.innerHTML, /Dei a atividade Ideas fuertes/); });
+t('começa recolhido em toda turma, abre e fecha, e o tique não fecha', async () => { const c = aula(), ab = () => [/aria-expanded="true"/.test(c.cx.innerHTML), !/id="pj-lista" hidden/.test(c.cx.innerHTML)];
+  c.projetoTurmaMonta(); assert.deepStrictEqual(ab(), [false, false]); await tick(); assert.deepStrictEqual(ab(), [false, false]); assert.match(c.cx.innerHTML, /0 de 8/); c.pjAbre(); assert.deepStrictEqual(ab(), [true, true]);
+  c.pjAlterna(O1); await tick(); assert.deepStrictEqual(ab(), [true, true]); assert.match(c.cx.innerHTML, /1 de 8/); c.pjAbre(); assert.deepStrictEqual(ab(), [false, false]); c.pjAbre();
+  c.projetoTurmaEsconde(); c.projetoTurmaMonta(); await tick(); assert.deepStrictEqual(ab(), [false, false]); });
 t('no plantão não aparece', () => { const c = aula(); c.estado.plantao = true; c.projetoTurmaMonta(); assert.ok(c.cx.hidden); });
 t('ticar grava na rota do plano, com #projeto, e volta na próxima leitura', async () => { const c = aula(); c.projetoTurmaMonta(); await tick(); c.pjAlterna(O1); await tick(); const b = c.pedidos.pop();
   assert.deepStrictEqual([b.action, b.livro, b.item, b.semana, b.feito, b.data], ['planoTurmaMarca', '#projeto', O1, '2027-04-30', true, '2027-04-06']);

@@ -9,6 +9,9 @@
    A ATIVIDADE DADA SE MARCA SOZINHA: item com `atividade` é marcado pela conversacao.html (assets/projeto-registro.js); aqui ele
    leva a etiqueta "automático" e continua tocável, para corrigir.
 
+   RECOLHÍVEL, E SEMPRE COMEÇA RECOLHIDO (Pedro, 29/12/2026): a cada turma aberta ele volta fechado, sem guardar a escolha. Fechado,
+   mostra o título, quantos itens já foram e os botões do informe.
+
    ONDE GRAVA: a mesma rota do plano de Kids e Teens (planoTurmaMarca, aba _planoTurma), sem nada novo no servidor. O "livro"
    é '#projeto' (o '#' já é tratado como interno: o Portal da Família, a tutoria e o Wrapped pulam essas linhas) e o item é
    '<projeto>:<item>', até 40 caracteres. A marca é da TURMA: vale para quem substituir o professor.
@@ -16,7 +19,7 @@
    QUEM VÊ: toda turma com pelo menos um aluno fora dos livros de Kids, na janela do projeto; a direção vê antes dela. */
 var PJ_LIVRO = '#projeto';
 var PJ_KIDS = /magic\s*way|\bhello\b|\bslide|see.?saw|merry|\bmaze\b|fun\s*at|\bkids\b|tots|\bbaby\b|infantil/i;
-var pj = { chave: '', p: null, escola: '', turma: '', marcas: {}, leu: false, fila: {}, aviso: '', seq: 0 };   /* fila = os toques desde que a turma abriu */
+var pj = { chave: '', p: null, escola: '', turma: '', marcas: {}, leu: false, fila: {}, aviso: '', aberto: false, seq: 0 };   /* fila = os toques desde que a turma abriu */
 
 function pjDirecao() { var s = sessao() || {}; return !!(s.master || s.viewingAs); }
 /* o projeto que vale para a turma: na janela (ou direção) e com alguém fora dos livros de Kids */
@@ -56,7 +59,7 @@ function projetoTurmaMonta() {
   var p = estado.plantao || !estado.turma || !estado.escola ? null : pjProjetoDa(estado.alunos, estado.turma, hojeIsoTH(), pjDirecao());
   if (!p) { projetoTurmaEsconde(); return; }
   var chave = estado.escola + '|' + estado.turma; if (pj.chave === chave) return;
-  pj = { chave: chave, p: p, escola: estado.escola, turma: estado.turma, marcas: {}, leu: false, fila: {}, seq: pj.seq + 1,
+  pj = { chave: chave, p: p, escola: estado.escola, turma: estado.turma, marcas: {}, leu: false, fila: {}, aberto: false, seq: pj.seq + 1,
     es: typeof fiskPerfilDaTurma === 'function' && fiskPerfilDaTurma({ alunos: estado.alunos, titulo: estado.turma }).idioma === 'Español' };
   var g = null; try { g = JSON.parse(localStorage.getItem(pjCacheK()) || 'null'); } catch (e) {}
   if (g) { pj.marcas = pjAplicaFila(pjSoDoProjetoCache(p, g)); pj.leu = true; }
@@ -89,12 +92,15 @@ function pjInforme(p) {
 }
 function pjDesenha() {
   var cx = $('projeto-turma'); if (!cx || !pj.chave) return;
-  var foco = document.activeElement && cx.contains(document.activeElement) ? document.activeElement.dataset.pjk : '';
-  cx.innerHTML = '<div class="pj-cab"><h2>Checklist ' + esc(pj.p.nome) + '</h2><div class="pj-infs">' + pjInforme(pj.p) + '</div></div>' +
-    (pj.aviso ? '<p class="pj-aviso">' + esc(pj.aviso) + '</p>' : '') + '<ul>' + pj.p.itens.map(pjTique).join('') + '</ul>';
+  var at = document.activeElement, dentro = at && cx.contains(at), foco = !dentro ? '' : at.dataset.pjk ? '[data-pjk="' + at.dataset.pjk + '"]' : at.dataset.pjInforme ? '[data-pj-informe="' + at.dataset.pjInforme + '"]' : '.pj-abre';
+  var feitos = pj.p.itens.filter(function (i) { return pj.marcas[pj.p.id + ':' + i.k]; }).length;
+  cx.innerHTML = '<div class="pj-cab"><h2><button type="button" class="pj-abre" aria-expanded="' + pj.aberto + '" aria-controls="pj-lista"><span class="pj-seta" aria-hidden="true">▸</span><span>Checklist ' + esc(pj.p.nome) +
+    (pj.leu ? ' <small>' + feitos + ' de ' + pj.p.itens.length + '</small>' : '') + '</span></button></h2><div class="pj-infs">' + pjInforme(pj.p) + '</div></div>' +
+    '<div id="pj-lista"' + (pj.aberto ? '' : ' hidden') + '>' + (pj.aviso ? '<p class="pj-aviso">' + esc(pj.aviso) + '</p>' : '') + '<ul>' + pj.p.itens.map(pjTique).join('') + '</ul></div>';
   cx.hidden = false;
-  var volta = foco && cx.querySelector('[data-pjk="' + foco + '"]'); if (volta) volta.focus({ preventScroll: true });
+  var volta = foco && cx.querySelector(foco); if (volta) volta.focus({ preventScroll: true });
 }
+function pjAbre() { if (!pj.chave) return; pj.aberto = !pj.aberto; pjDesenha(); }
 
 /* ── o tique ── um pedido por toque; dois toques no mesmo item saem em ordem; só o último resultado mexe na tela */
 var pjSaindo = {};
@@ -121,7 +127,9 @@ function pjAlterna(k) {
   });
 }
 document.addEventListener('click', function (ev) {
-  var b = ev.target.closest && ev.target.closest('#projeto-turma [data-pjk]'); if (b) pjAlterna(b.dataset.pjk);
+  if (!ev.target.closest) return;
+  var b = ev.target.closest('#projeto-turma [data-pjk]'); if (b) { pjAlterna(b.dataset.pjk); return; }
+  if (ev.target.closest('#projeto-turma .pj-abre')) pjAbre();
 });
 /* a atividade dada agora, em outra aba (assets/projeto-registro.js): pinta sem reler o servidor */
 window.addEventListener('storage', function (ev) {

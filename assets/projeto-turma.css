@@ -1,10 +1,16 @@
 /* o checklist do projeto na Minha aula (assets/projeto-turma.js): uma lista simples, no mesmo painel claro da página */
-#projeto-turma{ max-width: 1500px; margin: 0 auto .9rem; padding: .9rem 1.2rem .8rem; box-sizing: border-box; background: var(--white); color: var(--black);
+#projeto-turma{ max-width: 1500px; margin: 0 auto .9rem; padding: .7rem 1.2rem; box-sizing: border-box; background: var(--white); color: var(--black);
   border: 1px solid var(--surface-border-color); border-left: 5px solid var(--red, #d81f26); border-radius: var(--surface-radius); box-shadow: var(--surface-shadow); }
 #projeto-turma[hidden]{ display: none; }
 html.fk-novo body.th-com-turma.th-recolhido #projeto-turma{ display: none; }
 .pj-cab{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
 #projeto-turma h2{ margin: 0; font-family: var(--font-heading); font-size: 1.15rem; line-height: 1.25; color: var(--black); }
+#projeto-turma h2{ flex: 1 1 260px; }
+.pj-abre{ display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 40px; padding: .2rem .3rem; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pj-abre small{ margin-left: .45rem; font: 700 .9rem/1 var(--font-body); color: var(--gray); white-space: nowrap; }
+.pj-seta{ flex: 0 0 auto; font-size: 1.3rem; line-height: 1; color: #d81f26; transition: transform .15s; }
+.pj-abre[aria-expanded="true"] .pj-seta{ transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce){ .pj-seta{ transition: none; } }
 #projeto-turma ul{ list-style: none; margin: .4rem 0 0; padding: 0; }
 .pj-infs{ display: flex; flex-wrap: wrap; gap: .5rem; }
 .pj-inf{ display: inline-flex; align-items: center; min-height: 40px; box-sizing: border-box; padding: .35rem 1rem; border: 1.5px solid #d81f26; border-radius: 999px; background: #d81f26; color: #fff; font-weight: 800; font-size: .9rem; text-decoration: none; }
@@ -18,7 +24,7 @@ html.fk-novo body.th-com-turma.th-recolhido #projeto-turma{ display: none; }
 .pj-it.on .pj-bx{ background: #d81f26; border-color: #d81f26; }
 .pj-it.on > span:last-child{ color: var(--gray); }
 .pj-it.on small{ display: none; }
-@media (hover: hover) and (pointer: fine){ .pj-it:not(:disabled):hover{ background: rgba(128,128,128,.12); } }
+@media (hover: hover) and (pointer: fine){ .pj-it:not(:disabled):hover, .pj-abre:hover{ background: rgba(128,128,128,.12); } }
 #projeto-turma :focus-visible{ outline: 3px solid #d81f26; outline-offset: 2px; }
 #projeto-turma .pj-aviso{ margin: .5rem 0 0; font-size: .9rem; color: var(--gray); }
-@media (pointer: coarse){ .pj-it, .pj-inf{ min-height: 44px; } }
+@media (pointer: coarse){ .pj-it, .pj-inf, .pj-abre{ min-height: 44px; } }
