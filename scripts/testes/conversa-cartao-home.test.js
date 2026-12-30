@@ -1,5 +1,6 @@
-/* O CARTÃO DA CONVERSAÇÃO NA HOME (29/12/2026): direção e CONV_LIBERADOS veem, os outros professores não; o informativo
- * continua só da direção; trocar de conta sem recarregar decide de novo. Com dublês.
+/* O CARTÃO DA CONVERSAÇÃO NA HOME (29/12/2026): até 18/01/2027 direção e CONV_LIBERADOS veem, os outros
+ * professores não; de 18/01 em diante (CONV_ABRE_EM) todo professor vê, nas duas escolas; o informativo
+ * abre no mesmo dia, com as novidades; trocar de conta sem recarregar decide de novo. Com dublês.
  *   node scripts/testes/conversa-cartao-home.test.js */
 const fs = require('fs'), path = require('path');
 const RAIZ = path.resolve(__dirname, '../..');
@@ -41,6 +42,12 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
     r = await ve(await abre(P('LEONARDO'), DEPOIS)); t('com as aulas de 2027, abre na semana de hoje', r.conv && r.href === 'conversacao.html', r);
     for (const n of ['NICOLE', 'LEONARDO DIAS SILVA', 'ALEX']) { r = await ve(await abre(P(n), ANTES)); t(n + ' não vê', !r.conv && !r.infv, r); }
     r = await ve(await abre(null, ANTES)); t('sem login não vê', !r.conv, r);
+    /* a abertura a todos, em 18/01/2027 à meia-noite de Brasília */
+    const NA_VESPERA = Date.parse('2027-01-17T23:58:00-03:00'), NO_DIA = Date.parse('2027-01-18T00:00:05-03:00'), AULAS = Date.parse('2027-01-27T00:00:05-03:00');
+    r = await ve(await abre(P('NICOLE'), NA_VESPERA)); t('17/01 23h58: professora ainda não vê', !r.conv, r);
+    for (const e of ['Taubaté', 'Caçapava']) { pg = await abre(Object.assign(P('NICOLE'), { escolas: e }), NO_DIA); r = await ve(pg); t('18/01: professora de ' + e + ' vê, aberto em fevereiro, com o informativo', r.conv && r.href === FEV && r.infv && !pg.erros.length, [r, pg.erros]); }
+    r = await ve(await abre(P('NICOLE'), AULAS)); t('27/01: abre na semana de hoje', r.conv && r.href === 'conversacao.html', r);
+    r = await ve(await abre(null, NO_DIA)); t('18/01 sem login: não vê', !r.conv, r);
     r = await ve(await abre(Object.assign(P('PEDRO (DIREÇÃO)'), { master: true }), ANTES)); t('a direção continua vendo, com o informativo', r.conv && r.infv && r.href === 'conversacao.html', r);
     pg = await abre(P('LEONARDO'), ANTES); pg.pedidos.length = 0; await pg.goto(HUB + FEV, { waitUntil: 'domcontentloaded' }); await espera(1500);
     const c = pg.pedidos.find((b) => b.action === 'conversaSemana'); t('a página do Leonardo pede fevereiro de 2027', c && c.mes === '2027-02', c); t('sem erros na página', !pg.erros.length, pg.erros);

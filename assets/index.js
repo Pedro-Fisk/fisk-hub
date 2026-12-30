@@ -2405,11 +2405,13 @@
 
 
 /* ═══ O CARTÃO DA CONVERSAÇÃO DA SEMANA NA HOME ═══
-   Por enquanto a direção (master ou "ver como") e os professores de CONV_LIBERADOS, pelo nome da sessão. O Leonardo entrou
-   em 29/12/2026, a pedido do Pedro. Portão próprio, separado do informativo. Para abrir a todos: CONV_SO_DIRECAO = false. */
+   ABRE A TODOS OS PROFESSORES EM 18/01/2027 (Pedro, 29/12/2026: "preciso que todas as atividades já estejam abertas a partir
+   do dia 18 de janeiro, para os professores"), sozinho, pela data de Brasília (CONV_ABRE_EM). Até lá, só a direção (master ou
+   "ver como") e os professores de CONV_LIBERADOS, pelo nome da sessão (o Leonardo entrou em 29/12/2026). Portão próprio,
+   separado do informativo e das novidades (fiskNovidades). Para adiar ou antecipar, mude só a data. */
 (function () {
-  var CONV_SO_DIRECAO = true, CONV_LIBERADOS = ['LEONARDO'];
-  /* antes das aulas de 2027 a data de hoje cai nas férias, sem atividade: o professor liberado abre já em fevereiro (a direção tem
+  var CONV_ABRE_EM = Date.parse('2027-01-18T00:00:00-03:00'), CONV_LIBERADOS = ['LEONARDO'];
+  /* antes das aulas de 2027 a data de hoje cai nas férias, sem atividade: o professor abre já em fevereiro (a direção tem
      a vitrine do backend, CSEM_VITRINE, com a mesma data) */
   var CONV_FEV_ATE = Date.parse('2027-01-27T00:00:00-03:00');
   var baixou = false;
@@ -2419,7 +2421,7 @@
     var c = document.querySelector('a.card-conv'); if (!c) return;
     var s = null; try { s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); } catch (e) {}
     var direcao = !!(s && s.token && (s.master || s.viewingAs));
-    var mostra = !!(s && s.token) && (direcao || !CONV_SO_DIRECAO || CONV_LIBERADOS.some(function (n) { return nC(n) === nC(s.name); }));
+    var mostra = !!(s && s.token) && (direcao || Date.now() >= CONV_ABRE_EM || CONV_LIBERADOS.some(function (n) { return nC(n) === nC(s.name); }));
     c.style.display = mostra ? '' : 'none';
     c.setAttribute('href', 'conversacao.html' + (mostra && !direcao && Date.now() < CONV_FEV_ATE ? '?mes=2027-02' : ''));
     /* a semana de conversação desce sozinha, em segundo plano, 20 s depois de a home abrir (fiskConvBaixarSemana, no kit) */
@@ -2434,10 +2436,9 @@
    O carrossel da TV (informativo-tv.html?embed=1) num bloco que abre e fecha como a Minha semana (aberto da primeira
    vez; a escolha fica por conta, hub:infv:<conta>). O iframe só nasce quando o bloco abre, e o PDF fica guardado no
    aparelho pela própria página. Sem informativo enviado, a página avisa (fiskInfv: 'vazio') e o bloco some.
-   POR ENQUANTO SÓ PARA A DIREÇÃO vendo o Hub (master ou "ver como"): para abrir a todos, INFV_SO_DIRECAO = false (e o
-   card da prateleira aparece junto). */
+   Até 18/01/2027 só a direção vê (master ou "ver como"); depois, todos os professores, junto com as outras novidades. */
 (function () {
-  var INFV_SO_DIRECAO = true;
+  var INFV_SO_DIRECAO = !(typeof FISK_NOVIDADES_TODOS !== 'undefined' && FISK_NOVIDADES_TODOS);   /* abre com as novidades, em 18/01/2027 (fisk-shared.js) */
   /* professores que já veem antes de abrir a todos, pelo nome da sessão (vazio: só a direção) */
   var INFV_LIBERADOS = [];
   var s = null; try { s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); } catch (e) {}
