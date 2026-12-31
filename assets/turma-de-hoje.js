@@ -1297,10 +1297,14 @@ function convLer() {
 /* a(s) atividade(s) da turma: a mesma regra da conversacao.html (escolheDestaque). TURMA MISTA (Pedro, 28/11/2026,
    opção A): uma por nível com 2 ou mais alunos (fiskPerfilDaTurma().niveis). Devolve [{ it, nivel, alunos }]. */
 function convEscolhe(t, d) {
-  if (!t || !t.nivel || !d || !d.idiomas) return [];
+  if (!t || !d || !d.idiomas) return [];
   var nv = function (it) { return (it.niveis || []).filter(function (n) { return /Teens|Basic|Intermediate|Advanced|Todos/.test(n); })[0] || ''; };
   var pf = function (it) { return (it.niveis || []).filter(function (n) { return /Jovens|Adultos/.test(n); })[0] || ''; };
-  var lista = (d.idiomas[t.idioma] || []).filter(function (it) { return it.pronto && !it.grupo; });
+  var lista = (d.idiomas[t.idioma] || []).filter(function (it) { return it.pronto && (it.papel ? it.papel === 'principal' : !it.grupo); });
+  /* na semana de projeto a sugerida é o projeto, para toda turma menos as de Kids (Pedro, 29/12/2026) */
+  var projeto = lista.filter(function (it) { return /^(project|projeto|proyecto)\s*\d+\b/i.test(String(it.nome || '').trim()); })[0];
+  if (projeto && !/kids|magic\s*way|play\s*(a\s*|and\s*|&\s*)?fun|fun\s*at|infantil|tots|baby/i.test([t.nivel, t.turma, t.livro].join(' '))) return [{ it: projeto, nivel: '', alunos: 0 }];
+  if (!t.nivel) return [];
   var um = function (nivel) {
     var perfil = t.perfil;
     if (nivel === 'Teens' && !lista.some(function (it) { return nv(it) === 'Teens'; })) { nivel = 'Basic'; perfil = 'Jovens'; }
