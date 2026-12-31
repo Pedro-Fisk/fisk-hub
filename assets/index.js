@@ -1392,7 +1392,7 @@
             nada:'Nenhuma novidade sem ler.',
             ntSub:'os três mais recentes', ntTodos:'Ver todos os informes →', ntVazio:'Nenhum informe por enquanto.', ntNovo:'novo', sino:'Abrir a Central de Informes',
             antigos:'Ver os {q} já lidos', antigo1:'Ver o recado já lido', esconder:'Esconder os já lidos',
-            ciente:'Li e estou ciente', urg:'Informe urgente', urgErro:'Não consegui registrar. Confira a internet e tente de novo.', tDir:'Direção', tSec:'Secretaria', tNov:'Novidade', tEsc:'Da escola', nome:'Central de Informes', tAniv:'Aniversário', anTit:'🎂 Aniversariantes da semana', anSub:'de segunda a domingo', anVazio:'Nenhum aluno seu faz aniversário nesta semana.', anRec:'🎂 Aniversariantes desta semana', anHoje:'é hoje!', anProx:'Semana que vem', anProxVazio:'Ninguém na semana que vem.',
+            ciente:'Li e estou ciente', urg:'Informe urgente', tDir:'Direção', tSec:'Secretaria', tNov:'Novidade', tEsc:'Da escola', nome:'Central de Informes', tAniv:'Aniversário', anTit:'🎂 Aniversariantes da semana', anSub:'de segunda a domingo', anVazio:'Nenhum aluno seu faz aniversário nesta semana.', anRec:'🎂 Aniversariantes desta semana', anHoje:'é hoje!', anProx:'Semana que vem', anProxVazio:'Ninguém na semana que vem.',
             ttTit:'🙋 Quem veio ao Centro de Estudos', ttSub:'nas últimas 2 semanas', ttVazio:'Nenhum aluno seu por enquanto.',
             ttLink:'Ver a frequência completa →', vi:'Vi', veio:' foi à tutoria',
             falar:'Ver a Central de Informes', saiu:'As novidades saíram da tela. Para ver de novo, clique no seu nome, lá em cima, e em "Ver as novidades".' },
@@ -1404,7 +1404,7 @@
             nada:'Nothing new to read.',
             ntSub:'the three most recent', ntTodos:'See all notices →', ntVazio:'No notices yet.', ntNovo:'new', sino:'Open the Notice Board',
             antigos:'See the {q} already read', antigo1:'See the notice already read', esconder:'Hide the ones already read',
-            ciente:'Read and acknowledged', urg:'Urgent notice', urgErro:'Could not save. Check the connection and try again.', tDir:'Direction', tSec:'Office', tNov:'What’s new', tEsc:'From the school', nome:'Notice Center', tAniv:'Birthday', anTit:'🎂 Birthdays this week', anSub:'Monday to Sunday', anVazio:'None of your students has a birthday this week.', anRec:'🎂 Birthdays this week', anHoje:'today!', anProx:'Next week', anProxVazio:'No one next week.',
+            ciente:'Read and acknowledged', urg:'Urgent notice', tDir:'Direction', tSec:'Office', tNov:'What’s new', tEsc:'From the school', nome:'Notice Center', tAniv:'Birthday', anTit:'🎂 Birthdays this week', anSub:'Monday to Sunday', anVazio:'None of your students has a birthday this week.', anRec:'🎂 Birthdays this week', anHoje:'today!', anProx:'Next week', anProxVazio:'No one next week.',
             ttTit:'🙋 Who came to Learning Center', ttSub:'in the last 2 weeks', ttVazio:'None of your students so far.',
             ttLink:'See the full attendance →', vi:'Seen', veio:' foi à tutoria',
             falar:'Open the Notice Center', saiu:'The news panel left the screen. To see it again, click your name at the top and choose "See what’s new".' },
@@ -1416,7 +1416,7 @@
             nada:'Ninguna novedad sin leer.',
             ntSub:'los tres más recientes', ntTodos:'Ver todos los avisos →', ntVazio:'Ningún aviso por ahora.', ntNovo:'nuevo', sino:'Abrir la Central de Avisos',
             antigos:'Ver los {q} ya leídos', antigo1:'Ver el aviso ya leído', esconder:'Ocultar los ya leídos',
-            ciente:'Leído y enterado', urg:'Aviso urgente', urgErro:'No pude registrar. Revisa la conexión e inténtalo de nuevo.', tDir:'Dirección', tSec:'Secretaría', tNov:'Novedad', tEsc:'De la escuela', nome:'Central de Informes', tAniv:'Cumpleaños', anTit:'🎂 Cumpleaños de la semana', anSub:'de lunes a domingo', anVazio:'Ningún alumno tuyo cumple años esta semana.', anRec:'🎂 Cumpleaños de esta semana', anHoje:'¡es hoy!', anProx:'La próxima semana', anProxVazio:'Nadie la próxima semana.',
+            ciente:'Leído y enterado', urg:'Aviso urgente', tDir:'Dirección', tSec:'Secretaría', tNov:'Novedad', tEsc:'De la escuela', nome:'Central de Informes', tAniv:'Cumpleaños', anTit:'🎂 Cumpleaños de la semana', anSub:'de lunes a domingo', anVazio:'Ningún alumno tuyo cumple años esta semana.', anRec:'🎂 Cumpleaños de esta semana', anHoje:'¡es hoy!', anProx:'La próxima semana', anProxVazio:'Nadie la próxima semana.',
             ttTit:'🙋 Quién fue al Centro de Estudios', ttSub:'en las últimas 2 semanas', ttVazio:'Ningún alumno tuyo por ahora.',
             ttLink:'Ver la asistencia completa →', vi:'Visto', veio:' foi à tutoria',
             falar:'Ver la Central de Informes', saiu:'Las novedades salieron de la pantalla. Para verlas de nuevo, haz clic en tu nombre, arriba, y en "Ver las novedades".' }
@@ -1521,6 +1521,53 @@
        do Hub, até o professor marcar "Li e estou ciente". Um de cada vez; a direção vendo o Hub de um professor (como) só
        lê, sem a cortina. */
     var URG_VISTO = {};
+    /* A FILA DA CIÊNCIA: { id do informe: { v: 1 marcou / 0 desmarcou, q: quando, ok: quando o servidor confirmou } }, por
+       professor, no aparelho. O que falhar vai de novo a cada leitura do mural (3 min), quando a internet volta e na próxima
+       entrada. A confirmada ainda vale na tela até chegar um mural pedido DEPOIS dela: o guardado no aparelho é de antes, e
+       reabria o informe urgente na volta à home. A chave fica fora dos prefixos que o Sair apaga: só tem o id do informe, nada de aluno. A direção "vendo
+       como" não usa a fila (o pedido iria no nome dela). */
+    var CIENTE_DIAS = 60, cienteMem = {}, cienteIndo = {};
+    function cienteChave(){ return 'fisk_ciente_fila:' + String((sess() || {}).name || ''); }
+    function cienteFila(){
+      if (como()) return {};
+      var k = cienteChave(), f = null;
+      try { f = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+      f = cienteMem[k] || (f && typeof f === 'object' ? f : {});
+      Object.keys(f).forEach(function(id){ if (!f[id] || Date.now() - f[id].q > CIENTE_DIAS * 86400000) delete f[id]; });
+      return f;
+    }
+    function cienteGrava(f){
+      var k = cienteChave(); delete cienteMem[k];
+      try { if (Object.keys(f).length) localStorage.setItem(k, JSON.stringify(f)); else localStorage.removeItem(k); }
+      catch (e) { cienteMem[k] = f; }   /* aparelho sem espaço: vale enquanto a página estiver aberta */
+    }
+    function cienteGuarda(id, marcou){ if (como()) return; var f = cienteFila(); f[id] = { v: marcou ? 1 : 0, q: Date.now() }; cienteGrava(f); cienteManda(); }
+    function cienteManda(){
+      var f = cienteFila(), k = cienteChave();
+      Object.keys(f).forEach(function(id){
+        if (cienteIndo[id] || f[id].ok) return;
+        var foi = f[id]; cienteIndo[id] = 1;
+        post({ action: 'informeCiente', id: id, desfaz: foi.v ? 0 : 1 }).then(function(j){
+          delete cienteIndo[id];
+          if (!j || !j.ok || cienteChave() !== k) return;
+          var g = cienteFila(), mudou = g[id] && g[id].v !== foi.v;   /* marcou e desmarcou no meio do envio: vai o último */
+          if (g[id] && !mudou) g[id].ok = Date.now();
+          cienteGrava(g); if (mudou) cienteManda();
+        }).catch(function(){ delete cienteIndo[id]; });
+      });
+    }
+    /* o que o professor já marcou vale na tela, mesmo que o servidor ainda não saiba */
+    function cienteAplica(ji){
+      var f = cienteFila();
+      ((ji && ji.informes) || []).forEach(function(i){ if (f[i.id]) i.ciente = !!f[i.id].v; });
+    }
+    /* chegou um mural pedido em `desde`: as confirmadas antes disso já estão nele */
+    function cienteLimpa(desde){
+      var f = cienteFila();
+      Object.keys(f).forEach(function(id){ if (f[id].ok && f[id].ok < desde) delete f[id]; });
+      cienteGrava(f);
+    }
+    window.addEventListener('online', cienteManda);
     function urgentes(lista){
       if (como() || document.querySelector('.urg-cortina')) return;
       var u = lista.filter(function(i){ return i.urgente && !i.ciente && !URG_VISTO[i.id]; })[0];
@@ -1534,19 +1581,19 @@
       ov.innerHTML = '<div class="urg-card"><p class="urg-faixa">🚨 ' + esc(tx('urg')) + '</p>' +
         '<p class="urg-de"><span class="bd-tag t-' + (u.origem === 'direcao' ? 'dir' : 'sec') + '">' + esc(tx(u.origem === 'direcao' ? 'tDir' : 'tSec')) + '</span> ' + ddmm(u.quando) + '</p>' +
         '<h2 class="urg-tit">' + esc(u.titulo) + '</h2>' + (u.texto ? '<div class="urg-tx bd-tx"><p>' + texto(u.texto) + '</p></div>' : '') + anexos +
-        '<button type="button" class="urg-ok">✅ ' + esc(tx('ciente')) + '</button><p class="urg-erro" hidden></p></div>';
+        '<button type="button" class="urg-ok">✅ ' + esc(tx('ciente')) + '</button></div>';
       document.body.appendChild(ov);
       var bt = ov.querySelector('.urg-ok'); bt.focus();
+      /* A CIÊNCIA NÃO PRENDE A TELA (31/12/2026, auditoria T5): antes a cortina só saía quando o servidor confirmava; com ele
+         falhando, a home ficava trancada minutos antes da aula. Agora fica guardada no aparelho, a tela abre na hora e o
+         envio segue por trás (cienteManda). */
       bt.addEventListener('click', function(){
-        bt.disabled = true;
-        post({ action: 'informeCiente', id: u.id }).then(function(j){
-          if (!j || !j.ok) throw new Error('x');
-          u.ciente = true; ov.remove();
-          msgs.forEach(function(m){ if (m.id === u.id) m.ciente = true; });
-          var b = chat.querySelector('[data-id="' + u.id + '"]');
-          if (b) { b.classList.add('lido'); var c = b.querySelector('input'); if (c) c.checked = true; }
-          conta(); urgentes(lista);
-        }).catch(function(){ bt.disabled = false; var e = ov.querySelector('.urg-erro'); e.hidden = false; e.textContent = tx('urgErro'); });
+        cienteGuarda(u.id, true);
+        u.ciente = true; ov.remove();
+        msgs.forEach(function(m){ if (m.id === u.id) m.ciente = true; });
+        var b = chat.querySelector('[data-id="' + u.id + '"]');
+        if (b) { b.classList.add('lido'); var c = b.querySelector('input'); if (c) c.checked = true; }
+        urgentes(lista); conta();   /* nesta ordem: havendo outro urgente, o painel espera por ele */
       });
     }
 
@@ -1578,7 +1625,7 @@
         m.ciente = marcou; d.classList.toggle('lido', marcou); conta();
         if (m.local) { try { if (marcou) localStorage.setItem(m.local, '1'); else localStorage.removeItem(m.local); } catch (e) {} return; }
         if (m.aviso) post({ action: 'avisosLido', ids: [m.avId], desfaz: marcou ? 0 : 1 }).catch(function(){});
-        else post({ action: 'informeCiente', id: m.id, desfaz: marcou ? 0 : 1 }).catch(function(){});
+        else cienteGuarda(m.id, marcou);
       });
       return d;
     }
@@ -1638,7 +1685,8 @@
       /* no computador o mural já está sempre aberto; no celular ele abre sozinho uma vez por entrada se há o que ler */
       /* no computador, sem a coluna (04/12/2026), quem avisa é o sino do banner e o cartão "Central de Informes" da
          prateleira; o painel abrir sozinho a cada entrada cobriria a home. No celular continua abrindo uma vez. */
-      if (n && !abriuSozinho && !largoFixo() && !LARGO.matches) { abriuSozinho = true; abre(true); }
+      /* com o informe urgente na tela, não: o painel abria por cima dele e cobria o "Li e estou ciente" (31/12/2026) */
+      if (n && !abriuSozinho && !largoFixo() && !LARGO.matches && !document.querySelector('.urg-cortina')) { abriuSozinho = true; abre(true); }
       sinoTopo(n); ultimos();
       ttN.hidden = !tut.length; ttN.textContent = String(tut.length);
     }
@@ -1779,14 +1827,17 @@
       if (guardado) desenhaMural(guardado, pedido);
       /* um pedido só (profHome) quando é o professor na própria conta; a direção "vendo como" continua pelas três rotas,
          que aceitam `como`. Se o profHome não vier (rota desconhecida, rede), caem as três chamadas antigas. */
-      return profHome(forcar).then(function(r){
+      var pediu = Date.now(), ph = profHome(forcar);
+      if (ph.quando && ph.quando < pediu) pediu = ph.quando;   /* a leitura da abertura saiu antes */
+      return ph.then(function(r){
         if (r) return [r.informes || null, r.avisos || null, r.aniversariantes || null];
         var inf = post({ action: 'informesLer', como: como() }).catch(function(){ return null; });
         var avs = post({ action: 'avisosLer', como: como() }).catch(function(){ return null; });
         var ans = post({ action: 'aniversariantesProf', como: como() }).catch(function(){ return null; });
         return Promise.all([inf, avs, ans]);
       }).then(function(r){
-        if (r[0] && r[0].ok === true) fiskCacheGuarda(chaveMural, r);
+        if (!como()) cienteManda();
+        if (r[0] && r[0].ok === true) { if (!como()) cienteLimpa(pediu); fiskCacheGuarda(chaveMural, r); }
         desenhaMural(r, pedido);
         return !!(r[0] && r[0].ok === true);
       });
@@ -1880,6 +1931,8 @@
         if (pedido !== leitura) return;
         var ji = r[0], ja = r[1], cientes = {};
         ((ji && ji.cientes) || []).forEach(function(id){ cientes[id] = true; });
+        cienteAplica(ji); var naFila = cienteFila();
+        Object.keys(naFila).forEach(function(id){ cientes[id] = !!naFila[id].v; });
         var corte = Date.now() - 14 * 86400000;
         if (ja && ja.ok) tut = (ja.avisos || []).filter(function(a){ return a.tipo === 'tutoria' && a.quando >= corte; });
         /* O RETORNO DA SECRETARIA (22/10/2026): "foi impresso", "foi enviado à família", "não será impresso". O servidor
