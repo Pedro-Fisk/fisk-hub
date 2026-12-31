@@ -1625,9 +1625,16 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
   /* A ATIVIDADE DA TURMA: mesmo idioma, mesmo nível (Teens sem atividade própria → Basic Jovens) e o mesmo perfil.
      TURMA MISTA (Pedro, 28/11/2026, opção A): um destaque por nível que tem 2 ou mais alunos (fiskPerfilDaTurma.niveis),
      e o professor escolhe. Devolve [{ it, nivel, alunos }], vazio quando não há o que sugerir. */
+  /* NA SEMANA DE PROJETO A SUGERIDA É O PROJETO (Pedro, 29/12/2026: projeto para todos os níveis, menos Kids, e é a
+     atividade principal): vale também para turma sem nível reconhecido e para as de espanhol. O mesmo na Minha aula. */
+  function ehProjeto(it) { return /^(project|projeto|proyecto)\s*\d+\b/i.test(String(it.nome || '').trim()); }
+  function turmaKids(t) { return /kids|magic\s*way|play\s*(a\s*|and\s*|&\s*)?fun|fun\s*at|infantil|tots|baby/i.test([t.nivel, t.turma, t.livro].join(' ')); }
   function escolheDestaque(t) {
-    if (!t || !t.nivel || !semanaCerta()) return [];
+    if (!t || !semanaCerta()) return [];
     var lista = ((dados.idiomas && dados.idiomas[t.idioma]) || []).filter(function (it) { return it.pronto && ehPrincipal(it); });
+    var projeto = lista.filter(ehProjeto)[0];
+    if (projeto && !turmaKids(t)) return [{ it: projeto, nivel: '', alunos: 0 }];
+    if (!t.nivel) return [];
     var um = function (nivel) {
       var perfil = t.perfil;
       if (nivel === 'Teens' && !lista.some(function (it) { return nivelDe(it) === 'Teens'; })) { nivel = 'Basic'; perfil = 'Jovens'; }
