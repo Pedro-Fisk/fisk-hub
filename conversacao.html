@@ -2804,6 +2804,32 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
       return desenha(0).then(capa);
     }).catch(function (e) { $('capaCorpo').innerHTML = '<p class="erro">' + esc(T('naoAbriu', { e: e.message })) + '</p><div class="linha"><button class="sec" id="bVolta">' + esc(T('voltaLista')) + '</button></div>'; $('bVolta').onclick = volta; });
   }
+  /* O VÍDEO DO TED DENTRO DO PDF (Pedro, 30/12/2026). Cada página do PDF passa na TV como foto, e a foto não leva o link:
+     o clique no botão vermelho do slide só avançava. Aqui guardamos onde estão os links do TED de cada página (em fração
+     da página), e o clique em cima de um deles abre o vídeo em outra aba, sem mudar de slide. Só ted.com: os outros PDFs
+     continuam como eram. A folga pega também o "Click to open the video" logo abaixo do botão. Puras. */
+  var VIDEO_FOLGA = { x: .035, y: .08 };
+  function pdfVideos(anotacoes, v1) {
+    var out = [];
+    (anotacoes || []).forEach(function (a) {
+      var u; try { u = new URL(a.url || ''); } catch (e) { return; }
+      if (a.subtype !== 'Link' || u.protocol !== 'https:' || !/^(www\.)?ted\.com$/.test(u.hostname)) return;
+      var r = v1.convertToViewportRectangle(a.rect);
+      out.push({ url: u.href, x0: Math.min(r[0], r[2]) / v1.width, x1: Math.max(r[0], r[2]) / v1.width, y0: Math.min(r[1], r[3]) / v1.height, y1: Math.max(r[1], r[3]) / v1.height });
+    });
+    return out;
+  }
+  /* o ponto da tela (dentro da caixa da imagem, com object-fit: contain) → o vídeo que está ali, ou null */
+  function videoNoPonto(videos, x, y, caixa, larg, alt) {
+    if (!videos || !videos.length || !larg || !alt || !caixa.width || !caixa.height) return null;
+    var k = Math.min(caixa.width / larg, caixa.height / alt), w = larg * k, h = alt * k;
+    var fx = (x - caixa.left - (caixa.width - w) / 2) / w, fy = (y - caixa.top - (caixa.height - h) / 2) / h;
+    return videos.filter(function (v) { return fx >= v.x0 - VIDEO_FOLGA.x && fx <= v.x1 + VIDEO_FOLGA.x && fy >= v.y0 - VIDEO_FOLGA.y && fy <= v.y1 + VIDEO_FOLGA.y; })[0] || null;
+  }
+  function videoDoClique(e) {
+    var im = !deck && paginas[vez]; if (!im) return null;
+    return videoNoPonto(im._videos, e.clientX, e.clientY, im.getBoundingClientRect(), im.naturalWidth, im.naturalHeight);
+  }
   function desenha(i) {
     var im = paginas[i]; if (!im) return Promise.resolve();
     /* quem chega no meio do desenho espera o MESMO desenho (o pdf.js trava desenhando a mesma página duas vezes de uma vez) */
@@ -2811,6 +2837,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     im.dataset.ok = '1';
     return im._desenho = doc.getPage(i + 1).then(function (pg) {
       var v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 1920 / v1.width });
+      pg.getAnnotations().then(function (an) { im._videos = pdfVideos(an, v1); }).catch(function () {});
       var c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
       return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () {
         return new Promise(function (ok) { c.toBlob(function (b) { im.src = URL.createObjectURL(b); c.width = c.height = 0; ok(); }, 'image/jpeg', 0.92); });
@@ -2950,7 +2977,7 @@ html.cm-aberto, html.cm-aberto body { overflow: hidden; }
     history.replaceState(null, '', 'conversacao.html' + (semanaId ? '?semana=' + encodeURIComponent(semanaId) + (mesCtx ? '&mes=' + mesCtx : '') : ''));
     marcaOffline();
   }
-  $('palco').addEventListener('click', function (e) { if (!tocando) return; if (deck && e.target.closest('[data-carta],.ft-op,.ft-ouvir,.ft-audio')) return; (e.clientX < window.innerWidth * 0.2 ? ant : prox)(); });
+  $('palco').addEventListener('click', function (e) { if (!tocando) return; if (deck && e.target.closest('[data-carta],.ft-op,.ft-ouvir,.ft-audio')) return; var vd = videoDoClique(e); if (vd) { window.open(vd.url, '_blank', 'noopener'); return; } (e.clientX < window.innerWidth * 0.2 ? ant : prox)(); });
   window.addEventListener('resize', function () { if (deck && tocando && !(document.fullscreenElement && document.fullscreenElement.classList.contains('ft-video'))) mostraCm(); });
   $('bProx').onclick = prox; $('bAnt').onclick = ant; $('bInicio').onclick = function () { mostra(0); };
   $('bCheia').onclick = cheia; $('bSair').onclick = function () { var oferece = fpNoFim(); if (document.fullscreenElement) document.exitFullscreen(); bancoFecha(); capa(); if (oferece) fpAbre(); };
