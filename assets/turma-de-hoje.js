@@ -1677,6 +1677,18 @@ function semAtendimento(a) { return fiskSemAtendimento(estado.dados[a.raf] || {}
    atendimento. Tudo já vem com o card (as células da situação e o planner); nada novo no servidor. Só a direção até
    janeiro (novidades). */
 function riscoAluno(a) { return fiskRiscoAluno(a, estado.dados[a.raf] || {}, diaAlvoTH()); }   /* a regra mora no kit (a home usa a mesma) */
+/* 📖 a leitura do aluno na Fisk Digital Library (02/01/2027): vem no plannerTurma como `leitura`, já resumida pelo
+   servidor. Ausente ou null = NÃO SEI (pacote guardado antes da mudança, ou biblioteca ainda fechada): não mostra nada,
+   nunca "não leu". O tempo é o que a página do aluno contou: serve para puxar conversa, não para dar nota. */
+function seloLeitura(a) {
+  var l = (estado.dados[a.raf] || {}).leitura;
+  if (!l) return '';
+  if (l.nunca) return '<span class="pill leu nao" title="Este aluno ainda não abriu a Fisk Library">📖 Ainda não abriu a biblioteca</span>';
+  var lv = l.livro, onde = lv ? esc(lv.titulo) + (lv.cap && lv.caps > 1 ? ', cap. ' + lv.cap + ' de ' + lv.caps : '') : '';
+  var ult = l.ultima ? l.ultima.slice(8, 10) + '/' + l.ultima.slice(5, 7) : '';
+  if (l.min7 > 0) return '<span class="pill leu" title="Nos últimos 7 dias, em ' + l.dias7 + ' dia' + (l.dias7 === 1 ? '' : 's') + '. Última leitura: ' + ult + '">📖 Leu ' + l.min7 + ' min' + (onde ? ' · ' + onde : '') + '</span>';
+  return '<span class="pill leu nao' + (l.alerta ? ' faz-tempo' : '') + '" title="' + (ult ? 'Última leitura: ' + ult + (onde ? ' · ' + onde : '') : 'Abriu a biblioteca e ainda não leu') + '">📖 ' + (l.alerta ? 'Sem ler há ' + (l.parado == null ? 'muito tempo' : l.parado + ' dias') : 'Não leu nesta semana') + '</span>';
+}
 function seloRisco(a) {
   if (!novidades()) return '';
   var mot = riscoAluno(a); if (!mot.length) return '';
@@ -1906,6 +1918,7 @@ function cartaoAluno(a) {
     (estado.prioridade ? '' : plan ? '<span class="pill nv-' + esc(plan.nivel || 'emdia') + '">' + esc(nivelRot[plan.nivel] || plan.nivel || '') + '</span>' : (estado.plano ? '<span class="pill fora">fora do roteiro</span>' : '')) +
     (estado.prioridade && a._rank ? '<span class="pill prio nv-' + esc(a._prio.nivel) + '" title="' + esc(prioMotivo(a._prio)) + '">⚡ ' + a._rank + 'º · ' + esc(prioMotivo(a._prio)) + '</span>' : '') +
     seloRisco(a) +
+    seloLeitura(a) +
     avisoAtendimento(a) +
     outrosProfs(a) +
     (plano ? '' : '<span class="pill pos">📍 ' + esc(posReal.rot) + '</span>') +   /* com planner, a linha das setas já diz a lição */

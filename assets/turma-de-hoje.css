@@ -47,6 +47,12 @@
   .pill{ display: inline-flex; align-items: center; gap: .3rem; font-size: .74rem; font-weight: 800; padding: .2rem .6rem; border-radius: 99px; white-space: nowrap; background: var(--ui-soft); color: var(--ui-ink); }
   .pill.pos{ background: #e4f3f1; color: #155a48; }
   .pill.atras{ background: #fdf6e6; color: #6b4d0f; }
+  /* 📖 a leitura na Fisk Library: verde quando leu na semana, cinza quando não, vermelho depois de 14 dias */
+  .pill.leu{ background: #e7f5ec; color: #14532d; }
+  .pill.leu.nao{ background: var(--gray-light); color: var(--gray); }
+  .pill.leu.faz-tempo{ background: #fdecec; color: #8a1c1c; }
+  body.theme-dark .pill.leu{ background: #12351f; color: #b7e4c7; }
+  body.theme-dark .pill.leu.faz-tempo{ background: #3d1414; color: #f6b8b8; }
   .pill.chk{ background: #d4e909; color: #3f4703; }
   .pill.chk.falta{ background: var(--gray-light); color: var(--gray); }
   .al-cab .acoes{ margin-left: auto; display: flex; gap: .4rem; }

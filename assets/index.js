@@ -444,6 +444,7 @@
       function updateToolLinks(){
         /* o card do Wrapped decide de novo a cada login e a cada "ver como" (o login não recarrega a página) */
         try{ if (window.fiskWrappedCard) window.fiskWrappedCard(); }catch(e){}
+        try{ if (window.fiskLeituraCard) window.fiskLeituraCard(); }catch(e){}
         try{ if (window.fiskConvCard) window.fiskConvCard(); }catch(e){}
         var sv0 = saved(), th = document.querySelector('a.card-turmahoje');
         /* A MINHA AULA É DE TODOS desde 17/09/2026; a trava do lançamento (datas por escola e o piloto) saiu em
@@ -2428,6 +2429,21 @@
   new MutationObserver(marca).observe(document.body, { childList: true, subtree: true });
 })();
 
+
+/* ═══ A LEITURA DA TURMA (02/01/2027) ═══
+   O card só aparece para a direção vendo o Hub (master ou "ver como"). Para abrir aos professores, junto com a Fisk
+   Library: LEITURA_SO_DIRECAO = false aqui, o mesmo na leitura-turma.html, E BIBL_PROF_ABERTO = true no backend
+   (Biblioteca-leitura.js), que é quem barra de verdade. */
+(function () {
+  var LEITURA_SO_DIRECAO = true;
+  function decide() {
+    var c = document.querySelector('a.card-leitura'); if (!c) return;
+    var s = null; try { s = JSON.parse(localStorage.getItem('fisk_prof') || 'null'); } catch (e) {}
+    c.style.display = s && s.token && (s.master || s.viewingAs || !LEITURA_SO_DIRECAO) ? '' : 'none';
+  }
+  window.fiskLeituraCard = decide;
+  decide();
+})();
 
 /* ═══ O FISK WRAPPED 2026 DO PROFESSOR (11/12/2026) ═══
    O card só aparece para a direção vendo o Hub (master ou "ver como") até o Pedro abrir a todos. Para abrir:
