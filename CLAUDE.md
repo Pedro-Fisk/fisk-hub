@@ -204,6 +204,7 @@ Estudos** (= Learning Center = plantão; o glossário de três linhas é o
 | `minha-aula` | Minha aula (`turma-de-hoje.html`) |
 | `radar-turma` | Radar da Turma (`visao-geral.html`) |
 | `radar-aluno` | Radar do Aluno (`aluno.html`, também a gaveta) |
+| `leitura-turma` | Leitura da turma (`leitura-turma.html`: a leitura na Fisk Library por turma, o livro da turma e quem está sem ler; só a direção até a biblioteca abrir, e quem barra é o `BIBL_PROF_ABERTO` do backend) |
 | `centro-estudos` · `centro-estudos-frequencia` · `centro-estudos-horarios` | Centro de Estudos (hub, frequência, horários) |
 | `answer-keys` | Answer Keys (as quatro páginas) |
 | `slide-studio` | Slide Studio (o card da home abre `portalfisk.com.br/slides/` nos trabalhos dos alunos; o aviso `slides` da Central de Informes abre a revisão de um trabalho) |
