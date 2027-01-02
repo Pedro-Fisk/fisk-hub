@@ -9,109 +9,102 @@
 <link rel="stylesheet" href="assets/casa-tema.css?v=1e1bb28a31">
 <meta name="theme-color" content="#161414">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161414'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* O chrome vem do kit compartilhado (--ui*). O fallback literal segura o navegador que ainda tem o kit antigo em cache. */
-  :root{ --blue:var(--ui,#2b4d70); --blue-soft:var(--ui-soft,#e9eff5); --blue-ink:var(--ui-ink,#1d3349); --blue-bd:var(--ui-bd,#9db6cb);
-         --alta:#c0392b; --alta-soft:#fbeae7; --emdia:#27866e; --emdia-soft:#e6f4ef; --roxo:#7C3AED; }
-  [hidden]{ display:none !important; }
-  main{max-width:940px;margin:0 auto;padding:1.2rem;width:100%}
-  .painel{background:var(--white);border:2px solid var(--surface-border-color);border-radius:var(--surface-radius);box-shadow:var(--surface-shadow);padding:1.15rem 1.25rem;margin-bottom:1.1rem}
-  .painel h2{margin:0 0 .4rem;font-family:var(--font-heading);font-weight:700;font-size:1.05rem;color:var(--ui-dark,#223e5a)}
-  .sub{margin:0 0 .8rem;color:var(--gray);font-size:.86rem;line-height:1.45}
-  .row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:flex-end}
-  .rot{display:block;font-size:.72rem;font-weight:800;color:var(--gray);margin-bottom:.25rem;text-transform:uppercase;letter-spacing:.04em}
-  select{width:100%;padding:.55rem .6rem;border:2px solid var(--blue-bd);border-radius:10px;background:var(--white);color:inherit;font:inherit;font-weight:700}
-  .btn{border:0;border-radius:10px;padding:.6rem 1rem;font:inherit;font-weight:800;cursor:pointer;background:var(--blue-soft);color:var(--blue-ink)}
-  .btn-main{background:var(--blue);color:#fff} .btn:disabled{opacity:.5;cursor:default}
-  .btn-mini{padding:.3rem .6rem;font-size:.76rem;border-radius:8px}
-  .status{font-size:.86rem;font-weight:700;color:var(--gray);margin-top:.6rem;min-height:1.2em} .status.err{color:var(--alta)}
-  .aviso{background:#fff7e0;border:2px solid #f0d58a;color:#6b4d0f;border-radius:12px;padding:.7rem .9rem;font-size:.85rem;font-weight:700;margin-bottom:1rem}
-  /* as turmas */
-  .chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.9rem}
-  .chip{border:2px solid var(--blue-bd);background:var(--white);color:var(--blue-ink);border-radius:99px;padding:.32rem .8rem;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}
-  .chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
-  .chip.verm{border-color:#e3a59d;color:var(--alta)} .chip.verm[aria-pressed="true"]{background:var(--alta);border-color:var(--alta);color:#fff}
-  /* os números */
-  .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-bottom:1rem}
-  .num{border:2px solid var(--surface-border-color);border-radius:14px;padding:.7rem .85rem}
-  .num b{display:block;font-family:var(--font-heading);font-size:1.55rem;line-height:1.1;color:var(--ui-dark,#223e5a)}
-  .num span{font-size:.74rem;font-weight:800;color:var(--gray)} .num.verm b{color:var(--alta)}
-  /* o livro da turma */
-  .lt-livro{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;background:var(--blue-soft);border-radius:14px;padding:.75rem .9rem;margin-bottom:1rem}
-  .lt-livro .t{flex:1 1 220px;font-weight:800;color:var(--blue-ink)} .lt-livro .t small{display:block;font-weight:700;color:var(--gray);font-size:.74rem}
-  .escolhe{margin-top:.7rem} .escolhe input{width:100%;padding:.55rem .7rem;border:2px solid var(--blue-bd);border-radius:10px;font:inherit;background:var(--white);color:inherit}
-  .escolhe ul{list-style:none;margin:.5rem 0 0;padding:0;max-height:260px;overflow:auto;border:2px solid var(--surface-border-color);border-radius:12px}
-  .escolhe li{display:flex;gap:.6rem;align-items:center;padding:.5rem .7rem;border-bottom:1px solid var(--gray-light);cursor:pointer;font-size:.86rem;font-weight:700}
-  .escolhe li:last-child{border-bottom:0} .escolhe li:hover{background:var(--blue-soft)} .escolhe li small{color:var(--gray);font-weight:700;margin-left:auto;white-space:nowrap}
-  /* a lista */
-  .table-wrap{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:620px}
-  th{font-family:var(--font-heading);font-size:.66rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--gray);text-align:left;padding:.5rem .6rem;border-bottom:2px solid var(--gray-light)}
-  th.n,td.n{text-align:center}
-  td{padding:.55rem .6rem;border-bottom:1px solid var(--gray-light);vertical-align:middle}
-  tr:last-child td{border-bottom:none}
-  tr.verm td{background:var(--alta-soft)}
-  .tnome{font-weight:800} .tsub{font-size:.72rem;color:var(--gray)}
-  .pill{display:inline-block;font-size:.7rem;font-weight:900;padding:.14rem .5rem;border-radius:99px;white-space:nowrap}
-  .pill.alta{background:var(--alta-soft);color:var(--alta)} .pill.emdia{background:var(--emdia-soft);color:var(--emdia)} .pill.neutra{background:var(--blue-soft);color:var(--blue-ink)}
-  .barra{height:8px;border-radius:99px;background:var(--gray-light);overflow:hidden;min-width:70px}
-  .barra i{display:block;height:100%;background:var(--emdia);border-radius:99px}
-  /* a gincana */
-  .gin{display:grid;gap:.5rem}
-  .gin div{display:grid;grid-template-columns:minmax(110px,1.1fr) 3fr auto;gap:.6rem;align-items:center;font-size:.84rem;font-weight:800}
-  .gin .barra{height:12px} .gin .barra i{background:var(--blue)} .gin .eu{color:var(--blue)}
-  body.theme-dark tr.verm td{background:#3a1715} body.theme-dark .aviso{background:#3a2f10;border-color:#6b5a1f;color:#f3dfa0}
-  body.theme-dark .lt-livro{background:#1f2c3a}
+  /* A ESTÉTICA É A DA LIVRARIA (Fisk Digital Library, simulação v3), não a do Hub: Pedro, 02/01/2027, "você tinha feito um
+     portal do professor bem bonito, dentro da estética da livraria". Papel branco, Fraunces nos títulos, capas dos livros,
+     cartões de cor suave. O molde é a prévia biblioteca/proposta3/professor.html do portal do aluno. */
+  :root { --paper:#fff; --soft:#f3f4fa; --line:#e7e8f1; --ink:#1f2240; --ink2:#5d5f7e; --ink3:#9a9bb3; --red:#e3262e; --coral:#ec5f4c; --sun:#f3b63a; --teal:#1c8c7f; --lilac:#8577dc;
+    --c1:#e3f3ef; --c2:#fdf0d2; --c3:#ebe8fb; --c4:#fde6e2; --off:#fff7f6; --offl:#f6c9c3; --card:#fff;
+    --shadow:0 1px 2px rgba(31,34,64,.06), 0 12px 34px rgba(31,34,64,.10); --serif:'Fraunces', Georgia, serif; --ui:'Inter', system-ui, sans-serif; }
+  body.theme-dark { --paper:#14151f; --soft:#1e2030; --line:#2c2f45; --ink:#eeeef6; --ink2:#a9abc6; --ink3:#74768f; --c1:#173a35; --c2:#3d3216; --c3:#2a2650; --c4:#43211d; --off:#33191a; --offl:#6b2f2c; --card:#1a1b29;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 34px rgba(0,0,0,.45); }
+  [hidden] { display:none !important; }
+  * { box-sizing:border-box; } body { margin:0; font:400 15px/1.5 var(--ui); color:var(--ink); background:var(--paper); -webkit-font-smoothing:antialiased; }
+  button, select, input { font:inherit; color:inherit; } button { background:none; border:0; cursor:pointer; } a { color:inherit; }
+  .wrap { max-width:1080px; margin:0 auto; padding:22px 24px 120px; }
+  .top { display:flex; align-items:center; gap:12px; margin-bottom:30px; flex-wrap:wrap; }
+  .top .volta { font-weight:600; font-size:14px; text-decoration:none; color:var(--ink2); padding:8px 14px; border-radius:999px; box-shadow:inset 0 0 0 1.5px var(--line); }
+  .top b { font:500 19px var(--serif); } .top .so { margin-left:auto; font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--lilac); padding:6px 12px; border-radius:999px; }
+  .top .tema { width:38px; height:38px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--line); }
+  .logo { display:flex; gap:3px; align-items:flex-end; height:20px; } .logo i { width:5px; border-radius:2px; } .logo i:nth-child(1) { height:16px; background:var(--coral); } .logo i:nth-child(2) { height:20px; background:var(--sun); } .logo i:nth-child(3) { height:14px; background:var(--teal); }
+  h1 { font:400 40px/1.1 var(--serif); letter-spacing:-.02em; margin:0; } h1 em { color:var(--coral); } .sub { color:var(--ink2); margin:8px 0 0; max-width:60ch; }
+  .quem { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:22px; }
+  .quem select { height:42px; padding:0 14px; border-radius:999px; border:0; box-shadow:inset 0 0 0 1.5px var(--line); background:var(--card); font-weight:600; font-size:14px; max-width:100%; }
+  .btn { display:inline-flex; align-items:center; height:42px; padding:0 20px; border-radius:999px; background:var(--coral); color:#fff; font-weight:600; font-size:14px; }
+  .btn:disabled { opacity:.45; cursor:default; } .btn.g { background:var(--card); color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--line); height:36px; padding:0 14px; font-size:13px; }
+  .status { font-size:14px; font-weight:600; color:var(--ink2); margin-top:12px; min-height:1.3em; } .status.err { color:var(--red); }
+  .aviso { background:var(--c2); border-radius:18px; padding:12px 18px; font-size:14px; font-weight:500; margin-top:18px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin:26px 0 22px; } .chip { height:38px; padding:0 16px; border-radius:999px; font-weight:600; font-size:14px; box-shadow:inset 0 0 0 1.5px var(--line); transition:.2s; }
+  .chip[aria-pressed="true"] { background:var(--red); color:#fff; box-shadow:0 6px 16px rgba(227,38,46,.3); } .chip small { font-weight:700; color:var(--red); margin-left:6px; } .chip[aria-pressed="true"] small { color:#fff; }
+  .chips.f { margin:0 0 14px; } .chips.f .chip { height:32px; font-size:13px; padding:0 13px; } .chips.f .chip[aria-pressed="true"] { background:var(--ink); color:var(--paper); box-shadow:none; }
+  .nums { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; } .nums div { padding:18px 20px; border-radius:20px; } .nums b { display:block; font:500 30px/1.1 var(--serif); } .nums span { font-size:13px; color:var(--ink2); }
+  .nums div:nth-child(1) { background:var(--c1); } .nums div:nth-child(2) { background:var(--c2); } .nums div:nth-child(3) { background:var(--c4); } .nums div:nth-child(4) { background:var(--c3); }
+  h2 { font:500 22px var(--serif); margin:44px 0 6px; } .h2s { color:var(--ink2); font-size:14px; margin:0 0 16px; }
+  .rows { display:grid; gap:8px; } .row { display:grid; grid-template-columns:44px 1.1fr 1.6fr 110px 130px; gap:14px; align-items:center; padding:10px 16px 10px 10px; border-radius:18px; background:var(--card); box-shadow:0 1px 2px rgba(31,34,64,.06), inset 0 0 0 1px var(--line); animation:in .45s both; }
+  @keyframes in { from { opacity:0; transform:translateY(8px); } }
+  .capa { width:44px; height:64px; border-radius:5px; box-shadow:0 3px 8px rgba(31,34,64,.25); display:grid; place-items:center; font:500 20px var(--serif); color:#fff; background:linear-gradient(150deg, var(--lilac), var(--teal)); background-size:cover; background-position:center; overflow:hidden; }
+  .capa.no { background:none; box-shadow:none; border:2px dashed var(--line); }
+  .row b { font-weight:600; } .row small { display:block; color:var(--ink2); font-size:13px; } .bar { height:6px; border-radius:9px; background:var(--soft); overflow:hidden; margin-top:6px; } .bar i { display:block; height:100%; background:var(--teal); border-radius:9px; }
+  .min { font:500 20px var(--serif); } .min small { font:400 12px var(--ui); display:inline; } .when { font-size:13px; color:var(--ink2); text-align:right; }
+  .row.off { background:var(--off); box-shadow:inset 0 0 0 1.5px var(--offl); } .row.off .when { color:var(--red); font-weight:600; } .row.ok .when { color:var(--teal); font-weight:600; } .row.nd { opacity:.7; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:26px; } .card { padding:24px; border-radius:24px; background:var(--soft); position:relative; } .card h3 { font:500 20px var(--serif); margin:6px 0 8px; } .card p { color:var(--ink2); font-size:14px; margin:0; }
+  .lbl { font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--ink2); }
+  .pick { background:linear-gradient(120deg, #f6dcd8, #fdf3e0); display:grid; grid-template-columns:96px 1fr; gap:20px; align-items:center; color:#1f2240; } .pick p, .pick .lbl { color:#5d5f7e; }
+  .pick .capa { width:96px; height:140px; border-radius:7px; font-size:40px; box-shadow:0 10px 24px rgba(31,34,64,.3); transform:rotate(-3deg); }
+  .pick .bts { display:flex; gap:6px; flex-wrap:wrap; margin-top:14px; } .pick .btn { height:38px; } .pick .btn.g { background:#fff; color:#1f2240; height:38px; }
+  .race { background:linear-gradient(120deg, #e8e4fb, #e1f2ee); color:#1f2240; } .race p, .race .lbl { color:#5d5f7e; }
+  .gin { display:grid; gap:10px; margin-top:14px; } .gin div { display:grid; grid-template-columns:minmax(90px, 1fr) 2.4fr auto; gap:10px; align-items:center; font-size:14px; font-weight:600; }
+  .gin .meta { height:14px; border-radius:9px; background:#fff; overflow:hidden; } .gin .meta i { display:block; height:100%; border-radius:9px; background:linear-gradient(90deg, var(--lilac), var(--teal)); animation:grow 1.2s .2s both cubic-bezier(.2,.8,.2,1); transform-origin:left; } @keyframes grow { from { transform:scaleX(0); } }
+  .gin .eu { color:var(--coral); }
+  .escolhe { grid-column:1 / -1; } .escolhe input { width:100%; height:42px; padding:0 16px; border-radius:999px; border:0; box-shadow:inset 0 0 0 1.5px #d9c3bf; background:#fff; color:#1f2240; }
+  .escolhe ul { list-style:none; margin:10px 0 0; padding:6px; max-height:280px; overflow:auto; border-radius:18px; background:#fff; }
+  .escolhe li { display:flex; gap:10px; align-items:center; padding:9px 12px; border-radius:12px; cursor:pointer; font-size:14px; font-weight:600; } .escolhe li:hover { background:#f3f4fa; } .escolhe li span { color:#5d5f7e; font-weight:400; } .escolhe li small { margin-left:auto; color:#5d5f7e; white-space:nowrap; }
+  .nota { color:var(--ink3); font-size:13px; margin:14px 0 0; }
+  @media (max-width:760px) { .wrap { padding:18px 16px 90px; } h1 { font-size:30px; } .nums { grid-template-columns:1fr 1fr; } .two { grid-template-columns:1fr; } .row { grid-template-columns:44px 1fr auto; } .row > :nth-child(3) { grid-column:2 / -1; } .row .min { grid-column:2 / -1; font-size:17px; } .row .when { grid-column:2 / -1; text-align:left; } .row .min:empty, .row .when:empty, .row > div:empty { display:none; } .pick { grid-template-columns:72px 1fr; } .pick .capa { width:72px; height:105px; } }
+  @media (prefers-reduced-motion:reduce) { .row, .gin .meta i { animation:none; } }
 </style>
 </head>
 <body>
-<script>try{if(localStorage.getItem("fisk_theme")==="dark")document.body.classList.add("theme-dark");}catch(e){}</script>
+<script>try{var fkT=localStorage.getItem("fisk_theme");if(fkT==="dark"||(!fkT&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.body.classList.add("theme-dark");}catch(e){}</script>
 
-<header class="hero">
-  <a class="back-link" href="index.html" title="Voltar ao Fisk Hub">&larr; Hub</a>
-  <button type="button" class="theme-toggle" id="themeToggle" aria-label="Alternar modo escuro" title="Alternar modo escuro">🌙</button>
-  <img class="hero-logo" src="assets/fisk-logo.png" alt="FISK Taubaté · Caçapava">
-  <h1>Leitura da turma</h1>
-  <p>Quem está lendo na Fisk Library, o que está lendo, e quem precisa de um empurrão</p>
-</header>
-
-<main>
-  <div class="aviso" id="ltAviso">🚧 Em construção, só para a direção. A Fisk Library ainda não foi aberta aos alunos: por enquanto só aparece leitura de quem já testou a biblioteca.</div>
-
-  <div class="painel">
-    <h2>📚 Suas turmas</h2>
-    <p class="sub">A página abre nas suas turmas. Está substituindo alguém? Troque o professor no seletor.</p>
-    <div id="ltActAsWrap" hidden style="margin-bottom:.7rem">
-      <label class="rot" style="color:var(--roxo)">👑 Acesso da direção, ver a leitura das turmas de um professor:</label>
-      <select id="ltActAs"></select>
-    </div>
-    <div class="row">
-      <div style="flex:1 1 170px"><label class="rot" for="selEscola">Escola</label><select id="selEscola" disabled><option value="" disabled selected>Escola…</option></select></div>
-      <div style="flex:1 1 190px"><label class="rot" for="selProf">Professor(a)</label><select id="selProf" disabled><option value="" disabled selected>Professor(a)…</option></select></div>
-      <button type="button" class="btn btn-main" id="btnVer" disabled>📖 Ver a leitura</button>
-    </div>
-    <div class="status" id="status"></div>
+<div class="wrap">
+  <div class="top">
+    <a class="volta" href="index.html" title="Voltar ao Fisk Hub">&larr; Hub</a>
+    <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><b>Fisk Library · Teachers</b>
+    <span class="so" id="ltSo">Só a direção</span>
+    <button type="button" class="tema" id="themeToggle" aria-label="Alternar modo escuro" title="Alternar modo escuro">🌙</button>
   </div>
 
-  <div class="painel" id="pnTurma" hidden>
-    <h2 id="ltTitulo">📖 Leitura</h2>
+  <h1>A leitura da <em>sua turma</em></h1>
+  <p class="sub">Quem está lendo na Fisk Library, o que cada um está lendo e quem precisa de um empurrão. É para puxar conversa, não para dar nota.</p>
+
+  <div class="quem">
+    <select id="ltActAs" hidden aria-label="Ver como professor"></select>
+    <select id="selEscola" disabled aria-label="Escola"><option value="" disabled selected>Escola…</option></select>
+    <select id="selProf" disabled aria-label="Professor(a)"><option value="" disabled selected>Professor(a)…</option></select>
+    <button type="button" class="btn" id="btnVer" disabled>Ver a leitura</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="aviso" id="ltAviso">🚧 Em construção. A Fisk Library ainda não foi aberta aos alunos: por enquanto só aparece leitura de quem já testou a biblioteca.</div>
+
+  <div id="pnTurma" hidden>
     <div class="chips" id="ltTurmas"></div>
     <div class="nums" id="ltNums"></div>
-    <div class="lt-livro" id="ltLivro"></div>
-    <div class="chips" id="ltFiltros"></div>
-    <div class="table-wrap"><table>
-      <thead><tr><th>Aluno</th><th>Lendo agora</th><th class="n">Nesta semana</th><th class="n">Última leitura</th><th class="n">Livros lidos</th><th class="n">Palavras guardadas</th></tr></thead>
-      <tbody id="ltCorpo"></tbody>
-    </table></div>
-    <p class="sub" style="margin:.8rem 0 0">O tempo é o que a página do aluno contou com o livro aberto e em uso. Serve para puxar conversa, não para dar nota.</p>
-  </div>
 
-  <div class="painel" id="pnGincana" hidden>
-    <h2>🏆 Gincana de leitura</h2>
-    <p class="sub">Minutos lidos por aluno nos últimos 7 dias, turma contra turma. A média é por aluno, para a turma pequena competir de igual para igual.</p>
-    <div class="gin" id="ltGincana"></div>
+    <div class="two">
+      <div class="card pick" id="ltLivro"></div>
+      <div class="card race" id="pnGincana"><span class="lbl">Gincana de leitura</span><h3>Turma contra turma</h3><p>Minutos por aluno nos últimos 7 dias. A média é por aluno, para a turma pequena competir de igual para igual.</p><div class="gin" id="ltGincana"></div></div>
+    </div>
+
+    <h2 id="ltTitulo">Os alunos</h2>
+    <p class="h2s">Em vermelho, quem está há duas semanas ou mais sem abrir um livro.</p>
+    <div class="chips f" id="ltFiltros"></div>
+    <div class="rows" id="ltCorpo"></div>
+    <p class="nota">O tempo é o que a página do aluno contou com o livro aberto e em uso.</p>
   </div>
-</main>
+</div>
 
 <script src="assets/fisk-shared.js?v=29370270c7"></script>
 <script>
@@ -124,7 +117,8 @@
    ⚠️ `null` na leitura de um aluno é "não sei" (a biblioteca ainda fechada), e a tela mostra um traço, nunca "não leu".
    ============================================================ */
 var API_URL = 'https://script.google.com/macros/s/AKfycbw13tpIVD3Ji9XhWW1VwDSw8qAZOmtMGPV0FI1rlHpEQ7HABumVpi_aMWQXfo7dwkd1/exec';
-var CATALOGO_URL = 'https://portalfisk.com.br/biblioteca/acervo/catalogo.js';   /* o acervo se lê do portal, não se copia */
+var PORTAL = 'https://portalfisk.com.br/biblioteca/';
+var CATALOGO_URL = PORTAL + 'acervo/catalogo.js';   /* o acervo se lê do portal, não se copia */
 var $ = function (id) { return document.getElementById(id); };
 fiskInitThemeToggle('themeToggle');
 fiskInitUserMenu();
@@ -161,8 +155,7 @@ function escolhe(escola, prof, auto) {
   }, 200);
 }
 function direcao() {
-  $('ltActAsWrap').hidden = false;
-  var sb = $('ltActAs');
+  var sb = $('ltActAs'); sb.hidden = false;
   fiskFetch(API_URL + '?action=profList').then(function (res) {
     var ps = ((res && res.profs) || []).filter(function (p) { return !p.director; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'pt-BR'); });
     var cur = ''; try { cur = (JSON.parse(localStorage.getItem('fisk_actas') || 'null') || {}).name || ''; } catch (e) {}
@@ -181,6 +174,7 @@ function inicia() {
   var LEITURA_SO_DIRECAO = true;   /* o mesmo interruptor do card na home (assets/index.js); quem barra de verdade é o backend */
   if (!master && LEITURA_SO_DIRECAO) { $('pnTurma').hidden = true; status('A Leitura da turma ainda está em construção. Ela abre para os professores junto com a Fisk Library.'); return; }
   if (master) direcao();
+  $('ltSo').hidden = !LEITURA_SO_DIRECAO;
   var se = $('selEscola'), sp = $('selProf');
   card({ fn: 'escolas' }).then(function (j) {
     enche(se, 'Escolha a escola…', j.escolas || []);
@@ -199,7 +193,7 @@ function inicia() {
 var _pedido = 0;   /* só vale a resposta do último pedido: trocar de professor não pinta a turma de um com o nome do outro */
 function ver(escola, prof) {
   var meu = ++_pedido, para = fiskEsperando(function (t) { status(t); }, ['Lendo as turmas…', 'Buscando a leitura de cada aluno…']);
-  $('pnTurma').hidden = true; $('pnGincana').hidden = true;
+  $('pnTurma').hidden = true;
   panorama(escola, prof).then(function (p) {
     var alunos = (p.alunos || []).filter(function (a) { return a.raf && !a.saiu; });
     return fiskFetch(API_URL, { action: 'leituraTurma', token: token(), escola: escola, prof: prof, alunos: alunos.map(function (a) { return { raf: a.raf, turma: a.turma }; }) })
@@ -224,50 +218,52 @@ function daTurma(t) { return E.alunos.filter(function (a) { return !t || (a.turm
 function L(a) { return E.leitura[a.raf] || null; }
 function dm(d) { return d ? d.slice(8, 10) + '/' + d.slice(5, 7) : ''; }
 
+/* a capa vem do portal; enquanto a imagem não existir lá, fica a inicial do título sobre o degradê */
+function capa(id, titulo) { return '<span class="capa" style="background-image:url(' + PORTAL + 'proposta3/capas/' + encodeURIComponent(id) + '.jpg), linear-gradient(150deg, #8577dc, #1c8c7f)" aria-hidden="true"></span>'; }
 function pinta() {
   var ts = turmas();
   if (!E.turma || ts.indexOf(E.turma) < 0) E.turma = ts[0] || '';
   $('pnTurma').hidden = false;
-  $('ltTitulo').textContent = '📖 Leitura das turmas de ' + E.prof;
+  $('ltTitulo').textContent = 'Os alunos de ' + E.turma;
   $('ltTurmas').innerHTML = ts.map(function (t) {
     var n = daTurma(t).filter(function (a) { var l = L(a); return l && l.alerta; }).length;
-    return '<button type="button" class="chip" data-turma="' + esc(t) + '" aria-pressed="' + (t === E.turma) + '">' + esc(t) + (n ? ' · <span style="color:' + (t === E.turma ? '#fff' : 'var(--alta)') + '">' + n + ' sem ler</span>' : '') + '</button>';
+    return '<button type="button" class="chip" data-turma="' + esc(t) + '" aria-pressed="' + (t === E.turma) + '">' + esc(t) + (n ? '<small>' + n + ' sem ler</small>' : '') + '</button>';
   }).join('');
   var al = daTurma(E.turma), com = al.filter(function (a) { return L(a) && !L(a).nunca; });
   var leram = al.filter(function (a) { var l = L(a); return l && l.min7 > 0; }), verm = al.filter(function (a) { var l = L(a); return l && l.alerta; });
   var min = leram.reduce(function (s, a) { return s + L(a).min7; }, 0), semDado = al.filter(function (a) { return !L(a); }).length;
   $('ltNums').innerHTML =
-    '<div class="num"><b>' + leram.length + ' de ' + al.length + '</b><span>leram nesta semana</span></div>' +
-    '<div class="num"><b>' + min + ' min</b><span>lidos pela turma em 7 dias</span></div>' +
-    '<div class="num verm"><b>' + verm.length + '</b><span>sem ler há ' + E.semLer + ' dias ou mais</span></div>' +
-    '<div class="num"><b>' + com.reduce(function (s, a) { return s + (L(a).lidos || 0); }, 0) + '</b><span>livros terminados</span></div>';
-  var lv = E.livros[E.turma];
-  $('ltLivro').innerHTML = '<div class="t">' + (lv ? '📕 Livro da turma: ' + esc(lv.titulo) + '<small>' + al.filter(function (a) { var l = L(a); return l && l.livro && l.livro.id === lv.id; }).length + ' de ' + al.length + ' estão com ele aberto</small>'
-      : '📕 Esta turma ainda não tem um livro em comum<small>Escolha um livro para todos lerem e conversarem na aula</small>') + '</div>' +
-    '<button type="button" class="btn btn-mini" data-escolher>' + (lv ? 'Trocar' : 'Escolher o livro') + '</button>' + (lv ? '<button type="button" class="btn btn-mini" data-tirar>Tirar</button>' : '') +
-    '<div class="escolhe" id="ltEscolhe" hidden style="flex:1 1 100%"></div>';
+    '<div><b>' + leram.length + ' de ' + al.length + '</b><span>leram nesta semana</span></div>' +
+    '<div><b>' + min + ' min</b><span>lidos pela turma em 7 dias</span></div>' +
+    '<div><b>' + verm.length + '</b><span>sem ler há ' + E.semLer + ' dias ou mais</span></div>' +
+    '<div><b>' + com.reduce(function (s, a) { return s + (L(a).lidos || 0); }, 0) + '</b><span>livros terminados</span></div>';
+  var lv = E.livros[E.turma], nLv = lv ? al.filter(function (a) { var l = L(a); return l && l.livro && l.livro.id === lv.id; }).length : 0;
+  $('ltLivro').innerHTML = (lv ? capa(lv.id, lv.titulo) : '<span class="capa no" aria-hidden="true"></span>') +
+    '<div><span class="lbl">Livro da turma</span><h3>' + (lv ? esc(lv.titulo) : 'Ainda sem livro em comum') + '</h3><p>' +
+    (lv ? nLv + ' de ' + al.length + ' estão com ele aberto. Vale dez minutos de conversa na aula.' : 'Escolha um livro para todos lerem e conversarem na aula.') + '</p>' +
+    '<div class="bts"><button type="button" class="btn" data-escolher>' + (lv ? 'Trocar o livro' : 'Escolher o livro') + '</button>' + (lv ? '<button type="button" class="btn g" data-tirar>Tirar</button>' : '') + '</div></div>' +
+    '<div class="escolhe" id="ltEscolhe" hidden></div>';
   $('ltFiltros').innerHTML = '<button type="button" class="chip" data-so="" aria-pressed="' + (E.so === '') + '">Todos</button>' +
-    '<button type="button" class="chip verm" data-so="verm" aria-pressed="' + (E.so === 'verm') + '">🔴 Sem ler há ' + E.semLer + ' dias (' + verm.length + ')</button>' +
+    '<button type="button" class="chip" data-so="verm" aria-pressed="' + (E.so === 'verm') + '">Sem ler há ' + E.semLer + ' dias (' + verm.length + ')</button>' +
     '<button type="button" class="chip" data-so="leu" aria-pressed="' + (E.so === 'leu') + '">Leram nesta semana (' + leram.length + ')</button>';
   var lista = al.filter(function (a) { var l = L(a); return E.so === 'verm' ? l && l.alerta : E.so === 'leu' ? l && l.min7 > 0 : true; })
     .sort(function (x, y) { var a = L(x), b = L(y), ra = a ? (a.alerta ? 0 : 1) : 2, rb = b ? (b.alerta ? 0 : 1) : 2; return ra - rb || ((b && b.min7) || 0) - ((a && a.min7) || 0) || String(x.nome).localeCompare(String(y.nome), 'pt-BR'); });
-  var topo = Math.max.apply(null, [30].concat(al.map(function (a) { return (L(a) && L(a).min7) || 0; })));
-  $('ltCorpo').innerHTML = lista.length ? lista.map(function (a) {
-    var l = L(a), nome = '<div class="tnome">' + esc(a.nome) + '</div><div class="tsub">' + esc(a.book || '') + '</div>';
-    if (!l) return '<tr><td>' + nome + '</td><td colspan="5" class="tsub">Sem informação de leitura ainda</td></tr>';
-    if (l.nunca) return '<tr class="verm"><td>' + nome + '</td><td><span class="pill alta">Ainda não abriu a biblioteca</span></td><td class="n">0 min</td><td class="n">nunca</td><td class="n">0</td><td class="n">0</td></tr>';
-    var lvr = l.livro ? '<div class="tnome">' + esc(l.livro.titulo) + '</div><div class="tsub">' + (l.livro.cap && l.livro.caps > 1 ? 'cap. ' + l.livro.cap + ' de ' + l.livro.caps + ' · ' : '') + l.livro.pct + '%</div>' : '<span class="tsub">nenhum livro aberto</span>';
-    return '<tr' + (l.alerta ? ' class="verm"' : '') + '><td>' + nome + '</td><td>' + lvr + '</td>' +
-      '<td class="n"><b>' + l.min7 + ' min</b><div class="barra" aria-hidden="true"><i style="width:' + Math.round(l.min7 / topo * 100) + '%"></i></div></td>' +
-      '<td class="n">' + (l.ultima ? dm(l.ultima) + (l.alerta ? '<div><span class="pill alta">há ' + l.parado + ' dias</span></div>' : '') : '<span class="pill alta">não leu</span>') + '</td>' +
-      '<td class="n">' + (l.lidos || 0) + (l.ultimoLido ? '<div class="tsub">' + esc(l.ultimoLido) + '</div>' : '') + '</td><td class="n">' + (l.palavras || 0) + '</td></tr>';
-  }).join('') : '<tr><td colspan="6" class="tsub">Ninguém nesta lista.</td></tr>';
+  $('ltCorpo').innerHTML = lista.length ? lista.map(function (a, i) {
+    var l = L(a), quem = '<div><b>' + esc(a.nome) + '</b><small>' + esc(a.book || '') + '</small></div>', at = ' style="animation-delay:' + Math.min(i, 12) * 40 + 'ms"';
+    if (!l) return '<div class="row nd"' + at + '><span class="capa no"></span>' + quem + '<div><small>Sem informação de leitura ainda</small></div><div></div><div class="when"></div></div>';
+    if (l.nunca) return '<div class="row off"' + at + '><span class="capa no"></span>' + quem + '<div><b>Ainda não abriu a biblioteca</b><small>Um convite na aula costuma bastar</small></div><div class="min">0 <small>min</small></div><div class="when">nunca leu</div></div>';
+    var lvr = l.livro ? '<div><b>' + esc(l.livro.titulo) + '</b><small>' + (l.livro.cap && l.livro.caps > 1 ? 'capítulo ' + l.livro.cap + ' de ' + l.livro.caps + ' · ' : '') + l.livro.pct + '%' + (l.lidos ? ' · ' + l.lidos + (l.lidos > 1 ? ' livros terminados' : ' livro terminado') : '') + '</small><div class="bar"><i style="width:' + l.livro.pct + '%"></i></div></div>'
+      : '<div><small>Nenhum livro aberto' + (l.lidos ? ' · ' + l.lidos + ' terminados' : '') + '</small></div>';
+    return '<div class="row' + (l.alerta ? ' off' : l.min7 > 0 ? ' ok' : '') + '"' + at + '>' + (l.livro ? capa(l.livro.id, l.livro.titulo) : '<span class="capa no"></span>') + quem + lvr +
+      '<div class="min">' + l.min7 + ' <small>min na semana</small></div>' +
+      '<div class="when">' + (l.alerta ? 'sem ler há ' + (l.parado == null ? 'muito tempo' : l.parado + ' dias') : l.ultima ? (l.parado === 0 ? 'leu hoje' : l.parado === 1 ? 'leu ontem' : 'leu em ' + dm(l.ultima)) : 'não leu') + '</div></div>';
+  }).join('') : '<p class="h2s">Ninguém nesta lista.</p>';
   if (semDado === al.length && al.length) status('Nenhum aluno desta turma tem leitura registrada ainda.');
   /* a gincana: média de minutos por aluno, turma contra turma */
   var g = ts.map(function (t) { var x = daTurma(t), m = x.reduce(function (s, a) { return s + ((L(a) && L(a).min7) || 0); }, 0); return { t: t, media: x.length ? Math.round(m / x.length) : 0 }; })
     .sort(function (a, b) { return b.media - a.media; }), mx = Math.max(1, g[0] ? g[0].media : 1);
   $('pnGincana').hidden = ts.length < 2;
-  $('ltGincana').innerHTML = g.map(function (x, i) { return '<div' + (x.t === E.turma ? ' class="eu"' : '') + '><span>' + (i === 0 && x.media ? '🥇 ' : '') + esc(x.t) + '</span><span class="barra"><i style="width:' + Math.round(x.media / mx * 100) + '%"></i></span><span>' + x.media + ' min</span></div>'; }).join('');
+  $('ltGincana').innerHTML = g.map(function (x, i) { return '<div' + (x.t === E.turma ? ' class="eu"' : '') + '><span>' + (i === 0 && x.media ? '🥇 ' : '') + esc(x.t) + '</span><span class="meta"><i style="width:' + Math.round(x.media / mx * 100) + '%"></i></span><span>' + x.media + ' min</span></div>'; }).join('');
 }
 
 /* ── o livro da turma ── */
@@ -282,16 +278,16 @@ function catalogo() {
   });
 }
 function abreEscolha() {
-  var cx = $('ltEscolhe'); cx.hidden = false; cx.innerHTML = '<span class="tsub">Abrindo o acervo…</span>';
+  var cx = $('ltEscolhe'); cx.hidden = false; cx.innerHTML = '<p>Abrindo o acervo…</p>';
   catalogo().then(function (obras) {
     cx.innerHTML = '<input type="search" id="ltBusca" placeholder="Título, autor ou nível (A2, B1…)" aria-label="Procurar um livro"><ul id="ltObras"></ul>';
     var lista = function () {
       var q = $('ltBusca').value.trim().toLowerCase();
       $('ltObras').innerHTML = obras.filter(function (o) { return !q || (o.titulo + ' ' + o.autor + ' ' + o.cefr).toLowerCase().indexOf(q) >= 0; }).slice(0, 60)
-        .map(function (o) { return '<li data-livro="' + esc(o.id) + '">' + esc(o.titulo) + ' <span class="tsub">' + esc(o.autor) + '</span><small>' + esc(o.cefr) + (o.minutos ? ' · ' + o.minutos + ' min' : '') + '</small></li>'; }).join('') || '<li>Nada com esse nome.</li>';
+        .map(function (o) { return '<li data-livro="' + esc(o.id) + '">' + esc(o.titulo) + ' <span>' + esc(o.autor) + '</span><small>' + esc(o.cefr) + (o.minutos ? ' · ' + o.minutos + ' min' : '') + '</small></li>'; }).join('') || '<li>Nada com esse nome.</li>';
     };
     $('ltBusca').addEventListener('input', lista); lista(); $('ltBusca').focus();
-  }).catch(function (e) { cx.innerHTML = '<span class="status err">⚠️ ' + esc(e.message) + '</span>'; });
+  }).catch(function (e) { cx.innerHTML = '<p>⚠️ ' + esc(e.message) + '</p>'; });
 }
 function gravaLivro(livro) {
   status('Gravando…');
